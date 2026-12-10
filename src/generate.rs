@@ -1,0 +1,847 @@
+//! Embed complete source instructions in standalone skills.
+
+use std::fs;
+use std::io::{ErrorKind, Write};
+use std::path::{Path, PathBuf};
+
+use clap::Args as ClapArgs;
+use tempfile::NamedTempFile;
+
+use crate::Result;
+
+struct SkillSpec {
+    core: &'static str,
+    layers: &'static [&'static str],
+    template: &'static str,
+    output: &'static str,
+}
+
+const SKILLS: [SkillSpec; 20] = [
+    SkillSpec {
+        core: "skills/codebase-research/SKILL.md",
+        layers: &[],
+        template: "skills/templates/thinking-before-coding.template.md",
+        output: "skills/thinking-before-coding/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/clean-code-principles/SKILL.md",
+        layers: &[],
+        template: "skills/templates/clean-code-formatting.template.md",
+        output: "skills/clean-code-formatting/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/clean-code-formatting/SKILL.md",
+        layers: &[],
+        template: "skills/templates/clean-code-test-readability.template.md",
+        output: "skills/clean-code-test-readability/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/clean-code-formatting/SKILL.md",
+        layers: &[],
+        template: "skills/templates/clean-code-tests.template.md",
+        output: "skills/clean-code-tests/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/clean-code-formatting/SKILL.md",
+        layers: &[],
+        template: "skills/templates/clean-code-coding.template.md",
+        output: "skills/clean-code-coding/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/clean-code-formatting/SKILL.md",
+        layers: &[],
+        template: "skills/templates/clean-code-refactoring.template.md",
+        output: "skills/clean-code-refactoring/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/thinking-before-coding/SKILL.md",
+        layers: &[],
+        template: "skills/templates/java-thinking-before-coding.template.md",
+        output: "skills/java-thinking-before-coding/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/java-thinking-before-coding/SKILL.md",
+        layers: &[],
+        template: "skills/templates/java-planner.template.md",
+        output: "skills/java-planner/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/clean-code-refactoring/SKILL.md",
+        layers: &[],
+        template: "skills/templates/java-refactoring.template.md",
+        output: "skills/java-refactoring/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/clean-code-formatting/SKILL.md",
+        layers: &[
+            "skills/templates/clean-code-tests.template.md",
+            "skills/templates/clean-code-coding.template.md",
+            "skills/templates/clean-code-refactoring.template.md",
+        ],
+        template: "skills/templates/java-developer.template.md",
+        output: "skills/java-developer/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/cores/plan-review.md",
+        layers: &[],
+        template: "skills/templates/java-plan-review.template.md",
+        output: "skills/java-plan-review/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/cores/orchestrator.md",
+        layers: &[],
+        template: "skills/templates/java-orchestrator.template.md",
+        output: "skills/java-orchestrator/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/cores/next-step.md",
+        layers: &[],
+        template: "skills/templates/java-next-step.template.md",
+        output: "skills/java-next-step/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/thinking-before-coding/SKILL.md",
+        layers: &[],
+        template: "skills/templates/rust-thinking-before-coding.template.md",
+        output: "skills/rust-thinking-before-coding/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/rust-thinking-before-coding/SKILL.md",
+        layers: &[],
+        template: "skills/templates/rust-planner.template.md",
+        output: "skills/rust-planner/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/clean-code-refactoring/SKILL.md",
+        layers: &[],
+        template: "skills/templates/rust-refactoring.template.md",
+        output: "skills/rust-refactoring/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/clean-code-formatting/SKILL.md",
+        layers: &[
+            "skills/templates/clean-code-tests.template.md",
+            "skills/templates/clean-code-coding.template.md",
+            "skills/templates/clean-code-refactoring.template.md",
+        ],
+        template: "skills/templates/rust-developer.template.md",
+        output: "skills/rust-developer/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/cores/plan-review.md",
+        layers: &[],
+        template: "skills/templates/rust-plan-review.template.md",
+        output: "skills/rust-plan-review/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/cores/orchestrator.md",
+        layers: &[],
+        template: "skills/templates/rust-orchestrator.template.md",
+        output: "skills/rust-orchestrator/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/cores/next-step.md",
+        layers: &[],
+        template: "skills/templates/rust-next-step.template.md",
+        output: "skills/rust-next-step/SKILL.md",
+    },
+];
+
+const MARKER: &str = "{{core}}";
+const INCLUDE: &str = "{{include:";
+
+#[derive(ClapArgs)]
+pub struct Args {
+    /// clean-skillcraft source checkout.
+    #[arg(long, default_value = ".")]
+    source: PathBuf,
+    /// Fail if the generated skill is missing or stale, without writing.
+    #[arg(long)]
+    check: bool,
+}
+
+pub fn run(args: Args) -> Result<()> {
+    for skill in &SKILLS {
+        match update(&args.source, skill, args.check)? {
+            true => println!("Generated {}", skill.output),
+            false => println!("{} is up to date", skill.output),
+        }
+    }
+    Ok(())
+}
+
+pub fn check_all(source: &Path) -> Result<()> {
+    for skill in &SKILLS {
+        update(source, skill, true)?;
+    }
+    Ok(())
+}
+
+fn normalize(text: &str) -> String {
+    text.replace("\r\n", "\n").replace('\r', "\n")
+}
+
+fn read_text(path: &Path) -> Result<String> {
+    let text = fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    Ok(normalize(&text))
+}
+
+fn split_skill<'a>(text: &'a str, path: &Path) -> Result<(&'a str, &'a str)> {
+    let (header, body) = text
+        .strip_prefix("---\n")
+        .and_then(|text| text.split_once("\n---\n"))
+        .ok_or_else(|| format!("{}: missing or unclosed frontmatter", path.display()))?;
+    if header.trim().is_empty() || body.trim().is_empty() {
+        return Err(format!("{}: frontmatter and body must be nonempty", path.display()).into());
+    }
+    Ok((header, body.trim()))
+}
+
+fn generate(root: &Path, skill: &SkillSpec) -> Result<String> {
+    let core_path = root.join(skill.core);
+    let core = read_text(&core_path)?;
+    let (_, core_body) = split_skill(&core, &core_path)?;
+    let mut combined = core_body.to_owned();
+    for layer in skill.layers {
+        let path = root.join(layer);
+        let text = read_text(&path)?;
+        let (_, body) = split_skill(&text, &path)?;
+        let added_rules = replace_core(&expand_includes(root, body, &path)?, "", &path)?;
+        combined.push_str("\n\n");
+        combined.push_str(added_rules.trim());
+    }
+    let template_path = root.join(skill.template);
+    let template = read_text(&template_path)?;
+    let (header, body) = split_skill(&template, &template_path)?;
+    let body = expand_includes(root, body, &template_path)?;
+    Ok(format!(
+        "---\n{header}\n---\n\n{}\n",
+        replace_core(&body, &combined, &template_path)?
+    ))
+}
+
+/// Replaces each `{{include:<path>}}` with that shared fragment, so language templates reuse one text.
+fn expand_includes(root: &Path, body: &str, path: &Path) -> Result<String> {
+    let mut expanded = String::new();
+    let mut rest = body;
+    while let Some(start) = rest.find(INCLUDE) {
+        expanded.push_str(&rest[..start]);
+        let after = &rest[start + INCLUDE.len()..];
+        let end = after
+            .find("}}")
+            .ok_or_else(|| format!("{}: unclosed {INCLUDE} marker", path.display()))?;
+        let fragment_path = root.join(&after[..end]);
+        let fragment = read_text(&fragment_path)?;
+        if fragment.contains(INCLUDE) || fragment.contains(MARKER) {
+            return Err(format!(
+                "{}: a fragment must not contain {INCLUDE} or {MARKER}",
+                fragment_path.display()
+            )
+            .into());
+        }
+        expanded.push_str(fragment.trim());
+        rest = &after[end + 2..];
+    }
+    expanded.push_str(rest);
+    Ok(expanded)
+}
+
+fn replace_core(body: &str, core: &str, path: &Path) -> Result<String> {
+    if body.matches(MARKER).count() != 1 {
+        return Err(format!("{}: expected exactly one {MARKER} marker", path.display()).into());
+    }
+    Ok(body.replacen(MARKER, core, 1))
+}
+
+fn update(root: &Path, skill: &SkillSpec, check: bool) -> Result<bool> {
+    let generated = generate(root, skill)?;
+    let output = root.join(skill.output);
+    let current = match fs::read_to_string(&output) {
+        Ok(text) => Some(text),
+        Err(error) if error.kind() == ErrorKind::NotFound => None,
+        Err(error) => return Err(format!("{}: {error}", output.display()).into()),
+    };
+    if current.as_deref().map(normalize).as_deref() == Some(&generated) {
+        return Ok(false);
+    }
+    if check {
+        return Err(format!(
+            "{} is missing or stale; run cargo run --locked -- generate",
+            output.display()
+        )
+        .into());
+    }
+    let parent = output.parent().expect("output has a parent directory");
+    fs::create_dir_all(parent)?;
+    let mut temporary = NamedTempFile::new_in(parent)?;
+    if output.exists() {
+        temporary
+            .as_file()
+            .set_permissions(fs::metadata(&output)?.permissions())?;
+    }
+    temporary.write_all(generated.as_bytes())?;
+    temporary.persist(&output)?;
+    Ok(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::{TempDir, tempdir};
+
+    const RESEARCH: &SkillSpec = &SKILLS[0];
+    const FORMATTING: &SkillSpec = &SKILLS[1];
+    const READABILITY: &SkillSpec = &SKILLS[2];
+    const TESTS: &SkillSpec = &SKILLS[3];
+    const CODING: &SkillSpec = &SKILLS[4];
+    const REFACTORING: &SkillSpec = &SKILLS[5];
+    const JAVA_THINKING: &SkillSpec = &SKILLS[6];
+    const JAVA_PLANNER: &SkillSpec = &SKILLS[7];
+    const JAVA_REFACTORING: &SkillSpec = &SKILLS[8];
+    const JAVA_DEVELOPER: &SkillSpec = &SKILLS[9];
+    const JAVA_PLAN_REVIEW: &SkillSpec = &SKILLS[10];
+    const JAVA_ORCHESTRATOR: &SkillSpec = &SKILLS[11];
+    const JAVA_NEXT_STEP: &SkillSpec = &SKILLS[12];
+    const RUST_SKILLS: &[SkillSpec] = SKILLS.split_at(13).1;
+    const RUST_REFACTORING: &SkillSpec = &SKILLS[15];
+    const RUST_DEVELOPER: &SkillSpec = &SKILLS[16];
+    const CORE: &str = RESEARCH.core;
+    const TEMPLATE: &str = RESEARCH.template;
+    const OUTPUT: &str = RESEARCH.output;
+    const CORE_TEXT: &str = "---\nname: codebase-research\ndescription: Research code.\n---\n\n## Research\n\nFollow callers.\n\n```text\n---\nexample\n```\n";
+    const TEMPLATE_TEXT: &str = "---\nname: thinking-before-coding\ndescription: Think before coding.\n---\n\n# Think before coding\n\n{{core}}\n\n## Plan\n\nDefine success.\n";
+    const PRINCIPLES_TEXT: &str = "---\nname: clean-code-principles\ndescription: Keep code clear.\n---\n\n## Principles\n\nGive each part a clear responsibility.\n";
+    const FORMATTING_TEMPLATE_TEXT: &str = "---\nname: clean-code-formatting\ndescription: Format clear code.\n---\n\n{{core}}\n\n## Formatting\n\nKeep related code close.\n";
+    const READABILITY_TEMPLATE_TEXT: &str = "---\nname: clean-code-test-readability\ndescription: Review test readability.\n---\n\n{{core}}\n\n## Readability\n\nExplain behavior through tests.\n";
+    const TESTS_TEMPLATE_TEXT: &str = "---\nname: clean-code-tests\ndescription: Write clear tests.\n---\n\n{{core}}\n\n## Tests\n\nTest observable behavior.\n";
+    const CODING_TEMPLATE_TEXT: &str = "---\nname: clean-code-coding\ndescription: Write clear code.\n---\n\n{{core}}\n\n## Coding\n\nMake behavior visible.\n";
+    const REFACTORING_TEMPLATE_TEXT: &str = "---\nname: clean-code-refactoring\ndescription: Simplify code and tests.\n---\n\n{{core}}\n\n## Refactoring\n\nPreserve behavior.\n";
+    const JAVA_THINKING_TEMPLATE_TEXT: &str = "---\nname: java-thinking-before-coding\ndescription: Research a Java change.\n---\n\n{{core}}\n\n## Java research\n\nRead the concerns bank.\n";
+    const JAVA_PLANNER_TEMPLATE_TEXT: &str = "---\nname: java-planner\ndescription: Plan a Java change.\n---\n\n{{core}}\n\n## Java plan\n\nWrite decision.md.\n";
+    const JAVA_REFACTORING_TEMPLATE_TEXT: &str = "---\nname: java-refactoring\ndescription: Refactor Java code.\n---\n\n{{core}}\n\n## Java checklist\n\nCheck variables, functions, classes and logic.\n";
+    const JAVA_DEVELOPER_TEMPLATE_TEXT: &str = "---\nname: java-developer\ndescription: Develop Java in small journeys.\n---\n\n## Workflow\n\nTest, code, refactor, verify.\n\n{{core}}\n";
+    const PLAN_REVIEW_CORE_TEXT: &str = "---\nname: plan-review-core\ndescription: Review a plan.\n---\n\n## Review\n\nUse one lens per agent.\n";
+    const JAVA_PLAN_REVIEW_TEMPLATE_TEXT: &str = "---\nname: java-plan-review\ndescription: Review a Java plan.\n---\n\n# Review a Java plan\n\n{{core}}\n";
+    const ORCHESTRATOR_CORE_TEXT: &str = "---\nname: orchestrator-core\ndescription: Orchestrate a change.\n---\n\n## Orchestrate\n\nVerify before merging.\n";
+    const JAVA_ORCHESTRATOR_TEMPLATE_TEXT: &str = "---\nname: java-orchestrator\ndescription: Orchestrate a Java change.\n---\n\n# Orchestrate a Java change\n\n{{core}}\n";
+    const NEXT_STEP_CORE_TEXT: &str = "---\nname: next-step-core\ndescription: Name the next step.\n---\n\n## Next step\n\nRead the traces.\n";
+    const JAVA_NEXT_STEP_TEMPLATE_TEXT: &str = "---\nname: java-next-step\ndescription: Name the next Java step.\ndisable-model-invocation: true\n---\n\n# Java next step\n\n{{core}}\n";
+
+    fn fixture() -> TempDir {
+        let directory = tempdir().unwrap();
+        for (relative, content) in [
+            (CORE, CORE_TEXT),
+            (TEMPLATE, TEMPLATE_TEXT),
+            (FORMATTING.core, PRINCIPLES_TEXT),
+            (FORMATTING.template, FORMATTING_TEMPLATE_TEXT),
+            (READABILITY.template, READABILITY_TEMPLATE_TEXT),
+            (TESTS.template, TESTS_TEMPLATE_TEXT),
+            (CODING.template, CODING_TEMPLATE_TEXT),
+            (REFACTORING.template, REFACTORING_TEMPLATE_TEXT),
+            (JAVA_THINKING.template, JAVA_THINKING_TEMPLATE_TEXT),
+            (JAVA_PLANNER.template, JAVA_PLANNER_TEMPLATE_TEXT),
+            (JAVA_REFACTORING.template, JAVA_REFACTORING_TEMPLATE_TEXT),
+            (JAVA_DEVELOPER.template, JAVA_DEVELOPER_TEMPLATE_TEXT),
+            (JAVA_PLAN_REVIEW.core, PLAN_REVIEW_CORE_TEXT),
+            (JAVA_PLAN_REVIEW.template, JAVA_PLAN_REVIEW_TEMPLATE_TEXT),
+            (JAVA_ORCHESTRATOR.core, ORCHESTRATOR_CORE_TEXT),
+            (JAVA_ORCHESTRATOR.template, JAVA_ORCHESTRATOR_TEMPLATE_TEXT),
+            (JAVA_NEXT_STEP.core, NEXT_STEP_CORE_TEXT),
+            (JAVA_NEXT_STEP.template, JAVA_NEXT_STEP_TEMPLATE_TEXT),
+        ] {
+            write(directory.path(), relative, content);
+        }
+        for (java, rust) in SKILLS[6..13].iter().zip(RUST_SKILLS) {
+            let text = fs::read_to_string(directory.path().join(java.template)).unwrap();
+            write(
+                directory.path(),
+                rust.template,
+                &text.replace("Java", "Rust").replace("java-", "rust-"),
+            );
+        }
+        directory
+    }
+
+    fn write(root: &Path, relative: &str, content: &str) {
+        let path = root.join(relative);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, content).unwrap();
+    }
+
+    #[test]
+    fn embeds_the_complete_core_body_once_and_preserves_template_metadata() {
+        let directory = fixture();
+        let generated = generate(directory.path(), RESEARCH).unwrap();
+        let (header, body) = split_skill(&generated, Path::new(OUTPUT)).unwrap();
+        let (_, core_body) = split_skill(CORE_TEXT, Path::new(CORE)).unwrap();
+        assert_eq!(
+            header,
+            split_skill(TEMPLATE_TEXT, Path::new(TEMPLATE)).unwrap().0
+        );
+        assert_eq!(
+            body,
+            format!("# Think before coding\n\n{core_body}\n\n## Plan\n\nDefine success.")
+        );
+    }
+
+    #[test]
+    fn check_detects_missing_and_stale_outputs_without_writing() {
+        let directory = fixture();
+        let root = directory.path();
+        assert!(update(root, RESEARCH, true).is_err());
+        assert!(!root.join(OUTPUT).exists());
+        assert!(update(root, RESEARCH, false).unwrap());
+        let old_output = fs::read(root.join(OUTPUT)).unwrap();
+        fs::write(
+            root.join(CORE),
+            CORE_TEXT.replace("Follow callers.", "Trace runtime wiring."),
+        )
+        .unwrap();
+        assert!(update(root, RESEARCH, true).is_err());
+        assert_eq!(fs::read(root.join(OUTPUT)).unwrap(), old_output);
+        assert!(update(root, RESEARCH, false).unwrap());
+        assert!(
+            fs::read_to_string(root.join(OUTPUT))
+                .unwrap()
+                .contains("Trace runtime wiring.")
+        );
+        assert!(!update(root, RESEARCH, true).unwrap());
+    }
+
+    #[test]
+    fn generation_is_idempotent_and_normalizes_input_line_endings() {
+        let directory = fixture();
+        let root = directory.path();
+        fs::write(root.join(CORE), CORE_TEXT.replace('\n', "\r\n")).unwrap();
+        fs::write(root.join(TEMPLATE), TEMPLATE_TEXT.replace('\n', "\r\n")).unwrap();
+        assert!(update(root, RESEARCH, false).unwrap());
+        let output = fs::read_to_string(root.join(OUTPUT)).unwrap();
+        assert!(!output.contains('\r'));
+        let crlf = output.replace('\n', "\r\n");
+        fs::write(root.join(OUTPUT), &crlf).unwrap();
+        assert!(!update(root, RESEARCH, false).unwrap());
+        assert!(!update(root, RESEARCH, true).unwrap());
+        assert_eq!(fs::read_to_string(root.join(OUTPUT)).unwrap(), crlf);
+    }
+
+    #[test]
+    fn invalid_inputs_preserve_the_existing_output() {
+        let directory = fixture();
+        let root = directory.path();
+        update(root, RESEARCH, false).unwrap();
+        let previous = fs::read(root.join(OUTPUT)).unwrap();
+        for invalid in [
+            "",
+            "Missing header",
+            "---\nname: core",
+            "---\n\n---\nBody",
+            "---\nname: core\n---\n ",
+        ] {
+            fs::write(root.join(CORE), invalid).unwrap();
+            assert!(update(root, RESEARCH, false).is_err());
+            assert_eq!(fs::read(root.join(OUTPUT)).unwrap(), previous);
+        }
+        fs::remove_file(root.join(CORE)).unwrap();
+        assert!(update(root, RESEARCH, false).is_err());
+        fs::write(root.join(CORE), CORE_TEXT).unwrap();
+        for marker in ["", "{{core}}\n{{core}}"] {
+            fs::write(root.join(TEMPLATE), TEMPLATE_TEXT.replace(MARKER, marker)).unwrap();
+            assert!(update(root, RESEARCH, false).is_err());
+            assert_eq!(fs::read(root.join(OUTPUT)).unwrap(), previous);
+        }
+    }
+
+    #[test]
+    fn each_skill_uses_its_own_source_and_checks_without_writing() {
+        let directory = fixture();
+        let root = directory.path();
+        let tests = TESTS;
+        let coding = CODING;
+        assert!(update(root, tests, true).is_err());
+        assert!(!root.join(tests.output).exists());
+        for skill in &SKILLS {
+            assert!(update(root, skill, false).unwrap());
+        }
+        let research_output = fs::read(root.join(OUTPUT)).unwrap();
+        let tests_output = fs::read_to_string(root.join(tests.output)).unwrap();
+        let coding_output = fs::read_to_string(root.join(coding.output)).unwrap();
+        assert_eq!(
+            tests_output,
+            "---\nname: clean-code-tests\ndescription: Write clear tests.\n---\n\n## Principles\n\nGive each part a clear responsibility.\n\n## Formatting\n\nKeep related code close.\n\n## Tests\n\nTest observable behavior.\n"
+        );
+        assert_eq!(
+            coding_output,
+            "---\nname: clean-code-coding\ndescription: Write clear code.\n---\n\n## Principles\n\nGive each part a clear responsibility.\n\n## Formatting\n\nKeep related code close.\n\n## Coding\n\nMake behavior visible.\n"
+        );
+        for (source, previous, changed) in [
+            (
+                FORMATTING.core,
+                "Give each part a clear responsibility.",
+                "Keep responsibilities focused.",
+            ),
+            (
+                FORMATTING.template,
+                "Keep related code close.",
+                "Put callers above their helpers.",
+            ),
+        ] {
+            let outputs: Vec<_> = SKILLS
+                .iter()
+                .map(|skill| fs::read(root.join(skill.output)).unwrap())
+                .collect();
+            let source_path = root.join(source);
+            let text = fs::read_to_string(&source_path).unwrap();
+            fs::write(source_path, text.replace(previous, changed)).unwrap();
+            assert!(!update(root, RESEARCH, true).unwrap());
+            assert!(update(root, FORMATTING, true).is_err());
+            for (skill, output) in SKILLS.iter().zip(&outputs) {
+                assert_eq!(&fs::read(root.join(skill.output)).unwrap(), output);
+            }
+            assert!(update(root, FORMATTING, false).unwrap());
+            for skill in [
+                READABILITY,
+                TESTS,
+                CODING,
+                REFACTORING,
+                JAVA_REFACTORING,
+                JAVA_DEVELOPER,
+                RUST_REFACTORING,
+                RUST_DEVELOPER,
+            ] {
+                let old_output = fs::read(root.join(skill.output)).unwrap();
+                assert!(update(root, skill, true).is_err());
+                assert_eq!(fs::read(root.join(skill.output)).unwrap(), old_output);
+                assert!(update(root, skill, false).unwrap());
+                let generated = fs::read_to_string(root.join(skill.output)).unwrap();
+                assert!(generated.contains(changed));
+                assert!(!generated.contains(previous));
+            }
+            for skill in &SKILLS {
+                assert!(!update(root, skill, true).unwrap());
+            }
+            assert_eq!(fs::read(root.join(OUTPUT)).unwrap(), research_output);
+        }
+        fs::write(
+            root.join(tests.template),
+            TESTS_TEMPLATE_TEXT.replace("Test observable behavior.", "Keep tests independent."),
+        )
+        .unwrap();
+        assert!(update(root, tests, true).is_err());
+        assert!(!update(root, coding, true).unwrap());
+    }
+
+    #[test]
+    fn readability_review_is_standalone_and_does_not_change_development_skills() {
+        let directory = fixture();
+        let root = directory.path();
+        let readability = SKILLS
+            .iter()
+            .find(|skill| skill.output == "skills/clean-code-test-readability/SKILL.md")
+            .expect("test readability must be available as a standalone skill");
+        for skill in &SKILLS {
+            update(root, skill, false).unwrap();
+        }
+        for (skill, occurrences) in [
+            (readability, 1),
+            (TESTS, 0),
+            (RESEARCH, 0),
+            (FORMATTING, 0),
+            (CODING, 0),
+            (REFACTORING, 0),
+            (JAVA_DEVELOPER, 0),
+        ] {
+            let generated = fs::read_to_string(root.join(skill.output)).unwrap();
+            assert_eq!(
+                generated.matches("Explain behavior through tests.").count(),
+                occurrences,
+                "{}",
+                skill.output
+            );
+        }
+        let previous_readability = fs::read(root.join(readability.output)).unwrap();
+        fs::write(
+            root.join(readability.template),
+            READABILITY_TEMPLATE_TEXT.replace(
+                "Explain behavior through tests.",
+                "Keep scenario conditions visible.",
+            ),
+        )
+        .unwrap();
+        assert!(update(root, readability, true).is_err());
+        assert_eq!(
+            fs::read(root.join(readability.output)).unwrap(),
+            previous_readability
+        );
+        assert!(update(root, readability, false).unwrap());
+        let generated = fs::read_to_string(root.join(readability.output)).unwrap();
+        assert!(generated.contains("Keep scenario conditions visible."));
+        assert!(!generated.contains("Explain behavior through tests."));
+        for skill in [RESEARCH, FORMATTING, TESTS, CODING, REFACTORING] {
+            assert!(!update(root, skill, true).unwrap());
+        }
+    }
+
+    #[test]
+    fn combines_development_layers_once_and_tracks_each_source_without_writing() {
+        let directory = fixture();
+        let root = directory.path();
+        for skill in &SKILLS {
+            update(root, skill, false).unwrap();
+        }
+        let generated = fs::read_to_string(root.join(JAVA_DEVELOPER.output)).unwrap();
+        let (_, body) = split_skill(&generated, Path::new(JAVA_DEVELOPER.output)).unwrap();
+        assert_eq!(
+            body,
+            "## Workflow\n\nTest, code, refactor, verify.\n\n## Principles\n\nGive each part a clear responsibility.\n\n## Formatting\n\nKeep related code close.\n\n## Tests\n\nTest observable behavior.\n\n## Coding\n\nMake behavior visible.\n\n## Refactoring\n\nPreserve behavior."
+        );
+        for skill in [TESTS, CODING, REFACTORING] {
+            let path = root.join(skill.template);
+            let original = fs::read_to_string(&path).unwrap();
+            let output = fs::read(root.join(JAVA_DEVELOPER.output)).unwrap();
+            fs::write(&path, format!("{original}\nA revised layer rule.\n")).unwrap();
+            assert!(update(root, JAVA_DEVELOPER, true).is_err());
+            assert_eq!(fs::read(root.join(JAVA_DEVELOPER.output)).unwrap(), output);
+            assert!(update(root, JAVA_DEVELOPER, false).unwrap());
+            assert!(
+                fs::read_to_string(root.join(JAVA_DEVELOPER.output))
+                    .unwrap()
+                    .contains("A revised layer rule.")
+            );
+            fs::write(path, original).unwrap();
+            update(root, JAVA_DEVELOPER, false).unwrap();
+        }
+    }
+
+    #[test]
+    fn invalid_layers_preserve_the_existing_combined_output() {
+        let directory = fixture();
+        let root = directory.path();
+        for skill in &SKILLS {
+            update(root, skill, false).unwrap();
+        }
+        let output = fs::read(root.join(JAVA_DEVELOPER.output)).unwrap();
+        for invalid in [
+            "missing frontmatter".to_owned(),
+            TESTS_TEMPLATE_TEXT.replace(MARKER, ""),
+            TESTS_TEMPLATE_TEXT.replace(MARKER, "{{core}}\n{{core}}"),
+        ] {
+            fs::write(root.join(TESTS.template), invalid).unwrap();
+            assert!(update(root, JAVA_DEVELOPER, false).is_err());
+            assert_eq!(fs::read(root.join(JAVA_DEVELOPER.output)).unwrap(), output);
+        }
+        fs::remove_file(root.join(TESTS.template)).unwrap();
+        assert!(update(root, JAVA_DEVELOPER, false).is_err());
+        assert_eq!(fs::read(root.join(JAVA_DEVELOPER.output)).unwrap(), output);
+    }
+
+    #[test]
+    fn java_planner_extends_java_thinking_and_tracks_the_research_chain() {
+        let directory = fixture();
+        let root = directory.path();
+        for skill in &SKILLS {
+            update(root, skill, false).unwrap();
+        }
+        let generated = fs::read_to_string(root.join(JAVA_PLANNER.output)).unwrap();
+        let (_, body) = split_skill(&generated, Path::new(JAVA_PLANNER.output)).unwrap();
+        assert_eq!(
+            body,
+            "# Think before coding\n\n## Research\n\nFollow callers.\n\n```text\n---\nexample\n```\n\n## Plan\n\nDefine success.\n\n## Java research\n\nRead the concerns bank.\n\n## Java plan\n\nWrite decision.md."
+        );
+        let development: Vec<_> = [
+            FORMATTING,
+            READABILITY,
+            TESTS,
+            CODING,
+            REFACTORING,
+            JAVA_REFACTORING,
+            JAVA_DEVELOPER,
+        ]
+        .iter()
+        .map(|skill| fs::read(root.join(skill.output)).unwrap())
+        .collect();
+        fs::write(
+            root.join(CORE),
+            CORE_TEXT.replace("Follow callers.", "Trace runtime wiring."),
+        )
+        .unwrap();
+        for skill in [RESEARCH, JAVA_THINKING, JAVA_PLANNER] {
+            let previous = fs::read(root.join(skill.output)).unwrap();
+            assert!(update(root, skill, true).is_err());
+            assert_eq!(fs::read(root.join(skill.output)).unwrap(), previous);
+            assert!(update(root, skill, false).unwrap());
+        }
+        let generated = fs::read_to_string(root.join(JAVA_PLANNER.output)).unwrap();
+        assert!(generated.contains("Trace runtime wiring."));
+        assert!(!generated.contains("Follow callers."));
+        for (skill, output) in [
+            FORMATTING,
+            READABILITY,
+            TESTS,
+            CODING,
+            REFACTORING,
+            JAVA_REFACTORING,
+            JAVA_DEVELOPER,
+        ]
+        .iter()
+        .zip(&development)
+        {
+            assert!(!update(root, skill, true).unwrap());
+            assert_eq!(&fs::read(root.join(skill.output)).unwrap(), output);
+        }
+    }
+
+    #[test]
+    fn java_refactoring_appends_its_checklist_to_clean_code_refactoring() {
+        let directory = fixture();
+        let root = directory.path();
+        for skill in &SKILLS {
+            update(root, skill, false).unwrap();
+        }
+        let generated = fs::read_to_string(root.join(JAVA_REFACTORING.output)).unwrap();
+        let (_, body) = split_skill(&generated, Path::new(JAVA_REFACTORING.output)).unwrap();
+        assert_eq!(
+            body,
+            "## Principles\n\nGive each part a clear responsibility.\n\n## Formatting\n\nKeep related code close.\n\n## Refactoring\n\nPreserve behavior.\n\n## Java checklist\n\nCheck variables, functions, classes and logic."
+        );
+    }
+
+    #[test]
+    fn includes_shared_fragments_and_tracks_their_changes() {
+        let directory = fixture();
+        let root = directory.path();
+        let fragment = "skills/partials/shared.md";
+        fs::create_dir_all(root.join("skills/partials")).unwrap();
+        fs::write(
+            root.join(fragment),
+            "## Shared\n\nOne text for every language.\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join(REFACTORING.template),
+            REFACTORING_TEMPLATE_TEXT.replace(
+                "{{core}}",
+                "{{core}}\n\n{{include:skills/partials/shared.md}}",
+            ),
+        )
+        .unwrap();
+        fs::write(
+            root.join(TESTS.template),
+            TESTS_TEMPLATE_TEXT.replace(
+                "{{core}}",
+                "{{core}}\n\n{{include:skills/partials/shared.md}}",
+            ),
+        )
+        .unwrap();
+        for skill in &SKILLS {
+            update(root, skill, false).unwrap();
+        }
+        for skill in [REFACTORING, JAVA_DEVELOPER] {
+            let generated = fs::read_to_string(root.join(skill.output)).unwrap();
+            assert!(generated.contains("## Shared\n\nOne text for every language."));
+            assert!(!generated.contains("{{include:"));
+        }
+        fs::write(root.join(fragment), "## Shared\n\nA revised shared text.\n").unwrap();
+        let previous = fs::read(root.join(REFACTORING.output)).unwrap();
+        assert!(update(root, REFACTORING, true).is_err());
+        assert_eq!(fs::read(root.join(REFACTORING.output)).unwrap(), previous);
+        assert!(update(root, REFACTORING, false).unwrap());
+        assert!(update(root, JAVA_DEVELOPER, true).is_err());
+        assert!(!update(root, CODING, true).unwrap());
+    }
+
+    #[test]
+    fn invalid_includes_preserve_the_existing_output() {
+        let directory = fixture();
+        let root = directory.path();
+        update(root, RESEARCH, false).unwrap();
+        let previous = fs::read(root.join(OUTPUT)).unwrap();
+        fs::create_dir_all(root.join("skills/partials")).unwrap();
+        fs::write(
+            root.join("skills/partials/nested.md"),
+            "{{include:skills/partials/other.md}}\n",
+        )
+        .unwrap();
+        fs::write(root.join("skills/partials/marker.md"), "{{core}}\n").unwrap();
+        for include in [
+            "{{include:skills/partials/missing.md}}",
+            "{{include:skills/partials/nested.md}}",
+            "{{include:skills/partials/marker.md}}",
+            "{{include:skills/partials/unclosed.md",
+        ] {
+            fs::write(
+                root.join(TEMPLATE),
+                TEMPLATE_TEXT.replace("## Plan", &format!("{include}\n\n## Plan")),
+            )
+            .unwrap();
+            assert!(update(root, RESEARCH, false).is_err(), "{include}");
+            assert_eq!(fs::read(root.join(OUTPUT)).unwrap(), previous);
+        }
+    }
+
+    #[test]
+    fn neutral_cores_keep_the_template_metadata_and_track_only_their_own_skill() {
+        let directory = fixture();
+        let root = directory.path();
+        for skill in &SKILLS {
+            update(root, skill, false).unwrap();
+        }
+        let generated = fs::read_to_string(root.join(JAVA_NEXT_STEP.output)).unwrap();
+        assert_eq!(
+            generated,
+            "---\nname: java-next-step\ndescription: Name the next Java step.\ndisable-model-invocation: true\n---\n\n# Java next step\n\n## Next step\n\nRead the traces.\n"
+        );
+        fs::write(
+            root.join(JAVA_PLAN_REVIEW.core),
+            PLAN_REVIEW_CORE_TEXT.replace("Use one lens per agent.", "Check every finding."),
+        )
+        .unwrap();
+        assert!(update(root, JAVA_PLAN_REVIEW, true).is_err());
+        for skill in [JAVA_ORCHESTRATOR, JAVA_NEXT_STEP, JAVA_PLANNER] {
+            assert!(!update(root, skill, true).unwrap());
+        }
+        assert!(update(root, JAVA_PLAN_REVIEW, false).unwrap());
+        assert!(
+            fs::read_to_string(root.join(JAVA_PLAN_REVIEW.output))
+                .unwrap()
+                .contains("Check every finding.")
+        );
+    }
+
+    #[test]
+    fn language_families_share_one_fragment() {
+        let directory = fixture();
+        let root = directory.path();
+        let include = "{{core}}\n\n{{include:skills/partials/refactoring.md}}";
+        write(
+            root,
+            "skills/partials/refactoring.md",
+            "## Checklist\n\nRefactor on green.\n",
+        );
+        for skill in [JAVA_REFACTORING, RUST_REFACTORING] {
+            let text = fs::read_to_string(root.join(skill.template)).unwrap();
+            write(root, skill.template, &text.replace(MARKER, include));
+        }
+        for skill in &SKILLS {
+            update(root, skill, false).unwrap();
+        }
+        write(
+            root,
+            "skills/partials/refactoring.md",
+            "## Checklist\n\nKeep tests green.\n",
+        );
+        for skill in [JAVA_REFACTORING, RUST_REFACTORING] {
+            assert!(update(root, skill, true).is_err());
+            assert!(update(root, skill, false).unwrap());
+            let generated = fs::read_to_string(root.join(skill.output)).unwrap();
+            assert!(generated.contains("Keep tests green."));
+        }
+        assert!(!update(root, REFACTORING, true).unwrap());
+    }
+
+    #[test]
+    fn repository_output_is_current() {
+        for skill in &SKILLS {
+            assert!(!update(Path::new(env!("CARGO_MANIFEST_DIR")), skill, true).unwrap());
+        }
+    }
+}
