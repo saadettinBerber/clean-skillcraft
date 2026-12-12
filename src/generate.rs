@@ -28,7 +28,7 @@ const DEVELOPMENT_LAYERS: &[&str] = &[
     REFACTOR_TEMPLATE,
 ];
 
-const SKILLS: [SkillSpec; 22] = [
+const SKILLS: [SkillSpec; 23] = [
     SkillSpec {
         core: "skills/codebase-research/SKILL.md",
         layers: &[],
@@ -160,6 +160,12 @@ const SKILLS: [SkillSpec; 22] = [
         layers: &[],
         template: "skills/templates/rust-next-step.template.md",
         output: "skills/rust-next-step/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/cores/skill-design.md",
+        layers: &[],
+        template: "skills/templates/skill-crafting.template.md",
+        output: "skills/skill-crafting/SKILL.md",
     },
 ];
 
@@ -340,9 +346,9 @@ mod tests {
     const JAVA_PLAN_REVIEW: &SkillSpec = &SKILLS[12];
     const JAVA_ORCHESTRATOR: &SkillSpec = &SKILLS[13];
     const JAVA_NEXT_STEP: &SkillSpec = &SKILLS[14];
-    const RUST_SKILLS: &[SkillSpec] = SKILLS.split_at(15).1;
     const RUST_REFACTORING: &SkillSpec = &SKILLS[17];
     const RUST_DEVELOPER: &SkillSpec = &SKILLS[18];
+    const CRAFTING: &SkillSpec = &SKILLS[22];
     const CORE: &str = RESEARCH.core;
     const TEMPLATE: &str = RESEARCH.template;
     const OUTPUT: &str = RESEARCH.output;
@@ -367,6 +373,9 @@ mod tests {
     const NEXT_STEP_CORE_TEXT: &str = "---\nname: next-step-core\ndescription: Name the next step.\n---\n\n## Next step\n\nRead the traces.\n";
     const JAVA_NEXT_STEP_TEMPLATE_TEXT: &str = "---\nname: java-next-step\ndescription: Name the next Java step.\ndisable-model-invocation: true\n---\n\n# Java next step\n\n{{core}}\n";
 
+    const DESIGN_CORE_TEXT: &str = "---\nname: skill-design\ndescription: Design a skill.\n---\n\nChoose one responsibility.\n";
+    const CRAFTING_TEMPLATE_TEXT: &str = "---\nname: skill-crafting\ndescription: Craft a skill.\n---\n\n{{core}}\n\nRegister the decorator.\n";
+
     const FIXTURE_SOURCES: &[(&str, &str)] = &[
         (CORE, CORE_TEXT),
         (TEMPLATE, TEMPLATE_TEXT),
@@ -388,6 +397,8 @@ mod tests {
         (JAVA_ORCHESTRATOR.template, JAVA_ORCHESTRATOR_TEMPLATE_TEXT),
         (JAVA_NEXT_STEP.core, NEXT_STEP_CORE_TEXT),
         (JAVA_NEXT_STEP.template, JAVA_NEXT_STEP_TEMPLATE_TEXT),
+        (CRAFTING.core, DESIGN_CORE_TEXT),
+        (CRAFTING.template, CRAFTING_TEMPLATE_TEXT),
     ];
 
     const DEVELOPMENT: &[&SkillSpec] = &[
@@ -410,7 +421,7 @@ mod tests {
         for (relative, content) in FIXTURE_SOURCES {
             write(root, relative, content);
         }
-        for (java, rust) in SKILLS[8..15].iter().zip(RUST_SKILLS) {
+        for (java, rust) in SKILLS[8..15].iter().zip(&SKILLS[15..22]) {
             let text = fs::read_to_string(root.join(java.template)).unwrap();
             write(
                 root,
@@ -930,6 +941,20 @@ mod tests {
         let verify = ["developer", "orchestrator", "planner", "refactoring"];
         assert_role_owners("progress", &["next-step", "orchestrator"]);
         assert_role_owners("verification", &verify);
+    }
+
+    #[test]
+    fn skill_design_changes_only_affect_the_authoring_decorator() {
+        let directory = generated_fixture();
+        let root = directory.path();
+        let changed = DESIGN_CORE_TEXT.replace("one responsibility", "one purpose");
+        write(root, CRAFTING.core, &changed);
+        let generated = refresh_stale(root, CRAFTING);
+        assert!(generated.contains("Choose one purpose.\n\nRegister the decorator."));
+        for skill in &SKILLS {
+            assert!(!update(root, skill, true).unwrap());
+        }
+        assert_fragment_owners("skill-verification", &["skill-crafting"]);
     }
 
     #[test]

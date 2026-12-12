@@ -56,7 +56,7 @@ fn generate_check_succeeds_and_invalid_arguments_fail_without_writing() {
 }
 
 fn assert_installed_skills(skills_dir: &Path) {
-    assert_eq!(fs::read_dir(skills_dir).unwrap().count(), 24);
+    assert_eq!(fs::read_dir(skills_dir).unwrap().count(), 25);
     for language in ["java", "rust"] {
         let agent = format!("{language}-next-step/agents/openai.yaml");
         assert!(skills_dir.join(agent).is_file());
@@ -65,6 +65,7 @@ fn assert_installed_skills(skills_dir: &Path) {
         "rust-developer",
         "clean-code-production-refactoring",
         "clean-code-test-refactoring",
+        "skill-crafting",
     ] {
         let directory = skills_dir.join(name);
         assert!(directory.join("SKILL.md").is_file());
