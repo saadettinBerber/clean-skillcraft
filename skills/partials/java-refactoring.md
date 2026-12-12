@@ -16,24 +16,3 @@
 | Logging · Content | The exception message holds the values that caused the failure | Error context |
 | Logging · Caught errors | A caught exception is handled or passed on | Error handling |
 | Logging · Injection | Use the logger's placeholders; encode user values | Log injection |
-
-## java-check findings
-
----
-
-**Each `java-check` finding points to a checklist level and its rule.**
-
-- **Suppression:** A suppression goes in `java-check-suppressions.xml` with the reason in the project’s decision notes or the report when no notes exist.
-- **Exit code:** Inspect the warning log even on exit 0. Exit 1 signals errors or warnings under `--strict`. Other nonzero exits mean the check could not run.
-
-| Finding | Level | Rule |
-|---|---|---|
-| Method over 4 lines (warning) or 20 lines (error) | Function | Function size |
-| More than 3 parameters, Lombok constructor fields or record components | Function, type | Arguments |
-| `negativeCondition`, `negativeName` | Function | Positive conditions and honest names |
-| `errorAsFalse` | Function | Error handling |
-| `queryDoesWork` | Function | Command-query separation |
-| `alwaysSameAnswer` | Function | Boolean semantics |
-| Class over 100 statements (NCSS) | Type | Single responsibility |
-| Law of Demeter | Type | Object navigation |
-| Test rules: no assert, `@DisplayName`, clock, sleep, loops | Test | Reliable behavior tests |

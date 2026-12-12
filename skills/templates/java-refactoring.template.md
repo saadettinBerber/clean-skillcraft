@@ -1,6 +1,6 @@
 ---
 name: java-refactoring
-description: Refactor Java production code and tests on green using the full checklist and selected project sources. Verify with java-check. Use for Java refactoring or when a planned refactor is due.
+description: Refactor Java production code and tests on green using the full checklist and selected project sources. Use for Java refactoring or when a planned refactor is due.
 ---
 
 {{core}}
@@ -8,6 +8,8 @@ description: Refactor Java production code and tests on green using the full che
 {{include:skills/partials/java-family.md}}
 
 {{include:skills/partials/sources.md}}
+
+{{include:skills/partials/verification.md}}
 
 {{include:skills/partials/refactoring.md}}
 

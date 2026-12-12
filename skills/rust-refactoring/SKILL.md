@@ -1,6 +1,6 @@
 ---
 name: rust-refactoring
-description: Refactor Rust production code and tests on green using the full checklist and selected project sources. Verify with rust-check. Use for Rust refactoring or when a planned refactor is due.
+description: Refactor Rust production code and tests on green using the full checklist and selected project sources. Use for Rust refactoring or when a planned refactor is due.
 ---
 
 # Write for the next reader
@@ -57,8 +57,6 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 ---
 
-**Role names in this skill stand for these Rust skills, commands and conventions.**
-
 | Role | Rust |
 |---|---|
 | Research skill | `rust-thinking-before-coding` |
@@ -68,17 +66,9 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 | Developer | `rust-developer` |
 | Orchestrator | `rust-orchestrator` |
 | Next-step skill | `rust-next-step` |
-| Change check | `rust-check` |
-| Final check | `rust-final` |
 | Types | Structs, enums and traits, with their `impl` blocks |
 | Test | A `#[test]` function whose snake_case English name states the behavior; unit tests sit in the module's `#[cfg(test)] mod tests`, tests through the public API under `tests/` |
 | Source reference | `src/file.rs:42` |
-| Build | Cargo |
-
-- **Change check (`rust-check`):** A local command that checks only the Rust code changed since `HEAD`, or since a given commit with `--since`, so old debt stays out of the way. It runs rustfmt and Clippy with Clean Code thresholds (function length, argument count, flag arguments, panics, printing, ignored results, wildcard imports). `--class` widens it to the whole changed files.
-- **Final check (`rust-final`):** Runs once when the work ends, over everything changed since the branch's merge base, committed or not. It runs the whole test suite, then cargo-mutants, which finds code the tests do not really check. Surviving mutants are warnings. Execution or test failures exit 2. A change to tests alone mutates nothing. It needs Cargo and cargo-mutants and leaves `Cargo.toml` untouched. When the branch did not start from the default branch, run `rust-final <base>`.
-- **Missing command:** When a command is not installed, explain what it does and ask the user which checks take its place.
-- **Law of Demeter:** The `law-of-demeter` CLI reads only Java; check envy and navigation by hand.
 
 ## Project sources
 
@@ -98,6 +88,15 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
   - For project concerns use `dependents <id>`. Check `stale` when the bank tracks code. Verify affected paths and tests against the working revision.
 - **Handoff** — The main agent passes relevant rules, boundaries and verified locations in each scoped brief. A developer or refactor agent with such a brief uses it alone. The orchestrator rechecks relevant evidence at integration.
 - **Closure** — Update only a designated writable project concerns source. Verify Markdown links or edit the bank node and run `kb "<bank>" render` if configured. For read-only sources, report proposed updates. Leave reference material unchanged.
+
+## Project verification
+
+Use the approved checks from the conversation, applicable `AGENTS.md` or an existing decision file. Confirm their invocation, coverage and success criteria against the project's scripts, CI or tool documentation. A scoped agent uses only the verified instructions in its brief.
+
+- **Change check** — Identify the project's way to check the affected code. Include committed and uncommitted work since the relevant base. If the tool cannot select that range, use a verified broader check or report the coverage gap.
+- **Final and mutation testing** — Respect existing requirements and the selected owner, trigger and scope for each. `Karar verilmedi` adds no schedule and cancels no requirement. If a combined command includes mutation testing, account for it before scheduling either. Clarify incompatible schedules before running it.
+- **Evidence** — Record the check, base, tested tree, configuration, actual scope, result and warnings. Reuse results only for identical inputs and proven coverage. A suite already covered by a combined check needs no second run. A changed tree needs fresh evidence.
+- **Gaps** — An empty comparison, missing tool, skipped check or failed invocation cannot establish success. Use an approved equivalent when available. Otherwise report the missing coverage and ask for the necessary choice before declaring a required check complete.
 
 ## Refactor at the assigned point
 
@@ -134,7 +133,7 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 **A function is small, does one thing and says what it does.**
 
-- [ ] **Size:** The body fits in a few lines; the **change check** reports the limits.
+- [ ] **Size:** Keep the body focused and respect the project’s size limits.
 - [ ] **One thing:** It does one thing, at one level of abstraction; callers sit above their helpers.
 - [ ] **Name:** The name says what it does, including any side effect.
 - [ ] **Arguments:** At most three; no flag or output argument; related arguments form an object.
@@ -191,28 +190,13 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 - [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first.
 - [ ] **Verification:** A log the plan names is checked by a test.
 
-## Run the change check
+## Verify the refactor
 
----
-
-**Run the change check after the checklist; run it with `--class` when the type is done.**
-
-- **What it is:** The family table names it and says what it runs. When it is not installed, ask the user which checks take its place.
-- **Range:** For an explicit refactor point use `--class --since <recorded base>` over the whole range, including committed Green changes. Check the tests of all covered items. Without a plan, the default check covers local changes since `HEAD`.
-- **`--class`:** Checks whole changed types, including test types. Run it when the work item ends or when the task is to refactor a type.
-- **`--since <commit>`:** Adds the changes committed after that commit. When red and green are already committed, refactor checks from the commit before red; the item's end checks from the branch base.
-- **Warnings:** Read the warning log when present. Fix each warning or record why it stays. The family's findings table maps each finding to its level and rule.
-
-## Return
-
----
-
-**Refactor ends with green tests and a clean change check.**
-
-- **Test broke:** Fix or revert the last change; go back to green.
-- **New behavior needed:** Stop refactoring; open a new journey that starts with red.
-- **Notable issue outside the journey:** Fix it only inside the approved refactor scope while preserving behavior. Report anything else as a candidate item.
-- **Report:** Explain the principle and evidence for each finding. Cite selected project sources when available. Report what changed at each level, each changed type's description, the change check result and what was left, with the reason.
+- Check affected tests and whole changed units, including test code, over the recorded range. For standalone work establish the baseline before editing and include the requested changes.
+- Relate each finding to the principle it affects. Fix warnings or record the reason for keeping them. Apply an approved exception only at the narrowest scope.
+- A regression requires a fix or a revert and a new verification. Return new behavior to planning for a separate Red step.
+- Fix adjacent issues only inside the approved scope while preserving behavior. Report other candidates separately.
+- Report changes by checklist level, each changed type’s responsibility, the test and change check evidence, remaining risks and reasons. Record a no-change result when appropriate.
 
 ## Rust additions
 
@@ -235,27 +219,3 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 | Logging · Content | The error type says what failed and keeps its source | Error context |
 | Logging · Caught errors | An `Err` is handled or passed on with `?`; never dropped with `let _ =` | Error handling |
 | Logging · Injection | Use the macro's format arguments or structured fields; encode user values | Log injection |
-
-## rust-check findings
-
----
-
-**Each `rust-check` finding points to a checklist level and its rule.**
-
-- **Clippy:** Listen to it; a lint is a finding to fix, not noise to silence.
-- **Suppression:** An `#[allow(clippy::...)]` sits on the smallest item, with the reason in the project’s decision notes or the report when no notes exist.
-- **Exit code:** Inspect the warning log even on exit 0. Exit 1 signals errors or warnings under `--strict`. Other nonzero exits mean the check could not run.
-- **Extent:** A function or struct finding covers the whole item, so a change to one line of its body still reports its length.
-- **Tests:** Test functions have the same length limits as production code; unwrap, expect, panic, print and dbg are allowed in tests and under `tests/`.
-
-| Finding | Severity | Level | Rule |
-|---|---|---|---|
-| `too_many_lines`: 5 to 20 lines, over 20 lines | Warning, error | Function | Function size |
-| `too_many_arguments`: more than 3 | Error | Function | Arguments |
-| `fn_params_excessive_bools`: any `bool` parameter; `struct_excessive_bools` | Warning | Function, type | Flag arguments |
-| `unwrap_used`, `expect_used`, `panic` | Error | Function | Error handling |
-| `dbg_macro` | Error | Logging | Debug output |
-| `print_stdout`, `print_stderr` | Warning | Logging | Logging boundary |
-| `let_underscore_must_use` | Error | Logging | Caught errors |
-| `wildcard_imports` | Warning | Type | Explicit imports |
-| rustfmt difference on a changed line | Error | Formatting | The formatting rules above |

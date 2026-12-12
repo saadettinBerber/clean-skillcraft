@@ -45,14 +45,12 @@ Follow the project's commit conventions. If a hook rejects a failing Red commit,
 
 - Every journey or slice needs a planned refactor point. Follow the next step in `Çalışma sırası`. Until the point is due, carry its ID forward and continue development. At the trigger apply the refactor checklist below to the whole recorded range. Record the assessment even when no edit was needed.
 - For a point spanning worktrees, hand off verified work for integration. Keep all covered items open until the combined range is refactored and verified on the common base.
-- Verify the plan's criteria and record evidence with each step. Before closing, verify the complete branch against its starting commit and perform the applicable final checks. Check that each type still serves its stated concern.
+- Verify the plan's criteria and record evidence with each step. Before closing, verify the complete branch against its starting commit and perform only the additional checks due for this item. Investigate surviving mutations when reported. Propose a new test journey for a real gap or explain equivalent behavior. Check that each type still serves its stated concern.
 - Arrange the independent reading at the agreed point after refactor. Preserve standing decisions, outstanding dependencies and shared briefs. Reconcile designated project concerns and close only verified work. Report completion inline for an inline plan.
 
 ## Java family
 
 ---
-
-**Role names in this skill stand for these Java skills, commands and conventions.**
 
 | Role | Java |
 |---|---|
@@ -63,16 +61,9 @@ Follow the project's commit conventions. If a hook rejects a failing Red commit,
 | Developer | `java-developer` |
 | Orchestrator | `java-orchestrator` |
 | Next-step skill | `java-next-step` |
-| Change check | `java-check` |
-| Final check | `java-final` |
 | Types | Classes, records, enums and interfaces |
 | Test | A JUnit 5 method; `@DisplayName` holds a Turkish sentence of the behavior |
 | Source reference | `File.java:42` |
-| Build | Maven |
-
-- **Change check (`java-check`):** A local command that checks only the Java code changed since `HEAD`, or since a given commit with `--since`, so old debt stays out of the way. It runs Checkstyle rules (method length, parameter count, negative conditions, command-query separation, class size, test rules) and the Law of Demeter check. `--class` widens it to whole changed classes.
-- **Final check (`java-final`):** Runs once when the work ends, over every class the branch changed. Error Prone finds compile-time bug patterns; PIT mutation testing finds code the tests do not really check. It needs Maven and leaves `pom.xml` untouched. When the branch did not start from the default branch, run `java-final <base>`.
-- **Missing command:** When a command is not installed, explain what it does and ask the user which checks take its place.
 
 ## Project sources
 
@@ -92,6 +83,15 @@ Follow the project's commit conventions. If a hook rejects a failing Red commit,
   - For project concerns use `dependents <id>`. Check `stale` when the bank tracks code. Verify affected paths and tests against the working revision.
 - **Handoff** — The main agent passes relevant rules, boundaries and verified locations in each scoped brief. A developer or refactor agent with such a brief uses it alone. The orchestrator rechecks relevant evidence at integration.
 - **Closure** — Update only a designated writable project concerns source. Verify Markdown links or edit the bank node and run `kb "<bank>" render` if configured. For read-only sources, report proposed updates. Leave reference material unchanged.
+
+## Project verification
+
+Use the approved checks from the conversation, applicable `AGENTS.md` or an existing decision file. Confirm their invocation, coverage and success criteria against the project's scripts, CI or tool documentation. A scoped agent uses only the verified instructions in its brief.
+
+- **Change check** — Identify the project's way to check the affected code. Include committed and uncommitted work since the relevant base. If the tool cannot select that range, use a verified broader check or report the coverage gap.
+- **Final and mutation testing** — Respect existing requirements and the selected owner, trigger and scope for each. `Karar verilmedi` adds no schedule and cancels no requirement. If a combined command includes mutation testing, account for it before scheduling either. Clarify incompatible schedules before running it.
+- **Evidence** — Record the check, base, tested tree, configuration, actual scope, result and warnings. Reuse results only for identical inputs and proven coverage. A suite already covered by a combined check needs no second run. A changed tree needs fresh evidence.
+- **Gaps** — An empty comparison, missing tool, skipped check or failed invocation cannot establish success. Use an approved equivalent when available. Otherwise report the missing coverage and ask for the necessary choice before declaring a required check complete.
 
 ## Read without the plan
 
@@ -492,7 +492,7 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 **A function is small, does one thing and says what it does.**
 
-- [ ] **Size:** The body fits in a few lines; the **change check** reports the limits.
+- [ ] **Size:** Keep the body focused and respect the project’s size limits.
 - [ ] **One thing:** It does one thing, at one level of abstraction; callers sit above their helpers.
 - [ ] **Name:** The name says what it does, including any side effect.
 - [ ] **Arguments:** At most three; no flag or output argument; related arguments form an object.
@@ -549,28 +549,13 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 - [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first.
 - [ ] **Verification:** A log the plan names is checked by a test.
 
-## Run the change check
+## Verify the refactor
 
----
-
-**Run the change check after the checklist; run it with `--class` when the type is done.**
-
-- **What it is:** The family table names it and says what it runs. When it is not installed, ask the user which checks take its place.
-- **Range:** For an explicit refactor point use `--class --since <recorded base>` over the whole range, including committed Green changes. Check the tests of all covered items. Without a plan, the default check covers local changes since `HEAD`.
-- **`--class`:** Checks whole changed types, including test types. Run it when the work item ends or when the task is to refactor a type.
-- **`--since <commit>`:** Adds the changes committed after that commit. When red and green are already committed, refactor checks from the commit before red; the item's end checks from the branch base.
-- **Warnings:** Read the warning log when present. Fix each warning or record why it stays. The family's findings table maps each finding to its level and rule.
-
-## Return
-
----
-
-**Refactor ends with green tests and a clean change check.**
-
-- **Test broke:** Fix or revert the last change; go back to green.
-- **New behavior needed:** Stop refactoring; open a new journey that starts with red.
-- **Notable issue outside the journey:** Fix it only inside the approved refactor scope while preserving behavior. Report anything else as a candidate item.
-- **Report:** Explain the principle and evidence for each finding. Cite selected project sources when available. Report what changed at each level, each changed type's description, the change check result and what was left, with the reason.
+- Check affected tests and whole changed units, including test code, over the recorded range. For standalone work establish the baseline before editing and include the requested changes.
+- Relate each finding to the principle it affects. Fix warnings or record the reason for keeping them. Apply an approved exception only at the narrowest scope.
+- A regression requires a fix or a revert and a new verification. Return new behavior to planning for a separate Red step.
+- Fix adjacent issues only inside the approved scope while preserving behavior. Report other candidates separately.
+- Report changes by checklist level, each changed type’s responsibility, the test and change check evidence, remaining risks and reasons. Record a no-change result when appropriate.
 
 ## Java additions
 
@@ -590,24 +575,3 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 | Logging · Content | The exception message holds the values that caused the failure | Error context |
 | Logging · Caught errors | A caught exception is handled or passed on | Error handling |
 | Logging · Injection | Use the logger's placeholders; encode user values | Log injection |
-
-## java-check findings
-
----
-
-**Each `java-check` finding points to a checklist level and its rule.**
-
-- **Suppression:** A suppression goes in `java-check-suppressions.xml` with the reason in the project’s decision notes or the report when no notes exist.
-- **Exit code:** Inspect the warning log even on exit 0. Exit 1 signals errors or warnings under `--strict`. Other nonzero exits mean the check could not run.
-
-| Finding | Level | Rule |
-|---|---|---|
-| Method over 4 lines (warning) or 20 lines (error) | Function | Function size |
-| More than 3 parameters, Lombok constructor fields or record components | Function, type | Arguments |
-| `negativeCondition`, `negativeName` | Function | Positive conditions and honest names |
-| `errorAsFalse` | Function | Error handling |
-| `queryDoesWork` | Function | Command-query separation |
-| `alwaysSameAnswer` | Function | Boolean semantics |
-| Class over 100 statements (NCSS) | Type | Single responsibility |
-| Law of Demeter | Type | Object navigation |
-| Test rules: no assert, `@DisplayName`, clock, sleep, loops | Test | Reliable behavior tests |

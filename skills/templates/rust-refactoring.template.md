@@ -1,6 +1,6 @@
 ---
 name: rust-refactoring
-description: Refactor Rust production code and tests on green using the full checklist and selected project sources. Verify with rust-check. Use for Rust refactoring or when a planned refactor is due.
+description: Refactor Rust production code and tests on green using the full checklist and selected project sources. Use for Rust refactoring or when a planned refactor is due.
 ---
 
 {{core}}
@@ -8,6 +8,8 @@ description: Refactor Rust production code and tests on green using the full che
 {{include:skills/partials/rust-family.md}}
 
 {{include:skills/partials/sources.md}}
+
+{{include:skills/partials/verification.md}}
 
 {{include:skills/partials/refactoring.md}}
 

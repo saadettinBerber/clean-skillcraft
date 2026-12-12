@@ -12,8 +12,6 @@ You don't remember every skill, so ask. This skill places the situation on a flo
 
 ---
 
-**Role names in this skill stand for these Java skills, commands and conventions.**
-
 | Role | Java |
 |---|---|
 | Research skill | `java-thinking-before-coding` |
@@ -23,16 +21,9 @@ You don't remember every skill, so ask. This skill places the situation on a flo
 | Developer | `java-developer` |
 | Orchestrator | `java-orchestrator` |
 | Next-step skill | `java-next-step` |
-| Change check | `java-check` |
-| Final check | `java-final` |
 | Types | Classes, records, enums and interfaces |
 | Test | A JUnit 5 method; `@DisplayName` holds a Turkish sentence of the behavior |
 | Source reference | `File.java:42` |
-| Build | Maven |
-
-- **Change check (`java-check`):** A local command that checks only the Java code changed since `HEAD`, or since a given commit with `--since`, so old debt stays out of the way. It runs Checkstyle rules (method length, parameter count, negative conditions, command-query separation, class size, test rules) and the Law of Demeter check. `--class` widens it to whole changed classes.
-- **Final check (`java-final`):** Runs once when the work ends, over every class the branch changed. Error Prone finds compile-time bug patterns; PIT mutation testing finds code the tests do not really check. It needs Maven and leaves `pom.xml` untouched. When the branch did not start from the default branch, run `java-final <base>`.
-- **Missing command:** When a command is not installed, explain what it does and ask the user which checks take its place.
 
 Before saying what a skill does or recommending a step be skipped, read that skill's `SKILL.md`; the summaries here are for orientation only.
 
@@ -53,12 +44,12 @@ Before saying what a skill does or recommending a step be skipped, read that ski
 | The item's last step commit is `test` | Red done | The **developer** continues with green |
 | The item's last step commit is `feat` or `fix` with passing tests and check evidence | Green done | The **developer** continues with refactor, or with the next journey when the item's standard refactors later |
 | The item's checkboxes hold; its branch is not merged | Waiting for verification | The **orchestrator**, or verify and merge by hand |
-| No open item and finish checks still pending | Finish | The **change check** with `--class --since <branch base>`, the **final check**, with a standard's `Belgesiz okuma` at `bütün iş bitince` an agent that has not seen the plans reads the tests, then remove any temporary plan and research files |
+| No open item and finish checks still pending | Finish | The owner verifies outstanding project checks and any scheduled independent reading before cleanup |
 
 - **Traces:** Applicable `AGENTS.md`, any decision file and plan artifacts, the step commits in `git log`, `git worktree list`, `git branch` and this conversation.
 - **User first:** When the user's words and the traces disagree, follow the user and say what you saw.
 - **Item:** Report the complete `D<n>-<git-username>` from the plan. Match the full ID across branches, worktrees and briefs. If a number identifies several items, name the candidates and clarify which one to resume.
-- **Names:** Answer with the family's real skill and command names.
+- **Names:** Use the family’s skill names and mention only checks selected by the project.
 
 ## The main flow: idea → merged
 
@@ -69,7 +60,7 @@ Before saying what a skill does or recommending a step be skipped, read that ski
 1. **Research skill:** research and a design proposal. Run it alone to settle the design before planning.
 2. **Planner:** the same research, then an inline or file-based summary of selected sources, standards, work order, integration and mandatory refactors. It runs the **plan review**, where several agents review the plan through separate lenses, then stops for approval.
 3. **Who drives the build?**
-   - **The user, item by item:** the **developer** per item. Green includes the test/check loop before commit. Each changed step gets a commit. Refactor applies the **refactoring skill**'s checklist at the agreed steps; the item ends with the **change check** (`--class --since <branch base>`) and the **final check**.
+   - **The user, item by item:** the **developer** per item. Green includes the test/check loop before commit. Each changed step gets a commit. Refactor applies the **refactoring skill**'s checklist at the agreed steps; the owner verifies the whole branch and checks due under the approved standard.
    - **The agent, end to end:** the **orchestrator**. It finds the step, asks which agents develop, builds each item in its own worktree, verifies it and merges it into the target branch.
 4. Close items after integration, mandatory refactor and the scheduled independent reading. Delete completed plans. Keep lasting rationale in the designated concerns source when available. Preserve sources and standards.
 
@@ -107,16 +98,6 @@ Before saying what a skill does or recommending a step be skipped, read that ski
 | Plan approved → development | Clear, or start a new session | Hand off the approved plan or brief |
 | One item → the next | Follow `Ajan kullanımı` and the context handoff rule | Worktree parallelism and parallel Red/Green are separate choices |
 | Another tool or a colleague takes over | Hand off | Only when the work must travel |
-
-## Preconditions
-
----
-
-**The flow assumes these are in place.**
-
-- **Checks:** The flow uses the family's two local commands, the **change check** and the **final check**; the family table says what each does. Ask the user whether they are available; when they are not, explain what they do and ask which checks take their place.
-- Use the conversation, applicable `AGENTS.md` and any `decision.md` for selected sources. Neither a decision file nor `kb` is required to determine the next step.
-- The **final check** needs the family's build tool.
 
 ## Answer
 

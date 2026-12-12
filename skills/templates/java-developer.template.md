@@ -11,6 +11,8 @@ description: Implement an approved Java item or an assigned Red or Green step. V
 
 {{include:skills/partials/sources.md}}
 
+{{include:skills/partials/verification.md}}
+
 {{include:skills/partials/plan-free-reading.md}}
 
 {{core}}

@@ -11,8 +11,6 @@ Delegate feature development. Own integration and edit code only to reconcile me
 
 ---
 
-**Role names in this skill stand for these Rust skills, commands and conventions.**
-
 | Role | Rust |
 |---|---|
 | Research skill | `rust-thinking-before-coding` |
@@ -22,17 +20,9 @@ Delegate feature development. Own integration and edit code only to reconcile me
 | Developer | `rust-developer` |
 | Orchestrator | `rust-orchestrator` |
 | Next-step skill | `rust-next-step` |
-| Change check | `rust-check` |
-| Final check | `rust-final` |
 | Types | Structs, enums and traits, with their `impl` blocks |
 | Test | A `#[test]` function whose snake_case English name states the behavior; unit tests sit in the module's `#[cfg(test)] mod tests`, tests through the public API under `tests/` |
 | Source reference | `src/file.rs:42` |
-| Build | Cargo |
-
-- **Change check (`rust-check`):** A local command that checks only the Rust code changed since `HEAD`, or since a given commit with `--since`, so old debt stays out of the way. It runs rustfmt and Clippy with Clean Code thresholds (function length, argument count, flag arguments, panics, printing, ignored results, wildcard imports). `--class` widens it to the whole changed files.
-- **Final check (`rust-final`):** Runs once when the work ends, over everything changed since the branch's merge base, committed or not. It runs the whole test suite, then cargo-mutants, which finds code the tests do not really check. Surviving mutants are warnings. Execution or test failures exit 2. A change to tests alone mutates nothing. It needs Cargo and cargo-mutants and leaves `Cargo.toml` untouched. When the branch did not start from the default branch, run `rust-final <base>`.
-- **Missing command:** When a command is not installed, explain what it does and ask the user which checks take its place.
-- **Law of Demeter:** The `law-of-demeter` CLI reads only Java; check envy and navigation by hand.
 
 ## Project sources
 
@@ -52,6 +42,15 @@ Delegate feature development. Own integration and edit code only to reconcile me
   - For project concerns use `dependents <id>`. Check `stale` when the bank tracks code. Verify affected paths and tests against the working revision.
 - **Handoff** — The main agent passes relevant rules, boundaries and verified locations in each scoped brief. A developer or refactor agent with such a brief uses it alone. The orchestrator rechecks relevant evidence at integration.
 - **Closure** — Update only a designated writable project concerns source. Verify Markdown links or edit the bank node and run `kb "<bank>" render` if configured. For read-only sources, report proposed updates. Leave reference material unchanged.
+
+## Project verification
+
+Use the approved checks from the conversation, applicable `AGENTS.md` or an existing decision file. Confirm their invocation, coverage and success criteria against the project's scripts, CI or tool documentation. A scoped agent uses only the verified instructions in its brief.
+
+- **Change check** — Identify the project's way to check the affected code. Include committed and uncommitted work since the relevant base. If the tool cannot select that range, use a verified broader check or report the coverage gap.
+- **Final and mutation testing** — Respect existing requirements and the selected owner, trigger and scope for each. `Karar verilmedi` adds no schedule and cancels no requirement. If a combined command includes mutation testing, account for it before scheduling either. Clarify incompatible schedules before running it.
+- **Evidence** — Record the check, base, tested tree, configuration, actual scope, result and warnings. Reuse results only for identical inputs and proven coverage. A suite already covered by a combined check needs no second run. A changed tree needs fresh evidence.
+- **Gaps** — An empty comparison, missing tool, skipped check or failed invocation cannot establish success. Use an approved equivalent when available. Otherwise report the missing coverage and ask for the necessary choice before declaring a required check complete.
 
 ## Execution standards
 
@@ -86,17 +85,13 @@ Delegate feature development. Own integration and edit code only to reconcile me
   2. Apply the draft to verified Red in the item worktree. Preserve Red before Green. If a hook prevents a Red commit, keep the failing test patch and output.
   3. The Green agent verifies the combined work inside Green. Apply the selected conflict policy if needed. The orchestrator verifies the result before advancing.
 
-**Green includes the check loop for every journey and slice.**
-
-1. Implement the approved behavior and design using Clean Code.
-2. Run affected tests and the change check with `--since <journey base>` from the commit before Red. Inspect warning logs and fix or justify warnings.
-3. Fix failures and repeat both on the same revision until tests pass and the check has no errors. A tool failure is not a pass. Only then commit Green.
+**Green is complete only when the affected tests and project change check pass together on the same code.** Include the range since the pre-Red base, warning dispositions and verification evidence in every handoff.
 
 **Refactoring is mandatory.**
 
 - Map every journey or slice to a refactor point during planning. Use journey, item or group ends, or exact `R<n>` steps in `Çalışma sırası`. A point can fall within an item or span items.
 - Record its trigger, covered range, pre-change base, worktree and checklist evidence. For a cross-branch range integrate all covered changes first and use their common pre-change base.
-- Pause the affected sequence at each point. Apply the full checklist, run covered tests and verify `--class --since <base>`. Record the result even when no edit was needed. Never close work with an uncovered or pending refactor.
+- Pause the affected sequence at each point. Apply the full checklist, run covered tests and check whole affected units from the recorded base. Record the result even when no edit was needed. Never close work with an uncovered or pending refactor.
 
 ## Start
 
@@ -125,7 +120,6 @@ Delegate feature development. Own integration and edit code only to reconcile me
   - DSH sessions through dsh-bridge (`dshctl`). Check `dshctl health` first.
   - Paseo agents.
   - Any other style the user names, with its model and effort.
-- **Checks:** The agents run the family's two local commands, the **change check** and the **final check**; the family table says what each runs. Ask whether they are available; when they are not, explain them and ask which checks take their place.
 - **Decisions:** Use the approved `Geliştirme standartları` and per-item overrides. Ask only for missing decisions needed for the next step.
 - **Target:** `main` or an existing branch the user names. Keep the approved `Hedef dal` selection.
 
@@ -162,7 +156,7 @@ Delegate feature development. Own integration and edit code only to reconcile me
 - Match Red's failure to the planned reason. Check the `test` commit precedes `feat` or `fix` on the integrated history. For a boundary that already passes or a hook that forbids a failing commit, require the developer's recorded evidence for that exception.
 - Confirm tests and the change check passed together inside Green on the submitted code. Verify the commands, revision, diff, warnings and criteria. Re-run missing, stale or inconsistent checks. Return gaps to the responsible agent. Record only verified rows. Commit them when tracking progress in plan files. For a slice use the acceptance sentence.
 - At each planned trigger assign the **refactoring skill** to a developer with its scoped brief, using `R<n>.md` for a saved explicit range. Pause covered work, verify the full checklist and tests, record the integration commit or branch tip and check evidence. Schedule the independent reading as specified. Do not wait until item end for an intermediate point.
-- Before merging, require the item's tests and all checks due on that branch. At item end verify the whole branch with `--class --since <branch base>` and the **final check** against the planned target. When a refactor spans branches, merge the verified Green work into the planned integration branch first. Run the finish checks on the combined scope after its refactor. Keep those items open until then.
+- Before merging, require the item's tests and all checks due on that branch. Verify the affected units over the entire branch from its starting commit. Run additional checks only at their agreed triggers. When a refactor spans branches, merge the verified Green work into the planned integration branch first. Run the finish checks on the combined scope after its refactor. Keep those items open until then.
 - A changed acceptance criterion or new requirement goes back to the **planner** for approval. Continue unaffected work.
 
 ## Merge
@@ -174,7 +168,7 @@ Delegate feature development. Own integration and edit code only to reconcile me
 1. Check the target tip, full item IDs and both branch bases against the order table. Keep both records when only the numbers match. If the same full ID refers to distinct work, pause that merge and reconcile the IDs and dependent paths before resuming. Protect unrelated edits. Integrate one branch at a time in the designated clean worktree. Keep the pre-merge tip, incoming commit and common ancestor. Use a pending merge or isolated integration branch so an unverified result cannot advance the target. For a cross-item refactor integrate into the planned worktree, complete the point, then resume any unfinished journeys from that verified revision.
 2. For conflicts under `dur ve bildir`, report the paths and affected items and pause that merge. Under `orkestratör çözer`, inspect each conflicted path at the common ancestor and both tips, including renames and deletions. Compare the plans, acceptance tests and intended changes of both items with the applicable software concerns from the selected guidance and code. Check affected dependents and the selected coding and language rules.
 3. Resolve only the integration edits needed to preserve both approved behaviors and their boundaries. Never select a whole side blindly, drop a test, weaken an assertion or invent business precedence. If the evidence is missing, contradictory or requires a new product decision, preserve the worktrees and report the exact unresolved choice, alternatives and impact. Pause the affected merge pending the user's decision.
-4. Stage only the resolved paths. Check the whole combined diff, including cleanly merged files, for lost behavior or conflicting rules. Require no unresolved index entries or conflict markers. Verify both sides’ acceptance tests, affected dependents, planned integration tests and the change check with `--class --since <pre-merge tip>` on the combined tree. Reuse evidence only for the identical tree, base and command. After conflict resolution, run these checks on the resolved tree. Reconcile failures and repeat verification before completing the merge. Never mark failed or skipped checks as passed.
+4. Stage only the resolved paths. Check the whole combined diff, including cleanly merged files, for lost behavior or conflicting rules. Require no unresolved index entries or conflict markers. Verify both sides’ acceptance tests, affected dependents, planned integration tests and the project checks on the combined tree over all units changed since the pre-merge tip. After conflict resolution, run these checks on the resolved tree. Reconcile failures and repeat verification before completing the merge. Never mark failed or skipped checks as passed.
 5. Report the conflicting paths, affected items, source sections or node IDs, resolution, test/check evidence and resulting commit. Promote only verified results in order. If the target moves, reconcile and reverify against its new tip. Keep earlier plans available until their last dependent integration is verified.
 6. Apply any authorized project concern updates. After merge, all covering refactors, required readings and integration checks, remove completed rows and prompts, preserving sources, standards and pending ranges. Update remaining prerequisites. Remove only clean worktrees created for the task and delete only merged branches with `git branch -d`. Push nothing unless requested.
 
@@ -184,7 +178,7 @@ Delegate feature development. Own integration and edit code only to reconcile me
 
 **The change is done when the last item is merged and the target branch passes every check.**
 
-- Run the full test suite and the **final check** on the target branch. If the final check finds no changed files relative to its base, report that scope and retain the pre-merge evidence. Do not count an empty comparison as validating the merged changes.
+- Verify that the full suite passes on the target revision. Include any project checks due at this point. Use the recorded integration base for comparisons and retain pre-merge evidence. Investigate surviving mutations and route real gaps to a test journey.
 - With `bütün iş bitince`, run the reading without the plan on every item, fix its gaps on the target branch, then delete the rows and plan files.
 - When no item is left, remove the temporary research file if present and commit any cleanup.
 - Report each item, its branch, refactor evidence, conflict decisions, tests, check results, merge commit and anything left with its reason.
@@ -215,7 +209,7 @@ Delegate feature development. Own integration and edit code only to reconcile me
 **A brief carries the whole task; the agent never reads a skill or a plan file to learn it.**
 
 - **Standard:** Use the defaults below unless the user or project supplied role-specific instructions. Keep the details in the assigned brief.
-- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work item IDs, applicable rules, any verified source locations, branch, base, ownership, role and handoff. Keep the independent reader blind to the plan.
+- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work item IDs, applicable rules, any verified source locations, branch, base, ownership, role, handoff, verified project checks and success criteria. Keep the independent reader blind to the plan.
 - **Reads:** Only what the work itself reads: the files in its scope. The plan goes only to an agent whose work is the plan.
 - **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path.
 

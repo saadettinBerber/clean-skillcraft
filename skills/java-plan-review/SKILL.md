@@ -11,8 +11,6 @@ Review the plan, not the code: a weak name, a method with two jobs or a rule in 
 
 ---
 
-**Role names in this skill stand for these Java skills, commands and conventions.**
-
 | Role | Java |
 |---|---|
 | Research skill | `java-thinking-before-coding` |
@@ -22,16 +20,9 @@ Review the plan, not the code: a weak name, a method with two jobs or a rule in 
 | Developer | `java-developer` |
 | Orchestrator | `java-orchestrator` |
 | Next-step skill | `java-next-step` |
-| Change check | `java-check` |
-| Final check | `java-final` |
 | Types | Classes, records, enums and interfaces |
 | Test | A JUnit 5 method; `@DisplayName` holds a Turkish sentence of the behavior |
 | Source reference | `File.java:42` |
-| Build | Maven |
-
-- **Change check (`java-check`):** A local command that checks only the Java code changed since `HEAD`, or since a given commit with `--since`, so old debt stays out of the way. It runs Checkstyle rules (method length, parameter count, negative conditions, command-query separation, class size, test rules) and the Law of Demeter check. `--class` widens it to whole changed classes.
-- **Final check (`java-final`):** Runs once when the work ends, over every class the branch changed. Error Prone finds compile-time bug patterns; PIT mutation testing finds code the tests do not really check. It needs Maven and leaves `pom.xml` untouched. When the branch did not start from the default branch, run `java-final <base>`.
-- **Missing command:** When a command is not installed, explain what it does and ask the user which checks take its place.
 
 ## Project sources
 
@@ -99,17 +90,13 @@ Review the plan, not the code: a weak name, a method with two jobs or a rule in 
   2. Apply the draft to verified Red in the item worktree. Preserve Red before Green. If a hook prevents a Red commit, keep the failing test patch and output.
   3. The Green agent verifies the combined work inside Green. Apply the selected conflict policy if needed. The orchestrator verifies the result before advancing.
 
-**Green includes the check loop for every journey and slice.**
-
-1. Implement the approved behavior and design using Clean Code.
-2. Run affected tests and the change check with `--since <journey base>` from the commit before Red. Inspect warning logs and fix or justify warnings.
-3. Fix failures and repeat both on the same revision until tests pass and the check has no errors. A tool failure is not a pass. Only then commit Green.
+**Green is complete only when the affected tests and project change check pass together on the same code.** Include the range since the pre-Red base, warning dispositions and verification evidence in every handoff.
 
 **Refactoring is mandatory.**
 
 - Map every journey or slice to a refactor point during planning. Use journey, item or group ends, or exact `R<n>` steps in `Çalışma sırası`. A point can fall within an item or span items.
 - Record its trigger, covered range, pre-change base, worktree and checklist evidence. For a cross-branch range integrate all covered changes first and use their common pre-change base.
-- Pause the affected sequence at each point. Apply the full checklist, run covered tests and verify `--class --since <base>`. Record the result even when no edit was needed. Never close work with an uncovered or pending refactor.
+- Pause the affected sequence at each point. Apply the full checklist, run covered tests and check whole affected units from the recorded base. Record the result even when no edit was needed. Never close work with an uncovered or pending refactor.
 
 ## Read the plan
 
@@ -134,6 +121,7 @@ Review the plan, not the code: a weak name, a method with two jobs or a rule in 
 - **Sources:** Check that each claim follows from code, tests, explicit decisions or verified references. Check that each brief carries the applicable constraints. A missing optional file or bank alone is no finding.
 - **Item IDs:** For new work verify the Git username suffix, unique full IDs and matching file paths. Trace references by exact ID. Equal numbers for different owners are valid. Flag duplicate full IDs, ambiguous dependencies and mismatched briefs.
 - **Journeys:** Check every acceptance condition has a test, Red has a reason, Green includes the test/check loop, and briefs match their format and role. For parallel Red/Green verify isolation, common base and Red evidence before integration. For context reuse verify the handoff rule.
+- **Verification:** Check the selected project commands against their actual scope, base and success criteria. Flag missing required checks, unsupported options, duplicate suites, hidden mutation runs or a schedule inferred from an undecided choice.
 - **Refactor coverage:** Trace every journey and slice to a mandatory point, including any tail after the last explicit trigger. Check the base, full checklist, evidence, branch availability and reading order. Reject an early reading or premature cleanup.
 - **Parallel plan:** Check prerequisites, shared contracts, distinct worktrees and write ownership, ordered merges, a consistent group conflict policy, concern references and tests covering both sides. Flag dependent edits scheduled concurrently and unowned overlap. Independent edits in a shared file require an explicit integration owner.
 
@@ -181,7 +169,7 @@ Review the plan, not the code: a weak name, a method with two jobs or a rule in 
 **A brief carries the whole task; the agent never reads a skill or a plan file to learn it.**
 
 - **Standard:** Use the defaults below unless the user or project supplied role-specific instructions. Keep the details in the assigned brief.
-- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work item IDs, applicable rules, any verified source locations, branch, base, ownership, role and handoff. Keep the independent reader blind to the plan.
+- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work item IDs, applicable rules, any verified source locations, branch, base, ownership, role, handoff, verified project checks and success criteria. Keep the independent reader blind to the plan.
 - **Reads:** Only what the work itself reads: the files in its scope. The plan goes only to an agent whose work is the plan.
 - **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path.
 

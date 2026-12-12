@@ -7,6 +7,8 @@ description: Plan a Java change using available project guidance. Present a comp
 
 {{include:skills/partials/workflow.md}}
 
+{{include:skills/partials/verification.md}}
+
 {{include:skills/partials/planner.md}}
 
 {{include:skills/partials/java-references.md}}

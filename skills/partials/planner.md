@@ -50,7 +50,7 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 - **Kaynaklar** — List the selected source for each topic and its actual location. Include scope, priority or write access only when relevant. Put detailed citations in the research or item plan. If there are no selected references, omit this section.
 - **Geliştirme standartları** — Use a two-column table for one standard. For multiple standards keep shared decisions once and compare differing values in named columns. Mark the applicable standard beside the work ID and record any journey overrides beside it, for example `D1-ayse — T (Y3 → H)`. Preserve project-specific choices.
   - Choose the development model separately from worktree scheduling. For sequential Red and Green record agent reuse and any context threshold. For parallel Red and Green record both roles, isolated worktrees, the common base and the verified Red handoff in the brief.
-  - The developer runs the change check inside Green. Flag any existing refactor-only check setting for review. Refactor also verifies its own scope.
+  - Name the verified checks for Green and refactor with their respective scopes. Flag refactor-only change checks for review. For each additional check record the selected trigger, owner, scope and any included tests.
   - Keep the selected independent reading after the covering refactor. Ask about incompatible timing.
   - Record unresolved Final or mutation scheduling as `Karar verilmedi`. This sets no new schedule and leaves existing checks in force.
 - **Yapılacak işler** — Give each item a stable ID, short name, observable acceptance criterion and status. Link the name to the item plan only if one exists.
@@ -86,10 +86,11 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 | Çalışma düzeni | <düzen> |
 | Çatışma çözümü | <seçilen yöntem> |
 | Refactoring | <zaman veya planlanan noktalar> |
-| Denetim | Green içinde testler ve `<değişiklik denetimi>` |
+| Green denetimi | Etkilenen testler ve <Red öncesinden itibaren değişiklikleri denetleyen komut> |
+| Refactor denetimi | <kapsamdaki birimleri doğrulayan komut ve taban> |
 | Belgesiz okuma | <zaman> |
-| Final | <karar> |
-| Mutation testing | <karar> |
+| Final | <zaman, sorumlu, kapsam ve komut veya karar durumu> |
+| Mutation testing | <zaman, sorumlu, kapsam ve komut veya karar durumu> |
 
 ## Yapılacak işler
 
@@ -135,8 +136,8 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 - **Refactor:** Link each journey to its planned point. With deferred refactoring keep Red and Green (including the check) in the journey. Put variable, function, type, logic and logging criteria at the point that owns them, with applicable source locators. Include the full checklist even if the journey format is brief.
 - **Criteria:** Record evidence and a checkbox for each criterion. Verify the expected Red failure, planned behavior, passing tests and error-free check within Green. Check rule consistency across production code, tests and documented concerns at refactor.
 - **Return:** If refactor broke a test, fix or revert and go back to green. If it needs new behavior, open a new journey that starts with red.
-- **Finish:** The item's tests and the dependents' tests pass, the **change check** with `--class --since <branch base>` and the **final check** are clean, the project concerns are reconciled with the available evidence and all refactor points have evidence.
-- **Family names:** Write the family's real command, skill and test forms in the plan, not the role names.
+- **Finish:** The item's tests and the dependents' tests pass, the full branch range and any extra checks due at closure are verified, the project concerns are reconciled with the available evidence and all refactor points have evidence.
+- **Family names:** Use the family’s actual skill names and test forms. Use project instructions for commands. Include the base, coverage, success criteria and warning policy in each assigned brief. Resolve missing required checks before dispatch.
 
 ````markdown
 # `D<n>-<git-username>` — <davranış>
@@ -174,7 +175,7 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 **Green:** <onaylanan davranış ve tasarım>
 
 - <dile özgü ilkenin uygulanışı ve varsa kaynak konumu>
-- Testleri ve `<değişiklik denetimi> --since <yolculuk tabanı>` komutunu çalıştır. Hataları giderip ikisini de tekrarla. Testler geçip denetim hatasız bitince Green commit’ini oluştur.
+- Testleri ve `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` komutunu çalıştır. Hataları giderip ikisini de tekrarla. Testler geçip denetim hatasız bitince Green commit’ini oluştur.
 - **Log:** <olay, seviye, alanlar ve testi; log gerekmiyorsa bu satır yazılmaz>
 
 **Refactor:** <nokta, kapsam ve tam kontrol listesini uygulayacak rol>
@@ -190,7 +191,7 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 | **Tür:** <tarif ve tek yazılım kaygısı korunuyor mu; alan-metot tablosunda ayrılmak isteyen grup var mı?> <ilke ve kanıt> | `research.md`'deki tarif, alan-metot tablosu | [ ] |
 | **Mantık:** <kural tek yerde mi; testler ve yazılım kaygısıyla aynı şeyi mi söylüyor?> <ilke ve kanıt> | <kuralın yeri> | [ ] |
 | **Log:** <seviye, içerik, gizli veri, enjeksiyon> <ilke ve kanıt> | <log testi> | [ ] |
-| **Denetim:** Green içinde uyarılar düzeltildi ya da gerekçeleri kaydedildi | `<değişiklik denetimi> --since <yolculuk tabanı>` çıktısı | [ ] |
+| **Denetim:** Green içinde uyarılar düzeltildi ya da gerekçeleri kaydedildi | `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` çıktısı | [ ] |
 
 **Dönüş:**
 
@@ -207,7 +208,7 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 | Ölçüt | Kanıt | Tamam |
 |---|---|---|
 | **Değişken, Fonksiyon, Tür, Mantık, Log:** <yolculuk tablosundaki gibi, her biri ayrı satır, bütün yolculuklar için> | <bakılacak yer> | [ ] |
-| **Denetim:** Her uyarı düzeltildi ya da gerekçesi yazıldı | `<değişiklik denetimi> --class --since <noktanın tabanı>` çıktısı | [ ] |
+| **Denetim:** Her uyarı düzeltildi ya da gerekçesi yazıldı | `<refactor tabanından itibaren etkilenen birimleri denetleyen proje komutu>` çıktısı | [ ] |
 
 **Dönüş:** Bir test kırıldıysa değişikliği düzelt ya da geri al. Yeni davranış gerektiyse yeni yolculuk aç; red ile başla.
 
@@ -218,8 +219,8 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 - [ ] Yolculukların testleri geçiyor; etkilenen bileşenlerin testleri de koşuldu.
 - [ ] Kural tek yerde karar veriyor; kod, testler ve yazılım kaygısı aynı şeyi söylüyor.
 - [ ] Değişen her tür tek iş yapıyor: 25 kelimelik tarifi tutuyor, tek bir yazılım kaygısına hizmet ediyor.
-- [ ] `<değişiklik denetimi> --class --since <dalın ayrıldığı commit>` temiz.
-- [ ] `<son denetim>` temiz.
+- [ ] Dalın başlangıcından itibaren etkilenen tüm birimler doğrulandı.
+- [ ] Kapanışta yapılması kararlaştırılan ek kontroller varsa sonuçları doğrulandı.
 - [ ] Belgesiz okuma standardın dediği zamanda yapıldı; bulduğu eksikler kapandı.
 - [ ] Varsa kaygı kaynağı doğrulandı ve gereken güncelleme veya öneri kaydedildi.
 - [ ] Refactor standardın dediği yerde yapıldı; ölçütleri işaretli.
@@ -241,7 +242,7 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 - **Limits:** The prompt forbids opening `docs/plans/`, `docs/decision.md` and external sources, and lets the agent read in the code only the files it lists and the types they use directly.
 - **Source:** The prompts come from the same source as the plan: write them in the same pass, and rewrite every prompt a plan change touches, so the plan stays the single source of truth. A prompt that differs from its plan is wrong.
 - **Boxes:** The agent reports each criteria row with its evidence and ticks nothing; the main agent verifies the report and ticks the boxes in the plan file.
-- **Form:** Plain Markdown without front matter; the family's real skill and command names.
+- **Form:** Plain Markdown without front matter; real skill names and the project’s verified commands.
 - **Use:** The **orchestrator** uses `Geliştirme modeli` and `Ajan kullanımı` to assign the brief.
 
 ````markdown
@@ -256,8 +257,9 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 - **Dosyalar:** `<dosyalar ve klasörler>`.
 - **İlkeler** <uygulanacak kurallar, kaygılar ve varsa doğrulanmış kaynaklar>
 - **Görev** <atanan rol, taban ve devir>
+- **Doğrulama** <projenin test ve denetim komutları, kapsam, başarı ölçütü ve uyarı kuralı>
 - **Red** Beklenen kırılmayı doğrula. Yalnız Red görevi aldıysan kanıtı devret ve dur.
-- **Green** Testleri ve `<değişiklik denetimi> --since <yolculuk tabanı>` komutunu çalıştır. Hataları giderip ikisini de tekrarla. Başarıdan sonra Green commit’ini oluştur.
+- **Green** Testleri ve `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` komutunu çalıştır. Hataları giderip ikisini de tekrarla. Başarıdan sonra Green commit’ini oluştur.
 - **Refactor** <planlanan nokta ve kapsam>
 - **Rapor:** Ölçüt tablosunun her satırı kanıtıyla, commit'ler, kalanlar. Kutuları işaretleme; ana ajan raporu doğrulayıp plan dosyasında işaretler.
 
@@ -283,8 +285,9 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 - **Testler** <kabul testi ve ilgili birim testlerinin konumu>
 - **İlkeler** <uygulanacak kurallar, kaygılar ve varsa doğrulanmış kaynaklar>
 - **Görev** <atanan rol, taban ve devir>
+- **Doğrulama** <projenin test ve denetim komutları, kapsam, başarı ölçütü ve uyarı kuralı>
 - **Red** Beklenen kırılmayı doğrula. Yalnız Red görevi aldıysan kanıtı devret ve dur.
-- **Green** Testleri ve `<değişiklik denetimi> --since <yolculuk tabanı>` komutunu çalıştır. Hataları giderip ikisini de tekrarla. Başarıdan sonra Green commit’ini oluştur.
+- **Green** Testleri ve `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` komutunu çalıştır. Hataları giderip ikisini de tekrarla. Başarıdan sonra Green commit’ini oluştur.
 - **Refactor** <planlanan nokta ve kapsam>
 - **Ek kural:** <standardın bu ajanı ilgilendiren kuralları>
 - **Rapor:** Kabulün kanıtı (red ve green çıktısı), denetim uyarıları gerekçesiyle, commit'ler.

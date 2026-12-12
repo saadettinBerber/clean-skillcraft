@@ -33,7 +33,7 @@
 
 **A function is small, does one thing and says what it does.**
 
-- [ ] **Size:** The body fits in a few lines; the **change check** reports the limits.
+- [ ] **Size:** Keep the body focused and respect the project’s size limits.
 - [ ] **One thing:** It does one thing, at one level of abstraction; callers sit above their helpers.
 - [ ] **Name:** The name says what it does, including any side effect.
 - [ ] **Arguments:** At most three; no flag or output argument; related arguments form an object.
@@ -90,25 +90,10 @@
 - [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first.
 - [ ] **Verification:** A log the plan names is checked by a test.
 
-## Run the change check
+## Verify the refactor
 
----
-
-**Run the change check after the checklist; run it with `--class` when the type is done.**
-
-- **What it is:** The family table names it and says what it runs. When it is not installed, ask the user which checks take its place.
-- **Range:** For an explicit refactor point use `--class --since <recorded base>` over the whole range, including committed Green changes. Check the tests of all covered items. Without a plan, the default check covers local changes since `HEAD`.
-- **`--class`:** Checks whole changed types, including test types. Run it when the work item ends or when the task is to refactor a type.
-- **`--since <commit>`:** Adds the changes committed after that commit. When red and green are already committed, refactor checks from the commit before red; the item's end checks from the branch base.
-- **Warnings:** Read the warning log when present. Fix each warning or record why it stays. The family's findings table maps each finding to its level and rule.
-
-## Return
-
----
-
-**Refactor ends with green tests and a clean change check.**
-
-- **Test broke:** Fix or revert the last change; go back to green.
-- **New behavior needed:** Stop refactoring; open a new journey that starts with red.
-- **Notable issue outside the journey:** Fix it only inside the approved refactor scope while preserving behavior. Report anything else as a candidate item.
-- **Report:** Explain the principle and evidence for each finding. Cite selected project sources when available. Report what changed at each level, each changed type's description, the change check result and what was left, with the reason.
+- Check affected tests and whole changed units, including test code, over the recorded range. For standalone work establish the baseline before editing and include the requested changes.
+- Relate each finding to the principle it affects. Fix warnings or record the reason for keeping them. Apply an approved exception only at the narrowest scope.
+- A regression requires a fix or a revert and a new verification. Return new behavior to planning for a separate Red step.
+- Fix adjacent issues only inside the approved scope while preserving behavior. Report other candidates separately.
+- Report changes by checklist level, each changed type’s responsibility, the test and change check evidence, remaining risks and reasons. Record a no-change result when appropriate.

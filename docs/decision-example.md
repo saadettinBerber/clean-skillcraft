@@ -23,7 +23,9 @@
 | Çalışma düzeni | Paralel worktree |
 | Çatışma çözümü | Orkestratör çözer |
 | Refactoring | Çalışma sırasındaki R1 ve R2 adımlarında |
-| Denetim | Green içinde testler ve `rust-check` |
+| Green denetimi | Etkilenen testler ve `rust-check --since <Red öncesi commit>` |
+| Refactor denetimi | Kapsamdaki testler ve `rust-check --class --since <ortak taban>` |
+| Başarı ölçütü | Testler geçer, denetim hatasız biter, uyarılar giderilir veya gerekçelendirilir. |
 | Belgesiz okuma | Her grubun refactor adımından sonra |
 | Final | Karar verilmedi |
 | Mutation testing | Karar verilmedi |

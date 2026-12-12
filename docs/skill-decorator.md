@@ -12,7 +12,7 @@ Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleşt
 - **Belge düzenini** [ortak yazım kuralları](../skills/partials/document-style.md) belirler. Karar, araştırma ve iş planı dosyaları Markdown başlığıyla, ajan talimatları ilgili skill komutuyla başlar. Karar özeti kaynakları, standartları, işleri ve çalışma sırasını dar tablolarda gösterir. Birleştirme kuralları kısa maddelerle yazılır. Refactor adımları çalışma sırasında yer alır.
 - **Çalışma düzenini** `skills/partials/workflow.md` tanımlar. Ajan, Green içinde testleri ve değişiklik denetimini hatalar giderilene kadar tekrarlar. Plan her yolculuğu zorunlu bir refactor noktasına bağlar.
 - **Orkestratör** işlerin bağımlılıklarını, worktree’lerini ve birleştirme sırasını izler. Seçilen standart izin verdiğinde çatışmaları iki işin kabul koşulları ve yazılım kaygılarına göre çözer. Birleşik sonucu test eder.
-- **Aile tablosu** rollerin dildeki karşılıklarını verir. Java için `java-check` ve `java-final`, Rust için `rust-check` ve `rust-final` kullanılır. Dile özgü araçlar ve ek kurallar ortak metinlerden ayrı tutulur.
+- **Aile tablosu** rollerin dildeki karşılıklarını verir. Proje, denetim komutlarını ve kapsamlarını sohbette, `AGENTS.md` veya `decision.md` içinde belirler. [Doğrulama kuralları](../skills/partials/verification.md) her kontrolün hangi değişiklikleri kapsadığını ve hangi sonuçların kullanılabileceğini açıklar.
 
 [Örnek karar dosyasında](decision-example.md) iki kullanıcı da ilk işine 1 numarasını verir. Git kullanıcı adı işleri ayırır. Örneğin `D1-saadettinBerber` ve `D1-ayse` ayrı plan dosyaları kullanır. İki dal aynı kayıt tablosuna farklı sıralama seçenekleri ekler. Orkestratör seçenekleri birleştirir ve iki dalı kapsayan refactor noktasını doğrular.
 

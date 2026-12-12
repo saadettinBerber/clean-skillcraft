@@ -47,8 +47,6 @@ Keep the work at research and system design level. This skill ends with a reason
 
 ---
 
-**Role names in this skill stand for these Rust skills, commands and conventions.**
-
 | Role | Rust |
 |---|---|
 | Research skill | `rust-thinking-before-coding` |
@@ -58,17 +56,9 @@ Keep the work at research and system design level. This skill ends with a reason
 | Developer | `rust-developer` |
 | Orchestrator | `rust-orchestrator` |
 | Next-step skill | `rust-next-step` |
-| Change check | `rust-check` |
-| Final check | `rust-final` |
 | Types | Structs, enums and traits, with their `impl` blocks |
 | Test | A `#[test]` function whose snake_case English name states the behavior; unit tests sit in the module's `#[cfg(test)] mod tests`, tests through the public API under `tests/` |
 | Source reference | `src/file.rs:42` |
-| Build | Cargo |
-
-- **Change check (`rust-check`):** A local command that checks only the Rust code changed since `HEAD`, or since a given commit with `--since`, so old debt stays out of the way. It runs rustfmt and Clippy with Clean Code thresholds (function length, argument count, flag arguments, panics, printing, ignored results, wildcard imports). `--class` widens it to the whole changed files.
-- **Final check (`rust-final`):** Runs once when the work ends, over everything changed since the branch's merge base, committed or not. It runs the whole test suite, then cargo-mutants, which finds code the tests do not really check. Surviving mutants are warnings. Execution or test failures exit 2. A change to tests alone mutates nothing. It needs Cargo and cargo-mutants and leaves `Cargo.toml` untouched. When the branch did not start from the default branch, run `rust-final <base>`.
-- **Missing command:** When a command is not installed, explain what it does and ask the user which checks take its place.
-- **Law of Demeter:** The `law-of-demeter` CLI reads only Java; check envy and navigation by hand.
 
 ## Project sources
 
@@ -213,7 +203,7 @@ Keep the work at research and system design level. This skill ends with a reason
 **A brief carries the whole task; the agent never reads a skill or a plan file to learn it.**
 
 - **Standard:** Use the defaults below unless the user or project supplied role-specific instructions. Keep the details in the assigned brief.
-- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work item IDs, applicable rules, any verified source locations, branch, base, ownership, role and handoff. Keep the independent reader blind to the plan.
+- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work item IDs, applicable rules, any verified source locations, branch, base, ownership, role, handoff, verified project checks and success criteria. Keep the independent reader blind to the plan.
 - **Reads:** Only what the work itself reads: the files in its scope. The plan goes only to an agent whose work is the plan.
 - **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path.
 
