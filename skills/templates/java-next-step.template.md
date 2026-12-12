@@ -6,8 +6,10 @@ disable-model-invocation: true
 
 # Java next step
 
-You don't remember every skill, so ask. This skill places the situation on a flow, names the next skill to invoke and stops. It runs nothing.
+Inspect existing evidence only. Do not edit files, launch agents, run checks, invoke other skills or change Git state.
 
 {{include:skills/partials/java-family.md}}
+
+{{include:skills/partials/progress.md}}
 
 {{core}}

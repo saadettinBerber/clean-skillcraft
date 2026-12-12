@@ -24,6 +24,25 @@ Delegate feature development. Own integration and edit code only to reconcile me
 | Test | A JUnit 5 method; `@DisplayName` holds a Turkish sentence of the behavior |
 | Source reference | `File.java:42` |
 
+## Identify the next unresolved step
+
+Use the current request, applicable project instructions, approved inline or file plan, reports and repository state. Match each full work ID, branch, worktree, tested revision and range. A commit title or a remaining file alone cannot prove a step passed. Follow explicit corrections and clarify material conflicts.
+
+| Evidence for this scope | Next responsibility |
+|---|---|
+| No approved scope for the requested change | The planner reuses current research, requests review and waits for approval. A reviewed plan still awaiting approval needs only the user's decision. |
+| Unfinished merge or unverified combined changes | The orchestrator resumes integration under the agreed conflict policy. |
+| A journey has no covering refactor | The planner restores coverage before affected work can close. |
+| A refactor point is due, including a group or final range | For a shared range the orchestrator integrates outstanding prerequisites. The assigned owner applies the refactoring checklist to the entire range before covered work continues. |
+| A scheduled independent reading is due on verified refactored code | The owner arranges the reading before closing the affected work. |
+| A planned passing boundary test needs no implementation | The developer verifies the test-only change and follows the planned sequence. |
+| A ready journey has no verified Red | The developer proves the expected failure on the recorded base. |
+| A verified Red exists, including a preserved patch after a rejected commit | The developer completes Green with tests and the change check on the combined revision. |
+| Implementation exists without current test and check evidence | The developer completes verification inside Green. |
+| Verified Green or a completed refactor with more work planned | Follow the next ready step, respecting any due refactor and the agreed agent handoff. |
+| An item is ready for integration | The orchestrator verifies both sides and merges in order. |
+| Only completion work remains | The owner verifies outstanding checks, readings and closure conditions. When all hold, report completion. |
+
 ## Project sources
 
 ---
@@ -90,70 +109,27 @@ Use the approved checks from the conversation, applicable `AGENTS.md` or an exis
 - Record its trigger, covered range, pre-change base, worktree and checklist evidence. For a cross-branch range integrate all covered changes first and use their common pre-change base.
 - Pause the affected sequence at each point. Apply the full checklist, run covered tests and check whole affected units from the recorded base. Record the result even when no edit was needed. Never close work with an uncovered or pending refactor.
 
-## Start
+## Resume or plan
 
----
+- Report the current step, evidence and intended action for each affected item. Resume approved work in its existing worktree. Retain the chosen runner, target branch, context threshold and per-item overrides. Ask only when a missing choice affects the next action.
+- For a new or materially changed scope use the planner and review findings. Stop for approval before starting that work. Continue unaffected approved items. Keep the approved inline plan or commit the requested plan files on the target branch.
 
-**Find the current step from the traces, confirm it with the user, then continue from there.**
+## Coordinate development
 
-| Trace | Step | Next |
-|---|---|---|
-| No plan yet | Research or new change | Run the **planner** using existing decisions and research only what remains open |
-| A plan exists without approval | Plan waiting for approval | Run the **plan review** unless this conversation shows its review, then stop for approval |
-| A merge is in progress or integration checks are pending | Integration | Resume the integration policy on the recorded branches and base. Keep all involved plans |
-| A planned `R<n>` is due and unverified | Refactor pending | Integrate its prerequisites, verify the whole range before resuming |
-| The plan is approved, an open item has no branch | Item not started | Develop it |
-| The item's branch exists; some of its criteria boxes are open | Item in progress | Resume in the same worktree from the last step commit: after `test` comes green, after `feat` or `fix` comes refactor, or the next journey when the standard refactors later |
-| The item has passed all checks due before integration and is not merged | Waiting for verification | Verify, then merge |
-| Every item of a `grup sonunda` group is merged; its `S<k>-R.md` remains | Group refactor waiting | Run the group refactor |
-| No open item and finish checks still pending | Finish | Run the finish checks |
-
-- **Traces:** The conversation, applicable `AGENTS.md`, any decision file and plan files, `git log` on the target branch, `git worktree list`, `git branch`, each item's worktree and its step commits.
-- **Confirm:** Tell the user the step you found, its evidence and the next action; ask before acting. For example: "D1-ayse is merged. Two of three journeys in D1-mert are done. Continue with its third journey?"
-- **User first:** The user's words win over the traces, such as "skip D2-ayse" or "the plan changed". Ask when the traces contradict each other.
-- **Items:** Items can be at different steps; take each from its own step, group by group.
-- **Runner:** Ask which agents develop the items, unless the user has already set a working style; then keep it.
-  - Claude Code sub-agents.
-  - DSH sessions through dsh-bridge (`dshctl`). Check `dshctl health` first.
-  - Paseo agents.
-  - Any other style the user names, with its model and effort.
-- **Decisions:** Use the approved `Geliştirme standartları` and per-item overrides. Ask only for missing decisions needed for the next step.
-- **Target:** `main` or an existing branch the user names. Keep the approved `Hedef dal` selection.
-
-## Plan
-
----
-
-**Run the planner, then stop until the user approves the plan.**
-
-- The **planner** runs the **plan review**. Show the work items, selected sources, agent and worktree assignments, merge order, conflict policy, mandatory refactor points, open questions and review findings.
-- Apply the findings the user accepts through the **planner**.
-- Apply corrections and show the plan again.
-- After approval, commit any plan files on the target branch. For an inline plan, retain the approved summary and hand off equivalent self-contained briefs without requiring a decision file.
-
-## Develop
-
----
-
-**Assign journeys according to `Geliştirme modeli` and `Ajan kullanımı`. Follow `Çalışma sırası` and `Birleştirme kuralları`.**
-
-- Before each dispatch, recheck the current decisions in conversation, applicable project instructions and any target-branch decision file. Refresh affected plans and briefs through the **planner** if sources, standards, group membership or order changed. Deliver updated briefs directly to existing worktrees. Never run a stale copy.
-- Start each ready group from its recorded base in the planned worktrees. Verify prerequisites and shared contracts first. Track each branch tip, agent and covered journey separately. Keep the targets of parallel writes isolated. Do not start dependent work before integration and any due refactor.
-- Respect the chosen reuse and context threshold. For parallel Red and Green give each role its own brief. Verify Red on the recorded base before the Green agent combines its draft with Red. A Red-only report never completes a journey.
-- Send the assigned inline or saved brief as the first message. For a saved brief in DSH use `dshctl send <id> - < <prompt>.md`. Use the family's **developer** or **refactoring skill** command, or include its relevant sections when the runner cannot invoke it.
-- For an item without a plan file, prepare each slice’s brief from its acceptance sentence. For file-based plans commit it before dispatch. Include the source constraints, Green loop and mandatory refactor point.
-- Apply group-level extra rules yourself. Keep shared files, checkboxes, concerns and cleanup under one owner. For each brief, record reports with the tested revision and range.
+- Dispatch only ready work on the agreed base. Verify dependencies, shared contracts and ownership. Track each branch tip and agent separately. Reuse current plans and evidence. Refresh affected briefs through the planner when scope, decisions, sources or integration order change.
+- Give each role its assigned brief using the selected runner. For an item without a plan file, prepare each slice from its acceptance sentence. Commit saved briefs before dispatch.
+- Keep shared files and checkboxes under one owner. For parallel drafts confirm the Red failure against unchanged production code before the Green agent combines changes. Verify the result before advancing.
 
 ## Verify
 
 ---
 
-**Verify evidence for each assigned scope and execute refactors when due.**
+**Verify the reported work before accepting it.**
 
 - Match Red's failure to the planned reason. Check the `test` commit precedes `feat` or `fix` on the integrated history. For a boundary that already passes or a hook that forbids a failing commit, require the developer's recorded evidence for that exception.
 - Confirm tests and the change check passed together inside Green on the submitted code. Verify the commands, revision, diff, warnings and criteria. Re-run missing, stale or inconsistent checks. Return gaps to the responsible agent. Record only verified rows. Commit them when tracking progress in plan files. For a slice use the acceptance sentence.
-- At each planned trigger assign the **refactoring skill** to a developer with its scoped brief, using `R<n>.md` for a saved explicit range. Pause covered work, verify the full checklist and tests, record the integration commit or branch tip and check evidence. Schedule the independent reading as specified. Do not wait until item end for an intermediate point.
-- Before merging, require the item's tests and all checks due on that branch. Verify the affected units over the entire branch from its starting commit. Run additional checks only at their agreed triggers. When a refactor spans branches, merge the verified Green work into the planned integration branch first. Run the finish checks on the combined scope after its refactor. Keep those items open until then.
+- At the planned trigger give the assigned developer the refactor brief and the **refactoring skill**. Reuse the current agent when allowed. Record the verified checklist, tested range and resulting revision once. Arrange any reading due after that point.
+- Check each branch from its starting commit before integration. For a cross-branch refactor, integrate verified Green work into the designated integration branch, then verify the refactored result before promotion. Keep all covered items open until then.
 - A changed acceptance criterion or new requirement goes back to the **planner** for approval. Continue unaffected work.
 
 ## Merge
@@ -167,18 +143,13 @@ Use the approved checks from the conversation, applicable `AGENTS.md` or an exis
 3. Resolve only the integration edits needed to preserve both approved behaviors and their boundaries. Never select a whole side blindly, drop a test, weaken an assertion or invent business precedence. If the evidence is missing, contradictory or requires a new product decision, preserve the worktrees and report the exact unresolved choice, alternatives and impact. Pause the affected merge pending the user's decision.
 4. Stage only the resolved paths. Check the whole combined diff, including cleanly merged files, for lost behavior or conflicting rules. Require no unresolved index entries or conflict markers. Verify both sides’ acceptance tests, affected dependents, planned integration tests and the project checks on the combined tree over all units changed since the pre-merge tip. After conflict resolution, run these checks on the resolved tree. Reconcile failures and repeat verification before completing the merge. Never mark failed or skipped checks as passed.
 5. Report the conflicting paths, affected items, source sections or node IDs, resolution, test/check evidence and resulting commit. Promote only verified results in order. If the target moves, reconcile and reverify against its new tip. Keep earlier plans available until their last dependent integration is verified.
-6. Apply any authorized project concern updates. After merge, all covering refactors, required readings and integration checks, remove completed rows and prompts, preserving sources, standards and pending ranges. Update remaining prerequisites. Remove only clean worktrees created for the task and delete only merged branches with `git branch -d`. Push nothing unless requested.
 
 ## Finish
 
----
-
-**The change is done when the last item is merged and the target branch passes every check.**
-
-- Verify that the full suite passes on the target revision. Include any project checks due at this point. Use the recorded integration base for comparisons and retain pre-merge evidence. Investigate surviving mutations and route real gaps to a test journey.
-- With `bütün iş bitince`, run the reading without the plan on every item, fix its gaps on the target branch, then delete the rows and plan files.
-- When no item is left, remove the temporary research file if present and commit any cleanup.
-- Report each item, its branch, refactor evidence, conflict decisions, tests, check results, merge commit and anything left with its reason.
+- Verify that the full suite passes on the target revision. Include checks due at this point and retain pre-merge evidence for the recorded integration base. Route gaps to the responsible developer, including meaningful surviving mutations.
+- Complete any final independent reading. If fixes change the tested code, repeat affected verification and reading before closure.
+- Apply the closure rules below and commit authorized record changes. Update remaining prerequisites. Remove only clean task-created worktrees after their last use. Delete only merged task branches with `git branch -d`. Push only as authorized.
+- Report each item, branch, refactor evidence, reading, test and check results, conflict decisions, merge commit and pending work.
 
 ## Read without the plan
 

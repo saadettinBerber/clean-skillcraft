@@ -9,6 +9,8 @@ Delegate feature development. Own integration and edit code only to reconcile me
 
 {{include:skills/partials/java-family.md}}
 
+{{include:skills/partials/progress.md}}
+
 {{include:skills/partials/sources.md}}
 
 {{include:skills/partials/verification.md}}
