@@ -3,9 +3,9 @@ name: clean-code-test-readability
 description: Review whether behavior is understandable from test organization, names, scenarios, assertions, and available results without the original specification. Use for a focused test-readability review.
 ---
 
-# Write for the next reader
+## Write for the next reader
 
-Make the code's purpose, behavior, and boundaries understandable without comments.
+Make the code’s purpose, behavior and boundaries understandable from its structure. Apply these principles within the requested role. A review reports evidence and recommendations without changing files.
 
 - Use names that reveal intent and domain meaning.
 - Give each part a clear responsibility.
@@ -17,9 +17,9 @@ Make the code's purpose, behavior, and boundaries understandable without comment
 
 ---
 
-**Start with the headline and main idea; unfold the details below. Never write code comments.**
+Start with the main behavior and unfold the details below. For a formatting-only request, preserve interfaces, behavior and test expectations.
 
-- Give the file a name that works like a newspaper headline: the reader should recognize its subject before opening it.
+- Give the file a name that works like a headline. The reader should recognize the subject before opening the file.
 
 - Let the opening code explain the main behavior without requiring the reader to study implementation details first.
 
@@ -27,29 +27,15 @@ Make the code's purpose, behavior, and boundaries understandable without comment
 
 - Preserve behavior and respect the language's definition and initialization order when arranging code.
 
-**Example situation:** `invoice_summary.py` produces a short invoice summary. Each invoice has a number and a list of items with quantities. The summary shows the invoice number and total quantity.
+- Use names and structure to explain the implementation. Do not add explanatory implementation comments. Preserve required public API documentation, legal notices and tool directives.
 
-```python
-def summarize_invoice(invoice):
-    item_count = count_items(invoice["items"])
-    return format_summary(invoice["number"], item_count)
-
-
-def count_items(items):
-    return sum(item["quantity"] for item in items)
-
-
-def format_summary(invoice_number, item_count):
-    return f"Invoice {invoice_number}: {item_count} items"
-```
-
-The file name gives the subject. `summarize_invoice` gives the main idea. The functions below explain how the quantity is counted and the summary is written.
+For example, put the invoice summary operation first. Keep the item-counting and display helpers nearby in the order the reader encounters them.
 
 ## Make behavior readable through tests
 
 ---
 
-**A reader should understand the behavior from the tests without returning to the original specification.**
+**Read the tests independently without editing files.** Infer the behavior from names, setup, assertions and available results. During a blind reading, keep the plan, acceptance criteria and earlier findings out of scope. State the inferred behavior before reporting gaps.
 
 - **Check that the behavior can be found.**
 
@@ -108,11 +94,3 @@ The file name gives the subject. `summarize_invoice` gives the main idea. The fu
 - If the original input was not reviewed, do not claim that every requirement is covered.
 
 - Report ambiguous behavior as an open question; do not invent the expected behavior.
-
-## Keep the review independent
-
----
-
-**Inspect readability and report findings without changing files.**
-
-- This review is separate from `clean-code-tests` and the development workflow. Invoking those skills does not invoke this review.

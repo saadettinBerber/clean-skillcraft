@@ -3,9 +3,9 @@ name: clean-code-principles
 description: Apply clean code principles when writing or reviewing code so another reader can understand its intent, behavior, and structure.
 ---
 
-# Write for the next reader
+## Write for the next reader
 
-Make the code's purpose, behavior, and boundaries understandable without comments.
+Make the code’s purpose, behavior and boundaries understandable from its structure. Apply these principles within the requested role. A review reports evidence and recommendations without changing files.
 
 - Use names that reveal intent and domain meaning.
 - Give each part a clear responsibility.

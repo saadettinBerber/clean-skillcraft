@@ -1,11 +1,11 @@
 ---
 name: clean-code-refactoring
-description: Review and simplify production code and tests using clean code principles while preserving behavior and keeping tests passing.
+description: Review or simplify production code and tests using a behavior-preserving checklist. Verify the affected behavior after each change.
 ---
 
-# Write for the next reader
+## Write for the next reader
 
-Make the code's purpose, behavior, and boundaries understandable without comments.
+Make the code’s purpose, behavior and boundaries understandable from its structure. Apply these principles within the requested role. A review reports evidence and recommendations without changing files.
 
 - Use names that reveal intent and domain meaning.
 - Give each part a clear responsibility.
@@ -17,9 +17,9 @@ Make the code's purpose, behavior, and boundaries understandable without comment
 
 ---
 
-**Start with the headline and main idea; unfold the details below. Never write code comments.**
+Start with the main behavior and unfold the details below. For a formatting-only request, preserve interfaces, behavior and test expectations.
 
-- Give the file a name that works like a newspaper headline: the reader should recognize its subject before opening it.
+- Give the file a name that works like a headline. The reader should recognize the subject before opening the file.
 
 - Let the opening code explain the main behavior without requiring the reader to study implementation details first.
 
@@ -27,28 +27,92 @@ Make the code's purpose, behavior, and boundaries understandable without comment
 
 - Preserve behavior and respect the language's definition and initialization order when arranging code.
 
-**Example situation:** `invoice_summary.py` produces a short invoice summary. Each invoice has a number and a list of items with quantities. The summary shows the invoice number and total quantity.
+- Use names and structure to explain the implementation. Do not add explanatory implementation comments. Preserve required public API documentation, legal notices and tool directives.
 
-```python
-def summarize_invoice(invoice):
-    item_count = count_items(invoice["items"])
-    return format_summary(invoice["number"], item_count)
-
-
-def count_items(items):
-    return sum(item["quantity"] for item in items)
-
-
-def format_summary(invoice_number, item_count):
-    return f"Invoice {invoice_number}: {item_count} items"
-```
-
-The file name gives the subject. `summarize_invoice` gives the main idea. The functions below explain how the quantity is counted and the summary is written.
+For example, put the invoice summary operation first. Keep the item-counting and display helpers nearby in the order the reader encounters them.
 
 ## Refactor production code and tests
 
+Use this checklist for a requested review, standalone refactor or a scheduled refactor point. A review ends with findings. During planned development, wait for the agreed trigger before applying the checklist.
+
+1. Establish the scope, expected behavior and passing test baseline. Report a missing baseline or failing tests before attempting behavior-preserving edits.
+2. Review variables, functions, types, logic and logging across the affected code, tests and callers. Explain each finding with evidence. Mark irrelevant criteria explicitly.
+3. Make one cohesive change at a time. Run affected tests after each change. Fix or revert a regression before continuing. Report new behavior or work outside the scope separately.
+4. Summarize the resulting responsibilities, improvements, verification and remaining risks. Record a no-change assessment when appropriate.
+
+### Variable
+
 ---
 
-**Review production code and tests for improvements.**
+**A name tells its purpose; a value tells its meaning.**
 
-Simplify them using clean code principles, preserve behavior, and keep tests passing.
+- [ ] **Intent:** The name says why it exists and how it is used; no abbreviation, encoding or type prefix.
+- [ ] **Truth:** The name does not mislead and two names differ in meaning, not by number or noise word.
+- [ ] **Domain:** Business values use the problem's words; technical values use the solution's words.
+- [ ] **Scope:** Name length follows scope: short in a small block, long and searchable across a type.
+- [ ] **Constant:** Magic numbers and strings become named constants; a fixed set of values becomes an enum.
+- [ ] **Explanation:** A complex expression is split into variables whose names explain each step.
+- [ ] **Placement:** A variable is declared next to its first use.
+
+### Function
+
+---
+
+**A function is small, does one thing and says what it does.**
+
+- [ ] **Size:** Keep the body focused and respect the project’s size limits.
+- [ ] **One thing:** It does one thing, at one level of abstraction; callers sit above their helpers.
+- [ ] **Name:** The name says what it does, including any side effect.
+- [ ] **Arguments:** Prefer few inputs. Reconsider long signatures, flag arguments and output parameters. Preserve required contracts and group only related inputs.
+- [ ] **Command or query:** Queries and commands are distinct. Any required atomic operation makes its effects explicit.
+- [ ] **Errors:** Use the language’s failure mechanism. Keep failure distinct from absence or a valid negative answer.
+- [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place.
+- [ ] **Type switches:** Consolidate repeated decisions about the same alternatives in their natural owner.
+- [ ] **Order:** Calls that must run in order show it through their arguments and results.
+- [ ] **Dead code:** Unused functions, branches and parameters are deleted.
+
+### Type
+
+---
+
+**A type has one responsibility and hides how it does it.**
+
+- [ ] **Responsibility:** For each type in scope, summarize its responsibility in about 25 words. Compare with the supplied description when available and explain any change.
+- [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
+- [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
+- [ ] **Order and access:** Follow the language’s declaration rules and keep visibility narrow.
+- [ ] **State:** Data is immutable unless it must change.
+- [ ] **Dependencies:** Collaborators are visible and named for the need. Introduce an abstraction where real variation requires one.
+- [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives.
+- [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects.
+- [ ] **Interface:** Keep the public surface focused. Prefer a simple function when no polymorphism is needed.
+
+### Logic
+
+---
+
+**Each business rule is decided in one place, and every place that applies it agrees.**
+
+- [ ] **One decision:** The business rule is decided in one place; no copy elsewhere.
+- [ ] **Same way:** Similar cases are handled the same way and with the same words.
+- [ ] **Boundaries:** Every place that applies the rule treats its boundaries the same way.
+- [ ] **Location:** The rule sits where a reader looks for it.
+- [ ] **Expected behavior:** Preserve existing observable behavior. Report a suspected omission separately.
+- [ ] **Dependencies:** A module that relies on another's rule asks it; it does not assume it.
+- [ ] **Precision:** Money, time, rounding, nulls and concurrency are handled on purpose.
+- [ ] **Agreement:** Code, tests and the documented concern say the same thing; a difference is fixed in scope or reported.
+
+### Logging
+
+---
+
+**A log says what happened, helps the next reader fix it and leaks nothing.**
+
+- [ ] **Convention:** Follow the project’s logging library, levels and format. Keep user-facing output separate from diagnostic logging.
+- [ ] **Events:** Check required events at their owning boundary. Avoid duplicate messages and report gaps that need a behavior change.
+- [ ] **Content:** The message names the operation and the failure, with enough data to reproduce it and the project's fields for when, where, who and what.
+- [ ] **Caught errors:** A caught error is handled or passed on, never swallowed silently.
+- [ ] **Excluded data:** No passwords, access tokens, session ids, keys, connection strings, bank or card data or sensitive personal data; mask or hash them when they are needed.
+- [ ] **Injection:** Messages use constant templates with placeholders, not concatenation; values from users are encoded against CR, LF and delimiters.
+- [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first.
+- [ ] **Verification:** Check required logging behavior with tests.

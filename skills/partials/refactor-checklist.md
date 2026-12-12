@@ -1,0 +1,76 @@
+### Variable
+
+---
+
+**A name tells its purpose; a value tells its meaning.**
+
+- [ ] **Intent:** The name says why it exists and how it is used; no abbreviation, encoding or type prefix.
+- [ ] **Truth:** The name does not mislead and two names differ in meaning, not by number or noise word.
+- [ ] **Domain:** Business values use the problem's words; technical values use the solution's words.
+- [ ] **Scope:** Name length follows scope: short in a small block, long and searchable across a type.
+- [ ] **Constant:** Magic numbers and strings become named constants; a fixed set of values becomes an enum.
+- [ ] **Explanation:** A complex expression is split into variables whose names explain each step.
+- [ ] **Placement:** A variable is declared next to its first use.
+
+### Function
+
+---
+
+**A function is small, does one thing and says what it does.**
+
+- [ ] **Size:** Keep the body focused and respect the project’s size limits.
+- [ ] **One thing:** It does one thing, at one level of abstraction; callers sit above their helpers.
+- [ ] **Name:** The name says what it does, including any side effect.
+- [ ] **Arguments:** Prefer few inputs. Reconsider long signatures, flag arguments and output parameters. Preserve required contracts and group only related inputs.
+- [ ] **Command or query:** Queries and commands are distinct. Any required atomic operation makes its effects explicit.
+- [ ] **Errors:** Use the language’s failure mechanism. Keep failure distinct from absence or a valid negative answer.
+- [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place.
+- [ ] **Type switches:** Consolidate repeated decisions about the same alternatives in their natural owner.
+- [ ] **Order:** Calls that must run in order show it through their arguments and results.
+- [ ] **Dead code:** Unused functions, branches and parameters are deleted.
+
+### Type
+
+---
+
+**A type has one responsibility and hides how it does it.**
+
+- [ ] **Responsibility:** For each type in scope, summarize its responsibility in about 25 words. Compare with the supplied description when available and explain any change.
+- [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
+- [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
+- [ ] **Order and access:** Follow the language’s declaration rules and keep visibility narrow.
+- [ ] **State:** Data is immutable unless it must change.
+- [ ] **Dependencies:** Collaborators are visible and named for the need. Introduce an abstraction where real variation requires one.
+- [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives.
+- [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects.
+- [ ] **Interface:** Keep the public surface focused. Prefer a simple function when no polymorphism is needed.
+
+### Logic
+
+---
+
+**Each business rule is decided in one place, and every place that applies it agrees.**
+
+- [ ] **One decision:** The business rule is decided in one place; no copy elsewhere.
+- [ ] **Same way:** Similar cases are handled the same way and with the same words.
+- [ ] **Boundaries:** Every place that applies the rule treats its boundaries the same way.
+- [ ] **Location:** The rule sits where a reader looks for it.
+- [ ] **Expected behavior:** Preserve existing observable behavior. Report a suspected omission separately.
+- [ ] **Dependencies:** A module that relies on another's rule asks it; it does not assume it.
+- [ ] **Precision:** Money, time, rounding, nulls and concurrency are handled on purpose.
+- [ ] **Agreement:** Code, tests and the documented concern say the same thing; a difference is fixed in scope or reported.
+
+### Logging
+
+---
+
+**A log says what happened, helps the next reader fix it and leaks nothing.**
+
+- [ ] **Convention:** Follow the project’s logging library, levels and format. Keep user-facing output separate from diagnostic logging.
+- [ ] **Events:** Check required events at their owning boundary. Avoid duplicate messages and report gaps that need a behavior change.
+- [ ] **Content:** The message names the operation and the failure, with enough data to reproduce it and the project's fields for when, where, who and what.
+- [ ] **Caught errors:** A caught error is handled or passed on, never swallowed silently.
+- [ ] **Excluded data:** No passwords, access tokens, session ids, keys, connection strings, bank or card data or sensitive personal data; mask or hash them when they are needed.
+- [ ] **Injection:** Messages use constant templates with placeholders, not concatenation; values from users are encoded against CR, LF and delimiters.
+- [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first.
+- [ ] **Verification:** Check required logging behavior with tests.

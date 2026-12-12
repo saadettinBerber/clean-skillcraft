@@ -9,7 +9,7 @@ description: Review whether behavior is understandable from test organization, n
 
 ---
 
-**A reader should understand the behavior from the tests without returning to the original specification.**
+**Read the tests independently without editing files.** Infer the behavior from names, setup, assertions and available results. During a blind reading, keep the plan, acceptance criteria and earlier findings out of scope. State the inferred behavior before reporting gaps.
 
 - **Check that the behavior can be found.**
 
@@ -68,11 +68,3 @@ description: Review whether behavior is understandable from test organization, n
 - If the original input was not reviewed, do not claim that every requirement is covered.
 
 - Report ambiguous behavior as an open question; do not invent the expected behavior.
-
-## Keep the review independent
-
----
-
-**Inspect readability and report findings without changing files.**
-
-- This review is separate from `clean-code-tests` and the development workflow. Invoking those skills does not invoke this review.

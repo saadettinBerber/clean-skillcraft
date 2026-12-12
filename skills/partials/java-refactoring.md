@@ -13,6 +13,6 @@
 | Type · Dependencies | Collaborators come in through the constructor | Dependency inversion |
 | Type · Reuse | A class wraps another instead of extending it | Composition |
 | Logging · Convention | No `System.out` or `System.err` | Logging boundary |
-| Logging · Content | The exception message holds the values that caused the failure | Error context |
+| Logging · Content | The exception identifies the failed operation and includes only safe context | Error context |
 | Logging · Caught errors | A caught exception is handled or passed on | Error handling |
 | Logging · Injection | Use the logger's placeholders; encode user values | Log injection |

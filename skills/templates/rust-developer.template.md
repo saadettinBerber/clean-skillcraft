@@ -17,6 +17,8 @@ description: Implement an approved Rust item or an assigned Red or Green step. V
 
 {{include:skills/partials/closure.md}}
 
+{{include:skills/partials/rust-test-example.md}}
+
 {{core}}
 
 {{include:skills/partials/refactoring.md}}

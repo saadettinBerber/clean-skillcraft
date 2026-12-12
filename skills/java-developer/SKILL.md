@@ -117,9 +117,25 @@ Only the independent item owner or the orchestrator updates shared records. Keep
 - Remove completed rows and temporary files by exact work ID. Preserve sources, standards, pending prerequisites and shared briefs still needed by another item. Remove temporary research only after the last item closes.
 - Report evidence and remaining work. For an inline plan, report completion in the conversation.
 
-# Write for the next reader
+## Java behavior test example
 
-Make the code's purpose, behavior, and boundaries understandable without comments.
+For a cart with two products, verify which item remains. Use the project's actual API and test conventions.
+
+```java
+@Test
+@DisplayName("Defter çıkarılınca sepette yalnızca kalem kalır")
+void removingNotebookLeavesOnlyPen() {
+    var cart = new Cart("notebook", "pen");
+
+    cart.remove("notebook");
+
+    assertEquals(List.of("pen"), cart.items());
+}
+```
+
+## Write for the next reader
+
+Make the code’s purpose, behavior and boundaries understandable from its structure. Apply these principles within the requested role. A review reports evidence and recommendations without changing files.
 
 - Use names that reveal intent and domain meaning.
 - Give each part a clear responsibility.
@@ -131,9 +147,9 @@ Make the code's purpose, behavior, and boundaries understandable without comment
 
 ---
 
-**Start with the headline and main idea; unfold the details below. Never write code comments.**
+Start with the main behavior and unfold the details below. For a formatting-only request, preserve interfaces, behavior and test expectations.
 
-- Give the file a name that works like a newspaper headline: the reader should recognize its subject before opening it.
+- Give the file a name that works like a headline. The reader should recognize the subject before opening the file.
 
 - Let the opening code explain the main behavior without requiring the reader to study implementation details first.
 
@@ -141,343 +157,79 @@ Make the code's purpose, behavior, and boundaries understandable without comment
 
 - Preserve behavior and respect the language's definition and initialization order when arranging code.
 
-**Example situation:** `invoice_summary.py` produces a short invoice summary. Each invoice has a number and a list of items with quantities. The summary shows the invoice number and total quantity.
+- Use names and structure to explain the implementation. Do not add explanatory implementation comments. Preserve required public API documentation, legal notices and tool directives.
 
-```python
-def summarize_invoice(invoice):
-    item_count = count_items(invoice["items"])
-    return format_summary(invoice["number"], item_count)
+For example, put the invoice summary operation first. Keep the item-counting and display helpers nearby in the order the reader encounters them.
 
+## Test a behavior
 
-def count_items(items):
-    return sum(item["quantity"] for item in items)
+For test-only requests, report needed production changes without making them. In a review, inspect evidence and report gaps without editing. Select the test types relevant to this behavior. Use the project's test conventions.
 
+1. Exercise the interface intended for callers. Name the behavior and expected outcome so a failing report identifies the scenario.
+2. Keep each test focused on one behavior. Separate setup, action and assertions with clear names and blank lines. Multiple assertions can describe one result.
+3. Keep decisive inputs, units and expected values visible. Hide incidental setup in helpers. Derive the expectation independently of the production algorithm. Make failures show the relevant input, expected result and actual result.
+4. For a new behavior or fix, demonstrate the intended failure on the original code before combining changes. For an existing boundary, document the behavior that an already passing test protects.
+5. Verify the affected modules and report actual outcomes, exclusions and gaps. Follow the assigned step's test scope and timing when working within a plan.
 
-def format_summary(invoice_number, item_count):
-    return f"Invoice {invoice_number}: {item_count} items"
-```
+When checking a collection, assert the expected contents. A count alone cannot show which item was removed.
 
-The file name gives the subject. `summarize_invoice` gives the main idea. The functions below explain how the quantity is counted and the summary is written.
+### Choose the boundary
 
-Apply the behavior-test rules throughout. Use the other sections when their scope fits the task; not every change needs every kind of test. Never write code comments.
+| Test | When to use it | Evidence |
+|---|---|---|
+| Unit | A coherent rule or component can run in isolation | Use direct inputs and deterministic real dependencies where practical. Use a focused stub or faithful fake when control matters. Verify calls or order only when part of the contract. |
+| Integration | Wiring, storage, conversion or configuration matters | Exercise the production path with the real dependency and isolated resources. Check success and meaningful failure, such as saving and reloading a document through its adapter. Report unavailable prerequisites. |
+| Learning | A library assumption is uncertain or an upgrade changes behavior | Ask one concrete question against the resolved version with a distinguishing input. Keep the assertion discoverable, repeat it on upgrades and investigate changed expectations. |
+| Contract | A fake or alternative must match a real dependency | Apply the same observable success, absence and failure scenarios to each implementation. Verify again when either changes. A fake alone cannot establish compatibility. |
 
-For test-only requests, report required production changes without implementing them.
+### Boundaries and reliability
 
-Run relevant suites, including all intended modules and packages; report results, exclusions, and remaining gaps.
+- Cover typical inputs, relevant empty or invalid cases and failures. For a defect, reproduce it and inspect adjacent cases. Group regressions with the behavior they protect.
+- Test below, at and above each meaningful threshold. For autosave at 2,000 ms, check 1,999, 2,000 and 2,001 ms. The exact threshold distinguishes `>=` from `>`.
+- Control clocks and randomness. Use explicit synchronization. Isolate mutable state and temporary resources and clean up after failures.
+- Keep routine tests fast and slower suites independently runnable. Investigate flaky results even when a retry passes. Preserve behavioral assertions during test restructuring.
 
-## How to write a behavior test
+### Test effectiveness
 
----
+Use coverage to locate gaps. Check whether assertions detect realistic incorrect behavior. Keep explicit boundary cases even with high coverage.
 
-**Make the situation, action, and expected result clear.**
+Run mutation testing only when requested or due under the project policy. Establish passing tests on the unchanged baseline and isolate the mutations. Investigate surviving mutations, distinguish equivalent changes from meaningful gaps and propose or add behavior tests within the assigned scope.
 
-**When:** Writing or reviewing any test.
+## Implement the agreed behavior
 
-- Test through the interface intended for callers of the unit. Check observable results rather than private helpers or internal structure.
+Use the approved scope, existing contracts and the project's language conventions. For standalone implementation, check the affected paths and report the results. When a workflow supplies a verification step, perform those checks there.
 
-- Keep each test focused on one behavior. One method may need several scenarios; one scenario may need several assertions.
+### Names and responsibilities
 
-- Name the behavior and expected outcome so the test report identifies what stopped working.
+- Use domain vocabulary and meaningful units. Prefer `timeoutSeconds` to `timeout` when the unit would be ambiguous. Let context carry its share of the name, as in `customer.address`.
+- Name operations for their effects and constants for their meaning. For example, `sendInvoices(pendingInvoices)` and `MAX_DELIVERY_ATTEMPTS` explain what changes and what limits it.
+- Keep a function at one level of detail. Name complex decisions such as `isEligibleForDiscount(order)`. Use positive conditions and early returns when they clarify the flow.
+- Look for an existing owner of a repeated decision. Share behavior for the same reason to change. Keep independent concepts separate even when they currently look alike.
+- Extract a helper when it names a useful concept. Use a strategy, factory or other pattern only when it clarifies a concrete variation.
 
-- **Use Given–When–Then (Build–Operate–Check).**
+### Inputs and effects
 
-  - **Given:** Prepare the initial state, inputs, and necessary dependencies.
+- Prefer no arguments for an operation on owned state, one for a transformation and two for a natural pair. Reconsider the responsibility at three inputs. Keep a longer signature only for a compelling contract or project requirement.
+- Group a circle's coordinates into a center point and pass the radius separately. Avoid bundles of unrelated values and hidden global dependencies.
+- Replace ambiguous flags for distinct actions with named operations. Return transformation results directly when the language and contract allow.
+- Separate queries from commands. Preserve required atomic operations and expose their effects. Express necessary ordering by passing one result into the next operation.
 
-  - **When:** Exercise the behavior being tested.
+### Failures
 
-  - **Then:** Compare the observable result with the expected outcome.
-
-  - Separate phases with blank lines and clear names. Literal `given`, `when`, and `then` prefixes are optional.
-
-- Keep decisive values visible; hide incidental detail in helpers. Prefer clarity over removing duplication.
-
-- Derive expected values independently of the implementation. Avoid calculations or branching that reproduce its logic.
-
-- Make assertion failures show the expected result, actual result, and relevant input.
-
-- For new behavior or fixes, confirm the test fails for the intended reason before implementation. When drafting in parallel, verify that failure in isolation on the original code before combining the changes. Existing correct behavior may pass immediately.
-
-**Example situation:** A shopping cart contains a notebook and a pen. Removing the notebook should leave exactly the pen. This illustrative API exposes `Cart`, its `remove` operation, and a public `items` property.
-
-```python
-def test_removing_notebook_keeps_pen():
-    cart = Cart(items=["notebook", "pen"])
-
-    cart.remove("notebook")
-
-    assert cart.items == ["pen"]
-```
-
-The three blocks prepare the cart, remove the notebook, and check the remaining contents.
-
-## How to write unit tests
-
----
-
-**Exercise a coherent unit with focused inputs and controlled dependencies.**
-
-**When:** A rule or component can be checked without exercising a larger application flow.
-
-- Choose the smallest coherent boundary that exposes the behavior; it may contain several cooperating functions or classes.
-
-- Supply values directly when that is enough. Add a fake or abstraction only when a dependency needs to be controlled.
-
-- Prefer fast, deterministic, controllable real dependencies; otherwise use faithful fakes or focused stubs.
-
-- Verify calls or their ordering when the interaction itself is the contract.
-
-**Example situation:** A discount calculator receives a subtotal of 100 and a discount of 10 percent. Assert a total of 90 directly. This calculation needs no database, clock, or mocked service.
-
-## How to write integration and boundary tests
-
----
-
-**Verify that cooperating parts work through their real connection.**
-
-**When:** Behavior depends on module wiring, storage, an external API, or an adapter.
-
-- Exercise the path used by production code with the relevant real dependency, including its configuration and data conversion.
-
-- Assert observable results and meaningful failure behavior at that boundary.
-
-- Use isolated resources and explicit environment requirements. Report unavailable prerequisites visibly.
-
-- Retain boundary coverage even when the dependency's API is already familiar.
-
-**Example situation:** Saving a document must persist its new title. Save through the real storage adapter into a temporary database, then reload the document and check its title. This checks the connection between application code and storage.
-
-## How to write learning tests
-
----
-
-**Turn an uncertain dependency assumption into an executable check.**
-
-**When:** Adopting an unfamiliar API, investigating surprising behavior, or checking an upgrade.
-
-- State one concrete question and call the real dependency as the application intends to use it, outside production code.
-
-- Use a small controlled input that distinguishes the possible behaviors.
-
-- Keep useful checks discoverable by dependency name and run them against the project's resolved version, including after upgrades.
-
-- Investigate changed results before accepting new expectations; check the effect on application behavior.
-
-- Preserve the assumption as an assertion if the check moves into a boundary test. A test name alone does not verify it.
-
-**Example situation:** An XML import depends on the parser rejecting an inline document type declaration (DTD) unless explicitly enabled. Call the real parser with a small document containing a DTD and assert the default rejection. Separately verify that the application's configured import accepts the document.
-
-## How to write contract tests
-
----
-
-**Keep interchangeable implementations aligned with the behavior their callers rely on.**
-
-**When:** A fake replaces a real dependency or several implementations promise the same interface behavior.
-
-- Run the same observable scenarios against the real implementation and its fake or alternatives.
-
-- Cover the success, absence, and failure behavior that callers rely on.
-
-- Keep the assertions independent of each implementation's internals.
-
-- Recheck the contract when the dependency or fake changes. Passing fake-only tests does not establish compatibility with the real dependency.
-
-**Example situation:** Both a real document store and an in-memory fake promise to retrieve a saved document by ID and report a missing ID as not found. Run those same cases against both stores.
-
-## How to cover edge cases and regressions
-
----
-
-**Test where behavior changes and where it has already failed.**
-
-**When:** A rule has limits, exceptional inputs, or a reported defect.
-
-- Cover the normal case and relevant empty, invalid, and failure cases.
-
-- Check below, at, and above meaningful thresholds.
-
-- Turn a reported defect into a focused regression test and inspect nearby cases for the same mistake.
-
-- Keep regression and edge cases with the behavior they exercise; separate suites when execution needs differ.
-
-**Example situation:** Autosave becomes due 2,000 milliseconds after the latest edit. Check elapsed times of 1,999, 2,000, and 2,001 milliseconds so a change from `>=` to `>` cannot silently delay saving.
-
-## How to keep tests reliable
-
----
-
-**Make results independent of timing, execution order, and leftover state.**
-
-**When:** Tests use clocks, randomness, concurrency, shared resources, or external services.
-
-- Control time and randomness; use explicit synchronization instead of arbitrary sleeps.
-
-- Give tests their own mutable state and temporary resources, including cleanup after failures.
-
-- Keep routine tests fast enough to run frequently. Make slower or environment-dependent suites separately runnable.
-
-- Keep skipped tests and their reasons visible. Do not report a test as passed when its checks did not run.
-
-- Investigate flakes and unexpected failures; a successful retry does not explain the cause.
-
-- Preserve behavior assertions when changing test structure.
-
-**Example situation:** A reservation expires at a known time. Advance an injected clock to that instant and check expiration immediately, without waiting for the wall clock or sharing state with another test.
-
-## How to evaluate test effectiveness
-
----
-
-**Check whether tests detect incorrect behavior, not merely execute code.**
-
-**When:** Reviewing test gaps or seeking stronger evidence for important assertions.
-
-- Use coverage to locate unexercised behavior; no percentage proves correctness.
-
-- Before mutation testing, confirm the relevant tests pass on unchanged code.
-
-- Use focused mutation testing when useful: deliberately alter production behavior in an isolated test workspace and check whether tests fail.
-
-- Investigate surviving mutations. Add behavior tests for meaningful gaps; avoid assertions tied to an equivalent or irrelevant mutation.
-
-- Keep explicit boundary cases even when every generated mutation is detected; tools do not generate every possible defect.
-
-**Example situation:** An autosave test 3,000 milliseconds after the latest edit exercises the 2,000-millisecond threshold, but still passes if `>=` becomes `>`. Coverage alone misses this gap; the exact-threshold test exposes it.
-
-## Write clear code
-
----
-
-**Make the code understandable from its names, calls, and flow. Never write code comments.**
-
-- **Choose names that explain intent.**
-
-  - Use the project's domain vocabulary consistently.
-
-  - Include meaningful units.
-
-    **Example situation:** A network request has a timeout measured in seconds. `timeoutSeconds` makes that unit clear; `timeout` leaves it unknown.
-
-  - Replace vague names with the actual meaning or action.
-
-    **Example situation:** A function sends pending invoices. `pendingInvoices` identifies its input better than `data` or `info`; `sendInvoices` describes its action better than `process`.
-
-  - Name non-obvious constants and intermediate calculations.
-
-    **Example situation:** A delivery service allows two attempts. `MAX_DELIVERY_ATTEMPTS` explains the limit; `TWO` merely repeats its value.
-
-  - Let the surrounding context carry meaning.
-
-    **Example situation:** An address belongs to a customer object. `customer.address` already identifies whose address it is; `customer.customerAddress` repeats that context.
-
-- **Keep functions focused.**
-
-  - Keep each function's steps at the same level of detail. Separate business actions from string manipulation or storage details.
-
-  - Extract a helper when its name introduces a useful concept, not merely to reduce line count.
-
-  - Name complex conditions by their meaning.
-
-    **Example situation:** Discount eligibility depends on an order's total and items. `isEligibleForDiscount(order)` names that combined decision.
-
-  - Prefer positive conditions over double negatives.
-
-  - Use early returns when they reduce nesting and preserve the intended flow.
-
-- **Prefer fewer arguments: zero, then one, then two.**
-
-  - **Zero:** Prefer when the operation naturally needs no supplied input. The caller has no argument meanings or ordering to decode.
-
-    **Example situation:** A message queue owns its buffered messages and configured destination. `queue.flush()` sends those messages without additional input.
-
-  - **One:** Prefer for an operation on one input. The relationship between the action and its input stays clear.
-
-    **Example situation:** A user's email address needs normalization before storage. `normalizeEmail(email)` operates on that one address.
-
-  - **Two:** Accept when both inputs are necessary and their relationship is clear. Make their roles and order distinguishable.
-
-    **Example situation:** A point on a two-dimensional canvas needs a horizontal coordinate `x` and a vertical coordinate `y`. `Point(x, y)` expresses that natural pair.
-
-  - **Three:** Avoid where possible. Readers must track more roles and ordering, while tests must cover more input combinations. Check whether some values form one meaningful concept.
-
-  - **Four or more:** Strongly avoid. Reconsider the function's responsibility and input model. Retain this many only for a compelling practical reason.
-
-  - Group related values meaningfully.
-
-    **Example situation:** Creating a circle requires its center position and radius. In `makeCircle(x, y, radius)`, `x` and `y` locate the circle's center. Group them into a `Point` named `center`: `makeCircle(center, radius)`. The radius remains the distance from that center to the circle's edge.
-
-  - Never hide dependencies in global state or bundle unrelated values merely to lower the argument count.
-
-- **Make arguments easy to understand.**
-
-  - Pass only the inputs the operation needs.
-
-  - Replace opaque behavior selectors with named operations when they represent distinct actions.
-
-    **Example situation:** A test-page renderer supports a whole test suite or a single test. `renderForSuite()` names the suite mode; `render(true)` hides which mode the flag selects.
-
-  - Return transformation results instead of hiding them in output arguments.
-
-- **Keep behavior visible.**
-
-  - Make the name and signature reveal caller-relevant effects, including mutation, creation, and units.
-
-  - Keep queries distinguishable from state-changing operations.
-
-  - Express required ordering through data flow: pass one operation's result into the next.
-
-  - Preserve necessary atomic operations when clarifying an interface.
-
-- **Reuse meaningful structure.**
-
-  - Look for an existing implementation before adding another.
-
-  - Share repeated rules or algorithms when they represent the same responsibility.
-
-  - Keep superficially similar code separate when it represents different concepts.
-
-  - Consider Strategy or Template Method for varying algorithms, Abstract Factory for construction, and Special Case for meaningful default behavior.
-
-  - Introduce a pattern only when it makes the current problem clearer.
-
-- **Make failures understandable.**
-
-  - Keep error handling from obscuring the normal flow.
-
-  - Follow the language and project's error-handling conventions.
-
-  - Include the failed operation and useful context in errors.
-
-  - Handle failures where a meaningful response is possible; otherwise propagate them.
-
-  - Preserve consistent state and release resources on failure.
-
-  - Use empty values for valid absence, never to disguise a failed operation.
+- Follow the language and project's error conventions. Keep recovery separate from the main flow. Include the failed operation and useful, safe context.
+- Handle a failure where a meaningful response is possible. Otherwise propagate it with its cause. Preserve consistent state and release resources.
+- Use empty values for valid absence. Make a failed operation distinguishable from a successful empty result.
 
 ## Refactor production code and tests
 
----
+Use this checklist for a requested review, standalone refactor or a scheduled refactor point. A review ends with findings. During planned development, wait for the agreed trigger before applying the checklist.
 
-**Review production code and tests for improvements.**
+1. Establish the scope, expected behavior and passing test baseline. Report a missing baseline or failing tests before attempting behavior-preserving edits.
+2. Review variables, functions, types, logic and logging across the affected code, tests and callers. Explain each finding with evidence. Mark irrelevant criteria explicitly.
+3. Make one cohesive change at a time. Run affected tests after each change. Fix or revert a regression before continuing. Report new behavior or work outside the scope separately.
+4. Summarize the resulting responsibilities, improvements, verification and remaining risks. Record a no-change assessment when appropriate.
 
-Simplify them using clean code principles, preserve behavior, and keep tests passing.
-
-## Refactor at the assigned point
-
----
-
-**Use this checklist only for a standalone refactoring request or a scheduled point. Start on passing tests.**
-
-- Match each covered work item by its complete ID, including the Git username in `D<n>-<git-username>`. Preserve it in evidence and reports.
-- For a planned refactor, read the scheduled scope and base from the `R<n>` step in `Çalışma sırası` and its linked plan, or the assigned brief. Use the selected coding, language and concern rules to evaluate each level. Include the whole range since that base when Green changes were committed earlier.
-
-- Make one change at a time and run the tests after each.
-- Walk the levels in order: variable, function, type, logic, logging. Each level checks all changes covered by this refactor point, its tests and their callers.
-- At each level, also apply the family's additions for that level.
-- Change no behavior. A checklist item that needs new behavior becomes a new journey.
-- **Prompt:** A refactor brief, inline or from `docs/plans/sub-agent/` starts with the **refactoring skill**'s command and is the whole plan: open no plan file, `docs/decision.md` or external sources, refactor only its scope in `refactor(<scope>): ...` commits, report each criteria row with its evidence and tick no box.
-
-## Variable
+### Variable
 
 ---
 
@@ -491,7 +243,7 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 - [ ] **Explanation:** A complex expression is split into variables whose names explain each step.
 - [ ] **Placement:** A variable is declared next to its first use.
 
-## Function
+### Function
 
 ---
 
@@ -500,15 +252,15 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 - [ ] **Size:** Keep the body focused and respect the project’s size limits.
 - [ ] **One thing:** It does one thing, at one level of abstraction; callers sit above their helpers.
 - [ ] **Name:** The name says what it does, including any side effect.
-- [ ] **Arguments:** At most three; no flag or output argument; related arguments form an object.
-- [ ] **Command or query:** It either changes state or answers a question, never both; no hidden side effect.
-- [ ] **Errors:** Failure uses the language's error mechanism, not `false` or a code; error handling is its own function.
+- [ ] **Arguments:** Prefer few inputs. Reconsider long signatures, flag arguments and output parameters. Preserve required contracts and group only related inputs.
+- [ ] **Command or query:** Queries and commands are distinct. Any required atomic operation makes its effects explicit.
+- [ ] **Errors:** Use the language’s failure mechanism. Keep failure distinct from absence or a valid negative answer.
 - [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place.
-- [ ] **Type switches:** A branch on type repeated in several places becomes polymorphism.
+- [ ] **Type switches:** Consolidate repeated decisions about the same alternatives in their natural owner.
 - [ ] **Order:** Calls that must run in order show it through their arguments and results.
 - [ ] **Dead code:** Unused functions, branches and parameters are deleted.
 
-## Type
+### Type
 
 ---
 
@@ -517,14 +269,14 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 - [ ] **Responsibility:** For each type in scope, summarize its responsibility in about 25 words. Compare with the supplied description when available and explain any change.
 - [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
 - [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
-- [ ] **Order and access:** Constants, fields, public methods, then their private helpers; everything as private as it can be.
+- [ ] **Order and access:** Follow the language’s declaration rules and keep visibility narrow.
 - [ ] **State:** Data is immutable unless it must change.
-- [ ] **Dependencies:** Collaborators are injected and named by the need, not by a concrete type; change is added by extension.
+- [ ] **Dependencies:** Collaborators are visible and named for the need. Introduce an abstraction where real variation requires one.
 - [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives.
 - [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects.
-- [ ] **Interface:** The public surface is small; a static or free function is used only where no polymorphism is wanted.
+- [ ] **Interface:** Keep the public surface focused. Prefer a simple function when no polymorphism is needed.
 
-## Logic
+### Logic
 
 ---
 
@@ -534,33 +286,32 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 - [ ] **Same way:** Similar cases are handled the same way and with the same words.
 - [ ] **Boundaries:** Every place that applies the rule treats its boundaries the same way.
 - [ ] **Location:** The rule sits where a reader looks for it.
-- [ ] **Expected behavior:** Behavior another developer would reasonably expect is there.
+- [ ] **Expected behavior:** Preserve existing observable behavior. Report a suspected omission separately.
 - [ ] **Dependencies:** A module that relies on another's rule asks it; it does not assume it.
 - [ ] **Precision:** Money, time, rounding, nulls and concurrency are handled on purpose.
 - [ ] **Agreement:** Code, tests and the documented concern say the same thing; a difference is fixed in scope or reported.
 
-## Logging
+### Logging
 
 ---
 
 **A log says what happened, helps the next reader fix it and leaks nothing.**
 
-- [ ] **Convention:** Logs follow the project's logging guidance: library, levels and format. Nothing is printed straight to standard output or error.
-- [ ] **Events:** Failures, input validation failures, authentication and authorization failures and higher-risk actions are logged; a query method logs nothing.
+- [ ] **Convention:** Follow the project’s logging library, levels and format. Keep user-facing output separate from diagnostic logging.
+- [ ] **Events:** Check required events at their owning boundary. Avoid duplicate messages and report gaps that need a behavior change.
 - [ ] **Content:** The message names the operation and the failure, with enough data to reproduce it and the project's fields for when, where, who and what.
 - [ ] **Caught errors:** A caught error is handled or passed on, never swallowed silently.
 - [ ] **Excluded data:** No passwords, access tokens, session ids, keys, connection strings, bank or card data or sensitive personal data; mask or hash them when they are needed.
 - [ ] **Injection:** Messages use constant templates with placeholders, not concatenation; values from users are encoded against CR, LF and delimiters.
 - [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first.
-- [ ] **Verification:** A log the plan names is checked by a test.
+- [ ] **Verification:** Check required logging behavior with tests.
 
-## Verify the refactor
+## Planned refactor scope
 
-- Check affected tests and whole changed units, including test code, over the recorded range. For standalone work establish the baseline before editing and include the requested changes.
-- Relate each finding to the principle it affects. Fix warnings or record the reason for keeping them. Apply an approved exception only at the narrowest scope.
-- A regression requires a fix or a revert and a new verification. Return new behavior to planning for a separate Red step.
-- Fix adjacent issues only inside the approved scope while preserving behavior. Report other candidates separately.
-- Report changes by checklist level, each changed type’s responsibility, the test and change check evidence, remaining risks and reasons. Record a no-change result when appropriate.
+- For a scheduled point use its assigned brief or the relevant step in `Çalışma sırası`. Match every full work ID and retain the recorded base, including earlier committed Green changes. A standalone request needs only its agreed scope and a pre-change baseline.
+- A scoped refactor brief is self-contained. Open no plan, decision file or external source. Report evidence for each criterion without ticking shared boxes. Commit scoped edits as `refactor(<scope>): ...` under the applicable commit policy.
+- Apply the language additions with the corresponding checklist levels. Verify affected tests and the project's check for whole changed units, including tests, across the recorded range. Fix warnings or justify a narrow, approved exception.
+- Record the tested revision and scope. Report pending behavior changes for a separate Red step. Leave completion and integration to the assigned owner.
 
 ## Java additions
 
@@ -577,6 +328,6 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 | Type · Dependencies | Collaborators come in through the constructor | Dependency inversion |
 | Type · Reuse | A class wraps another instead of extending it | Composition |
 | Logging · Convention | No `System.out` or `System.err` | Logging boundary |
-| Logging · Content | The exception message holds the values that caused the failure | Error context |
+| Logging · Content | The exception identifies the failed operation and includes only safe context | Error context |
 | Logging · Caught errors | A caught exception is handled or passed on | Error handling |
 | Logging · Injection | Use the logger's placeholders; encode user values | Log injection |

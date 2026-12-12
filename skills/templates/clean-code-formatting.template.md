@@ -9,9 +9,9 @@ description: Arrange source and test code like a newspaper article, with a clear
 
 ---
 
-**Start with the headline and main idea; unfold the details below. Never write code comments.**
+Start with the main behavior and unfold the details below. For a formatting-only request, preserve interfaces, behavior and test expectations.
 
-- Give the file a name that works like a newspaper headline: the reader should recognize its subject before opening it.
+- Give the file a name that works like a headline. The reader should recognize the subject before opening the file.
 
 - Let the opening code explain the main behavior without requiring the reader to study implementation details first.
 
@@ -19,20 +19,6 @@ description: Arrange source and test code like a newspaper article, with a clear
 
 - Preserve behavior and respect the language's definition and initialization order when arranging code.
 
-**Example situation:** `invoice_summary.py` produces a short invoice summary. Each invoice has a number and a list of items with quantities. The summary shows the invoice number and total quantity.
+- Use names and structure to explain the implementation. Do not add explanatory implementation comments. Preserve required public API documentation, legal notices and tool directives.
 
-```python
-def summarize_invoice(invoice):
-    item_count = count_items(invoice["items"])
-    return format_summary(invoice["number"], item_count)
-
-
-def count_items(items):
-    return sum(item["quantity"] for item in items)
-
-
-def format_summary(invoice_number, item_count):
-    return f"Invoice {invoice_number}: {item_count} items"
-```
-
-The file name gives the subject. `summarize_invoice` gives the main idea. The functions below explain how the quantity is counted and the summary is written.
+For example, put the invoice summary operation first. Keep the item-counting and display helpers nearby in the order the reader encounters them.

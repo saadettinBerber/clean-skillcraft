@@ -13,9 +13,9 @@
 | Type · Order and access | Items stay private; `pub(crate)` comes before `pub` | Encapsulation |
 | Type · State | `mut` only where the value changes; read through `&`, change through `&mut`, take ownership only to keep or consume | Immutability |
 | Type · Dependencies | Collaborators come in as generics or trait objects named by the need | Dependency inversion |
-| Type · Reuse | Shared behavior comes from traits with default methods | Composition |
+| Type · Reuse | Share behavior through functions or traits with default methods when appropriate | Composition |
 | Type · Interface | Public items are documented; imports name what they use | Public API |
-| Logging · Convention | No `println!`, `eprintln!` or `dbg!` outside tests and `main`; use the project's `log` or `tracing` | Logging boundary |
+| Logging · Convention | Keep diagnostic printing out of library code. Use the project’s logging convention | Logging boundary |
 | Logging · Content | The error type says what failed and keeps its source | Error context |
 | Logging · Caught errors | An `Err` is handled or passed on with `?`; never dropped with `let _ =` | Error handling |
 | Logging · Injection | Use the macro's format arguments or structured fields; encode user values | Log injection |
