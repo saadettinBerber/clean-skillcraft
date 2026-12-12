@@ -36,4 +36,4 @@
 
 - Map every journey or slice to a refactor point during planning. Use journey, item or group ends, or exact `R<n>` steps in `Çalışma sırası`. A point can fall within an item or span items.
 - Record its trigger, covered range, pre-change base, worktree and checklist evidence. For a cross-branch range integrate all covered changes first and use their common pre-change base.
-- Pause the affected sequence at each point. Apply the full checklist, run covered tests and check whole affected units from the recorded base. Record the result even when no edit was needed. Never close work with an uncovered or pending refactor.
+- Pause the affected sequence at each point. Apply the full production and test checklists at that point, run covered tests and check whole affected units from the recorded base. Record the result even when no edit was needed. Never close work with an uncovered or pending refactor.

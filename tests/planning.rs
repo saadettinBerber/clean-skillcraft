@@ -41,3 +41,20 @@ fn a_scoped_agent_receives_the_applicable_constraint() {
         assert!(brief.lines().any(constraint_field));
     }
 }
+
+#[test]
+fn the_planned_refactor_covers_production_and_test_quality_together() {
+    for planner in [JAVA, RUST] {
+        let item = template(planner, "## Test sınırı");
+        let (journeys, point) = item.split_once("## Refactor\n").unwrap();
+        let (criteria, _) = point.split_once("## Bitiş").unwrap();
+        for rule in [
+            "| İş kuralı",
+            "| Testler FIRST",
+            "| Testlerin hataları yakalama",
+        ] {
+            assert_eq!(criteria.matches(rule).count(), 1);
+            assert!(!journeys.contains(rule));
+        }
+    }
+}

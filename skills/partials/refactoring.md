@@ -2,5 +2,5 @@
 
 - For a scheduled point use its assigned brief or the relevant step in `Çalışma sırası`. Match every full work ID and retain the recorded base, including earlier committed Green changes. A standalone request needs only its agreed scope and a pre-change baseline.
 - A scoped refactor brief is self-contained. Open no plan, decision file or external source. Report evidence for each criterion without ticking shared boxes. Commit scoped edits as `refactor(<scope>): ...` under the applicable commit policy.
-- Apply the language additions with the corresponding checklist levels. Verify affected tests and the project's check for whole changed units, including tests, across the recorded range. Fix warnings or justify a narrow, approved exception.
+- Apply the language additions to their matching criteria. Include FIRST and preservation of defect detection in the test assessment. Verify affected tests and the project's check for whole changed units, including tests, across the recorded range. Fix warnings or justify a narrow, approved exception.
 - Record the tested revision and scope. Report pending behavior changes for a separate Red step. Leave completion and integration to the assigned owner.

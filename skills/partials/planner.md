@@ -134,7 +134,7 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 - **Red:** State the test, setup, expected result, reason for failure and applicable principle. Choose a reachable violation. When the type system already excludes an invalid state, verify that guarantee and test the boundary that accepts raw input if relevant. For a planned passing boundary test, document the protected behavior and verify the test-only change.
 - **Green:** Describe the approved behavior and design, relevant source rules and the test/check loop. Keep the loop in every format.
 - **Log:** When the behavior must leave a log, name the event, its level by the project's convention, its fields and the test that checks it. Otherwise write no log line.
-- **Refactor:** Link each journey to its planned point. With deferred refactoring keep Red and Green (including the check) in the journey. Write the checklist once per point with applicable source locations. For shared points link each item to that same checklist. Include the full checklist even if the journey format is brief.
+- **Refactor:** Link each journey to its planned point. With deferred refactoring keep Red and Green (including the check) in the journey. Write one checklist per point covering both production code and tests. Include applicable source locations and identify which defects the tests must still expose. For shared points link each item to that same checklist. Include the full checklist even if the journey format is brief.
 - **Criteria:** Record evidence and a checkbox for each criterion. Verify the expected Red failure, planned behavior, passing tests and error-free check within Green. Check rule consistency across production code, tests and documented concerns at refactor.
 - **Return:** If refactor broke a test, fix or revert and go back to green. If it needs new behavior, open a new journey that starts with red.
 - **Finish:** The item's tests and the dependents' tests pass, the full branch range and any extra checks due at closure are verified, the project concerns are reconciled with the available evidence and all refactor points have evidence.
@@ -174,7 +174,7 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 **Red** `<test>`
 
 - **Test adı:** <ailenin test biçiminde davranış cümlesi>
-- **Kurulum:** <...>
+- **Kurulum:** <FIRST ilkelerine göre gerekli test verisi ve izolasyon>
 - **Beklenen:** <...>
 - **Kırılma nedeni:** <bugün neden kırılır?>
 - **Kural** <ilke ve varsa kaynak konumu>
@@ -201,7 +201,7 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 |---|---|---|---|---|
 | `R<n>` | <son ön koşul> | <iş ve yolculuk kimlikleri> | <değişiklik öncesi commit> | <atanan rol> |
 
-Kapsamdaki tüm yolculuklara aşağıdaki kontrolleri birlikte uygula. Kod değişikliği gerekmiyorsa değerlendirme sonucunu kaydet.
+Kapsamdaki tüm yolculuklar için üretim kodunu ve testleri aynı noktada değerlendir. İkisini ayrı ayrı düzenle. Her değişiklikten sonra testleri çalıştır. Değişiklik gerekmiyorsa gerekçesini kaydet.
 
 | Ölçüt | Kanıt | Tamam |
 |---|---|---|
@@ -210,6 +210,8 @@ Kapsamdaki tüm yolculuklara aşağıdaki kontrolleri birlikte uygula. Kod deği
 | Her tür tek bir kaygıyı karşılıyor. | <sorumluluk tarifi ve alanları kullanan metotlar> | [ ] |
 | İş kuralı tek yerde tanımlı. Değişen yollar ilgili kısıtları koruyor. | <koruma noktası ve doğrulama sonucu> | [ ] |
 | Loglar projenin seviye, içerik ve gizlilik kurallarına uyuyor. | <log testi veya kapsam dışı olma gerekçesi> | [ ] |
+| Testler FIRST ilkelerine uyuyor. Senaryo, veriler ve beklenen sonuç açık. | <kurulum, bağımlılıklar, kaynak temizliği ve çalıştırma sonuçları> | [ ] |
+| Testlerin hataları yakalama gücü korundu. | <önceki senaryoların, sınır durumlarının ve doğrulamaların yeni karşılıkları> | [ ] |
 | Kapsamdaki testler ve değişen birimlerin denetimi geçti. | <taban, komutlar, çıktılar ve uyarı kararları> | [ ] |
 
 Bir test kırılırsa değişikliği düzelt veya geri al ve yeniden doğrula. Yeni davranış için ayrı bir Red adımı planla.

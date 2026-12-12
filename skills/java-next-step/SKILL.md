@@ -55,8 +55,10 @@ For a standalone request, match the user's purpose first.
 | Explain existing code | `codebase-research` |
 | Evaluate a design | Research skill |
 | Prepare a plan or review an existing plan | Planner or plan review, respectively |
-| Simplify working code while preserving behavior | Refactoring skill |
+| Refactor only production code with behavior and tests fixed | `clean-code-production-refactoring` |
+| Refactor existing tests, fixtures or assertions with production code fixed | `clean-code-test-refactoring` |
+| Refactor both production code and tests | Refactoring skill for this family, otherwise `clean-code-refactoring` |
 | Assess whether tests tell the story independently | `clean-code-test-readability` |
-| Write tests, implement or refactor outside a language family | `clean-code-tests`, `clean-code-coding` or `clean-code-refactoring` |
+| Write behavior tests or implement production behavior outside a language family | `clean-code-tests` or `clean-code-coding`, respectively |
 
 Read the relevant skill before describing unfamiliar behavior or suggesting a skipped step. Answer in the user's language with the current step, supporting evidence and one next action. Give an alternative only when the choice matters. Stop without running the suggested action.

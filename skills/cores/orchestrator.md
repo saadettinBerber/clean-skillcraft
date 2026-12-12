@@ -22,7 +22,7 @@ description: Language-neutral orchestration rules; a language template adds its 
 
 - Match Red's failure to the planned reason. Check the `test` commit precedes `feat` or `fix` on the integrated history. For a boundary that already passes or a hook that forbids a failing commit, require the developer's recorded evidence for that exception.
 - Confirm tests and the change check passed together inside Green on the submitted code. Match each affected constraint to its enforcement point and reported evidence. Verify the commands, revision, diff, warnings and criteria. Re-run missing, stale or inconsistent checks. Return gaps to the responsible agent. Record only verified rows. Commit them when tracking progress in plan files. For a slice use its acceptance sentence and brief.
-- At the planned trigger give the assigned developer the refactor brief and the **refactoring skill**. Reuse the current agent when allowed. Record the verified checklist, tested range and resulting revision once. Arrange any reading due after that point.
+- At the planned trigger give the assigned developer the refactor brief and the **refactoring skill**. Reuse the current agent when allowed. Record production and test findings together with the tested range, evidence of preserved defect detection and resulting revision. Arrange any reading due after that point.
 - Check each branch from its starting commit before integration. For a cross-branch refactor, integrate verified Green work into the designated integration branch, then verify the refactored result before promotion. Keep all covered items open until then.
 - A changed acceptance criterion or new requirement goes back to the **planner** for approval. Continue unaffected work.
 
