@@ -1,7 +1,12 @@
 # Generated skills
 
+For skill creation, revision and review, follow [skill-crafting](skills/skill-crafting/SKILL.md).
+Explain why the name describes the task and how the Decorator extends its core.
+
 Maintain shared rules and added behavior in these sources:
 
+- `skills/cores/skill-design.md` + `skills/templates/skill-crafting.template.md`
+  + `skills/partials/skill-verification.md` → `skills/skill-crafting/SKILL.md`.
 - `skills/codebase-research/SKILL.md` + `skills/templates/thinking-before-coding.template.md`
   → `skills/thinking-before-coding/SKILL.md`.
 - `skills/clean-code-principles/SKILL.md` + `skills/templates/clean-code-formatting.template.md`

@@ -4,13 +4,20 @@ Composable Clean Code and language-family development skills with a generator an
 
 ## Skill Families
 
+- **Skill authoring** — [`skill-crafting`](skills/skill-crafting/SKILL.md)
 - **Research & design:** `codebase-research`, `thinking-before-coding`
 - **Clean Code foundations:** `clean-code-principles`, `clean-code-formatting`, `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`
 - **Refactoring** — `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring`
 - **Java family:** `java-thinking-before-coding`, `java-planner`, `java-plan-review`, `java-developer`, `java-refactoring`, `java-orchestrator`, `java-next-step`
 - **Rust family:** `rust-thinking-before-coding`, `rust-planner`, `rust-plan-review`, `rust-developer`, `rust-refactoring`, `rust-orchestrator`, `rust-next-step`
 
-The [skill review](docs/skill-review.md) maps all 24 skills to their responsibilities and handoffs.
+The [skill review](docs/skill-review.md) maps all 25 skills to their responsibilities and handoffs.
+
+## Writing skills for this repository
+
+Use `skill-crafting` to create, revise or review a skill. Explain why its name matches the task, what it inherits and what the Decorator adds. For example, a request to review a test should make clear whether the agent may edit it.
+
+The [skill design core](skills/cores/skill-design.md) defines naming and responsibility boundaries. The [Decorator template](skills/templates/skill-crafting.template.md) adds this repository’s workflow and includes the [verification steps](skills/partials/skill-verification.md). The [architecture tests](src/generate/architecture.rs) check generated names and paths, ordering, ownership and composition.
 
 ## Test writing and refactoring
 
@@ -20,7 +27,7 @@ Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) 
 
 ## Source Structure
 
-- `skills/cores/` — language-neutral workflow cores (`plan-review`, `orchestrator`, `next-step`)
+- `skills/cores/` — language-neutral cores (`skill-design`, `plan-review`, `orchestrator`, `next-step`)
 - `skills/partials/` — shared fragments (`research`, `planner`, `developer`, `refactoring`, `agent-prompts`, `plan-free-reading`) and language family tables/additions (`java-*`, `rust-*`)
 - `skills/templates/` — decorator templates combining cores and partials
 - `docs/skill-decorator.md` — decorator layering guide

@@ -99,7 +99,13 @@ Rust üreticisi her çıktıyı bu ortak kaynaklardan ve kendisine özel iş ak�
 
 ## clean-skillcraft’ta üretim ve bakım
 
-Üretici, kaynak kuralları ve şablondaki ek talimatları tek bir `SKILL.md` içinde birleştirir. Çıktı, başka bir skill’i okuma talimatı yerine kuralların tamamını içerir. Mevcut üretici, kodlama öncesi düşünme, formatlama, test okunabilirliği, test, kodlama ve refactor skill’lerini oluşturur.
+[`skill-crafting`](../skills/skill-crafting/SKILL.md) bu depoda skill yazma, düzenleme ve inceleme işini üstlenir. Adı bu görevi anlatır. Yeni bir skill tasarlarken önce kullanıcının hangi istekle onu seçeceğini ve görevin nerede biteceğini belirler. Örneğin `clean-code-test-readability` testlerin okunabilirliğini değerlendirir. `clean-code-test-refactoring` testleri düzenleyebilir. İsim ve açıklama, kullanıcıya bu farkı göstermelidir.
+
+**`skill-crafting` de bir Decorator’dır.** [Tasarım çekirdeği](../skills/cores/skill-design.md) isimlendirmeyi, SOLID ilkelerini ve kural sahipliğini tanımlar. [Şablon](../skills/templates/skill-crafting.template.md) depodaki kaynakları seçme ve birleştirme adımlarını ekler. [Doğrulama adımları](../skills/partials/skill-verification.md) ayrı tutulur. Böylece bir komut değiştiğinde tasarım ilkelerini düzenlemek gerekmez.
+
+[Mimari testleri](../src/generate/architecture.rs) üretilen skill adının şablon ve dizinle eşleşmesini, her çıktının tek sahibi olmasını, kaynak sırasını ve katman tekrarlarını denetler. Adın görevi ne kadar iyi anlattığını değerlendirirken biri bu skill’e, diğeri komşu bir skill’e uygun iki örnek istek kullan.
+
+Üretici tüm katmanları tek başına kullanılabilen bir `SKILL.md` dosyasında birleştirir.
 
 ```text
 Core + seçilen katmanlar → Rust üreticisi → SKILL.md
@@ -109,10 +115,11 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 24 skill’in ikisi doğrudan kaynak olarak tutulur. Üretici kalan 22 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Formatlama, kendisinden türeyen skill’lerden önce üretilir. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 25 skill’in ikisi doğrudan kaynak olarak tutulur. Üretici kalan 23 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Formatlama, kendisinden türeyen skill’lerden önce üretilir. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
+| `skills/cores/skill-design.md` + `skills/partials/skill-verification.md` | `skills/templates/skill-crafting.template.md` | `skill-crafting` |
 | `skills/codebase-research/SKILL.md` | `skills/templates/thinking-before-coding.template.md` | `thinking-before-coding` |
 | `skills/clean-code-principles/SKILL.md` | `skills/templates/clean-code-formatting.template.md` | `clean-code-formatting` |
 | `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-test-readability.template.md` | `clean-code-test-readability` |
@@ -137,7 +144,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 22 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 23 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 

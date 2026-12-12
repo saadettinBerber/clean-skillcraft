@@ -1,6 +1,6 @@
 # Skill incelemesi ve görev sınırları
 
-[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 24 skill’in çıktısını ve nerede duracağını gösteriyor.
+[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 25 skill’in çıktısını ve nerede duracağını gösteriyor.
 
 ## Java ve Rust
 
@@ -20,6 +20,7 @@ Her satır iki dil için de geçerli. Örneğin `developer` satırı hem `java-d
 
 | Skill | Gözden geçirilen sorumluluk |
 |---|---|
+| [skill-crafting](../skills/skill-crafting/SKILL.md) | Skill oluşturur, günceller veya inceler. Adın görevle neden uyuştuğunu ve Decorator katmanının çekirdeğe ne eklediğini açıklar. İncelemede bulguları bildirir ve dosyaları değiştirmez. |
 | [codebase-research](../skills/codebase-research/SKILL.md) | Çalışan kod yolunu, bağımlılıkları ve belirsizliği gösterir. Doğrudan soruda bulguyla yetinir. |
 | [thinking-before-coding](../skills/thinking-before-coding/SKILL.md) | Bulgulardan doğrulanabilir tasarım çıkarır. Onaylı planı tekrar araştırmaya açmaz. |
 | [clean-code-principles](../skills/clean-code-principles/SKILL.md) | Niyet, sorumluluk ve bağımlılıkları değerlendirir. İnceleme sırasında kodu değiştirmez. |
