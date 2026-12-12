@@ -5,7 +5,8 @@
 **A brief carries the whole task; the agent never reads a skill or a plan file to learn it.**
 
 - **Standard:** Use the defaults below unless the user or project supplied role-specific instructions. Keep the details in the assigned brief.
-- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work item IDs, applicable rules, any verified source locations, branch, base, ownership, role, handoff, verified project checks and success criteria. Keep the independent reader blind to the plan.
+- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work IDs, branch, base, ownership, handoff, verified project checks and success criteria.
+- **Constraints:** Supply the applicable rule and verified source reference inline. Give Red the prohibited action and expected result, Green the approved enforcement point and refactor the guarantees to preserve. A scoped agent needs no bank access. Keep the independent reader blind to the plan.
 - **Reads:** Only what the work itself reads: the files in its scope. The plan goes only to an agent whose work is the plan.
 - **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path.
 

@@ -353,10 +353,12 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 
 **Each item's plan has a test boundary, small journeys and a finish.**
 
+- **Constraints:** For each material constraint affected by the item, use a short label and verified concern reference (bank and node ID when available). Identify the component that enforces it, the invalid action it prevents or rejects and the evidence that would expose a regression. Reuse existing protection where sufficient. Omit the section when none apply.
+- **Placement:** Keep this mapping in the item plan, including a short plan. With `Az` or inline work carry it in the assigned slice or inline item. Never move it into `decision.md` or its inline summary. Link each applicable row to the journey that verifies it, including a combined check for a cross-branch constraint.
 - **Test boundary:** The public interface the tests drive. What it catches, what it leaves to other tests and which existing test to copy.
 - **Small journey:** Group behavior according to the selected format. Link Red and Green to the required refactor point. Order journeys so each builds on the last.
 - **Format:** Adapt the full template below to the selected journey format. Omit unused fields and sections.
-- **Red:** State the test, setup, expected result, reason for failure and applicable principle. For an already passing boundary test, document the protected behavior and require a test-only change with verification instead of an invented failure or implementation.
+- **Red:** State the test, setup, expected result, reason for failure and applicable principle. Choose a reachable violation. When the type system already excludes an invalid state, verify that guarantee and test the boundary that accepts raw input if relevant. For a planned passing boundary test, document the protected behavior and verify the test-only change.
 - **Green:** Describe the approved behavior and design, relevant source rules and the test/check loop. Keep the loop in every format.
 - **Log:** When the behavior must leave a log, name the event, its level by the project's convention, its fields and the test that checks it. Otherwise write no log line.
 - **Refactor:** Link each journey to its planned point. With deferred refactoring keep Red and Green (including the check) in the journey. Write the checklist once per point with applicable source locations. For shared points link each item to that same checklist. Include the full checklist even if the journey format is brief.
@@ -375,6 +377,12 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 **Kaygı** <sorumluluk ve varsa kaynak konumu>
 
 **Dayanak** <mevcut plan ve bulgu bağlantıları>
+
+## Kısıtlar ve korunma yöntemleri
+
+| Kısıt ve kaynak | Nerede ve nasıl korunacak? | Doğrulama |
+|---|---|---|
+| <kısa ad ve kaygı kaynağı> | <sorumlu bileşen ve önlediği ihlal> | <ilgili adım, test veya otomatik kontrol ve beklenen sonuç> |
 
 ## Test sınırı
 
@@ -427,7 +435,7 @@ Kapsamdaki tüm yolculuklara aşağıdaki kontrolleri birlikte uygula. Kod deği
 | Değişken adları amacı, birimleri ve kullanılan kavramı açıklıyor. | <ilke ve ilgili kod> | [ ] |
 | Fonksiyonlar tek iş yapıyor. Girdileri ve etkileri açık. | <ilke ve ilgili kod> | [ ] |
 | Her tür tek bir kaygıyı karşılıyor. | <sorumluluk tarifi ve alanları kullanan metotlar> | [ ] |
-| İş kuralı tek yerde tanımlı. Uygulama, testler ve proje kararları uyumlu. | <kural ve testler> | [ ] |
+| İş kuralı tek yerde tanımlı. Değişen yollar ilgili kısıtları koruyor. | <koruma noktası ve doğrulama sonucu> | [ ] |
 | Loglar projenin seviye, içerik ve gizlilik kurallarına uyuyor. | <log testi veya kapsam dışı olma gerekçesi> | [ ] |
 | Kapsamdaki testler ve değişen birimlerin denetimi geçti. | <taban, komutlar, çıktılar ve uyarı kararları> | [ ] |
 
@@ -471,6 +479,7 @@ Plan ve karar dosyalarını veya dış kaynakları açma. Yalnızca belirtilen d
 - **Kabul koşulu** <gözlenebilir sonuç, bilinenler ve kapsam dışı işler>
 - **Test sınırı** <arayüz, ilgili testler, değişen türler ve sorumlulukları>
 - **İlkeler** <uygulanacak kurallar, kaygılar ve doğrulanmış kaynaklar>
+- **Kısıt** <bu görevde önlenecek ihlal, koruma noktası ve beklenen kanıt>
 - **Doğrulama** <komutlar, kapsam, başarı ölçütü ve uyarı kuralı>
 - **Red** <test ve beklenen kırılma veya onaylı sınır testi istisnası>
 - **Green** <Red devri ve onaylı tasarım>. Hataları giderip testleri ve denetimi aynı kod üzerinde tekrarla. İkisi de geçince commit oluştur.
@@ -487,7 +496,8 @@ Her ölçütün sonucunu, kanıtını, doğrulanan sürümü, commit’leri ve a
 **A brief carries the whole task; the agent never reads a skill or a plan file to learn it.**
 
 - **Standard:** Use the defaults below unless the user or project supplied role-specific instructions. Keep the details in the assigned brief.
-- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work item IDs, applicable rules, any verified source locations, branch, base, ownership, role, handoff, verified project checks and success criteria. Keep the independent reader blind to the plan.
+- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work IDs, branch, base, ownership, handoff, verified project checks and success criteria.
+- **Constraints:** Supply the applicable rule and verified source reference inline. Give Red the prohibited action and expected result, Green the approved enforcement point and refactor the guarantees to preserve. A scoped agent needs no bank access. Keep the independent reader blind to the plan.
 - **Reads:** Only what the work itself reads: the files in its scope. The plan goes only to an agent whose work is the plan.
 - **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path.
 
