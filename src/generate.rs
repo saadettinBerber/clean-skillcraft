@@ -838,6 +838,62 @@ mod tests {
         assert!(!update(root, REFACTORING, true).unwrap());
     }
 
+    fn assert_fragment_owners(fragment: &str, owners: &[impl AsRef<str>]) {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let rules = read_text(&root.join(format!("skills/partials/{fragment}.md"))).unwrap();
+        for skill in &SKILLS {
+            let expected = owners
+                .iter()
+                .any(|name| skill.output == format!("skills/{}/SKILL.md", name.as_ref()));
+            let text = generate(root, skill).unwrap();
+            let copies = text.matches(rules.trim()).count();
+            assert_eq!(
+                copies,
+                usize::from(expected),
+                "{fragment} in {}",
+                skill.output
+            );
+        }
+    }
+
+    fn assert_role_owners(fragment: &str, roles: &[&str]) {
+        let mut names = Vec::new();
+        for role in roles {
+            names.extend([format!("java-{role}"), format!("rust-{role}")]);
+        }
+        assert_fragment_owners(fragment, &names);
+    }
+
+    #[test]
+    fn dispatch_and_closure_are_limited_to_their_owners() {
+        assert_role_owners("agent-prompts", &["orchestrator", "planner"]);
+        assert_role_owners("closure", &["developer", "orchestrator"]);
+        assert_role_owners("developer", &["developer"]);
+    }
+
+    #[test]
+    fn refactoring_uses_one_checklist_and_examples_stay_in_their_language() {
+        assert_fragment_owners(
+            "refactor-checklist",
+            &[
+                "clean-code-refactoring",
+                "java-developer",
+                "java-refactoring",
+                "rust-developer",
+                "rust-refactoring",
+            ],
+        );
+        assert_fragment_owners("java-test-example", &["java-developer"]);
+        assert_fragment_owners("rust-test-example", &["rust-developer"]);
+    }
+
+    #[test]
+    fn routing_and_verification_have_independent_scopes() {
+        let verify = ["developer", "orchestrator", "planner", "refactoring"];
+        assert_role_owners("progress", &["next-step", "orchestrator"]);
+        assert_role_owners("verification", &verify);
+    }
+
     #[test]
     fn repository_output_is_current() {
         for skill in &SKILLS {
