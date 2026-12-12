@@ -129,11 +129,10 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 - **Test boundary:** The public interface the tests drive. What it catches, what it leaves to other tests and which existing test to copy.
 - **Small journey:** Group behavior according to the selected format. Link Red and Green to the required refactor point. Order journeys so each builds on the last.
 - **Format:** Adapt the full template below to the selected journey format. Omit unused fields and sections.
-- **Red:** The test in the family's form (its name says the behavior), setup, expected result, why it fails today and the applicable principle and its source when specified.
-  - A test that may pass at once still locks a boundary; say so instead of inventing a failure.
+- **Red:** State the test, setup, expected result, reason for failure and applicable principle. For an already passing boundary test, document the protected behavior and require a test-only change with verification instead of an invented failure or implementation.
 - **Green:** Describe the approved behavior and design, relevant source rules and the test/check loop. Keep the loop in every format.
 - **Log:** When the behavior must leave a log, name the event, its level by the project's convention, its fields and the test that checks it. Otherwise write no log line.
-- **Refactor:** Link each journey to its planned point. With deferred refactoring keep Red and Green (including the check) in the journey. Put variable, function, type, logic and logging criteria at the point that owns them, with applicable source locators. Include the full checklist even if the journey format is brief.
+- **Refactor:** Link each journey to its planned point. With deferred refactoring keep Red and Green (including the check) in the journey. Write the checklist once per point with applicable source locations. For shared points link each item to that same checklist. Include the full checklist even if the journey format is brief.
 - **Criteria:** Record evidence and a checkbox for each criterion. Verify the expected Red failure, planned behavior, passing tests and error-free check within Green. Check rule consistency across production code, tests and documented concerns at refactor.
 - **Return:** If refactor broke a test, fix or revert and go back to green. If it needs new behavior, open a new journey that starts with red.
 - **Finish:** The item's tests and the dependents' tests pass, the full branch range and any extra checks due at closure are verified, the project concerns are reconciled with the available evidence and all refactor points have evidence.
@@ -164,7 +163,7 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 
 ### Y1 · <davranış>
 
-**Red:** `<test>`
+**Red** `<test>`
 
 - **Test adı:** <ailenin test biçiminde davranış cümlesi>
 - **Kurulum:** <...>
@@ -172,59 +171,52 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 - **Kırılma nedeni:** <bugün neden kırılır?>
 - **Kural** <ilke ve varsa kaynak konumu>
 
-**Green:** <onaylanan davranış ve tasarım>
+**Green** <onaylanan davranış ve tasarım>
 
 - <dile özgü ilkenin uygulanışı ve varsa kaynak konumu>
 - Testleri ve `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` komutunu çalıştır. Hataları giderip ikisini de tekrarla. Testler geçip denetim hatasız bitince Green commit’ini oluştur.
 - **Log:** <olay, seviye, alanlar ve testi; log gerekmiyorsa bu satır yazılmaz>
 
-**Refactor:** <nokta, kapsam ve tam kontrol listesini uygulayacak rol>
-
-**Ölçütler:**
+**Refactor** <planlanan noktanın kimliği veya bağlantısı>
 
 | Ölçüt | Kanıt | Tamam |
 |---|---|---|
-| **Red:** `<test>`, <kırılma nedeni> ile kırılıyor | Red commit'indeki test çıktısı | [ ] |
+| **Red** `<test>`, <kırılma nedeni> ile kırılıyor | Red commit'indeki test çıktısı | [ ] |
 | **Green:** Planlanan davranış gerçekleşti, testler geçti ve denetim hata vermedi | Test ve denetim çıktıları, Green commit’i | [ ] |
-| **Değişken:** <...> <ilke ve kanıt> | <bakılacak yer> | [ ] |
-| **Fonksiyon:** <...> <ilke ve kanıt> | <bakılacak yer> | [ ] |
-| **Tür:** <tarif ve tek yazılım kaygısı korunuyor mu; alan-metot tablosunda ayrılmak isteyen grup var mı?> <ilke ve kanıt> | `research.md`'deki tarif, alan-metot tablosu | [ ] |
-| **Mantık:** <kural tek yerde mi; testler ve yazılım kaygısıyla aynı şeyi mi söylüyor?> <ilke ve kanıt> | <kuralın yeri> | [ ] |
-| **Log:** <seviye, içerik, gizli veri, enjeksiyon> <ilke ve kanıt> | <log testi> | [ ] |
 | **Denetim:** Green içinde uyarılar düzeltildi ya da gerekçeleri kaydedildi | `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` çıktısı | [ ] |
 
-**Dönüş:**
-
-- Sıradaki adım refactor ise önce onu tamamla. Sonra plana göre ilerle.
-- Bir test kırıldıysa değişikliği düzelt ya da geri al; green'e dön.
-- Refactor yeni bir davranış gerektirdiyse yeni yolculuk aç; red ile başla.
+**Sonraki adım** <çalışma sırasındaki yolculuk, devir veya refactor noktası>
 
 ## Refactor
 
-<Nokta ve tetikleyen adım> sonrasında <kapsamdaki yolculuklara> tam refactor kontrol listesini uygula.
+| Nokta | Tetikleyen adım | Kapsam | Taban | Sorumlu |
+|---|---|---|---|---|
+| `R<n>` | <son ön koşul> | <iş ve yolculuk kimlikleri> | <değişiklik öncesi commit> | <atanan rol> |
 
-**Ölçütler:**
+Kapsamdaki tüm yolculuklara aşağıdaki kontrolleri birlikte uygula. Kod değişikliği gerekmiyorsa değerlendirme sonucunu kaydet.
 
 | Ölçüt | Kanıt | Tamam |
 |---|---|---|
-| **Değişken, Fonksiyon, Tür, Mantık, Log:** <yolculuk tablosundaki gibi, her biri ayrı satır, bütün yolculuklar için> | <bakılacak yer> | [ ] |
-| **Denetim:** Her uyarı düzeltildi ya da gerekçesi yazıldı | `<refactor tabanından itibaren etkilenen birimleri denetleyen proje komutu>` çıktısı | [ ] |
+| Değişken adları amacı, birimleri ve kullanılan kavramı açıklıyor. | <ilke ve ilgili kod> | [ ] |
+| Fonksiyonlar tek iş yapıyor. Girdileri ve etkileri açık. | <ilke ve ilgili kod> | [ ] |
+| Her tür tek bir kaygıyı karşılıyor. | <sorumluluk tarifi ve alanları kullanan metotlar> | [ ] |
+| İş kuralı tek yerde tanımlı. Uygulama, testler ve proje kararları uyumlu. | <kural ve testler> | [ ] |
+| Loglar projenin seviye, içerik ve gizlilik kurallarına uyuyor. | <log testi veya kapsam dışı olma gerekçesi> | [ ] |
+| Kapsamdaki testler ve değişen birimlerin denetimi geçti. | <taban, komutlar, çıktılar ve uyarı kararları> | [ ] |
 
-**Dönüş:** Bir test kırıldıysa değişikliği düzelt ya da geri al. Yeni davranış gerektiyse yeni yolculuk aç; red ile başla.
+Bir test kırılırsa değişikliği düzelt veya geri al ve yeniden doğrula. Yeni davranış için ayrı bir Red adımı planla.
 
 ## Bitiş
 
 `D<n>-<git-username>` işi, testler davranışı anlattığında ve son kontroller geçtiğinde biter.
 
 - [ ] Yolculukların testleri geçiyor; etkilenen bileşenlerin testleri de koşuldu.
-- [ ] Kural tek yerde karar veriyor; kod, testler ve yazılım kaygısı aynı şeyi söylüyor.
-- [ ] Değişen her tür tek iş yapıyor: 25 kelimelik tarifi tutuyor, tek bir yazılım kaygısına hizmet ediyor.
 - [ ] Dalın başlangıcından itibaren etkilenen tüm birimler doğrulandı.
 - [ ] Kapanışta yapılması kararlaştırılan ek kontroller varsa sonuçları doğrulandı.
 - [ ] Belgesiz okuma standardın dediği zamanda yapıldı; bulduğu eksikler kapandı.
 - [ ] Varsa kaygı kaynağı doğrulandı ve gereken güncelleme veya öneri kaydedildi.
 - [ ] Refactor standardın dediği yerde yapıldı; ölçütleri işaretli.
-- [ ] İşin açık satırları ve varsa geçici plan dosyaları kapanışta kaldırıldı.
+- [ ] Gereken birleştirmeler ve bağımlılıklar doğrulandı. Artık gerekmeyen kayıtlar kapanışta kaldırılabilir.
 
 ````
 
@@ -234,11 +226,11 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 
 **Each journey gets a self-contained prompt; the agent that gets it opens no plan file.**
 
-- **Holds:** The full item ID, the whole journey (red, green, criteria table and return), the item's test boundary section, the `Değişen türler` rows of the types the journey touches and the standard's `Ek kural` rules the agent must follow, taken from the approved plan and selected project guidance. Nothing the agent needs is left to read elsewhere.
+- **Holds:** The full item ID, the whole journey (red, green, criteria table and next step), the item's test boundary section, the `Değişen türler` rows of the types the journey touches and the standard's `Ek kural` rules the agent must follow, taken from the approved plan and selected project guidance. Nothing the agent needs is left to read elsewhere.
 - **Source context:** Copy applicable rules and verified source locations into every brief, including slices. Split a parallel Red/Green brief by role, scope and handoff. Red reports failure evidence on the base and stops. Green receives the Red commit before verification.
 - **Refactor prompt:** List every covered item by its full ID. For an explicit point, prepare a brief (file name `R<n>.md` when saved) with trigger, scope, base, test boundary, affected types, relevant concerns, all applicable criteria and the command `/<refactoring skill> R<n>`. With `iş sonunda`, `D<n>-<git-username>-R.md` holds the item's `Refactor` section instead of a journey. With `grup sonunda`, `S<k>-R.md` (k: the group's number in the order table) holds every group item's `Refactor` section, test boundary and touched types. For item or group briefs the first line starts the **refactoring skill**: `/<refactoring skill> D<n>-<git-username> · Refactor` or `/<refactoring skill> S<k> · Refactor`.
-- **Copy:** Copy the assigned parts verbatim. For one agent keep both Red and Green steps. For split roles omit steps outside the assignment and replace `Dönüş` with the handoff and report. Name paired briefs `D<n>-<git-username>-Y<m>-red.md` and `D<n>-<git-username>-Y<m>-green.md` (use the slice ID for slices).
-- **Journey or slice first line:** The **developer** as a slash command, `/<developer> D<n>-<git-username> · Y<m>: <davranış>`, with the family's real skill name. A DSH session receives the file with `dshctl send <id> - < <prompt>.md`.
+- **Copy:** Copy the assigned parts verbatim. For one agent keep both Red and Green steps. For split roles omit steps outside the assignment and replace `Sonraki adım` with the handoff and report. Name paired briefs `D<n>-<git-username>-Y<m>-red.md` and `D<n>-<git-username>-Y<m>-green.md` (use the slice ID for slices).
+- **Journey or slice first line:** The **developer** as a slash command, `/<developer> D<n>-<git-username> · Y<m>: <davranış>`, with the family's real skill name. Use the agreed delivery method.
 - **Limits:** The prompt forbids opening `docs/plans/`, `docs/decision.md` and external sources, and lets the agent read in the code only the files it lists and the types they use directly.
 - **Source:** The prompts come from the same source as the plan: write them in the same pass, and rewrite every prompt a plan change touches, so the plan stays the single source of truth. A prompt that differs from its plan is wrong.
 - **Boxes:** The agent reports each criteria row with its evidence and ticks nothing; the main agent verifies the report and ticks the boxes in the plan file.
@@ -253,7 +245,7 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 - Plan dosyalarını ve dış kaynakları açma.
 - Yalnızca aşağıdaki dosyaları ve doğrudan kullandıkları türleri oku.
 
-- **Yer:** `<worktree>`, `<dal>` dalı; push yok.
+- **Yer:** `<worktree>`, `<dal>` dalı. <Onaylanan push kuralı>.
 - **Dosyalar:** `<dosyalar ve klasörler>`.
 - **İlkeler** <uygulanacak kurallar, kaygılar ve varsa doğrulanmış kaynaklar>
 - **Görev** <atanan rol, taban ve devir>

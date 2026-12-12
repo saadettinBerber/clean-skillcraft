@@ -46,7 +46,7 @@ Follow the project's commit conventions. If a hook rejects a failing Red commit,
 - Every journey or slice needs a planned refactor point. Follow the next step in `Çalışma sırası`. Until the point is due, carry its ID forward and continue development. At the trigger apply the refactor checklist below to the whole recorded range. Record the assessment even when no edit was needed.
 - For a point spanning worktrees, hand off verified work for integration. Keep all covered items open until the combined range is refactored and verified on the common base.
 - Verify the plan's criteria and record evidence with each step. Before closing, verify the complete branch against its starting commit and perform only the additional checks due for this item. Investigate surviving mutations when reported. Propose a new test journey for a real gap or explain equivalent behavior. Check that each type still serves its stated concern.
-- Arrange the independent reading at the agreed point after refactor. Preserve standing decisions, outstanding dependencies and shared briefs. Reconcile designated project concerns and close only verified work. Report completion inline for an inline plan.
+- Arrange the independent reading at the agreed point after refactor. Follow the closure rules when all dependencies are satisfied.
 
 ## Java family
 
@@ -72,17 +72,15 @@ Follow the project's commit conventions. If a hook rejects a failing Red commit,
 **Apply Clean Code principles in every project. Let the user and the project identify the sources.**
 
 - Use names that reveal intent, focused responsibilities and explicit boundaries. Keep related behavior together, dependencies visible and tests readable.
-- Resolve each topic independently from the current conversation, applicable `AGENTS.md` and any existing `decision.md` (including `docs/decision.md`). Respect explicit task choices and the scope of project rules. Ask about an unresolved conflict only if it affects the decision.
+- When a scoped development or refactor brief limits access, use the supplied rules and evidence alone. Otherwise resolve each topic independently from the current conversation, applicable `AGENTS.md` and any existing `decision.md` (including `docs/decision.md`). Respect explicit task choices and the scope of project rules. Ask about an unresolved conflict only if it affects the decision.
 - A decision file, external reference and knowledge bank are all optional. Never create a file just to discover sources. With no specified source, use the code, tests and these principles. Distinguish observations from inferences and state any consequential gaps.
 - If a selected source is unavailable, report the gap. Continue independent work without inventing a replacement, citation or bank alias.
 
 **Verify only the selected references.**
 
 - **Markdown or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
-- **Knowledge bank** — Only for a selected `kb` source, use `kb "<bank>" search "<topic>"` and `kb "<bank>" show <id>`. Read the node's Markdown under `${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank/<bank>/` for the rule. Cite the bank and node ID.
-  - For project concerns use `dependents <id>`. Check `stale` when the bank tracks code. Verify affected paths and tests against the working revision.
-- **Handoff** — The main agent passes relevant rules, boundaries and verified locations in each scoped brief. A developer or refactor agent with such a brief uses it alone. The orchestrator rechecks relevant evidence at integration.
-- **Closure** — Update only a designated writable project concerns source. Verify Markdown links or edit the bank node and run `kb "<bank>" render` if configured. For read-only sources, report proposed updates. Leave reference material unchanged.
+- **Knowledge bank** — For a selected `kb` source, use its documented search and read operations. Verify the actual rule and cite the bank and node ID.
+  - For project concerns inspect dependents and freshness when supported. Verify affected paths and tests against the working revision.
 
 ## Project verification
 
@@ -109,8 +107,15 @@ Use the approved checks from the conversation, applicable `AGENTS.md` or an exis
 - **Choice:** Use the user's `Belgesiz okuma` choice under `Geliştirme standartları` or in the approved instructions. Ask only when the timing is still unresolved.
 - **After refactor:** A reading never runs before the refactor of the code it reads. When the item's standard refactors later than the chosen time, ask the user which choice to change.
 - **Reader:** An agent who has seen neither the plan (including any inline summary) nor the acceptance criteria reviews the tests and the code they reach with `clean-code-test-readability` and writes the behavior it reads. Give the reader only the relevant code and tests and the readability criteria. Ask for the inferred behavior, unclear cases and evidence.
-- **Compare:** Check that against the rows it covers. A behavior it missed or misread gets a clearer test or code name, or a missing test as a new journey; record lasting rationale in the designated project concerns source when available.
-- **Delete:** Keep each item's rows, plans and prompts until all covering refactors, readings and dependent integrations have been verified. Preserve `Kaynaklar` and `Geliştirme standartları` when present. With `grup sonunda` they wait for the group's reading and with `bütün iş bitince` for the last item; so do those lines of each item's finish list.
+- **Compare:** Check that against the rows it covers. A behavior it missed or misread gets a clearer test or code name, or a missing test as a new journey. Verify the revised code before closing.
+
+## Close verified work
+
+Only the independent item owner or the orchestrator updates shared records. Keep each item open through its last covering refactor, scheduled reading and dependent integration. Verify the agreed checks on the resulting code.
+
+- Update only a designated writable source of project concerns. Verify links or refresh a knowledge bank as configured. For read-only sources report proposed changes.
+- Remove completed rows and temporary files by exact work ID. Preserve sources, standards, pending prerequisites and shared briefs still needed by another item. Remove temporary research only after the last item closes.
+- Report evidence and remaining work. For an inline plan, report completion in the conversation.
 
 # Write for the next reader
 
@@ -509,7 +514,7 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 **A type has one responsibility and hides how it does it.**
 
-- [ ] **Responsibility:** For each type in scope, write its description in about 25 words without “if”, “and”, “or”, “but” and compare it with the research's description. A description that needs them shows a second responsibility.
+- [ ] **Responsibility:** For each type in scope, summarize its responsibility in about 25 words. Compare with the supplied description when available and explain any change.
 - [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
 - [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
 - [ ] **Order and access:** Constants, fields, public methods, then their private helpers; everything as private as it can be.

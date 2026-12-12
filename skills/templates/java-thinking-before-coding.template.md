@@ -12,5 +12,3 @@ description: Research a Java change using code, tests and any sources specified 
 {{include:skills/partials/document-style.md}}
 
 {{include:skills/partials/research.md}}
-
-{{include:skills/partials/agent-prompts.md}}

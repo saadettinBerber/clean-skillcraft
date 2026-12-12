@@ -1,11 +1,11 @@
 ---
 name: rust-planner
-description: Plan a Rust change using available project guidance. Present a compact decision.md with the work order, Green checks and required refactor points. Review the plan and stop for approval. Use when the user invokes rust-planner.
+description: Plan a Rust change using available project guidance. Present a compact inline or file-based plan with the work order, Green checks and required refactor points. Review the plan and stop for approval. Use when the user invokes rust-planner.
 ---
 
-# Think before coding with clean code
+# Design a change before coding
 
-Keep the work at research and system design level. This skill ends with a reasoned design proposal.
+When invoked on its own, end with a design proposal. When planning, carry that proposal into the plan. Leave production code and tests unchanged.
 
 ## Research the codebase
 
@@ -16,32 +16,15 @@ Keep the work at research and system design level. This skill ends with a reason
 - Compare implementation, tests, and documentation. Consider alternate paths and failure cases.
 - Challenge assumptions with counterevidence. Trace a concrete case and use the smallest safe check that distinguishes explanations.
 - When a search misses, reconsider terms, scope, ignored files, and dynamic references before claiming absence.
-- Stop when evidence answers the question. Report the conclusion, supporting locations, checks performed, and remaining uncertainty concisely.
+- End the investigation when evidence answers the question. In a standalone inquiry, report the conclusion, locations, checks and uncertainty without editing files. For a design or plan, use that evidence in the requested output.
 
-## 1. Think Before Coding
+## Decide what needs to change
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-**Before implementing:**
-
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-## Think in systems
-
-- Define the intended behavior, constraints, invariants, and relevant edge cases.
-- Identify which components own the behavior and how data and dependencies cross their boundaries.
-- Prefer existing structures. Evaluate responsibility, cohesion, coupling, encapsulation, and testability.
-- Separate business rules from infrastructure and construction from use where the design requires it.
-- Consider Strategy, Template Method, Factory, Abstract Factory, Adapter, Decorator, Proxy, or Special Case when a concrete need supports them.
-- Explain the chosen approach, alternatives, benefits, and added complexity. Keep the design proportional to the problem.
-
-## Present the design
-
-- Describe the current system, proposed changes, affected components, and open questions.
-- State acceptance criteria and how the design can be verified. Keep the proposal concise enough to review before coding.
+- State the intended behavior, invariants, constraints, edge cases and assumptions. Ask about ambiguity that affects the choice. Continue work that is independent of an open question.
+- Identify the owners of the behavior and the data crossing their boundaries. Prefer existing structures and evaluate cohesion, coupling, encapsulation and testability.
+- Keep business rules separate from infrastructure. Introduce a pattern only when it solves an identified design problem.
+- Compare viable approaches against the same criteria. Explain the chosen change, affected components, complexity and tradeoffs.
+- State the acceptance criteria, how to verify them and which questions remain open.
 
 ## Rust family
 
@@ -67,17 +50,15 @@ Keep the work at research and system design level. This skill ends with a reason
 **Apply Clean Code principles in every project. Let the user and the project identify the sources.**
 
 - Use names that reveal intent, focused responsibilities and explicit boundaries. Keep related behavior together, dependencies visible and tests readable.
-- Resolve each topic independently from the current conversation, applicable `AGENTS.md` and any existing `decision.md` (including `docs/decision.md`). Respect explicit task choices and the scope of project rules. Ask about an unresolved conflict only if it affects the decision.
+- When a scoped development or refactor brief limits access, use the supplied rules and evidence alone. Otherwise resolve each topic independently from the current conversation, applicable `AGENTS.md` and any existing `decision.md` (including `docs/decision.md`). Respect explicit task choices and the scope of project rules. Ask about an unresolved conflict only if it affects the decision.
 - A decision file, external reference and knowledge bank are all optional. Never create a file just to discover sources. With no specified source, use the code, tests and these principles. Distinguish observations from inferences and state any consequential gaps.
 - If a selected source is unavailable, report the gap. Continue independent work without inventing a replacement, citation or bank alias.
 
 **Verify only the selected references.**
 
 - **Markdown or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
-- **Knowledge bank** — Only for a selected `kb` source, use `kb "<bank>" search "<topic>"` and `kb "<bank>" show <id>`. Read the node's Markdown under `${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank/<bank>/` for the rule. Cite the bank and node ID.
-  - For project concerns use `dependents <id>`. Check `stale` when the bank tracks code. Verify affected paths and tests against the working revision.
-- **Handoff** — The main agent passes relevant rules, boundaries and verified locations in each scoped brief. A developer or refactor agent with such a brief uses it alone. The orchestrator rechecks relevant evidence at integration.
-- **Closure** — Update only a designated writable project concerns source. Verify Markdown links or edit the bank node and run `kb "<bank>" render` if configured. For read-only sources, report proposed updates. Leave reference material unchanged.
+- **Knowledge bank** — For a selected `kb` source, use its documented search and read operations. Verify the actual rule and cite the bank and node ID.
+  - For project concerns inspect dependents and freshness when supported. Verify affected paths and tests against the working revision.
 
 ## Write for the reader
 
@@ -93,17 +74,9 @@ Keep the work at research and system design level. This skill ends with a reason
 - State a decision once. Link long reasoning, validation evidence and agent instructions from the relevant step. Omit unused sections and empty placeholders.
 - Check that the document still conveys every applicable requirement.
 
-## Announce the research plan
+## Scope the investigation
 
----
-
-**Before the first search, say which sources you will read and how many sub-agents will help.**
-
-- Write the plan as a table: source, what to look for, who reads it (`Ana ajan` or `Sub-agent n`).
-- Give each independent area its own sub-agent, such as code and tests or the selected concerns source, briefed as the `Araştırma` row says.
-  - Keep the synthesis, source verification and the design with the main agent.
-  - When one area answers the question, use no sub-agent and say why.
-- State the plan and start. Ask first only when the scope is unclear.
+Reuse evidence that still matches the current code and request. Name the sources, open questions and who will investigate each. Keep a focused question with the main agent. For authorized parallel research, give each independent area a clear question and permitted sources. Ask for observations with locations, separate from inferences. The main agent verifies the evidence and owns the design.
 
 ## Check the sources
 
@@ -112,7 +85,7 @@ Keep the work at research and system design level. This skill ends with a reason
 **Trace actual behavior through code and tests. Compare it with selected project guidance where available.**
 
 - Identify affected consumers and their tests. Record gaps or stale evidence.
-- Look up the project's logging guidance and current library, levels, message format and request ID. Report missing guidance.
+- For affected logging paths, check project guidance, library, levels, format and request ID. Report material gaps.
 - For parallel work, identify shared contracts, files, state and test fixtures. Record the concern and invariant each branch must preserve when integrated.
 
 ## Check business-logic consistency
@@ -136,16 +109,16 @@ Keep the work at research and system design level. This skill ends with a reason
 **For every type the change will touch, say what it is for and which concern it serves.**
 
 - **Types:** The family table names them, such as classes or structs.
-- **Description:** Describe the type in about 25 words without "if", "and", "or", "but". A description that needs them shows a second responsibility.
+- **Description:** Summarize the responsibility in about 25 words. Investigate independent reasons to change before recommending a split.
 - **Concern:** Cite the evidence for this responsibility. When only code and tests are available, label the inferred concern. A type serving two concerns, such as business logic and persistence, has two reasons to change; report it as a finding.
 
 ## Write the findings
 
 ---
 
-**Write the findings in Turkish, in the format below.**
+**Use the sections that help explain the change. Write in Turkish unless asked otherwise.**
 
-- **Style:** Use the shared document style. Keep the sections that help explain this change.
+- **Output:** Present findings inline unless a file is requested or the project specifies one. In planning, carry verified findings forward without repeating the investigation.
 - **Evidence:** Each observation names its source: a file and line, an explicit user decision or a verified source location. Mark inferences as `Çıkarım`.
 - **Lifetime:** The permanent rationale belongs in the designated project concerns source when available. Findings are temporary.
 
@@ -156,15 +129,9 @@ Keep the work at research and system design level. This skill ends with a reason
 
 ## Araştırma planı
 
-<Alan sayısı, ajanların görevleri ve bulguları birleştirecek kişi>
-
-| Kaynak | Ne aranır? | Kim? |
+| Kaynak | Araştırma sorusu | Sorumlu |
 |---|---|---|
-| Kod ve testler | <...> | Sub-agent 1 |
-| <yazılım kaygıları belgesi veya bankası> | <...> | Sub-agent 2 |
-| <kodlama ilkeleri ve dil kaynakları> | Uygulanacak kurallar ve kaynak konumları | Ana ajan |
-
-<Bölmenin nedeni, tek cümle.>
+| <kod, test veya seçilen kaynak> | <yanıtı kararı etkileyecek soru> | <atanan kişi veya ajan> |
 
 ## Bulgular
 
@@ -182,7 +149,7 @@ Keep the work at research and system design level. This skill ends with a reason
 
 | Tür | 25 kelimelik tarif | Kaygı kaynağı | Tek iş mi? |
 |---|---|---|---|
-| `<Tür>` | <ve, veya, eğer, ama olmadan tarif> | `<kod, test veya seçilen kaynağın konumu>` | <Evet / Hayır: hangi ikinci iş> |
+| `<Tür>` | <türün tek sorumluluğu> | `<kod, test veya seçilen kaynağın konumu>` | <Evet / Hayır: hangi ikinci iş> |
 
 ## Varsayımlar ve açık sorular
 
@@ -191,37 +158,17 @@ Keep the work at research and system design level. This skill ends with a reason
 
 ## Tasarım önerisi
 
-- **Seçilen** <Seçilen tasarımı tek cümlede açıkla.>
+- **Seçilen** <tasarım ve gerekçesi>
 - **Seçilmeyen:** <...; neden?>
-- **Bedel:** <...>
+- **Bedel** <ek karmaşıklık ve etkisi>
+- **Kabul ölçütü** <gözlenebilir davranış ve nasıl doğrulanacağı>
 ````
-
-## Brief an agent
-
----
-
-**A brief carries the whole task; the agent never reads a skill or a plan file to learn it.**
-
-- **Standard:** Use the defaults below unless the user or project supplied role-specific instructions. Keep the details in the assigned brief.
-- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work item IDs, applicable rules, any verified source locations, branch, base, ownership, role, handoff, verified project checks and success criteria. Keep the independent reader blind to the plan.
-- **Reads:** Only what the work itself reads: the files in its scope. The plan goes only to an agent whose work is the plan.
-- **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path.
-
-| Ajan | İstem ne taşır | Ajan neyi okur | Rapor |
-|---|---|---|---|
-| Geliştirici | Yolculuğun tamamı, test sınırı, dokunulan türler, ek kurallar; plansız işte dilimin kabul cümlesi, bilinenler, kapsam dışı | İstemdeki dosyalar ve onların doğrudan kullandığı türler | Her ölçüt satırı ya da kabul kanıtıyla, commit'ler, kalanlar |
-| Paralel Red | Test sınırı, ortak taban, kabul koşulu | Ayrı worktree’de testler ve başlangıç kodu | Beklenen kırılma, taban ve test commit’i |
-| Paralel Green | Tasarım, yazılacak kod, Red devri ve denetim döngüsü | Ayrı worktree’de üretim kodu, devirde doğrulanan testler | Birleşik test ve denetim kanıtı, Green commit’i |
-| Refactor | İlk satır refactoring skill'i; kapsam, ölçütler, ek kurallar | Kapsamdaki kod ve testleri | Her ölçüt satırı kanıtıyla, commit'ler, kalan uyarılar |
-| Araştırma | Soru, alan, aranacaklar | O alanın dosyaları ya da kaynağı | Gözlem ve çıkarım ayrı, dosya ve satırıyla |
-| Plan inceleme | Mercek ve kontrol listesi bölümleri | Plan, ilgili kod ve seçili kaynaklar | Yer, düzey, bulgu, kural, öneri |
-| Belgesiz okuma | Görev ve test okunurluğu kontrol listesi | Testler ve ulaştıkları kod; `docs/decision.md` ve `docs/plans/` yok | Okuduğu davranış |
 
 ## Execution standards
 
 ---
 
-**Use the approved plan in the conversation, project instructions or decision file. A scoped agent follows its brief.**
+**Plan or coordinate the following constraints using the conversation, project instructions or decision file. Planning records the decisions without starting development.**
 
 - Read `Geliştirme standartları` as decision/value pairs. For multiple choices, match the standard beside the item in `Yapılacak işler` and apply any journey override first. Carry forward existing choices when adapting an older plan.
 - Match the item's ID in `Çalışma sırası` with its detailed plan or brief. Read shared constraints in `Birleştirme kuralları`. Distinguish worktree scheduling, development model, agent reuse and refactoring.
@@ -230,7 +177,6 @@ Keep the work at research and system design level. This skill ends with a reason
 
 - Match the entire `D<n>-<git-username>` ID exactly across the plan, dependencies, work order, refactor coverage, briefs, reports and handoffs. Keep it stable when the assignee changes. Include the full ID in new item-specific branch and worktree names.
 - Treat the username as part of the ID even when it contains hyphens. An unqualified number is ambiguous when several people have used it. Resolve the full ID before acting. Preserve older IDs as recorded.
-- On completion remove only the exact item's rows and associated files. Never delete by number or filename prefix. Retain shared refactor briefs until all covered work is verified.
 
 **Worktrees and integration**
 
@@ -398,11 +344,10 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 - **Test boundary:** The public interface the tests drive. What it catches, what it leaves to other tests and which existing test to copy.
 - **Small journey:** Group behavior according to the selected format. Link Red and Green to the required refactor point. Order journeys so each builds on the last.
 - **Format:** Adapt the full template below to the selected journey format. Omit unused fields and sections.
-- **Red:** The test in the family's form (its name says the behavior), setup, expected result, why it fails today and the applicable principle and its source when specified.
-  - A test that may pass at once still locks a boundary; say so instead of inventing a failure.
+- **Red:** State the test, setup, expected result, reason for failure and applicable principle. For an already passing boundary test, document the protected behavior and require a test-only change with verification instead of an invented failure or implementation.
 - **Green:** Describe the approved behavior and design, relevant source rules and the test/check loop. Keep the loop in every format.
 - **Log:** When the behavior must leave a log, name the event, its level by the project's convention, its fields and the test that checks it. Otherwise write no log line.
-- **Refactor:** Link each journey to its planned point. With deferred refactoring keep Red and Green (including the check) in the journey. Put variable, function, type, logic and logging criteria at the point that owns them, with applicable source locators. Include the full checklist even if the journey format is brief.
+- **Refactor:** Link each journey to its planned point. With deferred refactoring keep Red and Green (including the check) in the journey. Write the checklist once per point with applicable source locations. For shared points link each item to that same checklist. Include the full checklist even if the journey format is brief.
 - **Criteria:** Record evidence and a checkbox for each criterion. Verify the expected Red failure, planned behavior, passing tests and error-free check within Green. Check rule consistency across production code, tests and documented concerns at refactor.
 - **Return:** If refactor broke a test, fix or revert and go back to green. If it needs new behavior, open a new journey that starts with red.
 - **Finish:** The item's tests and the dependents' tests pass, the full branch range and any extra checks due at closure are verified, the project concerns are reconciled with the available evidence and all refactor points have evidence.
@@ -433,7 +378,7 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 
 ### Y1 · <davranış>
 
-**Red:** `<test>`
+**Red** `<test>`
 
 - **Test adı:** <ailenin test biçiminde davranış cümlesi>
 - **Kurulum:** <...>
@@ -441,59 +386,52 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 - **Kırılma nedeni:** <bugün neden kırılır?>
 - **Kural** <ilke ve varsa kaynak konumu>
 
-**Green:** <onaylanan davranış ve tasarım>
+**Green** <onaylanan davranış ve tasarım>
 
 - <dile özgü ilkenin uygulanışı ve varsa kaynak konumu>
 - Testleri ve `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` komutunu çalıştır. Hataları giderip ikisini de tekrarla. Testler geçip denetim hatasız bitince Green commit’ini oluştur.
 - **Log:** <olay, seviye, alanlar ve testi; log gerekmiyorsa bu satır yazılmaz>
 
-**Refactor:** <nokta, kapsam ve tam kontrol listesini uygulayacak rol>
-
-**Ölçütler:**
+**Refactor** <planlanan noktanın kimliği veya bağlantısı>
 
 | Ölçüt | Kanıt | Tamam |
 |---|---|---|
-| **Red:** `<test>`, <kırılma nedeni> ile kırılıyor | Red commit'indeki test çıktısı | [ ] |
+| **Red** `<test>`, <kırılma nedeni> ile kırılıyor | Red commit'indeki test çıktısı | [ ] |
 | **Green:** Planlanan davranış gerçekleşti, testler geçti ve denetim hata vermedi | Test ve denetim çıktıları, Green commit’i | [ ] |
-| **Değişken:** <...> <ilke ve kanıt> | <bakılacak yer> | [ ] |
-| **Fonksiyon:** <...> <ilke ve kanıt> | <bakılacak yer> | [ ] |
-| **Tür:** <tarif ve tek yazılım kaygısı korunuyor mu; alan-metot tablosunda ayrılmak isteyen grup var mı?> <ilke ve kanıt> | `research.md`'deki tarif, alan-metot tablosu | [ ] |
-| **Mantık:** <kural tek yerde mi; testler ve yazılım kaygısıyla aynı şeyi mi söylüyor?> <ilke ve kanıt> | <kuralın yeri> | [ ] |
-| **Log:** <seviye, içerik, gizli veri, enjeksiyon> <ilke ve kanıt> | <log testi> | [ ] |
 | **Denetim:** Green içinde uyarılar düzeltildi ya da gerekçeleri kaydedildi | `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` çıktısı | [ ] |
 
-**Dönüş:**
-
-- Sıradaki adım refactor ise önce onu tamamla. Sonra plana göre ilerle.
-- Bir test kırıldıysa değişikliği düzelt ya da geri al; green'e dön.
-- Refactor yeni bir davranış gerektirdiyse yeni yolculuk aç; red ile başla.
+**Sonraki adım** <çalışma sırasındaki yolculuk, devir veya refactor noktası>
 
 ## Refactor
 
-<Nokta ve tetikleyen adım> sonrasında <kapsamdaki yolculuklara> tam refactor kontrol listesini uygula.
+| Nokta | Tetikleyen adım | Kapsam | Taban | Sorumlu |
+|---|---|---|---|---|
+| `R<n>` | <son ön koşul> | <iş ve yolculuk kimlikleri> | <değişiklik öncesi commit> | <atanan rol> |
 
-**Ölçütler:**
+Kapsamdaki tüm yolculuklara aşağıdaki kontrolleri birlikte uygula. Kod değişikliği gerekmiyorsa değerlendirme sonucunu kaydet.
 
 | Ölçüt | Kanıt | Tamam |
 |---|---|---|
-| **Değişken, Fonksiyon, Tür, Mantık, Log:** <yolculuk tablosundaki gibi, her biri ayrı satır, bütün yolculuklar için> | <bakılacak yer> | [ ] |
-| **Denetim:** Her uyarı düzeltildi ya da gerekçesi yazıldı | `<refactor tabanından itibaren etkilenen birimleri denetleyen proje komutu>` çıktısı | [ ] |
+| Değişken adları amacı, birimleri ve kullanılan kavramı açıklıyor. | <ilke ve ilgili kod> | [ ] |
+| Fonksiyonlar tek iş yapıyor. Girdileri ve etkileri açık. | <ilke ve ilgili kod> | [ ] |
+| Her tür tek bir kaygıyı karşılıyor. | <sorumluluk tarifi ve alanları kullanan metotlar> | [ ] |
+| İş kuralı tek yerde tanımlı. Uygulama, testler ve proje kararları uyumlu. | <kural ve testler> | [ ] |
+| Loglar projenin seviye, içerik ve gizlilik kurallarına uyuyor. | <log testi veya kapsam dışı olma gerekçesi> | [ ] |
+| Kapsamdaki testler ve değişen birimlerin denetimi geçti. | <taban, komutlar, çıktılar ve uyarı kararları> | [ ] |
 
-**Dönüş:** Bir test kırıldıysa değişikliği düzelt ya da geri al. Yeni davranış gerektiyse yeni yolculuk aç; red ile başla.
+Bir test kırılırsa değişikliği düzelt veya geri al ve yeniden doğrula. Yeni davranış için ayrı bir Red adımı planla.
 
 ## Bitiş
 
 `D<n>-<git-username>` işi, testler davranışı anlattığında ve son kontroller geçtiğinde biter.
 
 - [ ] Yolculukların testleri geçiyor; etkilenen bileşenlerin testleri de koşuldu.
-- [ ] Kural tek yerde karar veriyor; kod, testler ve yazılım kaygısı aynı şeyi söylüyor.
-- [ ] Değişen her tür tek iş yapıyor: 25 kelimelik tarifi tutuyor, tek bir yazılım kaygısına hizmet ediyor.
 - [ ] Dalın başlangıcından itibaren etkilenen tüm birimler doğrulandı.
 - [ ] Kapanışta yapılması kararlaştırılan ek kontroller varsa sonuçları doğrulandı.
 - [ ] Belgesiz okuma standardın dediği zamanda yapıldı; bulduğu eksikler kapandı.
 - [ ] Varsa kaygı kaynağı doğrulandı ve gereken güncelleme veya öneri kaydedildi.
 - [ ] Refactor standardın dediği yerde yapıldı; ölçütleri işaretli.
-- [ ] İşin açık satırları ve varsa geçici plan dosyaları kapanışta kaldırıldı.
+- [ ] Gereken birleştirmeler ve bağımlılıklar doğrulandı. Artık gerekmeyen kayıtlar kapanışta kaldırılabilir.
 
 ````
 
@@ -503,11 +441,11 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 
 **Each journey gets a self-contained prompt; the agent that gets it opens no plan file.**
 
-- **Holds:** The full item ID, the whole journey (red, green, criteria table and return), the item's test boundary section, the `Değişen türler` rows of the types the journey touches and the standard's `Ek kural` rules the agent must follow, taken from the approved plan and selected project guidance. Nothing the agent needs is left to read elsewhere.
+- **Holds:** The full item ID, the whole journey (red, green, criteria table and next step), the item's test boundary section, the `Değişen türler` rows of the types the journey touches and the standard's `Ek kural` rules the agent must follow, taken from the approved plan and selected project guidance. Nothing the agent needs is left to read elsewhere.
 - **Source context:** Copy applicable rules and verified source locations into every brief, including slices. Split a parallel Red/Green brief by role, scope and handoff. Red reports failure evidence on the base and stops. Green receives the Red commit before verification.
 - **Refactor prompt:** List every covered item by its full ID. For an explicit point, prepare a brief (file name `R<n>.md` when saved) with trigger, scope, base, test boundary, affected types, relevant concerns, all applicable criteria and the command `/<refactoring skill> R<n>`. With `iş sonunda`, `D<n>-<git-username>-R.md` holds the item's `Refactor` section instead of a journey. With `grup sonunda`, `S<k>-R.md` (k: the group's number in the order table) holds every group item's `Refactor` section, test boundary and touched types. For item or group briefs the first line starts the **refactoring skill**: `/<refactoring skill> D<n>-<git-username> · Refactor` or `/<refactoring skill> S<k> · Refactor`.
-- **Copy:** Copy the assigned parts verbatim. For one agent keep both Red and Green steps. For split roles omit steps outside the assignment and replace `Dönüş` with the handoff and report. Name paired briefs `D<n>-<git-username>-Y<m>-red.md` and `D<n>-<git-username>-Y<m>-green.md` (use the slice ID for slices).
-- **Journey or slice first line:** The **developer** as a slash command, `/<developer> D<n>-<git-username> · Y<m>: <davranış>`, with the family's real skill name. A DSH session receives the file with `dshctl send <id> - < <prompt>.md`.
+- **Copy:** Copy the assigned parts verbatim. For one agent keep both Red and Green steps. For split roles omit steps outside the assignment and replace `Sonraki adım` with the handoff and report. Name paired briefs `D<n>-<git-username>-Y<m>-red.md` and `D<n>-<git-username>-Y<m>-green.md` (use the slice ID for slices).
+- **Journey or slice first line:** The **developer** as a slash command, `/<developer> D<n>-<git-username> · Y<m>: <davranış>`, with the family's real skill name. Use the agreed delivery method.
 - **Limits:** The prompt forbids opening `docs/plans/`, `docs/decision.md` and external sources, and lets the agent read in the code only the files it lists and the types they use directly.
 - **Source:** The prompts come from the same source as the plan: write them in the same pass, and rewrite every prompt a plan change touches, so the plan stays the single source of truth. A prompt that differs from its plan is wrong.
 - **Boxes:** The agent reports each criteria row with its evidence and ticks nothing; the main agent verifies the report and ticks the boxes in the plan file.
@@ -522,7 +460,7 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 - Plan dosyalarını ve dış kaynakları açma.
 - Yalnızca aşağıdaki dosyaları ve doğrudan kullandıkları türleri oku.
 
-- **Yer:** `<worktree>`, `<dal>` dalı; push yok.
+- **Yer:** `<worktree>`, `<dal>` dalı. <Onaylanan push kuralı>.
 - **Dosyalar:** `<dosyalar ve klasörler>`.
 - **İlkeler** <uygulanacak kurallar, kaygılar ve varsa doğrulanmış kaynaklar>
 - **Görev** <atanan rol, taban ve devir>
@@ -561,5 +499,24 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 - **Ek kural:** <standardın bu ajanı ilgilendiren kuralları>
 - **Rapor:** Kabulün kanıtı (red ve green çıktısı), denetim uyarıları gerekçesiyle, commit'ler.
 ````
+
+## Brief development and verification agents
+
+---
+
+**A brief carries the whole task; the agent never reads a skill or a plan file to learn it.**
+
+- **Standard:** Use the defaults below unless the user or project supplied role-specific instructions. Keep the details in the assigned brief.
+- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work item IDs, applicable rules, any verified source locations, branch, base, ownership, role, handoff, verified project checks and success criteria. Keep the independent reader blind to the plan.
+- **Reads:** Only what the work itself reads: the files in its scope. The plan goes only to an agent whose work is the plan.
+- **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path.
+
+| Ajan | İstem ne taşır | Ajan neyi okur | Rapor |
+|---|---|---|---|
+| Geliştirici | Yolculuğun tamamı, test sınırı, dokunulan türler, ek kurallar; plansız işte dilimin kabul cümlesi, bilinenler, kapsam dışı | İstemdeki dosyalar ve onların doğrudan kullandığı türler | Her ölçüt satırı ya da kabul kanıtıyla, commit'ler, kalanlar |
+| Paralel Red | Test sınırı, ortak taban, kabul koşulu | Ayrı worktree’de testler ve başlangıç kodu | Beklenen kırılma, taban ve test commit’i |
+| Paralel Green | Tasarım, yazılacak kod, Red devri ve denetim döngüsü | Ayrı worktree’de üretim kodu, devirde doğrulanan testler | Birleşik test ve denetim kanıtı, Green commit’i |
+| Refactor | İlk satır refactoring skill'i; kapsam, ölçütler, ek kurallar | Kapsamdaki kod ve testleri | Her ölçüt satırı kanıtıyla, commit'ler, kalan uyarılar |
+| Belgesiz okuma | Görev ve test okunurluğu kontrol listesi | Testler ve ulaştıkları kod; `docs/decision.md` ve `docs/plans/` yok | Okuduğu davranış |
 
 **Rust evidence** — Check public contracts, ownership, borrowing, visibility and error handling against the affected types and their tests. Cite the project's selected Rust guidance when available.

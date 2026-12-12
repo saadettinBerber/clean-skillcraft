@@ -50,7 +50,7 @@
 
 **A type has one responsibility and hides how it does it.**
 
-- [ ] **Responsibility:** For each type in scope, write its description in about 25 words without “if”, “and”, “or”, “but” and compare it with the research's description. A description that needs them shows a second responsibility.
+- [ ] **Responsibility:** For each type in scope, summarize its responsibility in about 25 words. Compare with the supplied description when available and explain any change.
 - [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
 - [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
 - [ ] **Order and access:** Constants, fields, public methods, then their private helpers; everything as private as it can be.

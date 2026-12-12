@@ -19,4 +19,6 @@ Delegate feature development. Own integration and edit code only to reconcile me
 
 {{include:skills/partials/plan-free-reading.md}}
 
+{{include:skills/partials/closure.md}}
+
 {{include:skills/partials/agent-prompts.md}}

@@ -1,14 +1,6 @@
-## Announce the research plan
+## Scope the investigation
 
----
-
-**Before the first search, say which sources you will read and how many sub-agents will help.**
-
-- Write the plan as a table: source, what to look for, who reads it (`Ana ajan` or `Sub-agent n`).
-- Give each independent area its own sub-agent, such as code and tests or the selected concerns source, briefed as the `Araştırma` row says.
-  - Keep the synthesis, source verification and the design with the main agent.
-  - When one area answers the question, use no sub-agent and say why.
-- State the plan and start. Ask first only when the scope is unclear.
+Reuse evidence that still matches the current code and request. Name the sources, open questions and who will investigate each. Keep a focused question with the main agent. For authorized parallel research, give each independent area a clear question and permitted sources. Ask for observations with locations, separate from inferences. The main agent verifies the evidence and owns the design.
 
 ## Check the sources
 
@@ -17,7 +9,7 @@
 **Trace actual behavior through code and tests. Compare it with selected project guidance where available.**
 
 - Identify affected consumers and their tests. Record gaps or stale evidence.
-- Look up the project's logging guidance and current library, levels, message format and request ID. Report missing guidance.
+- For affected logging paths, check project guidance, library, levels, format and request ID. Report material gaps.
 - For parallel work, identify shared contracts, files, state and test fixtures. Record the concern and invariant each branch must preserve when integrated.
 
 ## Check business-logic consistency
@@ -41,16 +33,16 @@
 **For every type the change will touch, say what it is for and which concern it serves.**
 
 - **Types:** The family table names them, such as classes or structs.
-- **Description:** Describe the type in about 25 words without "if", "and", "or", "but". A description that needs them shows a second responsibility.
+- **Description:** Summarize the responsibility in about 25 words. Investigate independent reasons to change before recommending a split.
 - **Concern:** Cite the evidence for this responsibility. When only code and tests are available, label the inferred concern. A type serving two concerns, such as business logic and persistence, has two reasons to change; report it as a finding.
 
 ## Write the findings
 
 ---
 
-**Write the findings in Turkish, in the format below.**
+**Use the sections that help explain the change. Write in Turkish unless asked otherwise.**
 
-- **Style:** Use the shared document style. Keep the sections that help explain this change.
+- **Output:** Present findings inline unless a file is requested or the project specifies one. In planning, carry verified findings forward without repeating the investigation.
 - **Evidence:** Each observation names its source: a file and line, an explicit user decision or a verified source location. Mark inferences as `Çıkarım`.
 - **Lifetime:** The permanent rationale belongs in the designated project concerns source when available. Findings are temporary.
 
@@ -61,15 +53,9 @@
 
 ## Araştırma planı
 
-<Alan sayısı, ajanların görevleri ve bulguları birleştirecek kişi>
-
-| Kaynak | Ne aranır? | Kim? |
+| Kaynak | Araştırma sorusu | Sorumlu |
 |---|---|---|
-| Kod ve testler | <...> | Sub-agent 1 |
-| <yazılım kaygıları belgesi veya bankası> | <...> | Sub-agent 2 |
-| <kodlama ilkeleri ve dil kaynakları> | Uygulanacak kurallar ve kaynak konumları | Ana ajan |
-
-<Bölmenin nedeni, tek cümle.>
+| <kod, test veya seçilen kaynak> | <yanıtı kararı etkileyecek soru> | <atanan kişi veya ajan> |
 
 ## Bulgular
 
@@ -87,7 +73,7 @@
 
 | Tür | 25 kelimelik tarif | Kaygı kaynağı | Tek iş mi? |
 |---|---|---|---|
-| `<Tür>` | <ve, veya, eğer, ama olmadan tarif> | `<kod, test veya seçilen kaynağın konumu>` | <Evet / Hayır: hangi ikinci iş> |
+| `<Tür>` | <türün tek sorumluluğu> | `<kod, test veya seçilen kaynağın konumu>` | <Evet / Hayır: hangi ikinci iş> |
 
 ## Varsayımlar ve açık sorular
 
@@ -96,7 +82,8 @@
 
 ## Tasarım önerisi
 
-- **Seçilen** <Seçilen tasarımı tek cümlede açıkla.>
+- **Seçilen** <tasarım ve gerekçesi>
 - **Seçilmeyen:** <...; neden?>
-- **Bedel:** <...>
+- **Bedel** <ek karmaşıklık ve etkisi>
+- **Kabul ölçütü** <gözlenebilir davranış ve nasıl doğrulanacağı>
 ````

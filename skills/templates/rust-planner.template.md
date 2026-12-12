@@ -1,6 +1,6 @@
 ---
 name: rust-planner
-description: Plan a Rust change using available project guidance. Present a compact decision.md with the work order, Green checks and required refactor points. Review the plan and stop for approval. Use when the user invokes rust-planner.
+description: Plan a Rust change using available project guidance. Present a compact inline or file-based plan with the work order, Green checks and required refactor points. Review the plan and stop for approval. Use when the user invokes rust-planner.
 ---
 
 {{core}}
@@ -10,5 +10,7 @@ description: Plan a Rust change using available project guidance. Present a comp
 {{include:skills/partials/verification.md}}
 
 {{include:skills/partials/planner.md}}
+
+{{include:skills/partials/agent-prompts.md}}
 
 {{include:skills/partials/rust-references.md}}

@@ -12,4 +12,4 @@ description: Research codebase behavior and architecture through focused searche
 - Compare implementation, tests, and documentation. Consider alternate paths and failure cases.
 - Challenge assumptions with counterevidence. Trace a concrete case and use the smallest safe check that distinguishes explanations.
 - When a search misses, reconsider terms, scope, ignored files, and dynamic references before claiming absence.
-- Stop when evidence answers the question. Report the conclusion, supporting locations, checks performed, and remaining uncertainty concisely.
+- End the investigation when evidence answers the question. In a standalone inquiry, report the conclusion, locations, checks and uncertainty without editing files. For a design or plan, use that evidence in the requested output.

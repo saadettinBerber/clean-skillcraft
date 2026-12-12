@@ -2,7 +2,7 @@
 
 ---
 
-**Use the approved plan in the conversation, project instructions or decision file. A scoped agent follows its brief.**
+**Plan or coordinate the following constraints using the conversation, project instructions or decision file. Planning records the decisions without starting development.**
 
 - Read `Geliştirme standartları` as decision/value pairs. For multiple choices, match the standard beside the item in `Yapılacak işler` and apply any journey override first. Carry forward existing choices when adapting an older plan.
 - Match the item's ID in `Çalışma sırası` with its detailed plan or brief. Read shared constraints in `Birleştirme kuralları`. Distinguish worktree scheduling, development model, agent reuse and refactoring.
@@ -11,7 +11,6 @@
 
 - Match the entire `D<n>-<git-username>` ID exactly across the plan, dependencies, work order, refactor coverage, briefs, reports and handoffs. Keep it stable when the assignee changes. Include the full ID in new item-specific branch and worktree names.
 - Treat the username as part of the ID even when it contains hyphens. An unqualified number is ambiguous when several people have used it. Resolve the full ID before acting. Preserve older IDs as recorded.
-- On completion remove only the exact item's rows and associated files. Never delete by number or filename prefix. Retain shared refactor briefs until all covered work is verified.
 
 **Worktrees and integration**
 

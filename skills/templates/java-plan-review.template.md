@@ -5,18 +5,12 @@ description: Review a Java plan with independent reviewers. Verify project sourc
 
 # Review a Java plan
 
-Review the plan, not the code: a weak name, a method with two jobs or a rule in the wrong class is cheapest to fix before any code exists. Change no file; `java-planner` applies the findings the user accepts.
+Review the supplied plan without editing files. Return findings to `java-planner` for the user’s decision.
 
 {{include:skills/partials/java-family.md}}
 
 {{include:skills/partials/sources.md}}
 
-{{include:skills/partials/document-style.md}}
-
-{{include:skills/partials/workflow.md}}
-
 {{core}}
-
-{{include:skills/partials/agent-prompts.md}}
 
 {{include:skills/partials/java-references.md}}
