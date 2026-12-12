@@ -9,6 +9,8 @@ Composable Clean Code and language-family development skills with a generator an
 - **Java family:** `java-thinking-before-coding`, `java-planner`, `java-plan-review`, `java-developer`, `java-refactoring`, `java-orchestrator`, `java-next-step`
 - **Rust family:** `rust-thinking-before-coding`, `rust-planner`, `rust-plan-review`, `rust-developer`, `rust-refactoring`, `rust-orchestrator`, `rust-next-step`
 
+The [skill review](docs/skill-review.md) maps all 22 skills to their responsibilities and handoffs.
+
 ## Source Structure
 
 - `skills/cores/` — language-neutral workflow cores (`plan-review`, `orchestrator`, `next-step`)

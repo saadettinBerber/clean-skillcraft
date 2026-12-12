@@ -1,0 +1,39 @@
+# Skill incelemesi ve görev sınırları
+
+[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aynı sorunu 22 skill’de inceledik. Aşağıdaki tablolar her rolün çıktısını ve nerede duracağını gösteriyor.
+
+## Java ve Rust
+
+Her satır iki dil için de geçerli. Örneğin `developer` satırı hem `java-developer` hem `rust-developer` için geçerli.
+
+| Rol | Beklenen çıktı | Görev sınırı |
+|---|---|---|
+| [thinking-before-coding](../skills/partials/research.md) | Kanıtlar, tasarım önerisi ve açık sorular | Doğrudan çağrıldığında tasarımda durur. Planlama sırasında eldeki güncel bulguları kullanır. |
+| [planner](../skills/partials/planner.md) | Dosyada veya sohbette karar özeti, iş sırası, refactor noktaları ve görevler | Plan incelemesinden sonra onay bekler. Geliştirmeyi başlatmaz. |
+| [plan-review](../skills/cores/plan-review.md) | Plandaki konumu, dayanağı ve etkisi belli bulgular | Dosyaları değiştirmez. Kabul edilen düzeltmeleri planlayıcıya bırakır. |
+| [developer](../skills/partials/developer.md) | Atanan davranış, test sonuçları, denetim kanıtı ve commit | Sınırlı görevde devir noktasında durur. Bir işi tek başına üstlendiğinde planlı refactor ve kapanışı da izler. |
+| [refactoring](../skills/partials/refactoring.md) | Kapsamdaki kod ve testler için davranışı koruyan iyileştirmeler | Yeni davranışı ayrı bir Red adımına bırakır. Kod değişmese de değerlendirmeyi bildirir. |
+| [orchestrator](../skills/cores/orchestrator.md) | Doğrulanmış birleşik değişiklik ve işlerin güncel durumu | Çatışmayı izin verilen kapsamda çözer. Ürün kararı gereken noktada ilgili birleştirmeyi bekletir. |
+| [next-step](../skills/cores/next-step.md) | Mevcut kanıt ve sıradaki adım | Öneriyi sunduktan sonra durur. Ajan açmaz ve komut çalıştırarak işe başlamaz. |
+
+## Ortak skill’ler
+
+| Skill | Gözden geçirilen sorumluluk |
+|---|---|
+| [codebase-research](../skills/codebase-research/SKILL.md) | Çalışan kod yolunu, bağımlılıkları ve belirsizliği gösterir. Doğrudan soruda bulguyla yetinir. |
+| [thinking-before-coding](../skills/thinking-before-coding/SKILL.md) | Bulgulardan doğrulanabilir tasarım çıkarır. Onaylı planı tekrar araştırmaya açmaz. |
+| [clean-code-principles](../skills/clean-code-principles/SKILL.md) | Niyet, sorumluluk ve bağımlılıkları değerlendirir. İnceleme sırasında kodu değiştirmez. |
+| [clean-code-formatting](../skills/clean-code-formatting/SKILL.md) | Dosyayı okuma sırasına göre düzenler. Davranışı, sözleşmeleri ve gerekli API belgelerini korur. |
+| [clean-code-coding](../skills/clean-code-coding/SKILL.md) | Onaylanan davranışı anlaşılır isimler, açık girdiler ve görünür hata yollarıyla uygular. |
+| [clean-code-tests](../skills/clean-code-tests/SKILL.md) | Davranışa uygun testi seçer. Yalnızca test istendiğinde üretim koduna dokunmaz. |
+| [clean-code-test-readability](../skills/clean-code-test-readability/SKILL.md) | Testlerden anlaşılan davranışı ve belirsiz noktaları bildirir. Geliştiricinin kendi doğrulamasından bağımsız çalışır. |
+| [clean-code-refactoring](../skills/clean-code-refactoring/SKILL.md) | Değişken, fonksiyon, tür, mantık ve log kontrollerini tek başına da uygular. Aynı liste iki dildeki geliştirici ve refactor skill’lerine birer kez eklenir. |
+
+## Dört yolculuk ve tek refactor
+
+1. Planlayıcı `D1-ayse` işindeki `Y1–Y4` yolculuklarını `R1` noktasına bağlar. İş sırasına `R1` için `Y4` sonrasını yazar.
+2. Geliştirici her Red adımında beklenen hatayı gösterir. Green içinde etkilenen testleri ve projenin değişiklik denetimini birlikte geçirir. Ajan seçimi ve bağlam sınırı izin verdiği sürece aynı ajan devam eder.
+3. `Y4` bitince sorumlu kişi dört yolculuğun tamamını kapsayan [kontrol listesini](../skills/partials/refactor-checklist.md) uygular. Birden fazla dal varsa önce ortak tabandan gelen değişiklikler birleştirilir.
+4. Sorumlu kişi planlanan bağımsız okumayı ve kapanış kontrollerini izler. [Doğrulama kurallarına](../skills/partials/verification.md) göre aynı kod, kapsam ve ayarlar için geçerli bir sonuç yeniden kullanılabilir.
+
+[Örnek karar dosyasında](decision-example.md) seçilen denetim komutları o projeye aittir. Başka bir proje araçlarını sohbette, `AGENTS.md` içinde veya kendi `decision.md` dosyasında belirtebilir. Final ve mutasyon testleri için açık bir takvim kararı yoksa mevcut proje yükümlülükleri korunur.
