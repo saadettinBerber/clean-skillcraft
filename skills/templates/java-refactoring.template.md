@@ -1,11 +1,13 @@
 ---
 name: java-refactoring
-description: Refactor Java production code and tests on green with a variable, function, class, business-logic and logging checklist from Clean Code TR and Effective Java TR, then java-check. Return to green when a test breaks; open a new red journey when new behavior is needed. Use when refactoring Java code or when a java-developer journey reaches refactor.
+description: Refactor Java production code and tests on green using the full checklist and selected project sources. Verify with java-check. Use for Java refactoring or when a planned refactor is due.
 ---
 
 {{core}}
 
 {{include:skills/partials/java-family.md}}
+
+{{include:skills/partials/sources.md}}
 
 {{include:skills/partials/refactoring.md}}
 

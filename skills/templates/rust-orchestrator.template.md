@@ -1,13 +1,17 @@
 ---
 name: rust-orchestrator
-description: Run a Rust change end to end - plan with rust-planner and stop for approval, develop each work item with rust-developer in its own worktree through the agents the user chooses, verify each result, then merge into main or a branch the user names. Use when the user invokes rust-orchestrator.
+description: Coordinate a Rust change from approved plan through verification and merge. Follow the selected worktree and conflict policy and project sources. Use when the user invokes rust-orchestrator.
 ---
 
 # Orchestrate a Rust change
 
-Lead the work; write no production or test code yourself. Each step runs the skill named for it.
+Delegate feature development. Own integration and edit code only to reconcile merges under the selected policy.
 
 {{include:skills/partials/rust-family.md}}
+
+{{include:skills/partials/sources.md}}
+
+{{include:skills/partials/workflow.md}}
 
 {{core}}
 

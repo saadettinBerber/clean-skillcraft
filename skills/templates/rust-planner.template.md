@@ -1,9 +1,11 @@
 ---
 name: rust-planner
-description: Research a Rust change, then write decision.md and one detailed plan per work item with small red-green-refactor journeys citing Clean Code TR and Effective Rust. Planning only - save the plan and stop. Use when the user invokes rust-planner.
+description: Plan a Rust change using available project guidance. Present a compact decision.md with the work order, Green checks and required refactor points. Review the plan and stop for approval. Use when the user invokes rust-planner.
 ---
 
 {{core}}
+
+{{include:skills/partials/workflow.md}}
 
 {{include:skills/partials/planner.md}}
 

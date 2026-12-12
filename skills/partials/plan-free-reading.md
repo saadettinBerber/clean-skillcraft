@@ -11,8 +11,8 @@
 | `grup sonunda` | After the group's refactor, every group item's tests and code together |
 | `bütün iş bitince` | Once after the last item, every item's tests and code together |
 
-- **Choice:** The user picks it in the `Belgesiz okuma` column of the item's standard in `decision.md`. When it is empty, ask the user and write it there.
+- **Choice:** Use the user's `Belgesiz okuma` choice under `Geliştirme standartları` or in the approved instructions. Ask only when the timing is still unresolved.
 - **After refactor:** A reading never runs before the refactor of the code it reads. When the item's standard refactors later than the chosen time, ask the user which choice to change.
-- **Reader:** An agent that has seen neither `docs/decision.md` nor anything in `docs/plans/` reviews the tests and the code they reach with `clean-code-test-readability` and writes the behavior it reads. Brief it as the `Belgesiz okuma` row says.
-- **Compare:** Check that against the rows it covers. A behavior it missed or misread gets a clearer test or code name, or a missing test as a new journey; a reason no name can carry goes to the concern node.
-- **Delete:** An item's rows, plan file and prompts go only after the refactor and the reading that cover it. With `grup sonunda` they wait for the group's reading and with `bütün iş bitince` for the last item; so do those lines of each item's finish list.
+- **Reader:** An agent who has seen neither the plan (including any inline summary) nor the acceptance criteria reviews the tests and the code they reach with `clean-code-test-readability` and writes the behavior it reads. Brief it as the `Belgesiz okuma` row says.
+- **Compare:** Check that against the rows it covers. A behavior it missed or misread gets a clearer test or code name, or a missing test as a new journey; record lasting rationale in the designated project concerns source when available.
+- **Delete:** Keep each item's rows, plans and prompts until all covering refactors, readings and dependent integrations have been verified. Preserve `Kaynaklar` and `Geliştirme standartları` when present. With `grup sonunda` they wait for the group's reading and with `bütün iş bitince` for the last item; so do those lines of each item's finish list.

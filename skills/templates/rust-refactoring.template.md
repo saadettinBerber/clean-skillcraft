@@ -1,11 +1,13 @@
 ---
 name: rust-refactoring
-description: Refactor Rust production code and tests on green with a variable, function, type, business-logic and logging checklist from Clean Code TR and Effective Rust, then rust-check. Return to green when a test breaks; open a new red journey when new behavior is needed. Use when refactoring Rust code or when a rust-developer journey reaches refactor.
+description: Refactor Rust production code and tests on green using the full checklist and selected project sources. Verify with rust-check. Use for Rust refactoring or when a planned refactor is due.
 ---
 
 {{core}}
 
 {{include:skills/partials/rust-family.md}}
+
+{{include:skills/partials/sources.md}}
 
 {{include:skills/partials/refactoring.md}}
 

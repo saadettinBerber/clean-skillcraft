@@ -1,13 +1,17 @@
 ---
 name: java-developer
-description: Develop a planned Java work item in small red-green-refactor journeys with clean code tests, coding and the java-refactoring checklist, then finish with java-check --class and java-final. Use when the user invokes java-developer.
+description: Develop planned Java behavior with Red, tests and java-check inside Green, then refactor at the planned points. Use when the user invokes java-developer.
 ---
 
 # Develop Java in small journeys
 
-Work from the item's plan, one journey at a time. Each journey turns one behavior green and leaves the code clean.
+Follow the approved scope and the assigned role for this journey or slice.
 
 {{include:skills/partials/java-family.md}}
+
+{{include:skills/partials/sources.md}}
+
+{{include:skills/partials/workflow.md}}
 
 {{include:skills/partials/developer.md}}
 

@@ -1,6 +1,6 @@
 ---
 name: rust-refactoring
-description: Refactor Rust production code and tests on green with a variable, function, type, business-logic and logging checklist from Clean Code TR and Effective Rust, then rust-check. Return to green when a test breaks; open a new red journey when new behavior is needed. Use when refactoring Rust code or when a rust-developer journey reaches refactor.
+description: Refactor Rust production code and tests on green using the full checklist and selected project sources. Verify with rust-check. Use for Rust refactoring or when a planned refactor is due.
 ---
 
 # Write for the next reader
@@ -70,29 +70,49 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 | Next-step skill | `rust-next-step` |
 | Change check | `rust-check` |
 | Final check | `rust-final` |
-| Second book | Effective Rust: [effective-rust.com](https://effective-rust.com/), one page per item, in English |
 | Types | Structs, enums and traits, with their `impl` blocks |
 | Test | A `#[test]` function whose snake_case English name states the behavior; unit tests sit in the module's `#[cfg(test)] mod tests`, tests through the public API under `tests/` |
 | Source reference | `src/file.rs:42` |
 | Build | Cargo |
 
 - **Change check (`rust-check`):** A local command that checks only the Rust code changed since `HEAD`, or since a given commit with `--since`, so old debt stays out of the way. It runs rustfmt and Clippy with Clean Code thresholds (function length, argument count, flag arguments, panics, printing, ignored results, wildcard imports). `--class` widens it to the whole changed files.
-- **Final check (`rust-final`):** Runs once when the work ends, over everything changed since the branch's merge base, committed or not. It runs the whole test suite, then cargo-mutants, which finds code the tests do not really check. Surviving mutants are warnings, so it exits 1 only when it fails; a change to tests alone mutates nothing. It needs Cargo and cargo-mutants and leaves `Cargo.toml` untouched. When the branch did not start from the default branch, run `rust-final <base>`.
+- **Final check (`rust-final`):** Runs once when the work ends, over everything changed since the branch's merge base, committed or not. It runs the whole test suite, then cargo-mutants, which finds code the tests do not really check. Surviving mutants are warnings. Execution or test failures exit 2. A change to tests alone mutates nothing. It needs Cargo and cargo-mutants and leaves `Cargo.toml` untouched. When the branch did not start from the default branch, run `rust-final <base>`.
 - **Missing command:** When a command is not installed, explain what it does and ask the user which checks take its place.
-- **Second book:** Cite Effective Rust as `Effective Rust, Item N` with its page link. It is licensed CC BY-NC-ND 4.0: link and cite it; do not translate or copy its text.
 - **Law of Demeter:** The `law-of-demeter` CLI reads only Java; check envy and navigation by hand.
+
+## Project sources
+
+---
+
+**Apply Clean Code principles in every project. Let the user and the project identify the sources.**
+
+- Use names that reveal intent, focused responsibilities and explicit boundaries. Keep related behavior together, dependencies visible and tests readable.
+- Resolve each topic independently from the current conversation, applicable `AGENTS.md` and any existing `decision.md` (including `docs/decision.md`). Respect explicit task choices and the scope of project rules. Ask about an unresolved conflict only if it affects the decision.
+- A decision file, external reference and knowledge bank are all optional. Never create a file just to discover sources. With no specified source, use the code, tests and these principles. Distinguish observations from inferences and state any consequential gaps.
+- If a selected source is unavailable, report the gap. Continue independent work without inventing a replacement, citation or bank alias.
+
+**Verify only the selected references.**
+
+- **Markdown or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
+- **Knowledge bank** — Only for a selected `kb` source, use `kb "<bank>" search "<topic>"` and `kb "<bank>" show <id>`. Read the node's Markdown under `${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank/<bank>/` for the rule. Cite the bank and node ID.
+  - For project concerns use `dependents <id>`. Check `stale` when the bank tracks code. Verify affected paths and tests against the working revision.
+- **Handoff** — The main agent passes relevant rules, boundaries and verified locations in each scoped brief. A developer or refactor agent with such a brief uses it alone. The orchestrator rechecks relevant evidence at integration.
+- **Closure** — Update only a designated writable project concerns source. Verify Markdown links or edit the bank node and run `kb "<bank>" render` if configured. For read-only sources, report proposed updates. Leave reference material unchanged.
 
 ## Refactor on green
 
 ---
 
-**Start only when every test passes; keep them passing after each change.**
+**Start on passing tests and keep them passing after each change.**
+
+- Match each covered work item by its complete ID, including the Git username in `D<n>-<git-username>`. Preserve it in evidence and reports.
+- For a planned refactor, read the scheduled scope and base from the `R<n>` step in `Çalışma sırası` and its linked plan, or the assigned brief. Use the selected coding, language and concern rules to evaluate each level. Include the whole range since that base when Green changes were committed earlier.
 
 - Make one change at a time and run the tests after each.
-- Walk the levels in order: variable, function, type, logic, logging. Each level checks the code the journey touched, its tests and their callers.
+- Walk the levels in order: variable, function, type, logic, logging. Each level checks all changes covered by this refactor point, its tests and their callers.
 - At each level, also apply the family's additions for that level.
 - Change no behavior. A checklist item that needs new behavior becomes a new journey.
-- **Prompt:** A refactor prompt from `docs/plans/sub-agent/` starts with the **refactoring skill**'s command and is the whole plan: open no plan file, `docs/decision.md` or the concerns bank, refactor only its scope in `refactor(<scope>): ...` commits, report each criteria row with its evidence and tick no box.
+- **Prompt:** A refactor brief, inline or from `docs/plans/sub-agent/` starts with the **refactoring skill**'s command and is the whole plan: open no plan file, `docs/decision.md` or external sources, refactor only its scope in `refactor(<scope>): ...` commits, report each criteria row with its evidence and tick no box.
 
 ## Variable
 
@@ -100,13 +120,13 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 **A name tells its purpose; a value tells its meaning.**
 
-- [ ] **Intent:** The name says why it exists and how it is used; no abbreviation, encoding or type prefix. [s.18](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-18.js), [N1, s.309](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-309.js), [N6, s.312](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-312.js)
-- [ ] **Truth:** The name does not mislead and two names differ in meaning, not by number or noise word. [s.19](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-19.js), [s.20](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-20.js)
-- [ ] **Domain:** Business values use the problem's words; technical values use the solution's words. [s.27](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-27.js), [N2, s.311](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-311.js)
-- [ ] **Scope:** Name length follows scope: short in a small block, long and searchable across a type. [s.22](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-22.js), [N5, s.312](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-312.js)
-- [ ] **Constant:** Magic numbers and strings become named constants; a fixed set of values becomes an enum. [G25, s.300](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-300.js)
-- [ ] **Explanation:** A complex expression is split into variables whose names explain each step. [G19, s.296](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-296.js)
-- [ ] **Placement:** A variable is declared next to its first use. [G10, s.292](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-292.js)
+- [ ] **Intent:** The name says why it exists and how it is used; no abbreviation, encoding or type prefix.
+- [ ] **Truth:** The name does not mislead and two names differ in meaning, not by number or noise word.
+- [ ] **Domain:** Business values use the problem's words; technical values use the solution's words.
+- [ ] **Scope:** Name length follows scope: short in a small block, long and searchable across a type.
+- [ ] **Constant:** Magic numbers and strings become named constants; a fixed set of values becomes an enum.
+- [ ] **Explanation:** A complex expression is split into variables whose names explain each step.
+- [ ] **Placement:** A variable is declared next to its first use.
 
 ## Function
 
@@ -114,16 +134,16 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 **A function is small, does one thing and says what it does.**
 
-- [ ] **Size:** The body fits in a few lines; the **change check** reports the limits. [s.34](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-34.js)
-- [ ] **One thing:** It does one thing, at one level of abstraction; callers sit above their helpers. [s.35](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-35.js), [s.36](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-36.js), [s.37](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-37.js), [G30, s.302](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-302.js), [G34, s.304](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-304.js)
-- [ ] **Name:** The name says what it does, including any side effect. [s.39](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-39.js), [G20, s.297](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-297.js), [N7, s.313](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-313.js)
-- [ ] **Arguments:** At most three; no flag or output argument; related arguments form an object. [s.40](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-40.js), [s.43](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-43.js), [F1–F3, s.288](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-288.js), [G15, s.294](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-294.js)
-- [ ] **Command or query:** It either changes state or answers a question, never both; no hidden side effect. [s.44](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-44.js), [s.45](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-45.js)
-- [ ] **Errors:** Failure uses the language's error mechanism, not `false` or a code; error handling is its own function. [s.46](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-46.js), [s.47](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-47.js)
-- [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place. [G28, s.301](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-301.js), [G29, s.302](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-302.js), [G33, s.304](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-304.js)
-- [ ] **Type switches:** A branch on type repeated in several places becomes polymorphism. [s.37](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-37.js), [G23, s.299](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-299.js)
-- [ ] **Order:** Calls that must run in order show it through their arguments and results. [G31, s.302](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-302.js)
-- [ ] **Dead code:** Unused functions, branches and parameters are deleted. [F4, s.288](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-288.js), [G9, s.292](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-292.js)
+- [ ] **Size:** The body fits in a few lines; the **change check** reports the limits.
+- [ ] **One thing:** It does one thing, at one level of abstraction; callers sit above their helpers.
+- [ ] **Name:** The name says what it does, including any side effect.
+- [ ] **Arguments:** At most three; no flag or output argument; related arguments form an object.
+- [ ] **Command or query:** It either changes state or answers a question, never both; no hidden side effect.
+- [ ] **Errors:** Failure uses the language's error mechanism, not `false` or a code; error handling is its own function.
+- [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place.
+- [ ] **Type switches:** A branch on type repeated in several places becomes polymorphism.
+- [ ] **Order:** Calls that must run in order show it through their arguments and results.
+- [ ] **Dead code:** Unused functions, branches and parameters are deleted.
 
 ## Type
 
@@ -131,15 +151,15 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 **A type has one responsibility and hides how it does it.**
 
-- [ ] **Responsibility:** For each type the journey changed, write its description in about 25 words without “if”, “and”, “or”, “but” and compare it with the research's description. A description that needs them shows a second responsibility. [s.136](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-136.js), [Tek sorumluluk, s.138](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-138.js)
-- [ ] **Reason to change:** Each changed type serves one concern node; two nodes mean two reasons to change. [Tek sorumluluk, s.138](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-138.js)
-- [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out. [s.140](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-140.js), [s.141](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-141.js)
-- [ ] **Order and access:** Constants, fields, public methods, then their private helpers; everything as private as it can be. [s.136](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-136.js)
+- [ ] **Responsibility:** For each type in scope, write its description in about 25 words without “if”, “and”, “or”, “but” and compare it with the research's description. A description that needs them shows a second responsibility.
+- [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
+- [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
+- [ ] **Order and access:** Constants, fields, public methods, then their private helpers; everything as private as it can be.
 - [ ] **State:** Data is immutable unless it must change.
-- [ ] **Dependencies:** Collaborators are injected and named by the need, not by a concrete type; change is added by extension. [s.147](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-147.js), [s.149](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-149.js)
-- [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives. [G7, s.291](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-291.js)
-- [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects. [G14, s.293](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-293.js), [G36, s.306](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-306.js)
-- [ ] **Interface:** The public surface is small; a static or free function is used only where no polymorphism is wanted. [G8, s.291](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-291.js), [G18, s.296](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-296.js)
+- [ ] **Dependencies:** Collaborators are injected and named by the need, not by a concrete type; change is added by extension.
+- [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives.
+- [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects.
+- [ ] **Interface:** The public surface is small; a static or free function is used only where no polymorphism is wanted.
 
 ## Logic
 
@@ -147,14 +167,14 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 **Each business rule is decided in one place, and every place that applies it agrees.**
 
-- [ ] **One decision:** The business rule is decided in one place; no copy elsewhere. [s.48](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-48.js), [G5, s.289](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-289.js)
-- [ ] **Same way:** Similar cases are handled the same way and with the same words. [s.26](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-26.js), [G11, s.292](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-292.js)
-- [ ] **Boundaries:** Every place that applies the rule treats its boundaries the same way. [G3, s.289](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-289.js), [G33, s.304](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-304.js)
-- [ ] **Location:** The rule sits where a reader looks for it. [G17, s.295](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-295.js)
-- [ ] **Expected behavior:** Behavior another developer would reasonably expect is there. [G2, s.288](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-288.js)
-- [ ] **Dependencies:** A module that relies on another's rule asks it; it does not assume it. [G22, s.298](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-298.js)
-- [ ] **Precision:** Money, time, rounding, nulls and concurrency are handled on purpose. [G26, s.301](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-301.js)
-- [ ] **Agreement:** Code, tests and the concern node say the same thing; a difference is fixed in scope or reported.
+- [ ] **One decision:** The business rule is decided in one place; no copy elsewhere.
+- [ ] **Same way:** Similar cases are handled the same way and with the same words.
+- [ ] **Boundaries:** Every place that applies the rule treats its boundaries the same way.
+- [ ] **Location:** The rule sits where a reader looks for it.
+- [ ] **Expected behavior:** Behavior another developer would reasonably expect is there.
+- [ ] **Dependencies:** A module that relies on another's rule asks it; it does not assume it.
+- [ ] **Precision:** Money, time, rounding, nulls and concurrency are handled on purpose.
+- [ ] **Agreement:** Code, tests and the documented concern say the same thing; a difference is fixed in scope or reported.
 
 ## Logging
 
@@ -162,14 +182,14 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 **A log says what happened, helps the next reader fix it and leaks nothing.**
 
-- [ ] **Convention:** Logs follow the project's logging node: library, levels and format. Nothing is printed straight to standard output or error. [s.160](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-160.js)
-- [ ] **Events:** Failures, input validation failures, authentication and authorization failures and higher-risk actions are logged; a query method logs nothing. [OWASP: Which events to log](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#which-events-to-log), [s.45](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-45.js)
-- [ ] **Content:** The message names the operation and the failure, with enough data to reproduce it and the project's fields for when, where, who and what. [s.107](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-107.js), [OWASP: Event attributes](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#event-attributes)
+- [ ] **Convention:** Logs follow the project's logging guidance: library, levels and format. Nothing is printed straight to standard output or error.
+- [ ] **Events:** Failures, input validation failures, authentication and authorization failures and higher-risk actions are logged; a query method logs nothing.
+- [ ] **Content:** The message names the operation and the failure, with enough data to reproduce it and the project's fields for when, where, who and what.
 - [ ] **Caught errors:** A caught error is handled or passed on, never swallowed silently.
-- [ ] **Excluded data:** No passwords, access tokens, session ids, keys, connection strings, bank or card data or sensitive personal data; mask or hash them when they are needed. [OWASP: Data to exclude](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
-- [ ] **Injection:** Messages use constant templates with placeholders, not concatenation; values from users are encoded against CR, LF and delimiters. [OWASP: Log injection](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#log-injection)
-- [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first. [s.116](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-116.js), [s.118](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-118.js)
-- [ ] **Verification:** A log the plan names is checked by a test. [OWASP: Verification](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#verification)
+- [ ] **Excluded data:** No passwords, access tokens, session ids, keys, connection strings, bank or card data or sensitive personal data; mask or hash them when they are needed.
+- [ ] **Injection:** Messages use constant templates with placeholders, not concatenation; values from users are encoded against CR, LF and delimiters.
+- [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first.
+- [ ] **Verification:** A log the plan names is checked by a test.
 
 ## Run the change check
 
@@ -178,10 +198,10 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 **Run the change check after the checklist; run it with `--class` when the type is done.**
 
 - **What it is:** The family table names it and says what it runs. When it is not installed, ask the user which checks take its place.
-- **Default:** Checks the functions changed since `HEAD`. Run it at the end of every refactor.
+- **Range:** For an explicit refactor point use `--class --since <recorded base>` over the whole range, including committed Green changes. Check the tests of all covered items. Without a plan, the default check covers local changes since `HEAD`.
 - **`--class`:** Checks whole changed types, including test types. Run it when the work item ends or when the task is to refactor a type.
 - **`--since <commit>`:** Adds the changes committed after that commit. When red and green are already committed, refactor checks from the commit before red; the item's end checks from the branch base.
-- **Warnings:** Fix each one, or write why it stays. The family's findings table maps each finding to its level and rule.
+- **Warnings:** Read the warning log when present. Fix each warning or record why it stays. The family's findings table maps each finding to its level and rule.
 
 ## Return
 
@@ -192,7 +212,7 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 - **Test broke:** Fix or revert the last change; go back to green.
 - **New behavior needed:** Stop refactoring; open a new journey that starts with red.
 - **Notable issue outside the journey:** Fix it when it stays in the item's files and keeps behavior. Otherwise report it as a candidate work item.
-- **Report:** What changed at each level, each changed type's description, the change check result and what was left, with the reason.
+- **Report:** Explain the principle and evidence for each finding. Cite selected project sources when available. Report what changed at each level, each changed type's description, the change check result and what was left, with the reason.
 
 ## Rust additions
 
@@ -200,21 +220,21 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 **Apply each addition with the checklist item it names.**
 
-| Level · item | Rust | Source |
+| Level · item | Rust | Principle |
 |---|---|---|
-| Variable · Constant | A fixed set of values becomes an `enum`; a value with a unit or a meaning becomes a newtype | [Item 1](https://effective-rust.com/use-types.html), [Item 6](https://effective-rust.com/newtype.html) |
-| Function · One thing | An iterator transform replaces a loop when it reads better | [Item 9](https://effective-rust.com/iterators.html) |
-| Function · Errors | Failure returns a `Result` with the crate's error type and `?` passes it on; no `unwrap`, `expect` or `panic!` outside tests | [Item 3](https://effective-rust.com/transform.html), [Item 4](https://effective-rust.com/errors.html), [Item 18](https://effective-rust.com/panic.html) |
-| Function · Type switches | A `match` on the same enum repeated across modules becomes a method on the enum or a trait | [Item 2](https://effective-rust.com/use-types-2.html) |
-| Type · Order and access | Items stay private; `pub(crate)` comes before `pub` | [Item 22](https://effective-rust.com/visibility.html) |
-| Type · State | `mut` only where the value changes; read through `&`, change through `&mut`, take ownership only to keep or consume | [Item 15](https://effective-rust.com/borrows.html) |
-| Type · Dependencies | Collaborators come in as generics or trait objects named by the need | [Item 12](https://effective-rust.com/generics.html) |
-| Type · Reuse | Shared behavior comes from traits with default methods | [Item 13](https://effective-rust.com/default-impl.html) |
-| Type · Interface | Public items are documented; imports name what they use | [Item 27](https://effective-rust.com/documentation.html), [Item 23](https://effective-rust.com/wildcard.html) |
-| Logging · Convention | No `println!`, `eprintln!` or `dbg!` outside tests and `main`; use the project's `log` or `tracing` | [s.160](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-160.js) |
-| Logging · Content | The error type says what failed and keeps its source | [Item 4](https://effective-rust.com/errors.html) |
-| Logging · Caught errors | An `Err` is handled or passed on with `?`; never dropped with `let _ =` | [Clippy: `let_underscore_must_use`](https://rust-lang.github.io/rust-clippy/master/#let_underscore_must_use) |
-| Logging · Injection | Use the macro's format arguments or structured fields; encode user values | [OWASP: Log injection](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#log-injection) |
+| Variable · Constant | A fixed set of values becomes an `enum`; a value with a unit or a meaning becomes a newtype | Domain values |
+| Function · One thing | An iterator transform replaces a loop when it reads better | Function scope |
+| Function · Errors | Failure returns a `Result` with the crate's error type and `?` passes it on; no `unwrap`, `expect` or `panic!` outside tests | Error handling |
+| Function · Type switches | A `match` on the same enum repeated across modules becomes a method on the enum or a trait | Modeling behavior |
+| Type · Order and access | Items stay private; `pub(crate)` comes before `pub` | Encapsulation |
+| Type · State | `mut` only where the value changes; read through `&`, change through `&mut`, take ownership only to keep or consume | Immutability |
+| Type · Dependencies | Collaborators come in as generics or trait objects named by the need | Dependency inversion |
+| Type · Reuse | Shared behavior comes from traits with default methods | Composition |
+| Type · Interface | Public items are documented; imports name what they use | Public API |
+| Logging · Convention | No `println!`, `eprintln!` or `dbg!` outside tests and `main`; use the project's `log` or `tracing` | Logging boundary |
+| Logging · Content | The error type says what failed and keeps its source | Error context |
+| Logging · Caught errors | An `Err` is handled or passed on with `?`; never dropped with `let _ =` | Error handling |
+| Logging · Injection | Use the macro's format arguments or structured fields; encode user values | Log injection |
 
 ## rust-check findings
 
@@ -222,20 +242,20 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 **Each `rust-check` finding points to a checklist level and its rule.**
 
-- **Clippy:** Listen to it; a lint is a finding to fix, not noise to silence. [Item 29](https://effective-rust.com/clippy.html)
-- **Suppression:** An `#[allow(clippy::...)]` sits on the smallest item, with its reason in `decision.md`.
-- **Exit code:** 0 means clean or warnings only, 1 means errors and anything else means the check could not run.
+- **Clippy:** Listen to it; a lint is a finding to fix, not noise to silence.
+- **Suppression:** An `#[allow(clippy::...)]` sits on the smallest item, with the reason in the project’s decision notes or the report when no notes exist.
+- **Exit code:** Inspect the warning log even on exit 0. Exit 1 signals errors or warnings under `--strict`. Other nonzero exits mean the check could not run.
 - **Extent:** A function or struct finding covers the whole item, so a change to one line of its body still reports its length.
 - **Tests:** Test functions have the same length limits as production code; unwrap, expect, panic, print and dbg are allowed in tests and under `tests/`.
 
 | Finding | Severity | Level | Rule |
 |---|---|---|---|
-| `too_many_lines`: 5 to 20 lines, over 20 lines | Warning, error | Function | [s.34](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-34.js) |
-| `too_many_arguments`: more than 3 | Error | Function | [F1, s.288](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-288.js), [s.43](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-43.js) |
-| `fn_params_excessive_bools`: any `bool` parameter; `struct_excessive_bools` | Warning | Function, type | [F3, s.288](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-288.js) |
-| `unwrap_used`, `expect_used`, `panic` | Error | Function | [s.46](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-46.js), [Item 18](https://effective-rust.com/panic.html) |
-| `dbg_macro` | Error | Logging | [s.160](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-160.js) |
-| `print_stdout`, `print_stderr` | Warning | Logging | [s.160](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-160.js) |
+| `too_many_lines`: 5 to 20 lines, over 20 lines | Warning, error | Function | Function size |
+| `too_many_arguments`: more than 3 | Error | Function | Arguments |
+| `fn_params_excessive_bools`: any `bool` parameter; `struct_excessive_bools` | Warning | Function, type | Flag arguments |
+| `unwrap_used`, `expect_used`, `panic` | Error | Function | Error handling |
+| `dbg_macro` | Error | Logging | Debug output |
+| `print_stdout`, `print_stderr` | Warning | Logging | Logging boundary |
 | `let_underscore_must_use` | Error | Logging | Caught errors |
-| `wildcard_imports` | Warning | Type | [Item 23](https://effective-rust.com/wildcard.html) |
+| `wildcard_imports` | Warning | Type | Explicit imports |
 | rustfmt difference on a changed line | Error | Formatting | The formatting rules above |

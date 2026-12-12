@@ -12,12 +12,15 @@ Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleşt
 
 ## Güncel katman tasarımı
 
-Kodlama öncesi düşünme ve geliştirme ayrı skill aileleridir. `thinking-before-coding`, kod tabanı araştırmasına dayanır ve tasarım önerisinde tamamlanır. Dil ailelerinin kuralları dilden bağımsız ortak parçalarda durur; her dil yalnız kendi aile tablosunu, ikinci kitabını ve araç eklerini katar.
+**Araştırma, geliştirme ve birleştirme aynı proje kararlarını kullanır.** `thinking-before-coding`, kod tabanını inceler ve bir tasarım önerisi sunar. Java ve Rust planlayıcıları kararları projenin `decision.md` dosyasında veya sohbette özetler.
 
-- **Ortak parçalar:** `skills/partials/` araştırma, plan, refactor ve geliştirme kurallarını; `skills/cores/` plan incelemesi, orkestrasyon ve sıradaki adım çekirdeklerini tutar. Metin rol adlarıyla yazılır: **planner**, **change check**, **final check**, **second book** gibi.
-- **Aile tablosu:** `skills/partials/java-family.md`, rolleri Java karşılıklarına bağlar: `java-planner`, `java-check`, `java-final`, Effective Java TR, JUnit 5. Yeni bir dil kendi aile tablosunu yazar, ortak parçaları aynen kullanır.
-- **Java ailesi:** `java-thinking-before-coding` araştırmaya kaygı bankasını, kitapları ve mantık tutarlılığını ekler; `java-planner` `decision.md` ile küçük yolculuk planlarını yazar ve durur. `java-refactoring` değişken, fonksiyon, tür, mantık ve loglama checklist'ini ve Java eklerini katar. `java-developer` planı red → green → refactor yolculuklarıyla uygular ve `java-final` ile bitirir. `java-plan-review` planı onaydan önce birden çok ajana ayrı merceklerle inceletir; `java-orchestrator` işleri ajanlara worktree'lerde geliştirtir, doğrular ve birleştirir; `java-next-step` yalnız kullanıcı çağırınca sıradaki skill'i söyler.
-- **Rust ailesi:** `rust-*` skill'leri aynı ortak parçaları `skills/partials/rust-family.md` tablosuyla kullanır. İkinci kitap [Effective Rust](https://effective-rust.com/); lisansı CC BY-NC-ND 4.0 olduğu için maddelere bağlantıyla atıf yapılır, metni çevrilmez. Denetimler `rust-check` (değişen kodda rustfmt ve Clippy) ve `rust-final` (test paketi ve değişen satırlarda cargo-mutants) komutlarıdır.
+- **Kaynakları** kullanıcı sohbette, `AGENTS.md` içinde veya varsa `decision.md` dosyasında belirtir. Ajan, seçilen Markdown belgesine, bağlantıya veya `kb` bankasına başvurur. Ek kaynak yoksa Clean Code ilkelerini, proje kodunu ve testleri esas alır.
+- **Belge düzenini** `skills/partials/document-style.md` tanımlar. Karar özeti kaynakları, standartları, işleri ve çalışma sırasını dar tablolarda gösterir. Birleştirme kuralları kısa maddelerle yazılır. Refactor adımları çalışma sırasında yer alır.
+- **Çalışma düzenini** `skills/partials/workflow.md` tanımlar. Ajan, Green içinde testleri ve değişiklik denetimini hatalar giderilene kadar tekrarlar. Plan her yolculuğu zorunlu bir refactor noktasına bağlar.
+- **Orkestratör** işlerin bağımlılıklarını, worktree’lerini ve birleştirme sırasını izler. Seçilen standart izin verdiğinde çatışmaları iki işin kabul koşulları ve yazılım kaygılarına göre çözer. Birleşik sonucu test eder.
+- **Aile tablosu** rollerin dildeki karşılıklarını verir. Java için `java-check` ve `java-final`, Rust için `rust-check` ve `rust-final` kullanılır. Dile özgü araçlar ve ek kurallar ortak metinlerden ayrı tutulur.
+
+[Örnek karar dosyasında](decision-example.md) iki kullanıcı da ilk işine 1 numarasını verir. Git kullanıcı adı işleri ayırır. Örneğin `D1-saadettinBerber` ve `D1-ayse` ayrı plan dosyaları kullanır. İki dal aynı kayıt tablosuna farklı sıralama seçenekleri ekler. Orkestratör seçenekleri birleştirir ve iki dalı kapsayan refactor noktasını doğrular.
 
 Geliştirme ailesinde core skill, `clean-code-principles` olur. Hemen üzerindeki `clean-code-formatting`, kodun okunma düzenini belirler. `clean-code-test-readability`, bu temel üzerinde davranışın testlerden okunabilirliğini denetler. `clean-code-tests`, test geliştirme kurallarını aynı temele ekler. Bu iki skill, kodlama ve refactor skill’leriyle birlikte bağımsız kardeş katmanlardır.
 
@@ -159,7 +162,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut, dosya yazmadan yirmi çıktının da kaynaklarla güncel olduğunu doğrular. Ortak ilkeler `skills/clean-code-principles/SKILL.md` içinde; formatlama, test okunabilirliği, test, kodlama ve refactor kurallarının ekleri ayrı şablonlarda düzenlenir. Formatlama kuralı değiştiğinde formatlama skill’i ve ondan türeyen bütün çıktılar yeniden üretilir. Okunabilirlik denetiminin kuralları değiştiğinde yalnız okunabilirlik skill’i güncellenir. Test, kodlama veya refactor kurallarındaki değişiklikler yalnız ilgili skill’e aktarılır.
+İkinci komut, dosya yazmadan yirmi çıktının da kaynaklarla güncel olduğunu doğrular. Ortak ilkeler `skills/clean-code-principles/SKILL.md` içinde; formatlama, test okunabilirliği, test, kodlama ve refactor kurallarının ekleri ayrı şablonlarda düzenlenir. Formatlama kuralı değiştiğinde formatlama skill’i ve ondan türeyen bütün çıktılar yeniden üretilir. Okunabilirlik denetiminin kuralları değiştiğinde yalnız okunabilirlik skill’i güncellenir. Test, kodlama ve refactor kurallarındaki değişiklikler ilgili skill’lere ve bunları birleştiren geliştirici skill’lerine aktarılır.
 
 :::terms
 - **Decorator:** Var olan davranışı koruyarak üzerine yeni sorumluluk ekleme yaklaşımı. Bu belgede skill talimatlarının katmanlar hâlinde birleştirilmesini anlatır.

@@ -16,6 +16,16 @@ Composable Clean Code and language-family development skills with a generator an
 - `skills/templates/` — decorator templates combining cores and partials
 - `docs/skill-decorator.md` — decorator layering guide
 
+## Planning a change
+
+The [example decision file](docs/decision-example.md) shows the target, selected sources, development standards, open work, execution order and merge rules. The usernames, bank names and context limit are examples. New work uses `D<number>-<git-username>`. Each contributor numbers their own items. For example, `D1-ayse` and `D1-mert` have separate plans and briefs. Refactors appear alongside the work they cover.
+
+The planner can use a project decision file or an approved inline plan. [Document style](skills/partials/document-style.md) keeps summaries, research and agent briefs readable in plain Markdown.
+
+- [Project sources](skills/partials/sources.md) — take guidance from the conversation, applicable `AGENTS.md` and any `decision.md`. Clean Code principles apply even without an external source or `kb`.
+- [Execution standards](skills/partials/workflow.md) — choose worktree order and agent assignment separately. Green includes the test and change-check loop. Every journey belongs to a planned refactor.
+- [Integration](skills/cores/orchestrator.md#merge) — choose whether conflicts pause the merge or the orchestrator reconciles them using the plan and project concerns.
+
 ## CLI Commands
 
 ```bash

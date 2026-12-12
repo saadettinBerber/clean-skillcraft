@@ -81,7 +81,7 @@ Run relevant suites, including all intended modules and packages; report results
 
 - Make assertion failures show the expected result, actual result, and relevant input.
 
-- For new behavior or fixes, confirm the test fails for the intended reason before implementation. Existing correct behavior may pass immediately.
+- For new behavior or fixes, confirm the test fails for the intended reason before implementation. When drafting in parallel, verify that failure in isolation on the original code before combining the changes. Existing correct behavior may pass immediately.
 
 **Example situation:** A shopping cart contains a notebook and a pen. Removing the notebook should leave exactly the pen. This illustrative API exposes `Cart`, its `remove` operation, and a public `items` property.
 

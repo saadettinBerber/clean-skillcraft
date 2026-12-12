@@ -5,30 +5,20 @@
 **Before the first search, say which sources you will read and how many sub-agents will help.**
 
 - Write the plan as a table: source, what to look for, who reads it (`Ana ajan` or `Sub-agent n`).
-- Give each independent area its own sub-agent, such as code and tests or the concerns bank, briefed as the `Araştırma` row says.
-  - Keep the synthesis, book references and the design with the main agent.
+- Give each independent area its own sub-agent, such as code and tests or the selected concerns source, briefed as the `Araştırma` row says.
+  - Keep the synthesis, source verification and the design with the main agent.
   - When one area answers the question, use no sub-agent and say why.
 - State the plan and start. Ask first only when the scope is unclear.
 
-## Sources
+## Check the sources
 
 ---
 
-**Ground every finding in the code, the project's concerns bank or the books.**
+**Trace actual behavior through code and tests. Compare it with selected project guidance where available.**
 
-| Source | How to read | Link |
-|---|---|---|
-| Code and tests | The codebase research above | — |
-| Project concerns bank | The `kb` skill: `search`, `show`, `dependents`, `stale` | [knowledge-bank](https://github.com/saadettinBerber/knowledge-bank) |
-| Concern catalog | `kb catalog`: each concern area's questions and typical decisions | [clean-software-concerns](https://github.com/saadettinBerber/clean-software-concerns) |
-| Clean Code TR | Page files `data/pages/page-N.js` | [clean-code-tr](https://github.com/saadettinBerber/clean-code-tr) |
-| Second book | As the family table says | — |
-| Logging guidance | OWASP Logging Cheat Sheet: events to log, event attributes, data to exclude, log injection | [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) |
-
-- **Bank:** Find the project's bank with `ls ~/.local/share/knowledge-bank/`. If there is none, say so; do not build one unasked.
-- **Freshness:** Run `kb <bank> stale` before trusting a page about code.
-- **Impact:** Follow `dependents` of every node the change touches; each one names code to check.
-- **Logging:** Read the project's logging node and how the code logs today: library, levels, message format and request id. When the bank has no logging node, say so.
+- Identify affected consumers and their tests. Record gaps or stale evidence.
+- Look up the project's logging guidance and current library, levels, message format and request ID. Report missing guidance.
+- For parallel work, identify shared contracts, files, state and test fixtures. Record the concern and invariant each branch must preserve when integrated.
 
 ## Check business-logic consistency
 
@@ -36,13 +26,13 @@
 
 **Each business rule is decided in one place, and every place that applies it agrees.**
 
-- Find every place that decides or repeats the rule: code, tests, the concern node and its dependents.
+- Find every place that decides or repeats the rule: code, tests, the concern and its dependents.
 - Report each disagreement as a finding:
-  - The same rule written twice, or with different conditions. [G5, s.289](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-289.js)
-  - Similar cases handled in different ways or under different names. [G11, s.292](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-292.js)
-  - A boundary treated differently in two places. [G3, s.289](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-289.js)
-  - The rule sitting where a reader would not look for it. [G17, s.295](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-295.js)
-- Compare the concern node's responsibility and boundary with the code. When they differ, say which one is out of date.
+  - The same rule written twice, or with different conditions.
+  - Similar cases handled in different ways or under different names.
+  - A boundary treated differently in two places.
+  - The rule sitting where a reader would not look for it.
+- Compare documented boundaries with actual behavior when available. Report disagreements and the evidence for each.
 
 ## Map the types the change touches
 
@@ -51,8 +41,8 @@
 **For every type the change will touch, say what it is for and which concern it serves.**
 
 - **Types:** The family table names them, such as classes or structs.
-- **Description:** Describe the type in about 25 words without "if", "and", "or", "but". A description that needs them shows a second responsibility. [Tek sorumluluk, s.138](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-138.js)
-- **Concern:** Name the concern node it serves with `kb <bank> search`. A type serving two nodes, such as business logic and persistence, has two reasons to change; report it as a finding.
+- **Description:** Describe the type in about 25 words without "if", "and", "or", "but". A description that needs them shows a second responsibility.
+- **Concern:** Cite the evidence for this responsibility. When only code and tests are available, label the inferred concern. A type serving two concerns, such as business logic and persistence, has two reasons to change; report it as a finding.
 
 ## Write the findings
 
@@ -60,10 +50,9 @@
 
 **Write the findings in Turkish, in the format below.**
 
-- **Style:** Frontmatter `title`, `ikon`, `ozet`. After each `##` heading comes `---` and one bold lead sentence; then short bullets or a table.
-- **Evidence:** Each observation names its source: a source reference in the family's form, or a `kb` command and its result. Mark inferences as `Çıkarım`.
-- **Book links:** Rule, page and the GitHub page file, e.g. [G30, s.302](https://github.com/saadettinBerber/clean-code-tr/blob/main/data/pages/page-302.js).
-- **Lifetime:** The permanent rationale goes to the concern node when the work ends; the findings are temporary.
+- **Style:** Use the shared document style. Keep the sections that help explain this change.
+- **Evidence:** Each observation names its source: a file and line, an explicit user decision or a verified source location. Mark inferences as `Çıkarım`.
+- **Lifetime:** The permanent rationale belongs in the designated project concerns source when available. Findings are temporary.
 
 ````markdown
 ---
@@ -72,19 +61,17 @@ ikon: 🔎
 ozet: <Bugünkü davranış, ilgili kaygılar ve öneri, tek cümle.>
 ---
 
-**<Bugünkü durumun özü, tek cümle.>**
-
 ## Araştırma planı
 
 ---
 
-**<Kaç alan, kaç sub-agent, sentezi kim yapar.>**
+**<Alan sayısı, ajanların görevleri ve bulguları birleştirecek kişi>**
 
 | Kaynak | Ne aranır? | Kim? |
 |---|---|---|
 | Kod ve testler | <...> | Sub-agent 1 |
-| `<bank>` kaygı bankası | <...> | Sub-agent 2 |
-| Clean Code TR, <ikinci kitap> | Planda anılacak kuralların sayfaları | Ana ajan |
+| <yazılım kaygıları belgesi veya bankası> | <...> | Sub-agent 2 |
+| <kodlama ilkeleri ve dil kaynakları> | Uygulanacak kurallar ve kaynak konumları | Ana ajan |
 
 <Bölmenin nedeni, tek cümle.>
 
@@ -95,7 +82,7 @@ ozet: <Bugünkü davranış, ilgili kaygılar ve öneri, tek cümle.>
 **Gözlem kaynağıyla yazılır; çıkarım ayrıca belirtilir.**
 
 - **Gözlem:** <...> (`<dosya:satır>`)
-- **Gözlem:** `kb <bank> dependents <id>`: <sonuç>
+- **Gözlem:** <etki ve kanıtı> (`<kod, test veya seçilen kaynağın konumu>`)
 - **Çıkarım:** <...>
 
 ## Mantık tutarlılığı
@@ -106,7 +93,7 @@ ozet: <Bugünkü davranış, ilgili kaygılar ve öneri, tek cümle.>
 
 | Kural | Karar veren | Uygulayan ya da tekrar eden | Tutarlı mı? |
 |---|---|---|---|
-| <kural> | <yer ya da Yok> | <yerler> | <Evet / Hayır: neden> [kural, s.N](<bağlantı>) |
+| <kural> | <yer ya da Yok> | <yerler> | <Evet / Hayır: neden> <kural ve kanıt> |
 
 ## Değişen türler
 
@@ -114,9 +101,9 @@ ozet: <Bugünkü davranış, ilgili kaygılar ve öneri, tek cümle.>
 
 **Dokunulacak her tür tek bir iş yapar ve tek bir kaygıya hizmet eder.**
 
-| Tür | 25 kelimelik tarif | Kaygı düğümü | Tek iş mi? |
+| Tür | 25 kelimelik tarif | Kaygı kaynağı | Tek iş mi? |
 |---|---|---|---|
-| `<Tür>` | <ve, veya, eğer, ama olmadan tarif> | `<node-id>` | <Evet / Hayır: hangi ikinci iş> |
+| `<Tür>` | <ve, veya, eğer, ama olmadan tarif> | `<kod, test veya seçilen kaynağın konumu>` | <Evet / Hayır: hangi ikinci iş> |
 
 ## Varsayımlar ve açık sorular
 
