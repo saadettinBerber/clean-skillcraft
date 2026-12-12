@@ -13,6 +13,14 @@ Make the code’s purpose, behavior and boundaries understandable from its struc
 - Keep interfaces focused and contracts consistent; separate business rules from infrastructure.
 - Add structure only when it clarifies a real need.
 
+## Enforce constraints through software
+
+For each important constraint, ask what prevents a caller who has never read the rule from breaking it, or what reliably exposes the violation. A comment, convention or written instruction alone cannot enforce a rule.
+
+- Prefer a design that makes invalid states, calls or dependencies impossible through module boundaries, types or restricted construction.
+- When validity depends on runtime data or shared state, enforce it at the boundary that owns the decision. Use an atomic operation or a storage constraint when concurrent writers can bypass a local check.
+- Choose evidence that exercises the risk, such as a compiler diagnostic, an architecture check or a test of rejected input. Reuse effective guarantees. Add a new type or check only to close an identified gap.
+
 ## Make code read like an article
 
 ---
@@ -149,7 +157,7 @@ Use this checklist for a requested review, standalone refactor or a scheduled re
 
 - **Markdown or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
 - **Knowledge bank** — For a selected `kb` source, use its documented search and read operations. Verify the actual rule and cite the bank and node ID.
-  - For project concerns inspect dependents and freshness when supported. Verify affected paths and tests against the working revision.
+  - Use the designated software concerns bank as the source of enduring constraints and their rationale. Check dependents and freshness where supported, and verify the rule against current code and tests. For these concerns, `decision.md` may point to the bank under `Kaynaklar`. Keep rule text, enforcement choices and evidence out of the decision summary.
 
 ## Project verification
 

@@ -9,6 +9,7 @@ Reuse evidence that still matches the current code and request. Name the sources
 **Trace actual behavior through code and tests. Compare it with selected project guidance where available.**
 
 - Identify affected consumers and their tests. Record gaps or stale evidence.
+- For each material constraint in scope, cite its verified source, identify the current enforcement point and check whether a caller can bypass it. Flag rules that rely on people remembering them. Combine repeated observations and omit the constraint table when none apply.
 - For affected logging paths, check project guidance, library, levels, format and request ID. Report material gaps.
 - For parallel work, identify shared contracts, files, state and test fixtures. Record the concern and invariant each branch must preserve when integrated.
 
@@ -62,6 +63,12 @@ Reuse evidence that still matches the current code and request. Name the sources
 - **Gözlem:** <...> (`<dosya:satır>`)
 - **Gözlem:** <etki ve kanıtı> (`<kod, test veya seçilen kaynağın konumu>`)
 - **Çıkarım:** <...>
+
+## Mevcut kısıtlar
+
+| Kısıt ve kaynak | Bugünkü koruma | Açık kalan yol |
+|---|---|---|
+| <kısa ad ve doğrulanmış kaynak> | <hangi bileşen neyi engelliyor, kanıtı ne?> | <ihlal senaryosu veya incelenen kapsamda saptanmadı> |
 
 ## Mantık tutarlılığı
 

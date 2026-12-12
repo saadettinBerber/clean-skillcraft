@@ -13,6 +13,14 @@ Make the code’s purpose, behavior and boundaries understandable from its struc
 - Keep interfaces focused and contracts consistent; separate business rules from infrastructure.
 - Add structure only when it clarifies a real need.
 
+## Enforce constraints through software
+
+For each important constraint, ask what prevents a caller who has never read the rule from breaking it, or what reliably exposes the violation. A comment, convention or written instruction alone cannot enforce a rule.
+
+- Prefer a design that makes invalid states, calls or dependencies impossible through module boundaries, types or restricted construction.
+- When validity depends on runtime data or shared state, enforce it at the boundary that owns the decision. Use an atomic operation or a storage constraint when concurrent writers can bypass a local check.
+- Choose evidence that exercises the risk, such as a compiler diagnostic, an architecture check or a test of rejected input. Reuse effective guarantees. Add a new type or check only to close an identified gap.
+
 ## Make code read like an article
 
 ---

@@ -9,6 +9,7 @@ description: Research codebase behavior and architecture through focused searche
 - Find the entry points and responsible modules. Use architecture notes to orient yourself, then verify the code.
 - Search filenames, symbols, and domain terms. Read matches in context and let findings guide the next search.
 - Trace callers, data flow, dependencies, and configuration to establish which implementation runs.
+- For a relevant constraint, follow a concrete invalid action to the code that prevents or detects it. Look for paths around that protection, including alternate callers and concurrent writes where relevant.
 - Compare implementation, tests, and documentation. Consider alternate paths and failure cases.
 - Challenge assumptions with counterevidence. Trace a concrete case and use the smallest safe check that distinguishes explanations.
 - When a search misses, reconsider terms, scope, ignored files, and dynamic references before claiming absence.

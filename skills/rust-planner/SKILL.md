@@ -15,6 +15,7 @@ When invoked on its own, end with a design proposal. When planning, carry that p
 - Find the entry points and responsible modules. Use architecture notes to orient yourself, then verify the code.
 - Search filenames, symbols, and domain terms. Read matches in context and let findings guide the next search.
 - Trace callers, data flow, dependencies, and configuration to establish which implementation runs.
+- For a relevant constraint, follow a concrete invalid action to the code that prevents or detects it. Look for paths around that protection, including alternate callers and concurrent writes where relevant.
 - Compare implementation, tests, and documentation. Consider alternate paths and failure cases.
 - Challenge assumptions with counterevidence. Trace a concrete case and use the smallest safe check that distinguishes explanations.
 - When a search misses, reconsider terms, scope, ignored files, and dynamic references before claiming absence.
@@ -24,6 +25,8 @@ When invoked on its own, end with a design proposal. When planning, carry that p
 
 - State the intended behavior, invariants, constraints, edge cases and assumptions. Ask about ambiguity that affects the choice. Continue work that is independent of an open question.
 - Identify the owners of the behavior and the data crossing their boundaries. Prefer existing structures and evaluate cohesion, coupling, encapsulation and testability.
+- For each affected invariant, explain where invalid use becomes impossible or gets rejected. Consider module boundaries, types and access before adding runtime checks. For shared state, identify which operation must be atomic.
+- Specify how to verify the guarantee and which bypasses remain. Distinguish a mechanism that prevents a violation from a test or static check that detects a regression.
 - Keep business rules separate from infrastructure. Introduce a pattern only when it solves an identified design problem.
 - Compare viable approaches against the same criteria. Explain the chosen change, affected components, complexity and tradeoffs.
 - State the acceptance criteria, how to verify them and which questions remain open.
@@ -60,7 +63,7 @@ When invoked on its own, end with a design proposal. When planning, carry that p
 
 - **Markdown or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
 - **Knowledge bank** — For a selected `kb` source, use its documented search and read operations. Verify the actual rule and cite the bank and node ID.
-  - For project concerns inspect dependents and freshness when supported. Verify affected paths and tests against the working revision.
+  - Use the designated software concerns bank as the source of enduring constraints and their rationale. Check dependents and freshness where supported, and verify the rule against current code and tests. For these concerns, `decision.md` may point to the bank under `Kaynaklar`. Keep rule text, enforcement choices and evidence out of the decision summary.
 
 ## Write for the reader
 
@@ -87,6 +90,7 @@ Reuse evidence that still matches the current code and request. Name the sources
 **Trace actual behavior through code and tests. Compare it with selected project guidance where available.**
 
 - Identify affected consumers and their tests. Record gaps or stale evidence.
+- For each material constraint in scope, cite its verified source, identify the current enforcement point and check whether a caller can bypass it. Flag rules that rely on people remembering them. Combine repeated observations and omit the constraint table when none apply.
 - For affected logging paths, check project guidance, library, levels, format and request ID. Report material gaps.
 - For parallel work, identify shared contracts, files, state and test fixtures. Record the concern and invariant each branch must preserve when integrated.
 
@@ -140,6 +144,12 @@ Reuse evidence that still matches the current code and request. Name the sources
 - **Gözlem:** <...> (`<dosya:satır>`)
 - **Gözlem:** <etki ve kanıtı> (`<kod, test veya seçilen kaynağın konumu>`)
 - **Çıkarım:** <...>
+
+## Mevcut kısıtlar
+
+| Kısıt ve kaynak | Bugünkü koruma | Açık kalan yol |
+|---|---|---|
+| <kısa ad ve doğrulanmış kaynak> | <hangi bileşen neyi engelliyor, kanıtı ne?> | <ihlal senaryosu veya incelenen kapsamda saptanmadı> |
 
 ## Mantık tutarlılığı
 
