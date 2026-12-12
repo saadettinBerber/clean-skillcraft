@@ -1,5 +1,6 @@
 //! Embed complete source instructions in standalone skills.
 
+use std::collections::HashSet;
 use std::fs;
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
@@ -202,48 +203,68 @@ fn generate(root: &Path, skill: &SkillSpec) -> Result<String> {
     let core = read_text(&core_path)?;
     let (_, core_body) = split_skill(&core, &core_path)?;
     let mut combined = core_body.to_owned();
+    let mut renderer = Renderer {
+        root,
+        included: HashSet::new(),
+    };
     for layer in skill.layers {
-        let path = root.join(layer);
-        let text = read_text(&path)?;
-        let (_, body) = split_skill(&text, &path)?;
-        let added_rules = replace_core(&expand_includes(root, body, &path)?, "", &path)?;
-        combined.push_str("\n\n");
-        combined.push_str(added_rules.trim());
+        let (_, rules) = renderer.render(layer, "")?;
+        if !rules.trim().is_empty() {
+            combined.push_str("\n\n");
+            combined.push_str(rules.trim());
+        }
     }
-    let template_path = root.join(skill.template);
-    let template = read_text(&template_path)?;
-    let (header, body) = split_skill(&template, &template_path)?;
-    let body = expand_includes(root, body, &template_path)?;
-    Ok(format!(
-        "---\n{header}\n---\n\n{}\n",
-        replace_core(&body, &combined, &template_path)?
-    ))
+    let (header, body) = renderer.render(skill.template, &combined)?;
+    Ok(format!("---\n{header}\n---\n\n{}\n", body.trim()))
 }
 
-/// Replaces each `{{include:<path>}}` with that shared fragment, so language templates reuse one text.
-fn expand_includes(root: &Path, body: &str, path: &Path) -> Result<String> {
-    let mut expanded = String::new();
-    let mut rest = body;
-    while let Some(start) = rest.find(INCLUDE) {
-        expanded.push_str(&rest[..start]);
-        let after = &rest[start + INCLUDE.len()..];
-        let end = after
-            .find("}}")
-            .ok_or_else(|| format!("{}: unclosed {INCLUDE} marker", path.display()))?;
-        let fragment_path = root.join(&after[..end]);
-        let fragment = read_text(&fragment_path)?;
-        if fragment.contains(INCLUDE) || fragment.contains(MARKER) {
-            return Err(format!(
-                "{}: a fragment must not contain {INCLUDE} or {MARKER}",
-                fragment_path.display()
-            )
-            .into());
-        }
-        expanded.push_str(fragment.trim());
-        rest = &after[end + 2..];
+struct Renderer<'a> {
+    root: &'a Path,
+    included: HashSet<PathBuf>,
+}
+
+impl Renderer<'_> {
+    fn render(&mut self, template: &str, core: &str) -> Result<(String, String)> {
+        let path = self.root.join(template);
+        let text = read_text(&path)?;
+        let (header, body) = split_skill(&text, &path)?;
+        let expanded = self.expand_includes(body, &path)?;
+        Ok((header.to_owned(), replace_core(&expanded, core, &path)?))
     }
-    expanded.push_str(rest);
-    Ok(expanded)
+
+    /// Emit a shared rules block at its first use across one output's layers.
+    fn expand_includes(&mut self, body: &str, path: &Path) -> Result<String> {
+        let mut expanded = String::new();
+        let mut rest = body;
+        while let Some((before, after)) = rest.split_once(INCLUDE) {
+            expanded.push_str(before);
+            let (fragment, tail) = after
+                .split_once("}}")
+                .ok_or_else(|| format!("{}: unclosed {INCLUDE} marker", path.display()))?;
+            let block = (expanded.is_empty() || expanded.ends_with("\n\n"))
+                && (tail.is_empty() || tail.starts_with("\n\n"));
+            if block && !self.included.insert(PathBuf::from(fragment)) {
+                rest = tail.strip_prefix("\n\n").unwrap_or(tail);
+                continue;
+            }
+            expanded.push_str(read_fragment(&self.root.join(fragment))?.trim());
+            rest = tail;
+        }
+        expanded.push_str(rest);
+        Ok(expanded)
+    }
+}
+
+fn read_fragment(path: &Path) -> Result<String> {
+    let fragment = read_text(path)?;
+    if fragment.contains(INCLUDE) || fragment.contains(MARKER) {
+        return Err(format!(
+            "{}: a fragment must not contain {INCLUDE} or {MARKER}",
+            path.display()
+        )
+        .into());
+    }
+    Ok(fragment)
 }
 
 fn replace_core(body: &str, core: &str, path: &Path) -> Result<String> {
@@ -735,9 +756,11 @@ mod tests {
         for skill in &SKILLS {
             update(root, skill, false).unwrap();
         }
-        for skill in [REFACTORING, JAVA_DEVELOPER] {
+        for skill in [TESTS, REFACTORING, JAVA_DEVELOPER, RUST_DEVELOPER] {
             let generated = fs::read_to_string(root.join(skill.output)).unwrap();
-            assert!(generated.contains("## Shared\n\nOne text for every language."));
+            let rule = "## Shared\n\nOne text for every language.";
+            assert_eq!(generated.matches(rule).count(), 1, "{}", skill.output);
+            assert!(!generated.contains("\n\n\n"));
             assert!(!generated.contains("{{include:"));
         }
         fs::write(root.join(fragment), "## Shared\n\nA revised shared text.\n").unwrap();
@@ -747,6 +770,19 @@ mod tests {
         assert!(update(root, REFACTORING, false).unwrap());
         assert!(update(root, JAVA_DEVELOPER, true).is_err());
         assert!(!update(root, CODING, true).unwrap());
+    }
+
+    #[test]
+    fn repeated_inline_includes_survive_shared_block_deduplication() {
+        let directory = fixture();
+        let root = directory.path();
+        write(root, "word.md", "verified");
+        let marker = "{{include:word.md}}";
+        let content = format!("{marker}\n\nA {marker} and B {marker}{marker}\n\n{marker}");
+        write(root, TEMPLATE, &TEMPLATE_TEXT.replace("## Plan", &content));
+        let output = generate(root, RESEARCH).unwrap();
+        assert!(output.contains("verified\n\nA verified and B verifiedverified"));
+        assert_eq!(output.matches("verified").count(), 4);
     }
 
     #[test]
