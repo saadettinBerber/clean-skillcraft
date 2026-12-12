@@ -39,14 +39,18 @@ Start with the main behavior and unfold the details below. For a formatting-only
 
 For example, put the invoice summary operation first. Keep the item-counting and display helpers nearby in the order the reader encounters them.
 
-## Refactor production code and tests
+## Refactor on green
 
-Use this checklist for a requested review, standalone refactor or a scheduled refactor point. A review ends with findings. During planned development, wait for the agreed trigger before applying the checklist.
+Use the relevant checklist for a requested review, a standalone refactor or a scheduled refactor point. During planned development wait for the agreed trigger. For a review, report findings and evidence without editing.
 
-1. Establish the scope, expected behavior and passing test baseline. Report a missing baseline or failing tests before attempting behavior-preserving edits.
-2. Review variables, functions, types, logic and logging across the affected code, tests and callers. Explain each finding with evidence. Mark irrelevant criteria explicitly.
-3. Make one cohesive change at a time. Run affected tests after each change. Fix or revert a regression before continuing. Report new behavior or work outside the scope separately.
-4. Summarize the resulting responsibilities, improvements, verification and remaining risks. Record a no-change assessment when appropriate.
+1. Identify the agreed scope, expected behavior and affected tests. Establish a passing baseline before edits. Report missing evidence or failing tests and resolve the baseline separately.
+2. Inspect the applicable criteria across the recorded range. Explain findings with concrete examples. Identify criteria outside the scope and keep behavior changes separate.
+3. Make one cohesive change at a time. Run the affected tests after each change. Fix or undo any regression from that change before continuing.
+4. Report improvements, verification and remaining risks. If no edit was warranted, record what you checked and why the current design holds.
+
+## Refactor production code
+
+Keep tests and their expectations fixed during this pass. Trace affected callers and check that each constraint still holds at its owning boundary. If a change requires a different contract or stronger tests, report that work separately. Summarize how responsibilities changed.
 
 ### Variable
 
@@ -125,6 +129,50 @@ Use this checklist for a requested review, standalone refactor or a scheduled re
 - [ ] **Injection:** Messages use constant templates with placeholders, not concatenation; values from users are encoded against CR, LF and delimiters.
 - [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first.
 - [ ] **Verification:** Check required logging behavior with tests.
+
+## FIRST for behavior tests
+
+| Principle | How to apply it |
+|---|---|
+| Fast | Use the fastest boundary that can expose the defect. Keep slower integration suites independently runnable. Keep real wiring where it is the behavior under test. |
+| Independent | Give each test its own mutable state and resources. Clean up even on failure. Check that it works alone and alongside other tests in any order. |
+| Repeatable | Control time, randomness and external data. Synchronize on observable events. Investigate intermittent failures even when a retry passes. |
+| Self-Validating | Assert the observable result against an independently derived expectation. A failure should identify the scenario, relevant input, expected value and actual outcome without manual inspection of logs. |
+| Timely | For new behavior or a fix, prove the intended failure on the unchanged base before combining the implementation. For existing passing tests, identify the behavior they protect and preserve that evidence through refactoring. |
+
+## Refactor tests
+
+Keep production code fixed during this pass. Apply FIRST to the existing suite. Before editing, identify the scenario, the observable result and a realistic defect each affected test catches. Retain the same test boundary, edge cases and failure paths.
+
+### Make each scenario readable
+
+- Name the condition and expected outcome. Arrange the test as Given–When–Then with visible inputs, one behavior and a clear result. A group of assertions can describe one outcome.
+- Keep values that decide the result in the test. Extract repetitive mechanics into a named helper or test data builder with safe defaults. Keep small repetitions when sharing would hide why the scenarios differ.
+- Use a stub for a controlled answer, a fake for stateful behavior and a mock for an interaction required by the contract. Preserve real integration boundaries. Remove expectations about incidental call order or private implementation details.
+
+### Diagnose test smells
+
+| Signal | Repair |
+|---|---|
+| Assertion Roulette | Make the failed case and expected outcome identifiable. Give parameterized cases meaningful names and split unrelated outcomes. |
+| Mystery Guest or General Fixture | Bring hidden inputs into view. Give each scenario only the setup it uses and pair resource acquisition with teardown that runs on failure. |
+| Eager Test or Lazy Test | Split unrelated behaviors exercised together. Combine scattered checks of the same scenario when the setup, action and reason to fail coincide. |
+| Conditional Test Logic | Replace branching expectations with explicit cases and independently chosen expected values. Ensure every case executes its assertions. |
+| Sensitive Equality | Compare the contractual values. Check exact text, ordering or representation when callers rely on it. |
+| Obscure Test or Fragile Test | Expose the decisive data, simplify nested helpers and exercise stable public behavior. Preserve checks for required side effects and their absence. |
+| Flaky Test | Reproduce the timing, order or state dependency and isolate its cause using FIRST. Verify the fix under the triggering conditions. A retry alone provides no evidence of repair. |
+
+### Preserve defect detection
+
+Map each original scenario and assertion to its replacement. For example, with autosave at 2,000 ms, retain both the absence of a save at 1,999 ms and the save at 2,000 ms. A single eventual-success assertion would miss an early save.
+
+Run changed tests in isolation and with the affected suite. Check discovery after renaming or moving tests. Where available, replay an existing failing example against the same faulty revision in isolation. Report any evidence you could not reproduce. Never make the suite pass by skipping cases, loosening expectations or swallowing failures.
+
+## Coordinate production and test refactoring
+
+Assess both checklists at the same planned point with one baseline and one report. Keep the current assignment unless the plan delegates work. Start with the test pass when unclear tests obscure the behavior. Otherwise use the existing tests to guide production changes.
+
+Keep the two kinds of edits separate. Verify the first pass before starting the second. At the end, confirm both the observable behavior and the suite's ability to catch the same defects. Record the outcome of each pass, including a justified no-change result.
 
 ## Rust family
 

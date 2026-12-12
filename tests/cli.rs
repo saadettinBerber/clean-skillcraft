@@ -55,6 +55,26 @@ fn generate_check_succeeds_and_invalid_arguments_fail_without_writing() {
     assert_eq!(fs::read_dir(temp.path()).unwrap().count(), 0);
 }
 
+fn assert_installed_skills(skills_dir: &Path) {
+    assert_eq!(fs::read_dir(skills_dir).unwrap().count(), 24);
+    for language in ["java", "rust"] {
+        let agent = format!("{language}-next-step/agents/openai.yaml");
+        assert!(skills_dir.join(agent).is_file());
+    }
+    for name in [
+        "rust-developer",
+        "clean-code-production-refactoring",
+        "clean-code-test-refactoring",
+    ] {
+        let directory = skills_dir.join(name);
+        assert!(directory.join("SKILL.md").is_file());
+        let receipt_path = directory.join(".clean-skillcraft-source.json");
+        let receipt: Value = serde_json::from_slice(&fs::read(receipt_path).unwrap()).unwrap();
+        assert_eq!(receipt["source"], "saadettinBerber/clean-skillcraft");
+        assert_eq!(receipt["skill"], name);
+    }
+}
+
 #[test]
 fn install_creates_all_skills_with_receipts_and_is_idempotent() {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -71,33 +91,7 @@ fn install_creates_all_skills_with_receipts_and_is_idempotent() {
         String::from_utf8_lossy(&first.stderr)
     );
 
-    let installed_dirs: Vec<_> = fs::read_dir(&skills_dir)
-        .unwrap()
-        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-        .collect();
-    assert_eq!(installed_dirs.len(), 22);
-
-    assert!(
-        skills_dir
-            .join("java-next-step/agents/openai.yaml")
-            .is_file()
-    );
-    assert!(
-        skills_dir
-            .join("rust-next-step/agents/openai.yaml")
-            .is_file()
-    );
-    assert!(
-        skills_dir
-            .join("rust-developer/.clean-skillcraft-source.json")
-            .is_file()
-    );
-    let receipt: Value = serde_json::from_slice(
-        &fs::read(skills_dir.join("rust-developer/.clean-skillcraft-source.json")).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(receipt["source"], "saadettinBerber/clean-skillcraft");
-    assert_eq!(receipt["skill"], "rust-developer");
+    assert_installed_skills(&skills_dir);
 
     let second = run_bin(
         manifest_dir,

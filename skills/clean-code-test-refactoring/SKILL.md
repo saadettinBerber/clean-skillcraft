@@ -1,0 +1,87 @@
+---
+name: clean-code-test-refactoring
+description: Review or refactor existing tests, fixtures, doubles and assertions using FIRST. Use to remove test smells while preserving defect detection and keeping production code fixed.
+---
+
+## Write for the next reader
+
+Make the code’s purpose, behavior and boundaries understandable from its structure. Apply these principles within the requested role. A review reports evidence and recommendations without changing files.
+
+- Use names that reveal intent and domain meaning.
+- Give each part a clear responsibility.
+- Make data flow, dependencies, and side effects easy to follow.
+- Keep interfaces focused and contracts consistent; separate business rules from infrastructure.
+- Add structure only when it clarifies a real need.
+
+## Enforce constraints through software
+
+For each important constraint, ask what prevents a caller who has never read the rule from breaking it, or what reliably exposes the violation. A comment, convention or written instruction alone cannot enforce a rule.
+
+- Prefer a design that makes invalid states, calls or dependencies impossible through module boundaries, types or restricted construction.
+- When validity depends on runtime data or shared state, enforce it at the boundary that owns the decision. Use an atomic operation or a storage constraint when concurrent writers can bypass a local check.
+- Choose evidence that exercises the risk, such as a compiler diagnostic, an architecture check or a test of rejected input. Reuse effective guarantees. Add a new type or check only to close an identified gap.
+
+## Make code read like an article
+
+---
+
+Start with the main behavior and unfold the details below. For a formatting-only request, preserve interfaces, behavior and test expectations.
+
+- Give the file a name that works like a headline. The reader should recognize the subject before opening the file.
+
+- Let the opening code explain the main behavior without requiring the reader to study implementation details first.
+
+- Place supporting functions near and preferably below their callers, moving from the main idea to finer details.
+
+- Preserve behavior and respect the language's definition and initialization order when arranging code.
+
+- Use names and structure to explain the implementation. Do not add explanatory implementation comments. Preserve required public API documentation, legal notices and tool directives.
+
+For example, put the invoice summary operation first. Keep the item-counting and display helpers nearby in the order the reader encounters them.
+
+## Refactor on green
+
+Use the relevant checklist for a requested review, a standalone refactor or a scheduled refactor point. During planned development wait for the agreed trigger. For a review, report findings and evidence without editing.
+
+1. Identify the agreed scope, expected behavior and affected tests. Establish a passing baseline before edits. Report missing evidence or failing tests and resolve the baseline separately.
+2. Inspect the applicable criteria across the recorded range. Explain findings with concrete examples. Identify criteria outside the scope and keep behavior changes separate.
+3. Make one cohesive change at a time. Run the affected tests after each change. Fix or undo any regression from that change before continuing.
+4. Report improvements, verification and remaining risks. If no edit was warranted, record what you checked and why the current design holds.
+
+## FIRST for behavior tests
+
+| Principle | How to apply it |
+|---|---|
+| Fast | Use the fastest boundary that can expose the defect. Keep slower integration suites independently runnable. Keep real wiring where it is the behavior under test. |
+| Independent | Give each test its own mutable state and resources. Clean up even on failure. Check that it works alone and alongside other tests in any order. |
+| Repeatable | Control time, randomness and external data. Synchronize on observable events. Investigate intermittent failures even when a retry passes. |
+| Self-Validating | Assert the observable result against an independently derived expectation. A failure should identify the scenario, relevant input, expected value and actual outcome without manual inspection of logs. |
+| Timely | For new behavior or a fix, prove the intended failure on the unchanged base before combining the implementation. For existing passing tests, identify the behavior they protect and preserve that evidence through refactoring. |
+
+## Refactor tests
+
+Keep production code fixed during this pass. Apply FIRST to the existing suite. Before editing, identify the scenario, the observable result and a realistic defect each affected test catches. Retain the same test boundary, edge cases and failure paths.
+
+### Make each scenario readable
+
+- Name the condition and expected outcome. Arrange the test as Given–When–Then with visible inputs, one behavior and a clear result. A group of assertions can describe one outcome.
+- Keep values that decide the result in the test. Extract repetitive mechanics into a named helper or test data builder with safe defaults. Keep small repetitions when sharing would hide why the scenarios differ.
+- Use a stub for a controlled answer, a fake for stateful behavior and a mock for an interaction required by the contract. Preserve real integration boundaries. Remove expectations about incidental call order or private implementation details.
+
+### Diagnose test smells
+
+| Signal | Repair |
+|---|---|
+| Assertion Roulette | Make the failed case and expected outcome identifiable. Give parameterized cases meaningful names and split unrelated outcomes. |
+| Mystery Guest or General Fixture | Bring hidden inputs into view. Give each scenario only the setup it uses and pair resource acquisition with teardown that runs on failure. |
+| Eager Test or Lazy Test | Split unrelated behaviors exercised together. Combine scattered checks of the same scenario when the setup, action and reason to fail coincide. |
+| Conditional Test Logic | Replace branching expectations with explicit cases and independently chosen expected values. Ensure every case executes its assertions. |
+| Sensitive Equality | Compare the contractual values. Check exact text, ordering or representation when callers rely on it. |
+| Obscure Test or Fragile Test | Expose the decisive data, simplify nested helpers and exercise stable public behavior. Preserve checks for required side effects and their absence. |
+| Flaky Test | Reproduce the timing, order or state dependency and isolate its cause using FIRST. Verify the fix under the triggering conditions. A retry alone provides no evidence of repair. |
+
+### Preserve defect detection
+
+Map each original scenario and assertion to its replacement. For example, with autosave at 2,000 ms, retain both the absence of a save at 1,999 ms and the save at 2,000 ms. A single eventual-success assertion would miss an early save.
+
+Run changed tests in isolation and with the affected suite. Check discovery after renaming or moving tests. Where available, replay an existing failing example against the same faulty revision in isolation. Report any evidence you could not reproduce. Never make the suite pass by skipping cases, loosening expectations or swallowing failures.

@@ -1,17 +1,12 @@
 ---
 name: clean-code-refactoring
-description: Review or simplify production code and tests using a behavior-preserving checklist. Verify the affected behavior after each change.
+description: Coordinate production and test refactoring in one behavior-preserving review or scheduled refactor. Use when the scope covers both code and tests.
 ---
 
 {{core}}
 
-## Refactor production code and tests
+## Coordinate production and test refactoring
 
-Use this checklist for a requested review, standalone refactor or a scheduled refactor point. A review ends with findings. During planned development, wait for the agreed trigger before applying the checklist.
+Assess both checklists at the same planned point with one baseline and one report. Keep the current assignment unless the plan delegates work. Start with the test pass when unclear tests obscure the behavior. Otherwise use the existing tests to guide production changes.
 
-1. Establish the scope, expected behavior and passing test baseline. Report a missing baseline or failing tests before attempting behavior-preserving edits.
-2. Review variables, functions, types, logic and logging across the affected code, tests and callers. Explain each finding with evidence. Mark irrelevant criteria explicitly.
-3. Make one cohesive change at a time. Run affected tests after each change. Fix or revert a regression before continuing. Report new behavior or work outside the scope separately.
-4. Summarize the resulting responsibilities, improvements, verification and remaining risks. Record a no-change assessment when appropriate.
-
-{{include:skills/partials/refactor-checklist.md}}
+Keep the two kinds of edits separate. Verify the first pass before starting the second. At the end, confirm both the observable behavior and the suite's ability to catch the same defects. Record the outcome of each pass, including a justified no-change result.
