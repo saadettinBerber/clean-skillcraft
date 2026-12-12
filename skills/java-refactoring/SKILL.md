@@ -98,11 +98,11 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 - **Handoff** — The main agent passes relevant rules, boundaries and verified locations in each scoped brief. A developer or refactor agent with such a brief uses it alone. The orchestrator rechecks relevant evidence at integration.
 - **Closure** — Update only a designated writable project concerns source. Verify Markdown links or edit the bank node and run `kb "<bank>" render` if configured. For read-only sources, report proposed updates. Leave reference material unchanged.
 
-## Refactor on green
+## Refactor at the assigned point
 
 ---
 
-**Start on passing tests and keep them passing after each change.**
+**Use this checklist only for a standalone refactoring request or a scheduled point. Start on passing tests.**
 
 - Match each covered work item by its complete ID, including the Git username in `D<n>-<git-username>`. Preserve it in evidence and reports.
 - For a planned refactor, read the scheduled scope and base from the `R<n>` step in `Çalışma sırası` and its linked plan, or the assigned brief. Use the selected coding, language and concern rules to evaluate each level. Include the whole range since that base when Green changes were committed earlier.
@@ -210,7 +210,7 @@ Simplify them using clean code principles, preserve behavior, and keep tests pas
 
 - **Test broke:** Fix or revert the last change; go back to green.
 - **New behavior needed:** Stop refactoring; open a new journey that starts with red.
-- **Notable issue outside the journey:** Fix it when it stays in the item's files and keeps behavior. Otherwise report it as a candidate work item.
+- **Notable issue outside the journey:** Fix it only inside the approved refactor scope while preserving behavior. Report anything else as a candidate item.
 - **Report:** Explain the principle and evidence for each finding. Cite selected project sources when available. Report what changed at each level, each changed type's description, the change check result and what was left, with the reason.
 
 ## Java additions

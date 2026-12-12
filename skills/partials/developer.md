@@ -1,76 +1,42 @@
-## Start from the plan
+## Identify your assignment
 
----
+Use the complete work ID, including the Git username, for example `D1-ayse`. Stay in the assigned branch or worktree and respect file ownership.
 
-**Read the assigned brief or the approved plan before writing code.**
-
-- **Prompt:** A journey or slice brief, inline or from `docs/plans/sub-agent/` starts with this skill's command and holds the assigned portion of the journey or slice, the item's test boundary, the touched types and the standard's extra rules. It is the whole plan: open no file in `docs/plans/`, `docs/decision.md` or external sources, and in the code read only the files it lists and the types they use directly. Do only the assigned role and scope, then report. A Red-only agent returns its isolated test, base, failure and commit without implementing Green. A Green-only agent follows the parallel handoff before committing.
-- **Standard:** Without a brief, use the approved summary, applicable project instructions, research and item plan where present. Resolve the selected standard and work order as above. An inline plan is sufficient when it carries the necessary scope and acceptance criteria.
-- **Item:** Use the full ID from the brief or user. If none is given, take the first ready item assigned to this user or agent. Ask when ownership is unclear.
-- **Place:** Work in the item's branch or worktree and only in the files assigned by its plan or brief.
-- **No plan:** For `Az` or a custom format without a separate item plan, work from its acceptance sentence in slices, each red → green, with the same Green loop and mandatory refactor coverage. If the approved scope or acceptance criterion is missing, ask whether to run the **planner** first.
-- **Wrong plan:** Say what changed: a new journey, a changed test or a new open question. Without a prompt, update the plan file and its prompts first; with a prompt, stop and report it, because the planner owns the plan.
-
-## Commit each step
-
----
-
-**Each step ends with its own commit, so the history shows red, green and refactor.**
-
-| Step | Commit |
+| Assignment | Work and stopping point |
 |---|---|
-| Red | `test(<scope>): <behavior>`, with the failing test |
-| Green | `feat(<scope>): ...` or `fix(<scope>): ...` |
-| Refactor | `refactor(<scope>): ...`; no change, no commit |
+| Red only | Prove the expected failure on the unchanged base, hand off the test and evidence, then stop. |
+| Green only | Use the verified Red handoff. Report the verified change and any pending refactor, then stop. |
+| Assigned journey or slice | Complete only its assigned steps. Report evidence for every criterion to the orchestrator. Leave checkboxes, shared plans, readings and integration to that owner. |
+| Independent item | Follow the approved order and selected standard through the item's scheduled refactors and closure. |
 
-- For a planned passing boundary test run the same tests and change check before the test-only commit. No Green commit follows.
-- Write descriptions by the project's commit rules. When maintaining a file-based plan directly, include verified criteria in the step’s commit.
-- When a hook rejects the failing test, say so and commit red together with green as `feat` or `fix`.
-- Invoking this skill allows these commits. Push nothing unless the user asks.
+- A scoped brief is self-contained. Read only the files it names and the types they directly use. Use the supplied rules and checks. Do not open plans, decision files or external sources. Report missing inputs or scope changes to the owner.
+- For independent work use the approved inline or file plan, including the item's standard and any journey overrides. Match the full ID in `Yapılacak işler` and `Çalışma sırası`. Without an ID take the first ready item assigned to you. Clarify ambiguous ownership or missing acceptance criteria before coding.
+- With `Az` or another format without an item file, use the acceptance sentence to work in slices. If the plan needs a change, return the affected scope to the planner for approval and refresh its briefs before proceeding.
+- In sequential work keep Red and Green together and reuse the agent as planned. At the agreed context threshold hand off the base, branch, last verified commit, evidence, open warnings, pending refactors and next action. Use an agreed observable handoff if context usage is unavailable.
 
 ## Red
 
----
-
-**Write the planned test and watch it fail for the planned reason.**
-
-- Use the planned test, its name in the family's form, its setup and its expected result.
-- Run it. A different failure means the test or the plan is wrong; fix that before green.
-- A test that passes at once stays only when the plan says it locks a boundary. Otherwise the behavior already exists: say so and check the plan.
+Run the planned behavior test on the recorded pre-change base. Confirm the expected failure and correct an unrelated failure before proceeding. An immediate pass is valid only for a planned boundary test. In that case verify the tests and change check before the test-only commit, skip implementation and retain refactor coverage. For any other unexpected pass revisit the plan.
 
 ## Green
 
----
+1. Implement the approved design using Clean Code, the project's language and logging rules and the test boundary. In parallel work you may draft in isolation on the common base. Combine with the verified Red test before verification, preserving Red first. Send integration conflicts to the designated owner.
+2. Run the item's tests, affected dependents' tests and the change check together from the pre-Red base. Inspect warnings even on success. Fix or explain each warning.
+3. Fix failures and repeat tests and check on the same revision until tests pass and the check has no errors. A tool that could not run leaves verification open. Only then commit Green.
 
-**Implement the approved behavior and design using Clean Code and the selected rules. Tests and the change check run inside Green.**
+## Commit and report
 
-- Apply the plan's language guidance and logging requirements. For parallel drafts first combine with the verified Red tests as described in the execution standards.
-- Run the item's tests, the tests of affected dependents and the **change check** with `--since <journey base>`. Fix failures and repeat the tests and check together before committing. Inspect warnings even on exit 0. Include their disposition and the verified range in the report. Preserve the base and Red output when a hook requires one combined commit.
+| Changed step | Commit |
+|---|---|
+| Red or planned test-only boundary | `test(<scope>): <behavior>` |
+| Green | `feat(<scope>): ...` or `fix(<scope>): ...` |
+| Scheduled refactor | `refactor(<scope>): ...` when the code changed |
 
-## Refactor
+Follow the project's commit conventions. If a hook rejects a failing Red commit, retain the base, test patch and failure output and commit Red with Green. Push only when authorized. Record the full ID, tested range, commands, results, warnings, commits and pending work. A scoped assignment ends at its handoff above.
 
----
+## Continue an independent item
 
-**At the scheduled point, apply the full checklist below to the entire covered range.**
-
-- Follow the next step in the plan. When refactor is deferred, record Green evidence and the pending point. If the point spans worktrees, report readiness for integration to the orchestrator and leave the item open. A scoped prompt ends at its assigned handoff.
-- At the trigger, verify the point's test scope and `--class --since <base>`. Fix or revert a regression before continuing. A new behavior needs a new Red journey.
-- Verify each criterion against its evidence. With a prompt report evidence without ticking boxes. Otherwise record completed points, including a no-change assessment. When working independently, run the reading when due after the covering refactor. Under orchestration report readiness to the main agent.
-
-## Finish the item
-
----
-
-**With a scoped prompt stop at the assigned report. Under orchestration the main agent owns the finish list and arranges all readings, integrations, shared plan and concern updates.**
-
-**The item is done when every line of its plan's finish list holds.**
-
-- Run the **change check** with `--class --since <branch base>`, the commit the branch started from, then the **final check** once for the branch.
-  - The family table says what the final check runs and what it needs; when it cannot run, say so.
-  - A surviving mutant points to a missing or weak test: add the test as a new journey, or say why the mutant does not matter.
-  - For a group or cross-branch refactor, verify the integrated scope at the covering point. Reuse valid results for the same tree, base and command.
-- Check every type the item changed: its 25-word description still holds and it serves one software concern.
-- Confirm that the scheduled reading covered the final refactored code. Keep the item open if the reading is due later.
-- Follow the maintenance rule for any designated project concerns source.
-- After all covering refactors, readings and integrations are verified, remove completed rows and temporary files where present. Preserve standing choices and remaining prerequisites. Remove the temporary research file when no item remains. For inline plans report completion in the conversation.
-- Report each journey's tests, commits and criteria evidence, the check results and what was left.
+- Every journey or slice needs a planned refactor point. Follow the next step in `Çalışma sırası`. Until the point is due, carry its ID forward and continue development. At the trigger apply the refactor checklist below to the whole recorded range. Record the assessment even when no edit was needed.
+- For a point spanning worktrees, hand off verified work for integration. Keep all covered items open until the combined range is refactored and verified on the common base.
+- Verify the plan's criteria and record evidence with each step. Before closing, verify the complete branch against its starting commit and perform the applicable final checks. Check that each type still serves its stated concern.
+- Arrange the independent reading at the agreed point after refactor. Preserve standing decisions, outstanding dependencies and shared briefs. Reconcile designated project concerns and close only verified work. Report completion inline for an inline plan.
