@@ -3,6 +3,8 @@ name: rust-planner
 description: Plan a Rust change using available project guidance. Present a compact inline or file-based plan with the work order, Green checks and required refactor points. Review the plan and stop for approval. Use when the user invokes rust-planner.
 ---
 
+Prepare the requested plan for approval. Use the inherited design steps for open questions, then continue through planning and review. Stop before development.
+
 # Design a change before coding
 
 When invoked on its own, end with a design proposal. When planning, carry that proposal into the plan. Leave production code and tests unchanged.
@@ -217,7 +219,7 @@ Use the approved checks from the conversation, applicable `AGENTS.md` or an exis
 
 ---
 
-**Research the change, present the plan and stop for approval.**
+**Reuse current research, present the plan and stop for approval. Planning never starts implementation or dispatches development work.**
 
 - Follow the project's decision guide when available. Reuse existing decisions from the conversation and project instructions. Ask only about missing choices that affect the work.
 - Write the requested plan files. When the project or user keeps decisions in `AGENTS.md` or the conversation, use that context and present the summary in the response. Do not create a duplicate decision file or edit `AGENTS.md` unasked.
@@ -396,9 +398,9 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 
 | Ölçüt | Kanıt | Tamam |
 |---|---|---|
-| **Red** `<test>`, <kırılma nedeni> ile kırılıyor | Red commit'indeki test çıktısı | [ ] |
-| **Green:** Planlanan davranış gerçekleşti, testler geçti ve denetim hata vermedi | Test ve denetim çıktıları, Green commit’i | [ ] |
-| **Denetim:** Green içinde uyarılar düzeltildi ya da gerekçeleri kaydedildi | `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` çıktısı | [ ] |
+| **Red** `<test>` beklenen nedenle kırıldı | Test çıktısı ve Red commit’i veya doğrulanan yama | [ ] |
+| **Green** Planlanan davranış gerçekleşti, testler geçti ve denetim hata vermedi | Test ve denetim çıktıları, Green commit’i | [ ] |
+| **Denetim** Green içinde uyarılar düzeltildi ya da gerekçeleri kaydedildi | `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` çıktısı | [ ] |
 
 **Sonraki adım** <çalışma sırasındaki yolculuk, devir veya refactor noktası>
 
@@ -435,69 +437,37 @@ Bir test kırılırsa değişikliği düzelt veya geri al ve yeniden doğrula. Y
 
 ````
 
-## docs/plans/sub-agent/D<n>-<git-username>-Y<m>.md
+## Prepare an assigned brief
 
----
+Use one self-contained brief per assignment. Fill the common fields below from the approved plan and copy only the assigned steps, criteria and rules. Remove irrelevant rows. Update affected briefs with the plan. The agent needs no other planning document.
 
-**Each journey gets a self-contained prompt; the agent that gets it opens no plan file.**
+| Assignment | First line and contents |
+|---|---|
+| Journey | `/<developer> D<n>-<git-username> · Y<m> — <behavior>`. Copy the test boundary, affected types, assigned steps and criteria. |
+| Slice | `/<developer> D<n>-<git-username> · dilim <k> — <behavior>`. Use the approved acceptance sentence, known facts, earlier changes and exclusions. Prepare it just before dispatch. |
+| Parallel Red and Green | Use separate `-red.md` and `-green.md` suffixes before dispatch. Retain the full journey or slice ID. Red stops after failure evidence. Green receives the verified test commit or, if a hook blocked it, the patch and failure evidence on the same base. |
+| Refactor | `/<refactoring skill> R<n>` or `/<refactoring skill> <item or group ID> · Refactor`. Include the trigger, all full item IDs, common base, covered tests, relevant concerns and complete checklist. Omit Red and Green instructions. |
 
-- **Holds:** The full item ID, the whole journey (red, green, criteria table and next step), the item's test boundary section, the `Değişen türler` rows of the types the journey touches and the standard's `Ek kural` rules the agent must follow, taken from the approved plan and selected project guidance. Nothing the agent needs is left to read elsewhere.
-- **Source context:** Copy applicable rules and verified source locations into every brief, including slices. Split a parallel Red/Green brief by role, scope and handoff. Red reports failure evidence on the base and stops. Green receives the Red commit before verification.
-- **Refactor prompt:** List every covered item by its full ID. For an explicit point, prepare a brief (file name `R<n>.md` when saved) with trigger, scope, base, test boundary, affected types, relevant concerns, all applicable criteria and the command `/<refactoring skill> R<n>`. With `iş sonunda`, `D<n>-<git-username>-R.md` holds the item's `Refactor` section instead of a journey. With `grup sonunda`, `S<k>-R.md` (k: the group's number in the order table) holds every group item's `Refactor` section, test boundary and touched types. For item or group briefs the first line starts the **refactoring skill**: `/<refactoring skill> D<n>-<git-username> · Refactor` or `/<refactoring skill> S<k> · Refactor`.
-- **Copy:** Copy the assigned parts verbatim. For one agent keep both Red and Green steps. For split roles omit steps outside the assignment and replace `Sonraki adım` with the handoff and report. Name paired briefs `D<n>-<git-username>-Y<m>-red.md` and `D<n>-<git-username>-Y<m>-green.md` (use the slice ID for slices).
-- **Journey or slice first line:** The **developer** as a slash command, `/<developer> D<n>-<git-username> · Y<m>: <davranış>`, with the family's real skill name. Use the agreed delivery method.
-- **Limits:** The prompt forbids opening `docs/plans/`, `docs/decision.md` and external sources, and lets the agent read in the code only the files it lists and the types they use directly.
-- **Source:** The prompts come from the same source as the plan: write them in the same pass, and rewrite every prompt a plan change touches, so the plan stays the single source of truth. A prompt that differs from its plan is wrong.
-- **Boxes:** The agent reports each criteria row with its evidence and ticks nothing; the main agent verifies the report and ticks the boxes in the plan file.
-- **Form:** Plain Markdown without front matter; real skill names and the project’s verified commands.
-- **Use:** The **orchestrator** uses `Geliştirme modeli` and `Ajan kullanımı` to assign the brief.
+Use actual skill names and project commands. The orchestrator commits saved briefs before dispatch. Leave any missing authorization unset. A brief cannot grant permission to push on its own.
 
 ````markdown
-/<geliştirici skill'i> D<n>-<git-username> · Y<m>: <davranış>
+/<atanan skill> <iş ve adım kimliği> — <davranış>
 
-**Yalnızca atanan adımı tamamla ve rapor ver.**
+**Görev** <yalnızca atanan rol, kapsam ve durulacak nokta>
 
-- Plan dosyalarını ve dış kaynakları açma.
-- Yalnızca aşağıdaki dosyaları ve doğrudan kullandıkları türleri oku.
+Plan ve karar dosyalarını veya dış kaynakları açma. Yalnızca belirtilen dosyaları ve doğrudan kullandıkları türleri incele.
 
-- **Yer:** `<worktree>`, `<dal>` dalı. <Onaylanan push kuralı>.
-- **Dosyalar:** `<dosyalar ve klasörler>`.
-- **İlkeler** <uygulanacak kurallar, kaygılar ve varsa doğrulanmış kaynaklar>
-- **Görev** <atanan rol, taban ve devir>
-- **Doğrulama** <projenin test ve denetim komutları, kapsam, başarı ölçütü ve uyarı kuralı>
-- **Red** Beklenen kırılmayı doğrula. Yalnız Red görevi aldıysan kanıtı devret ve dur.
-- **Green** Testleri ve `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` komutunu çalıştır. Hataları giderip ikisini de tekrarla. Başarıdan sonra Green commit’ini oluştur.
-- **Refactor** <planlanan nokta ve kapsam>
-- **Rapor:** Ölçüt tablosunun her satırı kanıtıyla, commit'ler, kalanlar. Kutuları işaretleme; ana ajan raporu doğrulayıp plan dosyasında işaretler.
+- **Çalışma alanı** <worktree, dal, taban commit’i, izin verilen dosyalar ve varsa push kararı>
+- **Kabul koşulu** <gözlenebilir sonuç, bilinenler ve kapsam dışı işler>
+- **Test sınırı** <arayüz, ilgili testler, değişen türler ve sorumlulukları>
+- **İlkeler** <uygulanacak kurallar, kaygılar ve doğrulanmış kaynaklar>
+- **Doğrulama** <komutlar, kapsam, başarı ölçütü ve uyarı kuralı>
+- **Red** <test ve beklenen kırılma veya onaylı sınır testi istisnası>
+- **Green** <Red devri ve onaylı tasarım>. Hataları giderip testleri ve denetimi aynı kod üzerinde tekrarla. İkisi de geçince commit oluştur.
+- **Refactor** <atanmışsa tetikleyici, kapsam ve kontrol listesi, aksi hâlde bekleyen noktanın kimliği>
+- **Devir** <doğrulanacak ölçütler, beklenen çıktı ve sonraki sorumlu>
 
-**Test sınırı** <arayüz ve yakaladığı davranışlar>
-
-**Yolculuk** <atanan adımlar, ölçütler ve devir>
-
-**Ek kurallar** <varsa bu ajanı ilgilendiren kurallar>
-
-**Değişen türler** <bu yolculuktaki türler ve sorumlulukları>
-````
-
-**Slice prompt:** For an item whose format has no plan file. The main agent fills it from the acceptance sentence, prior findings and earlier slices. Commit saved briefs before dispatch.
-
-````markdown
-/<geliştirici skill'i> D<n>-<git-username> · dilim <k>: <davranış>
-
-**Yalnızca bu dilimdeki görevini tamamla ve rapor ver.**
-
-- **Kabul** <bu iş için onaylanan, kullanıcının deneyebileceği tek cümle>
-- **Bilinenler:** <dosyalar ve türler, kuralın ayrıntıları, düzeltmeyse nedeni, önceki dilimlerin eklediği>
-- **Kapsam dışı:** <bu dilimin yapmayacağı; sonraki dilimlere kalan>
-- **Testler** <kabul testi ve ilgili birim testlerinin konumu>
-- **İlkeler** <uygulanacak kurallar, kaygılar ve varsa doğrulanmış kaynaklar>
-- **Görev** <atanan rol, taban ve devir>
-- **Doğrulama** <projenin test ve denetim komutları, kapsam, başarı ölçütü ve uyarı kuralı>
-- **Red** Beklenen kırılmayı doğrula. Yalnız Red görevi aldıysan kanıtı devret ve dur.
-- **Green** Testleri ve `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` komutunu çalıştır. Hataları giderip ikisini de tekrarla. Başarıdan sonra Green commit’ini oluştur.
-- **Refactor** <planlanan nokta ve kapsam>
-- **Ek kural:** <standardın bu ajanı ilgilendiren kuralları>
-- **Rapor:** Kabulün kanıtı (red ve green çıktısı), denetim uyarıları gerekçesiyle, commit'ler.
+Her ölçütün sonucunu, kanıtını, doğrulanan sürümü, commit’leri ve açık kalanları bildir. Ortak planı güncelleme.
 ````
 
 ## Brief development and verification agents
@@ -514,7 +484,7 @@ Bir test kırılırsa değişikliği düzelt veya geri al ve yeniden doğrula. Y
 | Ajan | İstem ne taşır | Ajan neyi okur | Rapor |
 |---|---|---|---|
 | Geliştirici | Yolculuğun tamamı, test sınırı, dokunulan türler, ek kurallar; plansız işte dilimin kabul cümlesi, bilinenler, kapsam dışı | İstemdeki dosyalar ve onların doğrudan kullandığı türler | Her ölçüt satırı ya da kabul kanıtıyla, commit'ler, kalanlar |
-| Paralel Red | Test sınırı, ortak taban, kabul koşulu | Ayrı worktree’de testler ve başlangıç kodu | Beklenen kırılma, taban ve test commit’i |
+| Paralel Red | Test sınırı, ortak taban, kabul koşulu | Ayrı worktree’de testler ve başlangıç kodu | Beklenen kırılma, taban ve test commit’i veya doğrulanmış yama |
 | Paralel Green | Tasarım, yazılacak kod, Red devri ve denetim döngüsü | Ayrı worktree’de üretim kodu, devirde doğrulanan testler | Birleşik test ve denetim kanıtı, Green commit’i |
 | Refactor | İlk satır refactoring skill'i; kapsam, ölçütler, ek kurallar | Kapsamdaki kod ve testleri | Her ölçüt satırı kanıtıyla, commit'ler, kalan uyarılar |
 | Belgesiz okuma | Görev ve test okunurluğu kontrol listesi | Testler ve ulaştıkları kod; `docs/decision.md` ve `docs/plans/` yok | Okuduğu davranış |

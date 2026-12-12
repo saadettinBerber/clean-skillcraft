@@ -3,6 +3,8 @@ name: rust-planner
 description: Plan a Rust change using available project guidance. Present a compact inline or file-based plan with the work order, Green checks and required refactor points. Review the plan and stop for approval. Use when the user invokes rust-planner.
 ---
 
+Prepare the requested plan for approval. Use the inherited design steps for open questions, then continue through planning and review. Stop before development.
+
 {{core}}
 
 {{include:skills/partials/workflow.md}}
