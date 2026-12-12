@@ -170,15 +170,24 @@ Start with the main behavior and unfold the details below. For a formatting-only
 
 For example, put the invoice summary operation first. Keep the item-counting and display helpers nearby in the order the reader encounters them.
 
+## FIRST for behavior tests
+
+| Principle | How to apply it |
+|---|---|
+| Fast | Use the fastest boundary that can expose the defect. Keep slower integration suites independently runnable. Keep real wiring where it is the behavior under test. |
+| Independent | Give each test its own mutable state and resources. Clean up even on failure. Check that it works alone and alongside other tests in any order. |
+| Repeatable | Control time, randomness and external data. Synchronize on observable events. Investigate intermittent failures even when a retry passes. |
+| Self-Validating | Assert the observable result against an independently derived expectation. A failure should identify the scenario, relevant input, expected value and actual outcome without manual inspection of logs. |
+| Timely | For new behavior or a fix, prove the intended failure on the unchanged base before combining the implementation. For existing passing tests, identify the behavior they protect and preserve that evidence through refactoring. |
+
 ## Test a behavior
 
 For test-only requests, report needed production changes without making them. In a review, inspect evidence and report gaps without editing. Select the test types relevant to this behavior. Use the project's test conventions.
 
 1. Exercise the interface intended for callers. Name the behavior and expected outcome so a failing report identifies the scenario.
 2. Keep each test focused on one behavior. Separate setup, action and assertions with clear names and blank lines. Multiple assertions can describe one result.
-3. Keep decisive inputs, units and expected values visible. Hide incidental setup in helpers. Derive the expectation independently of the production algorithm. Make failures show the relevant input, expected result and actual result.
-4. For a new behavior or fix, demonstrate the intended failure on the original code before combining changes. For an existing boundary, document the behavior that an already passing test protects.
-5. Verify the affected modules and report actual outcomes, exclusions and gaps. Follow the assigned step's test scope and timing when working within a plan.
+3. Keep decisive inputs, units and expected values visible. Hide incidental setup in helpers.
+4. Verify the affected modules and report actual outcomes, exclusions and gaps. Follow the assigned step's test scope and timing when working within a plan.
 
 When checking a collection, assert the expected contents. A count alone cannot show which item was removed.
 
@@ -198,8 +207,6 @@ When checking a collection, assert the expected contents. A count alone cannot s
 - If simultaneous operations can violate the rule, test the shared boundary under controlled contention and check the final state.
 - Cover typical inputs, relevant empty or invalid cases and failures. For a defect, reproduce it and inspect adjacent cases. Group regressions with the behavior they protect.
 - Test below, at and above each meaningful threshold. For autosave at 2,000 ms, check 1,999, 2,000 and 2,001 ms. The exact threshold distinguishes `>=` from `>`.
-- Control clocks and randomness. Use explicit synchronization. Isolate mutable state and temporary resources and clean up after failures.
-- Keep routine tests fast and slower suites independently runnable. Investigate flaky results even when a retry passes. Preserve behavioral assertions during test restructuring.
 
 ### Test effectiveness
 

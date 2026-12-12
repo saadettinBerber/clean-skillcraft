@@ -1,9 +1,11 @@
 ---
 name: clean-code-tests
-description: Write or review behavior tests, choose appropriate test boundaries and evaluate reliability and defect detection.
+description: Write or review behavior tests using FIRST, choose test boundaries and evaluate reliability and defect detection.
 ---
 
 {{core}}
+
+{{include:skills/partials/first.md}}
 
 ## Test a behavior
 
@@ -11,9 +13,8 @@ For test-only requests, report needed production changes without making them. In
 
 1. Exercise the interface intended for callers. Name the behavior and expected outcome so a failing report identifies the scenario.
 2. Keep each test focused on one behavior. Separate setup, action and assertions with clear names and blank lines. Multiple assertions can describe one result.
-3. Keep decisive inputs, units and expected values visible. Hide incidental setup in helpers. Derive the expectation independently of the production algorithm. Make failures show the relevant input, expected result and actual result.
-4. For a new behavior or fix, demonstrate the intended failure on the original code before combining changes. For an existing boundary, document the behavior that an already passing test protects.
-5. Verify the affected modules and report actual outcomes, exclusions and gaps. Follow the assigned step's test scope and timing when working within a plan.
+3. Keep decisive inputs, units and expected values visible. Hide incidental setup in helpers.
+4. Verify the affected modules and report actual outcomes, exclusions and gaps. Follow the assigned step's test scope and timing when working within a plan.
 
 When checking a collection, assert the expected contents. A count alone cannot show which item was removed.
 
@@ -33,8 +34,6 @@ When checking a collection, assert the expected contents. A count alone cannot s
 - If simultaneous operations can violate the rule, test the shared boundary under controlled contention and check the final state.
 - Cover typical inputs, relevant empty or invalid cases and failures. For a defect, reproduce it and inspect adjacent cases. Group regressions with the behavior they protect.
 - Test below, at and above each meaningful threshold. For autosave at 2,000 ms, check 1,999, 2,000 and 2,001 ms. The exact threshold distinguishes `>=` from `>`.
-- Control clocks and randomness. Use explicit synchronization. Isolate mutable state and temporary resources and clean up after failures.
-- Keep routine tests fast and slower suites independently runnable. Investigate flaky results even when a retry passes. Preserve behavioral assertions during test restructuring.
 
 ### Test effectiveness
 
