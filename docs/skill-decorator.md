@@ -2,7 +2,7 @@
 
 **Ortak kuralları tek yerde tut, üzerine davranış ekle, kullanılabilir skill üret.** clean-skillcraft’ta benimsediğimiz Decorator yaklaşımı bu fikre dayanır. Her katman öncekinin kurallarını taşır ve kendi sorumluluğunu ekler.
 
-Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleştirerek `thinking-before-coding` skill’ini üretiyor. Geliştirme ailesinde `clean-code-principles`, önce formatlama kurallarıyla birleşerek `clean-code-formatting` skill’ini oluşturuyor. Okunabilirlik denetimi, test geliştirme, kodlama ve refactor skill’leri bu temelden bağımsız olarak türüyor.
+Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleştirerek `thinking-before-coding` skill’ini üretiyor. Geliştirme ailesinde `clean-code-principles`, önce formatlama kurallarıyla birleşerek `clean-code-formatting` skill’ini oluşturuyor. Test yazımı, okunabilirlik denetimi, kodlama ve iki ayrı refactor skill’i bu temeli paylaşıyor.
 
 ## Güncel katman tasarımı
 
@@ -16,7 +16,9 @@ Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleşt
 
 [Örnek karar dosyasında](decision-example.md) iki kullanıcı da ilk işine 1 numarasını verir. Git kullanıcı adı işleri ayırır. Örneğin `D1-saadettinBerber` ve `D1-ayse` ayrı plan dosyaları kullanır. İki dal aynı kayıt tablosuna farklı sıralama seçenekleri ekler. Orkestratör seçenekleri birleştirir ve iki dalı kapsayan refactor noktasını doğrular.
 
-Geliştirme ailesinde core skill, `clean-code-principles` olur. Hemen üzerindeki `clean-code-formatting`, kodun okunma düzenini belirler. `clean-code-test-readability`, bu temel üzerinde davranışın testlerden okunabilirliğini denetler. `clean-code-tests`, test geliştirme kurallarını aynı temele ekler. Bu iki skill, kodlama ve refactor skill’leriyle birlikte bağımsız kardeş katmanlardır.
+## Test yazımı ve refactor
+
+`clean-code-formatting` ortak temeldir. Üretim kodu ve testler için ayrı refactor skill’leri vardır. İkisi de tek başına çalışabilir.
 
 ```text
 clean-code-principles
@@ -24,7 +26,8 @@ clean-code-principles
     ├── clean-code-test-readability
     ├── clean-code-tests
     ├── clean-code-coding
-    └── clean-code-refactoring
+    ├── clean-code-production-refactoring ──┐
+    └── clean-code-test-refactoring ────────┴─→ clean-code-refactoring
 ```
 
 | Katman | Eklediği sorumluluk |
@@ -32,17 +35,17 @@ clean-code-principles
 | `clean-code-principles` | Kodun amacını, davranışını ve sınırlarını yorum satırlarına ihtiyaç duymadan anlaşılır kılma. |
 | `clean-code-formatting` | Kodu gazete makalesi gibi düzenleme: başlık gibi dosya adı, başta ana fikir, aşağıda onu açıklayan ayrıntılar. |
 | `clean-code-test-readability` | Davranışın testlerin konumu, adları, içeriği ve mevcut sonuçları üzerinden anlaşılabilirliğini denetleme. |
-| `clean-code-tests` | Kendi okunabilir test yazımı kurallarıyla davranışı sınayan bağımsız ve güvenilir testler yazma, düzenleme ve doğrulama. |
+| `clean-code-tests` | FIRST ilkelerine göre davranış testi yazma, uygun test sınırını seçme ve sonucu doğrulama. |
 | `clean-code-coding` | İstenen davranışı açık isimler, odaklı fonksiyonlar, anlaşılır argümanlar ve görünür etkilerle, yorum yazmadan geliştirme. |
-| `clean-code-refactoring` | Üretim ve test kodundaki iyileştirmeleri değerlendirme; davranışı koruyup testler geçerken sadeleştirme. |
+| `clean-code-production-refactoring` | Testler sabitken değişkenleri, fonksiyonları, türleri, iş kurallarını ve logları gözden geçirme. |
+| `clean-code-test-refactoring` | Üretim kodu sabitken testleri sadeleştirme ve aynı hataları yakalamaya devam ettiklerini doğrulama. |
+| `clean-code-refactoring` | İki kapsamı aynı planlı noktada ele alma, değişiklikleri ayrı ayrı doğrulama ve birlikte raporlama. |
 
-Formatlama katmanından türeyen bütün üst skill’ler bu kuralların tamamını içerir. Bakımı yapılan kaynak tektir; bağımsız kullanılabilmeleri için üretilen dosyalarda aynı kurallar bulunur.
+**FIRST tek kaynaktan gelir.** Test yazımı ve test refactor şablonları [aynı bölümü](../skills/partials/first.md) kullanır. Örneğin otomatik kayıt sınırı 2.000 ms ise test yazarken hem 1.999 ms’de kayıt yapılmadığını hem de 2.000 ms’de kayıt yapıldığını doğrularız. Testi sadeleştirirken bu iki beklentiyi de koruruz. Yalnızca kaydın sonunda gerçekleştiğini sınayan bir test erken kayıt hatasını kaçırır.
 
-`clean-code-test-readability`, dosyaları değiştirmeden inceleme yapar; anlaşılmayan veya yanıltıcı noktaları konum, neden ve düzeltme önerisiyle bildirir. Testlerin başlangıç dokümanına ihtiyaç duymadan davranışı anlatmasını denetler; ancak başlangıç girdisi incelenmeden bütün gereksinimlerin kapsandığı söylenemez. Güncel test sonucu yoksa davranışın doğrulandığı ileri sürülmez.
+**Ortak refactor akışını** [refactor-common.md](../skills/partials/refactor-common.md) tanımlar. İki şablon, bu akışa kendi kontrol listesini ekler. `clean-code-refactoring` bunları birleştirir. Java ve Rust ailelerinde geliştirici ve refactor skill’leri iki listeyi de içerir. Aynı noktada iki listeyi değerlendirmek için yeni bir ajan gerekmez.
 
-Okunabilirlik denetimi, `clean-code-tests` skill’ine gömülmez. `clean-code-tests`, mevcut okunabilir test yazımı kurallarını korur. Denetimin ne zaman çağrılacağı ayrı bir mekanizmanın sorumluluğudur; burada bu mekanizma uygulanmaz.
-
-Refactor, standartta seçilen noktada uygulanır. Codex ve Claude gibi araçlara özgü çıktı uyarlamaları gerektiğinde eklenir.
+**Bağımsız okuma** ayrı kalır. `clean-code-test-readability` dosyaları değiştirmeden, testlerden anlaşılabilen davranışı ve belirsiz noktaları bildirir. Planlı işlerde bağımsız okuma, seçilen zamanda ve kapsamı karşılayan refactor sonrasında yapılır.
 
 ## Katmanlar nasıl birleşir?
 
@@ -106,7 +109,7 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-clean-skillcraft’ta yirmi çıktı tanımı vardır. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Formatlama, kendisinden türeyen skill’lerden önce üretilir. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 24 skill’in ikisi doğrudan kaynak olarak tutulur. Üretici kalan 22 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Formatlama, kendisinden türeyen skill’lerden önce üretilir. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
@@ -115,7 +118,9 @@ clean-skillcraft’ta yirmi çıktı tanımı vardır. Çıktılar `skills/<skil
 | `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-test-readability.template.md` | `clean-code-test-readability` |
 | `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-tests.template.md` | `clean-code-tests` |
 | `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-coding.template.md` | `clean-code-coding` |
-| `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-refactoring.template.md` | `clean-code-refactoring` |
+| `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-production-refactoring.template.md` | `clean-code-production-refactoring` |
+| `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-test-refactoring.template.md` | `clean-code-test-refactoring` |
+| `skills/clean-code-formatting/SKILL.md` + üretim kodu ve test refactor ekleri | `skills/templates/clean-code-refactoring.template.md` | `clean-code-refactoring` |
 | `skills/thinking-before-coding/SKILL.md` | `skills/templates/java-thinking-before-coding.template.md` | `java-thinking-before-coding` |
 | `skills/java-thinking-before-coding/SKILL.md` | `skills/templates/java-planner.template.md` | `java-planner` |
 | `skills/clean-code-refactoring/SKILL.md` | `skills/templates/java-refactoring.template.md` | `java-refactoring` |
@@ -125,14 +130,14 @@ clean-skillcraft’ta yirmi çıktı tanımı vardır. Çıktılar `skills/<skil
 | `skills/cores/next-step.md` | `skills/templates/java-next-step.template.md` | `java-next-step` |
 | Java satırlarıyla aynı kaynaklar | `skills/templates/rust-<ad>.template.md` | `rust-thinking-before-coding`, `rust-planner`, `rust-refactoring`, `rust-developer`, `rust-plan-review`, `rust-orchestrator`, `rust-next-step` |
 
-Şablon ve katman gövdeleri `{{include:skills/partials/<ad>.md}}` ile ortak parçayı yerinde açar. Parça başka bir include ya da `{{core}}` içeremez; parça değişince onu kullanan bütün çıktılar eskir.
+Şablon ve katman gövdeleri `{{include:skills/partials/<ad>.md}}` ile ortak parçayı yerinde açar. Her ortak kural bloğunu ayrı bir paragrafta kullan. Üretici aynı dosyaya işaret eden blokları çıktı başına bir kez ekler. Satır içi kullanımları korur. Parçalar başka bir `include` veya `{{core}}` içeremez.
 
 ```sh
 cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut, dosya yazmadan yirmi çıktının da kaynaklarla güncel olduğunu doğrular. Ortak ilkeler `skills/clean-code-principles/SKILL.md` içinde; formatlama, test okunabilirliği, test, kodlama ve refactor kurallarının ekleri ayrı şablonlarda düzenlenir. Formatlama kuralı değiştiğinde formatlama skill’i ve ondan türeyen bütün çıktılar yeniden üretilir. Okunabilirlik denetiminin kuralları değiştiğinde yalnız okunabilirlik skill’i güncellenir. Test, kodlama ve refactor kurallarındaki değişiklikler ilgili skill’lere ve bunları birleştiren geliştirici skill’lerine aktarılır.
+İkinci komut dosya yazmadan 22 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 

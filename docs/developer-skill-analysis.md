@@ -1,6 +1,6 @@
 # `java-developer` ve `rust-developer` incelemesi
 
-Bu rapor değişiklik öncesindeki sürümü inceliyor. [Güncel görev sınırları ve 22 skill’in incelemesi](skill-review.md) yapılan düzenlemeleri özetliyor.
+Bu rapor değişiklik öncesindeki sürümü inceliyor. [Güncel görev sınırları ve skill incelemesi](skill-review.md) yapılan düzenlemeleri özetliyor.
 
 **Önce geliştiricinin hangi noktada duracağını netleştirelim.** İki skill de onaylı bir işi geliştirmek için kullanılıyor. Ancak yalnızca Green görevi alan ajan da iş dağıtma, bağımsız inceleme düzenleme ve geçici plan dosyalarını temizleme talimatlarını okuyor.
 

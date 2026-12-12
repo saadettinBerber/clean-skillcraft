@@ -1,6 +1,6 @@
 # Skill incelemesi ve görev sınırları
 
-[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aynı sorunu 22 skill’de inceledik. Aşağıdaki tablolar her rolün çıktısını ve nerede duracağını gösteriyor.
+[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 24 skill’in çıktısını ve nerede duracağını gösteriyor.
 
 ## Java ve Rust
 
@@ -25,9 +25,11 @@ Her satır iki dil için de geçerli. Örneğin `developer` satırı hem `java-d
 | [clean-code-principles](../skills/clean-code-principles/SKILL.md) | Niyet, sorumluluk ve bağımlılıkları değerlendirir. İnceleme sırasında kodu değiştirmez. |
 | [clean-code-formatting](../skills/clean-code-formatting/SKILL.md) | Dosyayı okuma sırasına göre düzenler. Davranışı, sözleşmeleri ve gerekli API belgelerini korur. |
 | [clean-code-coding](../skills/clean-code-coding/SKILL.md) | Onaylanan davranışı anlaşılır isimler, açık girdiler ve görünür hata yollarıyla uygular. |
-| [clean-code-tests](../skills/clean-code-tests/SKILL.md) | Davranışa uygun testi seçer. Yalnızca test istendiğinde üretim koduna dokunmaz. |
+| [clean-code-tests](../skills/clean-code-tests/SKILL.md) | Davranışa uygun test sınırını seçer. [FIRST ilkelerine](../skills/partials/first.md) göre test yazar ve doğrular. |
 | [clean-code-test-readability](../skills/clean-code-test-readability/SKILL.md) | Testlerden anlaşılan davranışı ve belirsiz noktaları bildirir. Geliştiricinin kendi doğrulamasından bağımsız çalışır. |
-| [clean-code-refactoring](../skills/clean-code-refactoring/SKILL.md) | Değişken, fonksiyon, tür, mantık ve log kontrollerini tek başına da uygular. Aynı liste iki dildeki geliştirici ve refactor skill’lerine birer kez eklenir. |
+| [clean-code-production-refactoring](../skills/clean-code-production-refactoring/SKILL.md) | Testleri sabit tutar. Değişkenleri, fonksiyonları, türleri, iş kurallarını ve logları inceler. |
+| [clean-code-test-refactoring](../skills/clean-code-test-refactoring/SKILL.md) | Üretim kodunu sabit tutar. FIRST’e göre test verilerini, kurulumu ve doğrulamaları düzenler. Önceden yakalanan hataların hâlâ yakalanabildiğini kontrol eder. |
+| [clean-code-refactoring](../skills/clean-code-refactoring/SKILL.md) | İki incelemeyi aynı noktada yürütür. Üretim kodunu ve testleri ayrı ayrı değiştirir. Her değişikliği doğrular ve sonuçları birlikte bildirir. |
 
 ## Kısıtlar ve korunma yöntemleri
 
@@ -46,7 +48,7 @@ Kalıcı kural ve gerekçesi yazılım kaygıları bilgi bankasında tutulur. `d
 
 1. Planlayıcı `D1-ayse` işindeki `Y1–Y4` yolculuklarını `R1` noktasına bağlar. İş sırasına `R1` için `Y4` sonrasını yazar.
 2. Geliştirici her Red adımında beklenen hatayı gösterir. Green içinde etkilenen testleri ve projenin değişiklik denetimini birlikte geçirir. Ajan seçimi ve bağlam sınırı izin verdiği sürece aynı ajan devam eder.
-3. `Y4` bitince sorumlu kişi dört yolculuğun tamamını kapsayan [kontrol listesini](../skills/partials/refactor-checklist.md) uygular. Birden fazla dal varsa önce ortak tabandan gelen değişiklikler birleştirilir.
+3. `Y4` bitince sorumlu kişi dört yolculuğun tamamına [üretim kodu](../skills/partials/refactor-checklist.md) ve [test](../skills/partials/test-refactor-checklist.md) kontrollerini uygular. İki kontrol de aynı `R1` adımındadır. Birden fazla dal varsa önce ortak tabandan gelen değişiklikler birleştirilir.
 4. Sorumlu kişi planlanan bağımsız okumayı ve kapanış kontrollerini izler. [Doğrulama kurallarına](../skills/partials/verification.md) göre aynı kod, kapsam ve ayarlar için geçerli bir sonuç yeniden kullanılabilir.
 
 [Örnek karar dosyasında](decision-example.md) seçilen denetim komutları o projeye aittir. Başka bir proje araçlarını sohbette, `AGENTS.md` içinde veya kendi `decision.md` dosyasında belirtebilir. Final ve mutasyon testleri için açık bir takvim kararı yoksa mevcut proje yükümlülükleri korunur.

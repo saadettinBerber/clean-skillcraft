@@ -12,7 +12,12 @@ Maintain shared rules and added behavior in these sources:
   → `skills/clean-code-tests/SKILL.md`.
 - `skills/clean-code-formatting/SKILL.md` + `skills/templates/clean-code-coding.template.md`
   → `skills/clean-code-coding/SKILL.md`.
-- `skills/clean-code-formatting/SKILL.md` + `skills/templates/clean-code-refactoring.template.md`
+- `skills/clean-code-formatting/SKILL.md` + `skills/templates/clean-code-production-refactoring.template.md`
+  → `skills/clean-code-production-refactoring/SKILL.md`.
+- `skills/clean-code-formatting/SKILL.md` + `skills/templates/clean-code-test-refactoring.template.md`
+  → `skills/clean-code-test-refactoring/SKILL.md`.
+- `skills/clean-code-formatting/SKILL.md` + the production and test refactoring templates
+  + `skills/templates/clean-code-refactoring.template.md`
   → `skills/clean-code-refactoring/SKILL.md`.
 - `skills/thinking-before-coding/SKILL.md` + `skills/templates/java-thinking-before-coding.template.md`
   → `skills/java-thinking-before-coding/SKILL.md`.
@@ -20,7 +25,7 @@ Maintain shared rules and added behavior in these sources:
   → `skills/java-planner/SKILL.md`.
 - `skills/clean-code-refactoring/SKILL.md` + `skills/templates/java-refactoring.template.md`
   → `skills/java-refactoring/SKILL.md`.
-- `skills/clean-code-formatting/SKILL.md` + the tests, coding and refactoring templates
+- `skills/clean-code-formatting/SKILL.md` + the tests, coding, production refactoring, test refactoring and combined refactoring templates
   + `skills/templates/java-developer.template.md` → `skills/java-developer/SKILL.md`.
 - `skills/cores/<plan-review|orchestrator|next-step>.md` + `skills/templates/java-<name>.template.md`
   → `skills/java-<name>/SKILL.md`.
@@ -32,8 +37,12 @@ Each language adds only its family table (`skills/partials/<language>-family.md`
 
 Generate formatting before its descendants. Each output contains all inherited rules.
 Readability and test development are independent siblings; do not embed readability in tests.
-A skill that combines several templates embeds each template's added rules after its core;
-include the shared principles and formatting only once.
+A composed skill embeds each template's added rules after its core. Include principles and formatting once.
+Maintain FIRST only in `skills/partials/first.md` for both test writing and test refactoring.
+Keep the common process in `skills/partials/refactor-common.md` and the two checklists in
+`skills/partials/refactor-checklist.md` (production) and `skills/partials/test-refactor-checklist.md` (tests).
+Use a separate Markdown paragraph for each shared include. The generator emits repeated block includes
+once per output across its layers and template. Inline includes retain each occurrence.
 Regenerate all complete skills with `cargo run --locked -- generate`.
 Check freshness without writing with `cargo run --locked -- generate --check`.
 Install skills locally with `cargo run --locked -- install`, and update existing installations with `cargo run --locked -- update`.

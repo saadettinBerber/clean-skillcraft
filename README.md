@@ -5,11 +5,18 @@ Composable Clean Code and language-family development skills with a generator an
 ## Skill Families
 
 - **Research & design:** `codebase-research`, `thinking-before-coding`
-- **Clean Code foundations:** `clean-code-principles`, `clean-code-formatting`, `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`, `clean-code-refactoring`
+- **Clean Code foundations:** `clean-code-principles`, `clean-code-formatting`, `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`
+- **Refactoring** — `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring`
 - **Java family:** `java-thinking-before-coding`, `java-planner`, `java-plan-review`, `java-developer`, `java-refactoring`, `java-orchestrator`, `java-next-step`
 - **Rust family:** `rust-thinking-before-coding`, `rust-planner`, `rust-plan-review`, `rust-developer`, `rust-refactoring`, `rust-orchestrator`, `rust-next-step`
 
-The [skill review](docs/skill-review.md) maps all 22 skills to their responsibilities and handoffs.
+The [skill review](docs/skill-review.md) maps all 24 skills to their responsibilities and handoffs.
+
+## Test writing and refactoring
+
+[Writing behavior tests](skills/clean-code-tests/SKILL.md) and [refactoring tests](skills/clean-code-test-refactoring/SKILL.md) share [FIRST](skills/partials/first.md). The [independent readability review](skills/clean-code-test-readability/SKILL.md) stays separate.
+
+Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) to simplify code with the tests fixed. Use [test refactoring](skills/clean-code-test-refactoring/SKILL.md) to improve existing tests with production code fixed. [Combined refactoring](skills/clean-code-refactoring/SKILL.md) covers both at one planned point with one baseline and one report.
 
 ## Source Structure
 
