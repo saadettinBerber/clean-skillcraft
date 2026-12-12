@@ -1,0 +1,43 @@
+const JAVA: &str = include_str!("../skills/java-planner/SKILL.md");
+const RUST: &str = include_str!("../skills/rust-planner/SKILL.md");
+const DECISION_EXAMPLE: &str = include_str!("../docs/decision-example.md");
+
+fn template<'a>(planner: &'a str, section: &str) -> &'a str {
+    let blocks = planner.split("````markdown").skip(1);
+    let mut documents = blocks.map(|block| block.split_once("````").unwrap().0);
+    documents.find(|doc| doc.contains(section)).expect(section)
+}
+
+fn constraint_field(line: &str) -> bool {
+    let label = line.trim_start_matches(['#', '|', ' ', '-', '*']);
+    label.starts_with("Kısıt")
+}
+
+fn check_decision(summary: &str) {
+    assert!(summary.contains("| Yazılım kaygıları |"));
+    assert!(!summary.lines().any(constraint_field), "{summary}");
+}
+
+#[test]
+fn decision_summaries_only_point_to_concern_sources() {
+    check_decision(DECISION_EXAMPLE);
+    for planner in [JAVA, RUST] {
+        check_decision(template(planner, "## Geliştirme standartları"));
+    }
+}
+
+#[test]
+fn each_item_has_one_constraint_table() {
+    for planner in [JAVA, RUST] {
+        let item = template(planner, "## Test sınırı");
+        assert_eq!(item.matches("| Kısıt ve kaynak |").count(), 1);
+    }
+}
+
+#[test]
+fn a_scoped_agent_receives_the_applicable_constraint() {
+    for planner in [JAVA, RUST] {
+        let brief = template(planner, "/<atanan skill>");
+        assert!(brief.lines().any(constraint_field));
+    }
+}
