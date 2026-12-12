@@ -29,6 +29,19 @@ Her satır iki dil için de geçerli. Örneğin `developer` satırı hem `java-d
 | [clean-code-test-readability](../skills/clean-code-test-readability/SKILL.md) | Testlerden anlaşılan davranışı ve belirsiz noktaları bildirir. Geliştiricinin kendi doğrulamasından bağımsız çalışır. |
 | [clean-code-refactoring](../skills/clean-code-refactoring/SKILL.md) | Değişken, fonksiyon, tür, mantık ve log kontrollerini tek başına da uygular. Aynı liste iki dildeki geliştirici ve refactor skill’lerine birer kez eklenir. |
 
+## Kısıtlar ve korunma yöntemleri
+
+Kalıcı kural ve gerekçesi yazılım kaygıları bilgi bankasında tutulur. `decision.md` içindeki `Kaynaklar` tablosu bankanın konumunu gösterebilir. İlgili işin planında yalnızca o değişikliğin etkilediği kısıtlar yer alır. Ayrı planı olmayan bir dilimde bu bilgiler doğrudan görev metnine girer.
+
+Örneğin iki ayrı kanaldan ürün kaydı alan bir uygulamada her iki istek de aynı anda stok kodunu boşta görebilir. Aşağıdaki iş planı, bu durumda hangi bileşenin son kararı verdiğini gösteriyor. Banka adı ve kayıt numaraları örnektir.
+
+| Kısıt ve kaynak | Nerede ve nasıl korunacak? | Doğrulama |
+|---|---|---|
+| Pozitif başlangıç stoğu · `örnek-kaygılar/12` | İstek ve toplu aktarım aynı dönüştürücüyü kullanır. Dönüştürücü yalnızca pozitif stok miktarlarını kabul eder. | Y1 · Her iki girişte de 0 reddedilir, 1 kabul edilir. Reddedilen satır kaydedilmez. |
+| Benzersiz stok kodu · `örnek-kaygılar/17` | Veritabanı stok koduna benzersizlik kısıtı uygular. | Y2 · İki kanaldan aynı kodla eş zamanlı kayıt denendiğinde biri başarılı olur, diğeri çakışma bildirir. Tek kayıt kalır. |
+
+İki kanal ayrı worktree’lerde geliştirildiyse orkestratör birleşik sürümde bu senaryoların sonuçlarını doğrular. [Şablon testleri](../tests/planning.rs) Java ve Rust planlayıcılarında kısıt tablosunun iş planında kalmasını ve görev metninin ilgili kısıt için yer ayırmasını denetler.
+
 ## Dört yolculuk ve tek refactor
 
 1. Planlayıcı `D1-ayse` işindeki `Y1–Y4` yolculuklarını `R1` noktasına bağlar. İş sırasına `R1` için `Y4` sonrasını yazar.
