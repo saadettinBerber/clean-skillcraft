@@ -1,21 +1,15 @@
----
-title: Decorator tabanlı skill yapısı
-ikon: 🧩
-ozet: Ortak kaynaklardan bağımsız skill üretimi; araştırma ve geliştirme için ayrı katmanlar.
----
+# Decorator tabanlı skill yapısı
 
 **Ortak kuralları tek yerde tut, üzerine davranış ekle, kullanılabilir skill üret.** clean-skillcraft’ta benimsediğimiz Decorator yaklaşımı bu fikre dayanır. Her katman öncekinin kurallarını taşır ve kendi sorumluluğunu ekler.
 
-:::callout 📝 blue
 Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleştirerek `thinking-before-coding` skill’ini üretiyor. Geliştirme ailesinde `clean-code-principles`, önce formatlama kurallarıyla birleşerek `clean-code-formatting` skill’ini oluşturuyor. Okunabilirlik denetimi, test geliştirme, kodlama ve refactor skill’leri bu temelden bağımsız olarak türüyor.
-:::
 
 ## Güncel katman tasarımı
 
 **Araştırma, geliştirme ve birleştirme aynı proje kararlarını kullanır.** `thinking-before-coding`, kod tabanını inceler ve bir tasarım önerisi sunar. Java ve Rust planlayıcıları kararları projenin `decision.md` dosyasında veya sohbette özetler.
 
 - **Kaynakları** kullanıcı sohbette, `AGENTS.md` içinde veya varsa `decision.md` dosyasında belirtir. Ajan, seçilen Markdown belgesine, bağlantıya veya `kb` bankasına başvurur. Ek kaynak yoksa Clean Code ilkelerini, proje kodunu ve testleri esas alır.
-- **Belge düzenini** `skills/partials/document-style.md` tanımlar. Karar özeti kaynakları, standartları, işleri ve çalışma sırasını dar tablolarda gösterir. Birleştirme kuralları kısa maddelerle yazılır. Refactor adımları çalışma sırasında yer alır.
+- **Belge düzenini** [ortak yazım kuralları](../skills/partials/document-style.md) belirler. Karar, araştırma ve iş planı dosyaları Markdown başlığıyla, ajan talimatları ilgili skill komutuyla başlar. Karar özeti kaynakları, standartları, işleri ve çalışma sırasını dar tablolarda gösterir. Birleştirme kuralları kısa maddelerle yazılır. Refactor adımları çalışma sırasında yer alır.
 - **Çalışma düzenini** `skills/partials/workflow.md` tanımlar. Ajan, Green içinde testleri ve değişiklik denetimini hatalar giderilene kadar tekrarlar. Plan her yolculuğu zorunlu bir refactor noktasına bağlar.
 - **Orkestratör** işlerin bağımlılıklarını, worktree’lerini ve birleştirme sırasını izler. Seçilen standart izin verdiğinde çatışmaları iki işin kabul koşulları ve yazılım kaygılarına göre çözer. Birleşik sonucu test eder.
 - **Aile tablosu** rollerin dildeki karşılıklarını verir. Java için `java-check` ve `java-final`, Rust için `rust-check` ve `rust-final` kullanılır. Dile özgü araçlar ve ek kurallar ortak metinlerden ayrı tutulur.
@@ -52,22 +46,13 @@ Refactor, standartta seçilen noktada uygulanır. Codex ve Claude gibi araçlara
 
 ## Katmanlar nasıl birleşir?
 
-Aşağıdaki şema ve örnek, geliştirme tasarımını üç genel sorumlulukta özetler: ortak ilkeler, geliştirme yaklaşımı ve ajan koordinasyonu. Senior Developer, buradaki geliştirme yaklaşımının genel adıdır.
+Her katman içerideki kuralları korur ve kendi sorumluluğunu ekler. Senior Developer, bu örnekte geliştirme yaklaşımının genel adıdır.
 
-<figure>
-<svg viewBox="0 0 680 332" role="img" aria-label="Core skill merkezde yer alır. Senior Developer onu, Paseo orkestrasyonu da her iki katmanı kapsar.">
-<rect x="16" y="16" width="648" height="300" rx="12" class="diagram-box"/>
-<text x="36" y="46" font-size="18" font-weight="600" class="diagram-text">Paseo orkestrasyonu</text>
-<text x="36" y="71" font-size="14" class="diagram-muted">İşleri dağıt · ajanları takip et · sonuçları birleştir</text>
-<rect x="40" y="104" width="600" height="190" rx="12" class="diagram-node"/>
-<text x="60" y="134" font-size="18" font-weight="600" class="diagram-text">Senior Developer</text>
-<text x="60" y="159" font-size="14" class="diagram-muted">Anla · planla · geliştir · incele · doğrula</text>
-<rect x="64" y="192" width="552" height="80" rx="12" class="diagram-box"/>
-<text x="84" y="222" font-size="18" font-weight="600" class="diagram-text">Core skill</text>
-<text x="84" y="247" font-size="14" class="diagram-muted">Clean code prensipleri</text>
-</svg>
-<figcaption>Dıştaki her katman, içerideki kuralları taşır ve kendi davranışını ekler.</figcaption>
-</figure>
+```text
+Paseo orkestrasyonu
+└── Senior Developer
+    └── Core skill
+```
 
 | Katman | Eklediği sorumluluk |
 |---|---|
@@ -113,24 +98,9 @@ Rust üreticisi her çıktıyı bu ortak kaynaklardan ve kendisine özel iş ak�
 
 Üretici, kaynak kuralları ve şablondaki ek talimatları tek bir `SKILL.md` içinde birleştirir. Çıktı, başka bir skill’i okuma talimatı yerine kuralların tamamını içerir. Mevcut üretici, kodlama öncesi düşünme, formatlama, test okunabilirliği, test, kodlama ve refactor skill’lerini oluşturur.
 
-<figure>
-<svg viewBox="0 0 680 150" role="img" aria-label="Core ve seçilen katmanlar üreticide birleşir ve kullanıma hazır bir skill dosyası oluşturur.">
-<rect x="10" y="30" width="200" height="90" rx="10" class="diagram-node"/>
-<text x="110" y="64" text-anchor="middle" font-size="17" font-weight="600" class="diagram-text">Kaynaklar</text>
-<text x="110" y="91" text-anchor="middle" font-size="13" class="diagram-muted">Core + seçilen katmanlar</text>
-<path d="M 214 75 H 232" fill="none" stroke-width="2" class="diagram-line"/>
-<path d="M 226 70 L 232 75 L 226 80" fill="none" stroke-width="2" class="diagram-line"/>
-<rect x="240" y="30" width="200" height="90" rx="10" class="diagram-node"/>
-<text x="340" y="64" text-anchor="middle" font-size="17" font-weight="600" class="diagram-text">Üretici</text>
-<text x="340" y="91" text-anchor="middle" font-size="13" class="diagram-muted">Talimatları birleştirir</text>
-<path d="M 444 75 H 462" fill="none" stroke-width="2" class="diagram-line"/>
-<path d="M 456 70 L 462 75 L 456 80" fill="none" stroke-width="2" class="diagram-line"/>
-<rect x="470" y="30" width="200" height="90" rx="10" class="diagram-node"/>
-<text x="570" y="64" text-anchor="middle" font-size="17" font-weight="600" class="diagram-text">Türetilmiş skill</text>
-<text x="570" y="91" text-anchor="middle" font-size="13" class="diagram-muted">Kullanıma hazır SKILL.md</text>
-</svg>
-<figcaption>Ortak kurallar kaynakta güncellenir. İlgili skill dosyaları yeniden üretilir.</figcaption>
-</figure>
+```text
+Core + seçilen katmanlar → Rust üreticisi → SKILL.md
+```
 
 1. **Kuralı kaynağında düzenle.** Örneğin isimlendirme kuralını Core içinde güncelle.
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
@@ -164,9 +134,9 @@ cargo run --locked -- generate --check
 
 İkinci komut, dosya yazmadan yirmi çıktının da kaynaklarla güncel olduğunu doğrular. Ortak ilkeler `skills/clean-code-principles/SKILL.md` içinde; formatlama, test okunabilirliği, test, kodlama ve refactor kurallarının ekleri ayrı şablonlarda düzenlenir. Formatlama kuralı değiştiğinde formatlama skill’i ve ondan türeyen bütün çıktılar yeniden üretilir. Okunabilirlik denetiminin kuralları değiştiğinde yalnız okunabilirlik skill’i güncellenir. Test, kodlama ve refactor kurallarındaki değişiklikler ilgili skill’lere ve bunları birleştiren geliştirici skill’lerine aktarılır.
 
-:::terms
+## Terimler
+
 - **Decorator:** Var olan davranışı koruyarak üzerine yeni sorumluluk ekleme yaklaşımı. Bu belgede skill talimatlarının katmanlar hâlinde birleştirilmesini anlatır.
 - **Core skill:** Bir skill ailesinin ortak kurallarını taşıyan temel kaynak skill.
 - **Orkestrasyon:** İşleri ajanlara dağıtma, bağımlılıkları ve ilerlemeyi yönetme, sonuçları birleştirme.
 - **Türetilmiş skill:** Kaynak kurallar ve seçilen katmanlar birleştirilerek üretilen skill.
-:::

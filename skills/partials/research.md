@@ -55,17 +55,13 @@
 - **Lifetime:** The permanent rationale belongs in the designated project concerns source when available. Findings are temporary.
 
 ````markdown
----
-title: <Konu> bulgusu
-ikon: 🔎
-ozet: <Bugünkü davranış, ilgili kaygılar ve öneri, tek cümle.>
----
+# <Konu> araştırması
+
+<Bugünkü davranışı, ilgili kaygıları ve öneriyi tek cümlede özetle.>
 
 ## Araştırma planı
 
----
-
-**<Alan sayısı, ajanların görevleri ve bulguları birleştirecek kişi>**
+<Alan sayısı, ajanların görevleri ve bulguları birleştirecek kişi>
 
 | Kaynak | Ne aranır? | Kim? |
 |---|---|---|
@@ -77,19 +73,11 @@ ozet: <Bugünkü davranış, ilgili kaygılar ve öneri, tek cümle.>
 
 ## Bulgular
 
----
-
-**Gözlem kaynağıyla yazılır; çıkarım ayrıca belirtilir.**
-
 - **Gözlem:** <...> (`<dosya:satır>`)
 - **Gözlem:** <etki ve kanıtı> (`<kod, test veya seçilen kaynağın konumu>`)
 - **Çıkarım:** <...>
 
 ## Mantık tutarlılığı
-
----
-
-**Her iş kuralı tek yerde karar verilir; onu uygulayan her yer aynı şeyi söyler.**
 
 | Kural | Karar veren | Uygulayan ya da tekrar eden | Tutarlı mı? |
 |---|---|---|---|
@@ -97,30 +85,18 @@ ozet: <Bugünkü davranış, ilgili kaygılar ve öneri, tek cümle.>
 
 ## Değişen türler
 
----
-
-**Dokunulacak her tür tek bir iş yapar ve tek bir kaygıya hizmet eder.**
-
 | Tür | 25 kelimelik tarif | Kaygı kaynağı | Tek iş mi? |
 |---|---|---|---|
 | `<Tür>` | <ve, veya, eğer, ama olmadan tarif> | `<kod, test veya seçilen kaynağın konumu>` | <Evet / Hayır: hangi ikinci iş> |
 
 ## Varsayımlar ve açık sorular
 
----
-
-**Kararı değiştirebilecek bilinmeyenler burada durur.**
-
 - **Varsayım:** <...>
 - **Açık soru:** <...; hangi işi engeller?>
 
 ## Tasarım önerisi
 
----
-
-**<Seçilen tasarım, tek cümle.>**
-
-- **Seçilen:** <...>
+- **Seçilen** <Seçilen tasarımı tek cümlede açıkla.>
 - **Seçilmeyen:** <...; neden?>
 - **Bedel:** <...>
 ````

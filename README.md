@@ -20,7 +20,7 @@ Composable Clean Code and language-family development skills with a generator an
 
 The [example decision file](docs/decision-example.md) shows the target, selected sources, development standards, open work, execution order and merge rules. The usernames, bank names and context limit are examples. New work uses `D<number>-<git-username>`. Each contributor numbers their own items. For example, `D1-ayse` and `D1-mert` have separate plans and briefs. Refactors appear alongside the work they cover.
 
-The planner can use a project decision file or an approved inline plan. [Document style](skills/partials/document-style.md) keeps summaries, research and agent briefs readable in plain Markdown.
+The planner can use a project decision file or an approved inline plan. The [decision template](skills/partials/planner.md#decision-summary), research notes and item plans start with a Markdown heading. Agent briefs start with the skill command. [Read and review the Markdown directly](skills/partials/document-style.md), without a separate HTML conversion step.
 
 - [Project sources](skills/partials/sources.md) — take guidance from the conversation, applicable `AGENTS.md` and any `decision.md`. Clean Code principles apply even without an external source or `kb`.
 - [Execution standards](skills/partials/workflow.md) — choose worktree order and agent assignment separately. Green includes the test and change-check loop. Every journey belongs to a planned refactor.

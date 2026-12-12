@@ -39,7 +39,7 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 
 - Keep an existing decision file at its current path and adapt relative links. For a new file use `docs/decision.md` unless the project specifies another path.
 - Update plans in place. Preserve item IDs and never reuse them. Keep evidence tied to the revision it verified.
-- If `notion-page` is available, validate the documents in a temporary output directory. Exclude agent briefs. Keep no generated HTML in the project.
+- Check the Markdown links, work IDs and references between the summary, plans and briefs.
 
 ## Decision summary
 
@@ -61,9 +61,7 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 - **Changes** — Revisit affected evidence and regenerate affected plans and briefs when sources, scope, standards or ordering change. Clean up completed rows only after integration, required readings and all covering refactors. Preserve pending prerequisites and standing choices.
 
 ````markdown
----
-title: <Konu>
----
+# <Konu>
 
 **Hedef dal** `<dal>`
 
@@ -141,11 +139,7 @@ title: <Konu>
 - **Family names:** Write the family's real command, skill and test forms in the plan, not the role names.
 
 ````markdown
----
-title: "D<n>-<git-username>: <davranış>"
-ikon: 🧭
-ozet: <Davranış ve kabul koşulu, tek cümle.>
----
+# `D<n>-<git-username>` — <davranış>
 
 **Kabul koşulu** <denenebilir davranış>
 
@@ -157,9 +151,7 @@ ozet: <Davranış ve kabul koşulu, tek cümle.>
 
 ## Test sınırı
 
----
-
-**Test sınırı `<tür.metot>`; davranış bu arayüz üzerinden sınanır.**
+Davranışı `<tür.metot>` üzerinden sına.
 
 - **Yakalar:** <...>
 - **Yakalamaz:** <...; hangi testlerde kalır?>
@@ -167,9 +159,7 @@ ozet: <Davranış ve kabul koşulu, tek cümle.>
 
 ## Küçük yolculuklar
 
----
-
-**Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yapılır.**
+Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yapılır.
 
 ### Y1 · <davranış>
 
@@ -210,9 +200,7 @@ ozet: <Davranış ve kabul koşulu, tek cümle.>
 
 ## Refactor
 
----
-
-**<Nokta ve tetikleyen adım> sonrasında <kapsamdaki yolculuklara> tam refactor kontrol listesini uygula.**
+<Nokta ve tetikleyen adım> sonrasında <kapsamdaki yolculuklara> tam refactor kontrol listesini uygula.
 
 **Ölçütler:**
 
@@ -225,9 +213,7 @@ ozet: <Davranış ve kabul koşulu, tek cümle.>
 
 ## Bitiş
 
----
-
-**`D<n>-<git-username>` işi, testler davranışı anlattığında ve son kontroller geçtiğinde biter.**
+`D<n>-<git-username>` işi, testler davranışı anlattığında ve son kontroller geçtiğinde biter.
 
 - [ ] Yolculukların testleri geçiyor; etkilenen bileşenlerin testleri de koşuldu.
 - [ ] Kural tek yerde karar veriyor; kod, testler ve yazılım kaygısı aynı şeyi söylüyor.

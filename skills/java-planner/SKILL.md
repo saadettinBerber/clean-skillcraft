@@ -92,13 +92,15 @@ Keep the work at research and system design level. This skill ends with a reason
 
 ---
 
-**Make project documents easy to scan in plain Markdown.**
+**Write project documents and agent briefs in plain Markdown. Read and verify the Markdown directly, without rendering or exporting HTML.**
 
+- Start decision summaries, research notes and item plans with a single `#` title. Put any summary in the body. Keep the required slash command first in agent briefs.
+- Omit YAML front matter, renderer-specific directives and embedded HTML. Use ordinary headings, links, lists, tables and fenced code blocks.
 - Use concise Turkish. Explain an unfamiliar identifier beside its first use. Preserve commands, conditions, exceptions, evidence and order.
 - Use a short heading for a group of related decisions. Put single facts on their own lines with bold labels. Keep all content visible without collapsible sections.
 - Use a narrow table when rows share the same fields. Use bullets for independent rules and numbers for ordered actions. Keep each condition with its action.
 - State a decision once. Link long reasoning, validation evidence and agent instructions from the relevant step. Omit unused sections and empty placeholders.
-- Use `title` front matter for documents rendered by `notion-page`. Keep agent prompts plain Markdown. Check that the final document still conveys every applicable requirement.
+- Check that the document still conveys every applicable requirement.
 
 ## Announce the research plan
 
@@ -157,17 +159,13 @@ Keep the work at research and system design level. This skill ends with a reason
 - **Lifetime:** The permanent rationale belongs in the designated project concerns source when available. Findings are temporary.
 
 ````markdown
----
-title: <Konu> bulgusu
-ikon: 🔎
-ozet: <Bugünkü davranış, ilgili kaygılar ve öneri, tek cümle.>
----
+# <Konu> araştırması
+
+<Bugünkü davranışı, ilgili kaygıları ve öneriyi tek cümlede özetle.>
 
 ## Araştırma planı
 
----
-
-**<Alan sayısı, ajanların görevleri ve bulguları birleştirecek kişi>**
+<Alan sayısı, ajanların görevleri ve bulguları birleştirecek kişi>
 
 | Kaynak | Ne aranır? | Kim? |
 |---|---|---|
@@ -179,19 +177,11 @@ ozet: <Bugünkü davranış, ilgili kaygılar ve öneri, tek cümle.>
 
 ## Bulgular
 
----
-
-**Gözlem kaynağıyla yazılır; çıkarım ayrıca belirtilir.**
-
 - **Gözlem:** <...> (`<dosya:satır>`)
 - **Gözlem:** <etki ve kanıtı> (`<kod, test veya seçilen kaynağın konumu>`)
 - **Çıkarım:** <...>
 
 ## Mantık tutarlılığı
-
----
-
-**Her iş kuralı tek yerde karar verilir; onu uygulayan her yer aynı şeyi söyler.**
 
 | Kural | Karar veren | Uygulayan ya da tekrar eden | Tutarlı mı? |
 |---|---|---|---|
@@ -199,30 +189,18 @@ ozet: <Bugünkü davranış, ilgili kaygılar ve öneri, tek cümle.>
 
 ## Değişen türler
 
----
-
-**Dokunulacak her tür tek bir iş yapar ve tek bir kaygıya hizmet eder.**
-
 | Tür | 25 kelimelik tarif | Kaygı kaynağı | Tek iş mi? |
 |---|---|---|---|
 | `<Tür>` | <ve, veya, eğer, ama olmadan tarif> | `<kod, test veya seçilen kaynağın konumu>` | <Evet / Hayır: hangi ikinci iş> |
 
 ## Varsayımlar ve açık sorular
 
----
-
-**Kararı değiştirebilecek bilinmeyenler burada durur.**
-
 - **Varsayım:** <...>
 - **Açık soru:** <...; hangi işi engeller?>
 
 ## Tasarım önerisi
 
----
-
-**<Seçilen tasarım, tek cümle.>**
-
-- **Seçilen:** <...>
+- **Seçilen** <Seçilen tasarımı tek cümlede açıkla.>
 - **Seçilmeyen:** <...; neden?>
 - **Bedel:** <...>
 ````
@@ -334,7 +312,7 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 
 - Keep an existing decision file at its current path and adapt relative links. For a new file use `docs/decision.md` unless the project specifies another path.
 - Update plans in place. Preserve item IDs and never reuse them. Keep evidence tied to the revision it verified.
-- If `notion-page` is available, validate the documents in a temporary output directory. Exclude agent briefs. Keep no generated HTML in the project.
+- Check the Markdown links, work IDs and references between the summary, plans and briefs.
 
 ## Decision summary
 
@@ -356,9 +334,7 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 - **Changes** — Revisit affected evidence and regenerate affected plans and briefs when sources, scope, standards or ordering change. Clean up completed rows only after integration, required readings and all covering refactors. Preserve pending prerequisites and standing choices.
 
 ````markdown
----
-title: <Konu>
----
+# <Konu>
 
 **Hedef dal** `<dal>`
 
@@ -436,11 +412,7 @@ title: <Konu>
 - **Family names:** Write the family's real command, skill and test forms in the plan, not the role names.
 
 ````markdown
----
-title: "D<n>-<git-username>: <davranış>"
-ikon: 🧭
-ozet: <Davranış ve kabul koşulu, tek cümle.>
----
+# `D<n>-<git-username>` — <davranış>
 
 **Kabul koşulu** <denenebilir davranış>
 
@@ -452,9 +424,7 @@ ozet: <Davranış ve kabul koşulu, tek cümle.>
 
 ## Test sınırı
 
----
-
-**Test sınırı `<tür.metot>`; davranış bu arayüz üzerinden sınanır.**
+Davranışı `<tür.metot>` üzerinden sına.
 
 - **Yakalar:** <...>
 - **Yakalamaz:** <...; hangi testlerde kalır?>
@@ -462,9 +432,7 @@ ozet: <Davranış ve kabul koşulu, tek cümle.>
 
 ## Küçük yolculuklar
 
----
-
-**Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yapılır.**
+Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yapılır.
 
 ### Y1 · <davranış>
 
@@ -505,9 +473,7 @@ ozet: <Davranış ve kabul koşulu, tek cümle.>
 
 ## Refactor
 
----
-
-**<Nokta ve tetikleyen adım> sonrasında <kapsamdaki yolculuklara> tam refactor kontrol listesini uygula.**
+<Nokta ve tetikleyen adım> sonrasında <kapsamdaki yolculuklara> tam refactor kontrol listesini uygula.
 
 **Ölçütler:**
 
@@ -520,9 +486,7 @@ ozet: <Davranış ve kabul koşulu, tek cümle.>
 
 ## Bitiş
 
----
-
-**`D<n>-<git-username>` işi, testler davranışı anlattığında ve son kontroller geçtiğinde biter.**
+`D<n>-<git-username>` işi, testler davranışı anlattığında ve son kontroller geçtiğinde biter.
 
 - [ ] Yolculukların testleri geçiyor; etkilenen bileşenlerin testleri de koşuldu.
 - [ ] Kural tek yerde karar veriyor; kod, testler ve yazılım kaygısı aynı şeyi söylüyor.

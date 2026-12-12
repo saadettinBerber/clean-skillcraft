@@ -1,6 +1,4 @@
----
-title: Ürün arama sonuçlarını sıralama
----
+# Ürün arama sonuçlarını sıralama
 
 **Hedef dal** `main`
 
