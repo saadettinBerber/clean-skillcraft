@@ -327,6 +327,9 @@ fn update(root: &Path, skill: &SkillSpec, check: bool) -> Result<bool> {
 }
 
 #[cfg(test)]
+mod architecture;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use tempfile::{TempDir, tempdir};
