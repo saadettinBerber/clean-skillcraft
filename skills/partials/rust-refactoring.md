@@ -6,7 +6,7 @@
 
 | Level · item | Rust | Principle |
 |---|---|---|
-| Variable · Constant | A fixed set of values becomes an `enum`; a value with a unit or a meaning becomes a newtype | Domain values |
+| Variable · Values | Use an `enum` for closed choices. Reuse a suitable type such as `NonZeroU32` for a positive count. Use a newtype with controlled construction when the domain needs a stronger guarantee. | Domain values |
 | Function · One thing | An iterator transform replaces a loop when it reads better | Function scope |
 | Function · Errors | Failure returns a `Result` with the crate's error type and `?` passes it on; no `unwrap`, `expect` or `panic!` outside tests | Error handling |
 | Function · Type switches | A `match` on the same enum repeated across modules becomes a method on the enum or a trait | Modeling behavior |

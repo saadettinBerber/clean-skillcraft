@@ -57,6 +57,7 @@ Use the approved scope, existing contracts and the project's language convention
 - Group a circle's coordinates into a center point and pass the radius separately. Avoid bundles of unrelated values and hidden global dependencies.
 - Replace ambiguous flags for distinct actions with named operations. Return transformation results directly when the language and contract allow.
 - Separate queries from commands. Preserve required atomic operations and expose their effects. Express necessary ordering by passing one result into the next operation.
+- Convert untrusted input into a valid domain value at the owning boundary. Keep alternate constructors, deserialization and updates subject to the same rule. Let downstream code rely on the resulting guarantee instead of copying the validation.
 
 ### Failures
 

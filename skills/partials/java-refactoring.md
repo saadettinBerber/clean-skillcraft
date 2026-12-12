@@ -6,7 +6,7 @@
 
 | Level · item | Java | Principle |
 |---|---|---|
-| Variable · Constant | A fixed set of values becomes an `enum`, not `int` or `String` constants | Domain values |
+| Variable · Values | Use an `enum` for closed choices. When a record represents a constrained value, validate it in the canonical constructor so all construction paths share the rule. | Domain values |
 | Function · Errors | Failure is an exception; the `try` body is its own method | Error handling |
 | Type · Order and access | Members are `private` unless a caller needs more | Encapsulation |
 | Type · State | Fields are `final` where possible; the object is immutable unless it must change | Immutability |

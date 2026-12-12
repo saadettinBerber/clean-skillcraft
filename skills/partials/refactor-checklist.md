@@ -7,6 +7,7 @@
 - [ ] **Intent:** The name says why it exists and how it is used; no abbreviation, encoding or type prefix.
 - [ ] **Truth:** The name does not mislead and two names differ in meaning, not by number or noise word.
 - [ ] **Domain:** Business values use the problem's words; technical values use the solution's words.
+- [ ] **Values:** Preserve the type or validation that keeps invalid values out. Check conversions back to unrestricted values for lost guarantees.
 - [ ] **Scope:** Name length follows scope: short in a small block, long and searchable across a type.
 - [ ] **Constant:** Magic numbers and strings become named constants; a fixed set of values becomes an enum.
 - [ ] **Explanation:** A complex expression is split into variables whose names explain each step.
@@ -26,7 +27,7 @@
 - [ ] **Errors:** Use the language’s failure mechanism. Keep failure distinct from absence or a valid negative answer.
 - [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place.
 - [ ] **Type switches:** Consolidate repeated decisions about the same alternatives in their natural owner.
-- [ ] **Order:** Calls that must run in order show it through their arguments and results.
+- [ ] **Order:** Calls that require prior steps accept evidence of those steps or reject invalid order. Check whether another entry point can skip a prerequisite.
 - [ ] **Dead code:** Unused functions, branches and parameters are deleted.
 
 ### Type
@@ -39,7 +40,7 @@
 - [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
 - [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
 - [ ] **Order and access:** Follow the language’s declaration rules and keep visibility narrow.
-- [ ] **State:** Data is immutable unless it must change.
+- [ ] **State:** Construction, restoration and updates preserve valid states. Keep data immutable unless it must change.
 - [ ] **Dependencies:** Collaborators are visible and named for the need. Introduce an abstraction where real variation requires one.
 - [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives.
 - [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects.
@@ -51,7 +52,7 @@
 
 **Each business rule is decided in one place, and every place that applies it agrees.**
 
-- [ ] **One decision:** The business rule is decided in one place; no copy elsewhere.
+- [ ] **One decision:** All paths reach the rule's owner, including concurrent writes when relevant. Verify that moving or combining code preserved enforcement and its regression checks.
 - [ ] **Same way:** Similar cases are handled the same way and with the same words.
 - [ ] **Boundaries:** Every place that applies the rule treats its boundaries the same way.
 - [ ] **Location:** The rule sits where a reader looks for it.
@@ -70,7 +71,7 @@
 - [ ] **Events:** Check required events at their owning boundary. Avoid duplicate messages and report gaps that need a behavior change.
 - [ ] **Content:** The message names the operation and the failure, with enough data to reproduce it and the project's fields for when, where, who and what.
 - [ ] **Caught errors:** A caught error is handled or passed on, never swallowed silently.
-- [ ] **Excluded data:** No passwords, access tokens, session ids, keys, connection strings, bank or card data or sensitive personal data; mask or hash them when they are needed.
+- [ ] **Excluded data:** Check that all affected logging paths use the project's exclusion or redaction policy, including failure paths. Keep credentials, tokens, keys and sensitive personal or financial data out of logs.
 - [ ] **Injection:** Messages use constant templates with placeholders, not concatenation; values from users are encoded against CR, LF and delimiters.
 - [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first.
 - [ ] **Verification:** Check required logging behavior with tests.

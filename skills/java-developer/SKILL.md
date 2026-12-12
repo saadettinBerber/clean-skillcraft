@@ -23,12 +23,14 @@ Use the complete work ID, including the Git username, for example `D1-ayse`. Sta
 
 ## Red
 
-Run the planned behavior test on the recorded pre-change base. Confirm the expected failure and correct an unrelated failure before proceeding. An immediate pass is valid only for a planned boundary test. In that case verify the tests and change check before the test-only commit, skip implementation and retain refactor coverage. For any other unexpected pass revisit the plan.
+Run the planned behavior test on the recorded pre-change base. For a new constraint, demonstrate the path that currently permits the prohibited action. A negative compilation test should fail while the prohibited use still compiles. Confirm the planned failure and correct unrelated failures before proceeding.
+
+Where a type already excludes the invalid case, use the existing evidence and target any remaining reachable behavior. An immediate pass is valid only for a planned boundary test. In that case verify the tests and change check before the test-only commit, skip implementation and retain refactor coverage. For any other unexpected pass revisit the plan.
 
 ## Green
 
-1. Implement the approved design using Clean Code, the project's language and logging rules and the test boundary. In parallel work you may draft in isolation on the common base. Combine with the verified Red test before verification, preserving Red first. Send integration conflicts to the designated owner.
-2. Run the item's tests, affected dependents' tests and the change check together from the pre-Red base. Inspect warnings even on success. Fix or explain each warning.
+1. Implement the approved design and enforce each affected constraint at its planned owner. Follow Clean Code, the project's language and logging rules and the test boundary. In parallel work you may draft in isolation on the common base. Combine with the verified Red test before verification, preserving Red first. Send integration conflicts to the designated owner.
+2. Run the item's tests, affected dependents' tests and the change check together from the pre-Red base. Include the planned evidence for allowed and prohibited use in this loop. Inspect warnings even on success. Fix or explain each warning.
 3. Fix failures and repeat tests and check on the same revision until tests pass and the check has no errors. A tool that could not run leaves verification open. Only then commit Green.
 
 ## Commit and report
@@ -192,6 +194,9 @@ When checking a collection, assert the expected contents. A count alone cannot s
 
 ### Boundaries and reliability
 
+- Verify a reachable violation at the enforcing boundary. Check the rejection and any state or side effects that must remain unchanged. Include an allowed case so a blanket rejection cannot pass.
+- For a compiler, module or static guarantee, exercise the prohibited use with the project's existing checks when needed. Verify the intended diagnostic and a valid use. A broken import proves nothing about the constraint. Test raw input at conversion rather than constructing an impossible value.
+- If simultaneous operations can violate the rule, test the shared boundary under controlled contention and check the final state.
 - Cover typical inputs, relevant empty or invalid cases and failures. For a defect, reproduce it and inspect adjacent cases. Group regressions with the behavior they protect.
 - Test below, at and above each meaningful threshold. For autosave at 2,000 ms, check 1,999, 2,000 and 2,001 ms. The exact threshold distinguishes `>=` from `>`.
 - Control clocks and randomness. Use explicit synchronization. Isolate mutable state and temporary resources and clean up after failures.
@@ -221,6 +226,7 @@ Use the approved scope, existing contracts and the project's language convention
 - Group a circle's coordinates into a center point and pass the radius separately. Avoid bundles of unrelated values and hidden global dependencies.
 - Replace ambiguous flags for distinct actions with named operations. Return transformation results directly when the language and contract allow.
 - Separate queries from commands. Preserve required atomic operations and expose their effects. Express necessary ordering by passing one result into the next operation.
+- Convert untrusted input into a valid domain value at the owning boundary. Keep alternate constructors, deserialization and updates subject to the same rule. Let downstream code rely on the resulting guarantee instead of copying the validation.
 
 ### Failures
 
@@ -246,6 +252,7 @@ Use this checklist for a requested review, standalone refactor or a scheduled re
 - [ ] **Intent:** The name says why it exists and how it is used; no abbreviation, encoding or type prefix.
 - [ ] **Truth:** The name does not mislead and two names differ in meaning, not by number or noise word.
 - [ ] **Domain:** Business values use the problem's words; technical values use the solution's words.
+- [ ] **Values:** Preserve the type or validation that keeps invalid values out. Check conversions back to unrestricted values for lost guarantees.
 - [ ] **Scope:** Name length follows scope: short in a small block, long and searchable across a type.
 - [ ] **Constant:** Magic numbers and strings become named constants; a fixed set of values becomes an enum.
 - [ ] **Explanation:** A complex expression is split into variables whose names explain each step.
@@ -265,7 +272,7 @@ Use this checklist for a requested review, standalone refactor or a scheduled re
 - [ ] **Errors:** Use the language’s failure mechanism. Keep failure distinct from absence or a valid negative answer.
 - [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place.
 - [ ] **Type switches:** Consolidate repeated decisions about the same alternatives in their natural owner.
-- [ ] **Order:** Calls that must run in order show it through their arguments and results.
+- [ ] **Order:** Calls that require prior steps accept evidence of those steps or reject invalid order. Check whether another entry point can skip a prerequisite.
 - [ ] **Dead code:** Unused functions, branches and parameters are deleted.
 
 ### Type
@@ -278,7 +285,7 @@ Use this checklist for a requested review, standalone refactor or a scheduled re
 - [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
 - [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
 - [ ] **Order and access:** Follow the language’s declaration rules and keep visibility narrow.
-- [ ] **State:** Data is immutable unless it must change.
+- [ ] **State:** Construction, restoration and updates preserve valid states. Keep data immutable unless it must change.
 - [ ] **Dependencies:** Collaborators are visible and named for the need. Introduce an abstraction where real variation requires one.
 - [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives.
 - [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects.
@@ -290,7 +297,7 @@ Use this checklist for a requested review, standalone refactor or a scheduled re
 
 **Each business rule is decided in one place, and every place that applies it agrees.**
 
-- [ ] **One decision:** The business rule is decided in one place; no copy elsewhere.
+- [ ] **One decision:** All paths reach the rule's owner, including concurrent writes when relevant. Verify that moving or combining code preserved enforcement and its regression checks.
 - [ ] **Same way:** Similar cases are handled the same way and with the same words.
 - [ ] **Boundaries:** Every place that applies the rule treats its boundaries the same way.
 - [ ] **Location:** The rule sits where a reader looks for it.
@@ -309,7 +316,7 @@ Use this checklist for a requested review, standalone refactor or a scheduled re
 - [ ] **Events:** Check required events at their owning boundary. Avoid duplicate messages and report gaps that need a behavior change.
 - [ ] **Content:** The message names the operation and the failure, with enough data to reproduce it and the project's fields for when, where, who and what.
 - [ ] **Caught errors:** A caught error is handled or passed on, never swallowed silently.
-- [ ] **Excluded data:** No passwords, access tokens, session ids, keys, connection strings, bank or card data or sensitive personal data; mask or hash them when they are needed.
+- [ ] **Excluded data:** Check that all affected logging paths use the project's exclusion or redaction policy, including failure paths. Keep credentials, tokens, keys and sensitive personal or financial data out of logs.
 - [ ] **Injection:** Messages use constant templates with placeholders, not concatenation; values from users are encoded against CR, LF and delimiters.
 - [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first.
 - [ ] **Verification:** Check required logging behavior with tests.
@@ -329,7 +336,7 @@ Use this checklist for a requested review, standalone refactor or a scheduled re
 
 | Level · item | Java | Principle |
 |---|---|---|
-| Variable · Constant | A fixed set of values becomes an `enum`, not `int` or `String` constants | Domain values |
+| Variable · Values | Use an `enum` for closed choices. When a record represents a constrained value, validate it in the canonical constructor so all construction paths share the rule. | Domain values |
 | Function · Errors | Failure is an exception; the `try` body is its own method | Error handling |
 | Type · Order and access | Members are `private` unless a caller needs more | Encapsulation |
 | Type · State | Fields are `final` where possible; the object is immutable unless it must change | Immutability |
