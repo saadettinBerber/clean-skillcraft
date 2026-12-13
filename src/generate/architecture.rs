@@ -145,3 +145,11 @@ fn assert_unique_layers(skill: &SkillSpec) {
         assert!(layers.insert(layer), "repeated {layer} in {}", skill.output);
     }
 }
+
+#[test]
+fn behavior_tests_cover_new_regression_paths_and_target_mutations() {
+    let tests = rules("skills/clean-code-tests/SKILL.md");
+    assert!(tests.contains("new entry point"));
+    assert!(tests.contains("rollback"));
+    assert!(tests.contains("killed, survived or went untested"));
+}

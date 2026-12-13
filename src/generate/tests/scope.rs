@@ -132,3 +132,8 @@ fn routing_and_verification_have_independent_scopes() {
     assert_role_owners("progress", &["next-step", "orchestrator"]);
     assert_role_owners("verification", &verify);
 }
+
+#[test]
+fn lifecycle_risks_reach_every_clean_code_role_once() {
+    assert_fragment_owners("lifecycle", DESIGN);
+}
