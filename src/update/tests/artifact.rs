@@ -95,37 +95,53 @@ fn permissions(path: &Path) -> fs::Permissions {
 #[test]
 fn a_swapped_snapshot_workspace_blocks_publication_and_keeps_the_replacement() {
     let root = tempdir().unwrap();
-    let built = artifact(root.path());
-    let mut replacement = PathBuf::new();
 
-    let result = verify_build(&built, |snapshot| {
-        replacement = snapshot.to_owned();
-        swap_workspace(snapshot)
-    });
+    let (replacement, result) = verify_during(root.path(), swap_workspace);
 
     assert!(result.is_err(), "accepted a swapped workspace: {result:?}");
-    assert_eq!(fs::read(&replacement).unwrap(), CHECKED);
-    assert_unrelated_file(&replacement);
+    assert_replacement_kept(&replacement);
 }
 
 fn swap_workspace(snapshot: &Path) -> Result<()> {
-    let directory = snapshot.parent().unwrap();
-    fs::rename(directory, directory.with_file_name("moved"))?;
-    fs::create_dir(directory)?;
-    fs::write(snapshot, CHECKED)?;
+    let moved = replace_directory(snapshot.parent().unwrap())?;
+    fs::rename(moved.join(snapshot.file_name().unwrap()), snapshot)?;
     add_unrelated_file(snapshot)
+}
+
+fn replace_directory(directory: &Path) -> Result<PathBuf> {
+    let moved = directory.with_file_name("moved");
+    fs::rename(directory, &moved)?;
+    fs::create_dir(directory)?;
+    Ok(moved)
+}
+
+fn assert_replacement_kept(replacement: &Path) {
+    assert_eq!(fs::read(replacement).unwrap(), CHECKED);
+    assert_unrelated_file(replacement);
+}
+
+#[test]
+fn a_substituted_snapshot_with_identical_bytes_blocks_publication_and_survives_cleanup() {
+    let root = tempdir().unwrap();
+
+    let (replacement, result) = verify_during(root.path(), substitute_snapshot);
+
+    assert!(result.is_err(), "accepted a swapped file: {result:?}");
+    assert_eq!(fs::read(replacement).unwrap(), CHECKED);
+}
+
+fn substitute_snapshot(snapshot: &Path) -> Result<()> {
+    let original = snapshot.parent().unwrap().with_file_name("moved");
+    fs::rename(snapshot, &original)?;
+    fs::copy(original, snapshot)?;
+    Ok(())
 }
 
 #[test]
 fn an_unexpected_snapshot_workspace_entry_blocks_publication_and_survives_cleanup() {
     let root = tempdir().unwrap();
-    let built = artifact(root.path());
-    let mut checked = PathBuf::new();
 
-    let result = verify_build(&built, |snapshot| {
-        checked = snapshot.to_owned();
-        add_unrelated_file(snapshot)
-    });
+    let (checked, result) = verify_during(root.path(), add_unrelated_file);
 
     assert!(result.is_err(), "accepted an unexpected file: {result:?}");
     assert_unrelated_file(&checked);
@@ -134,18 +150,28 @@ fn an_unexpected_snapshot_workspace_entry_blocks_publication_and_survives_cleanu
 #[test]
 fn snapshot_cleanup_preserves_the_failed_check_and_unrelated_files() {
     let root = tempdir().unwrap();
-    let built = artifact(root.path());
-    let mut checked = PathBuf::new();
 
-    let result = verify_build(&built, |snapshot| {
-        checked = snapshot.to_owned();
-        add_unrelated_file(snapshot)?;
-        Err("catalog check failed".into())
-    });
+    let (checked, result) = verify_during(root.path(), fail_after_adding_file);
 
+    assert_catalog_failure(result);
+    assert_unrelated_file(&checked);
+}
+
+fn fail_after_adding_file(snapshot: &Path) -> Result<()> {
+    add_unrelated_file(snapshot)?;
+    Err("catalog check failed".into())
+}
+
+fn assert_catalog_failure(result: Result<Vec<u8>>) {
     let error = result.unwrap_err().to_string();
     assert!(error.contains("catalog check failed"), "{error}");
-    assert_unrelated_file(&checked);
+}
+
+fn verify_during(root: &Path, check: fn(&Path) -> Result<()>) -> (PathBuf, Result<Vec<u8>>) {
+    let mut snapshot = None;
+    let run = |path: &Path| check(snapshot.insert(path.to_owned()));
+    let result = verify_build(&artifact(root), run);
+    (snapshot.expect("generation check did not run"), result)
 }
 
 fn add_unrelated_file(snapshot: &Path) -> Result<()> {

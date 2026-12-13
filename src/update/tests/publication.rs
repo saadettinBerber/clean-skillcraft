@@ -98,66 +98,99 @@ fn assert_preserved(cli: &Path, message: &str) {
 #[test]
 fn failed_install_cannot_restore_an_edited_cli_backup() {
     let (root, cli) = previous_cli();
-    let mut saved = PathBuf::new();
 
-    let result = replace_cli(&cli, EXPECTED, || {
-        saved = backup_file(root.path());
-        fs::write(&saved, b"damaged!")?;
-        super::write_then_abort(&cli, EXPECTED)
-    });
+    let (saved, result) = install_with_backup(root.path(), &cli, edit_and_abort);
 
     assert_failed_install(&cli, result);
     assert_eq!(fs::read(saved).unwrap(), b"damaged!");
 }
 
+fn edit_and_abort(cli: &Path, saved: &Path) -> Result<()> {
+    fs::write(saved, b"damaged!")?;
+    super::write_then_abort(cli, EXPECTED)
+}
+
+#[cfg(unix)]
+#[test]
+fn failed_install_cannot_restore_a_cli_backup_with_changed_permissions() {
+    let (root, cli) = previous_cli();
+
+    let (saved, result) = install_with_backup(root.path(), &cli, change_mode_and_abort);
+
+    assert_failed_install(&cli, result);
+    assert_eq!(super::permissions::mode(&saved), 0o644);
+}
+
+#[cfg(unix)]
+fn change_mode_and_abort(cli: &Path, saved: &Path) -> Result<()> {
+    assert_eq!(super::permissions::mode(saved), 0o755);
+    super::permissions::set_mode(saved, 0o644);
+    super::write_then_abort(cli, EXPECTED)
+}
+
 #[test]
 fn failed_install_cannot_restore_a_substituted_cli_backup_with_identical_bytes() {
     let (root, cli) = previous_cli();
-    let mut saved = PathBuf::new();
 
-    let result = replace_cli(&cli, EXPECTED, || {
-        saved = substitute_backup(root.path())?;
-        super::write_then_abort(&cli, EXPECTED)
-    });
+    let (saved, result) = install_with_backup(root.path(), &cli, substitute_and_abort);
 
     assert_failed_install(&cli, result);
     assert_eq!(fs::read(saved).unwrap(), b"previous");
 }
 
+fn substitute_and_abort(cli: &Path, saved: &Path) -> Result<()> {
+    substitute_backup(saved)?;
+    super::write_then_abort(cli, EXPECTED)
+}
+
 #[test]
 fn successful_install_keeps_a_substituted_cli_backup_with_identical_bytes() {
     let (root, cli) = previous_cli();
-    let mut saved = PathBuf::new();
 
-    replace_cli(&cli, EXPECTED, || {
-        saved = substitute_backup(root.path())?;
-        publish(&cli, EXPECTED)
-    })
-    .unwrap();
+    let (saved, result) = install_with_backup(root.path(), &cli, substitute_and_publish);
 
+    result.unwrap();
+    assert_published_with_backup(&cli, &saved);
+}
+
+fn substitute_and_publish(cli: &Path, saved: &Path) -> Result<()> {
+    substitute_backup(saved)?;
+    publish(cli, EXPECTED)
+}
+
+fn assert_published_with_backup(cli: &Path, saved: &Path) {
     assert_eq!(fs::read(cli).unwrap(), EXPECTED);
     assert_eq!(fs::read(saved).unwrap(), b"previous");
 }
 
+fn install_with_backup(
+    root: &Path,
+    cli: &Path,
+    install: fn(&Path, &Path) -> Result<()>,
+) -> (PathBuf, Result<()>) {
+    let mut saved = None;
+    let run = || install(cli, saved.insert(backup_file(root)));
+    let result = replace_cli(cli, EXPECTED, run);
+    (saved.expect("installer did not run"), result)
+}
+
 fn backup_file(root: &Path) -> PathBuf {
-    let mut entries = fs::read_dir(root)
-        .unwrap()
-        .map(|entry| entry.unwrap().path());
-    let saved = entries.find(|path| path.is_file()).unwrap();
+    let mut paths = root.read_dir().unwrap().map(|entry| entry.unwrap().path());
+    let saved = paths.find(|path| path.is_file()).unwrap();
     assert_eq!(fs::read(&saved).unwrap(), b"previous");
     saved
 }
 
-fn substitute_backup(root: &Path) -> Result<PathBuf> {
-    let saved = backup_file(root);
-    let moved = root.join("moved");
-    fs::rename(&saved, &moved)?;
-    fs::copy(moved, &saved)?;
-    Ok(saved)
+fn substitute_backup(saved: &Path) -> Result<()> {
+    let moved = saved.with_file_name("moved");
+    fs::rename(saved, &moved)?;
+    fs::copy(moved, saved)?;
+    Ok(())
 }
 
 fn assert_failed_install(cli: &Path, result: Result<()>) {
     let error = result.unwrap_err().to_string();
     assert!(error.contains("interrupted install"), "{error}");
+    assert!(error.contains("CLI geri yüklenemedi"), "{error}");
     assert_eq!(fs::read(cli).unwrap(), EXPECTED, "{error}");
 }
