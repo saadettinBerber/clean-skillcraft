@@ -174,9 +174,9 @@ pub(crate) fn receipt_bytes(name: &SkillId, files: &Files) -> Result<Vec<u8>> {
     Ok(serde_json::to_vec_pretty(&record)?)
 }
 
-pub(crate) fn matches_recorded_entry(files: &Files, data: &[u8]) -> bool {
+pub(crate) fn matches_recorded_entry(files: &Files, hash: &FileHash) -> bool {
     let known = files.get(ENTRY);
-    known.is_some_and(|digests| digests.contains(&FileHash::of(data)))
+    known.is_some_and(|digests| digests.contains(hash))
 }
 
 fn validate_files(files: &Files) -> Validation<()> {

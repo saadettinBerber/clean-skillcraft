@@ -130,7 +130,7 @@ impl SourceSkill {
 
     fn matches_legacy(&self, data: &[u8], registry: &Registry) -> bool {
         let files = registry.legacy.get(&self.name);
-        files.is_some_and(|files| matches_recorded_entry(files, data))
+        files.is_some_and(|files| matches_recorded_entry(files, &FileHash::of(data)))
     }
 }
 

@@ -169,12 +169,12 @@ impl OwnedFiles {
         let entry = read_destination_file(path, Path::new(ENTRY))?;
         let evidence = Evidence { receipt, entry: entry.as_deref().map(FileHash::of) };
         let owned = Self { directory: path.to_owned(), files, evidence };
-        Ok(owned.matches(entry.as_deref()).then_some(owned))
+        Ok(owned.matches_entry().then_some(owned))
     }
 
-    fn matches(&self, entry: Option<&[u8]>) -> bool {
-        match entry {
-            Some(data) => matches_recorded_entry(&self.files, data),
+    fn matches_entry(&self) -> bool {
+        match &self.evidence.entry {
+            Some(hash) => matches_recorded_entry(&self.files, hash),
             None => self.evidence.receipt.is_some(),
         }
     }

@@ -79,9 +79,14 @@ impl Replacement<'_> {
 
     fn needs_restore(&self, original: Option<Vec<u8>>) -> Result<bool> {
         let current = read_cli(self.path)?;
-        let changed = current != original;
-        let verify = || self.verify(current.as_deref()).map(|()| true);
-        changed.then(verify).unwrap_or(Ok(false))
+        self.should_restore(current.as_deref(), original.as_deref())
+    }
+
+    fn should_restore(&self, current: Option<&[u8]>, original: Option<&[u8]>) -> Result<bool> {
+        if current == original {
+            return Ok(false);
+        }
+        self.verify(current).map(|()| true)
     }
 
     fn persist(&self, saved: NamedTempFile) -> Result<()> {
