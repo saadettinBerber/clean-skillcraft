@@ -2,6 +2,8 @@
 mod checkout;
 #[path = "fixtures/support.rs"]
 mod support;
+#[path = "fixtures/tools.rs"]
+mod tools;
 
 use serde_json::{Value, json};
 use std::{
@@ -117,20 +119,6 @@ fn binary(parent: &Path, name: &str) -> PathBuf {
     parent.join(format!("{name}{}", env::consts::EXE_SUFFIX))
 }
 
-fn install_test_tools(directory: &Path) {
-    fs::create_dir_all(directory).unwrap();
-    let cargo = binary(directory, "cargo");
-    compile_test_tool(&cargo);
-    fs::copy(cargo, binary(directory, "git")).unwrap();
-}
-
-fn compile_test_tool(destination: &Path) {
-    let mut compiler = Command::new("rustc");
-    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/update_tool.rs");
-    compiler.args(["--edition=2024", "-Dwarnings"]);
-    run(compiler.arg(source).arg("-o").arg(destination));
-}
-
 struct Fixture(tempfile::TempDir);
 
 impl Fixture {
@@ -144,7 +132,7 @@ impl Fixture {
     fn prepare_environment(&self) {
         fs::create_dir_all(self.path("tmp")).unwrap();
         fs::create_dir_all(self.skills()).unwrap();
-        install_test_tools(&self.path("tools"));
+        tools::install(&self.path("tools"));
         write(self.path("built-cli"), "new cli binary");
     }
 
