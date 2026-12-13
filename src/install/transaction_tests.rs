@@ -1,45 +1,162 @@
-use super::{RECEIPT, plan};
-use std::{fs, path::Path};
+use super::{Mode, Plan, plan, source_tests::copy_checkout};
+use crate::source::SourceRepository;
+use std::{
+    collections::BTreeMap,
+    fs,
+    path::{Path, PathBuf},
+};
+
+type Contents = BTreeMap<PathBuf, Option<Vec<u8>>>;
 
 #[test]
 fn late_destination_conflict_restores_the_previous_installation() {
-    let directory = tempfile::tempdir().unwrap();
-    let source = directory.path().join("source");
-    let root = directory.path().join("skills");
-    let nested_root = root.join("alpha");
-    write_skill(&source, "alpha", "original");
-    write_skill(&source, "beta", "original");
-    plan(&source, std::slice::from_ref(&root), false, false)
-        .unwrap()
-        .apply(false)
-        .unwrap();
-    let original = fs::read_to_string(nested_root.join("SKILL.md")).unwrap();
-    let receipt = fs::read_to_string(nested_root.join(RECEIPT)).unwrap();
-    write_skill(&source, "alpha", "new");
-    fs::write(source.join("skills/alpha/beta"), "new support file").unwrap();
-
-    let update = plan(&source, &[root, nested_root.clone()], false, false).unwrap();
-    let error = update.apply(false).unwrap_err().to_string();
-
-    assert!(error.contains("beta"), "{error}");
-    assert_eq!(
-        fs::read_to_string(nested_root.join("SKILL.md")).unwrap(),
-        original
-    );
-    assert_eq!(
-        fs::read_to_string(nested_root.join(RECEIPT)).unwrap(),
-        receipt
-    );
-    assert!(!nested_root.join("alpha").exists());
-    assert!(!nested_root.join("beta").exists());
+    let fixture = Installed::original();
+    let original = fixture.contents();
+    fixture.assert_late_conflict();
+    assert_eq!(fixture.contents(), original);
 }
 
-fn write_skill(source: &Path, name: &str, version: &str) {
-    let path = source.join("skills").join(name);
-    fs::create_dir_all(&path).unwrap();
-    fs::write(
-        path.join("SKILL.md"),
-        format!("---\nname: {name}\n---\n{version}\n"),
-    )
-    .unwrap();
+#[test]
+fn failed_cli_commit_restores_updated_new_and_retired_skills_across_roots() {
+    let fixture = Installed::original();
+    let original = fixture.contents();
+    fixture.assert_commit_failure();
+    assert_eq!(fixture.contents(), original);
+}
+
+#[test]
+fn rollback_keeps_concurrent_edits_and_reports_the_backup_of_the_original() {
+    let fixture = Installed::original();
+    let entry = fixture.roots()[0].join("alpha/SKILL.md");
+    let backup = fixture.fail_after_user_edit(&entry);
+    assert_edit_and_backup(&entry, &backup);
+}
+
+fn assert_edit_and_backup(entry: &Path, backup: &Path) {
+    assert_eq!(fs::read(entry).unwrap(), b"Concurrent edit");
+    let saved = fs::read_to_string(backup).unwrap();
+    assert_eq!(saved, skill_text("alpha", "original"));
+}
+
+struct Installed(tempfile::TempDir);
+
+impl Installed {
+    fn original() -> Self {
+        let fixture = Self(tempfile::tempdir().unwrap());
+        copy_checkout(&fixture.source());
+        fixture.install_original();
+        fixture
+    }
+
+    fn install_original(&self) {
+        self.write_skill("alpha", "original");
+        self.write_skill("beta", "original");
+        self.plan(&self.roots()).apply().unwrap();
+    }
+
+    fn assert_late_conflict(&self) {
+        self.write_skill("alpha", "new");
+        fs::write(self.skill("alpha/beta"), "new support file").unwrap();
+        let failure = self.nested_update().apply().unwrap_err().to_string();
+        assert!(failure.contains("beta"), "{failure}");
+    }
+
+    fn nested_update(&self) -> Plan {
+        let [root, _] = self.roots();
+        let nested_root = root.join("alpha");
+        self.plan(&[root, nested_root])
+    }
+
+    fn fail_after_user_edit(&self, entry: &Path) -> PathBuf {
+        let commit = || edit_before_failure(entry);
+        let error = self.update().apply_update(commit).unwrap_err();
+        let report = error.to_string();
+        report.split_once("yedek: ").unwrap().1.into()
+    }
+
+    fn assert_commit_failure(&self) {
+        let commit = || self.fail_after_cleanup();
+        let failure = self.update().apply_update(commit).unwrap_err();
+        assert_eq!(failure.to_string(), "CLI install failed");
+    }
+
+    fn update(&self) -> Plan {
+        self.write_skill("alpha", "new");
+        self.write_skill("gamma", "new");
+        fs::remove_dir_all(self.skill("beta")).unwrap();
+        self.plan(&self.roots())
+    }
+
+    fn fail_after_cleanup(&self) -> crate::Result<()> {
+        for root in self.roots() {
+            assert_published(&root);
+        }
+        Err("CLI install failed".into())
+    }
+
+    fn plan(&self, roots: &[PathBuf]) -> Plan {
+        let source = SourceRepository::open(Some(&self.source())).unwrap();
+        plan(&source, roots, Mode::Install).unwrap()
+    }
+
+    fn source(&self) -> PathBuf {
+        self.0.path().join("source")
+    }
+
+    fn roots(&self) -> [PathBuf; 2] {
+        ["first", "second"].map(|root| self.0.path().join(root))
+    }
+
+    fn skill(&self, name: &str) -> PathBuf {
+        self.source().join("skills").join(name)
+    }
+
+    fn contents(&self) -> [Contents; 2] {
+        self.roots().map(|root| contents(&root))
+    }
+
+    fn write_skill(&self, name: &str, version: &str) {
+        let path = self.skill(name);
+        fs::create_dir_all(&path).unwrap();
+        fs::write(path.join("SKILL.md"), skill_text(name, version)).unwrap();
+    }
+}
+
+fn edit_before_failure(entry: &Path) -> crate::Result<()> {
+    fs::write(entry, b"Concurrent edit")?;
+    Err("CLI install failed".into())
+}
+
+fn skill_text(name: &str, version: &str) -> String {
+    format!("---\nname: {name}\n---\n{version}\n")
+}
+
+fn assert_published(root: &Path) {
+    let entry = fs::read_to_string(root.join("alpha/SKILL.md")).unwrap();
+    assert_eq!(entry, skill_text("alpha", "new"));
+    assert!(root.join("gamma/SKILL.md").is_file());
+    assert!(!root.join("beta").exists());
+}
+
+fn contents(root: &Path) -> Contents {
+    let mut entries = Contents::new();
+    collect(root, &mut entries);
+    entries
+}
+
+fn collect(directory: &Path, files: &mut Contents) {
+    for entry in fs::read_dir(directory).unwrap() {
+        record(entry.unwrap().path(), files);
+    }
+}
+
+fn record(path: PathBuf, files: &mut Contents) {
+    if path.is_dir() {
+        collect(&path, files);
+    }
+    files.insert(path.clone(), read_file(path));
+}
+
+fn read_file(path: PathBuf) -> Option<Vec<u8>> {
+    path.is_file().then(|| fs::read(path).unwrap())
 }
