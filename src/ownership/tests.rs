@@ -318,3 +318,6 @@ impl Installation {
         fs::write(path, contents).unwrap();
     }
 }
+
+#[cfg(unix)]
+mod links;
