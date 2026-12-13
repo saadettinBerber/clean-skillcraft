@@ -93,7 +93,11 @@ fn install_roots(mut roots: Vec<PathBuf>) -> Result<Vec<PathBuf>> {
 
 pub fn user_home() -> Result<PathBuf> {
     let key = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
-    env::var_os(key)
+    parse_home(key, env::var_os(key))
+}
+
+fn parse_home(key: &str, value: Option<std::ffi::OsString>) -> Result<PathBuf> {
+    value
         .map(PathBuf::from)
         .ok_or_else(|| format!("{key} ortam değişkeni tanımlı değil").into())
 }
