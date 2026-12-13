@@ -18,8 +18,8 @@ struct RecoveryError {
 
 pub(super) fn read_cli(path: &Path) -> Result<Option<Vec<u8>>> {
     let bin = path.parent().ok_or("CLI üst dizini bulunamadı")?;
-    let name = path.file_name().ok_or("CLI dosya adı bulunamadı")?;
-    read_destination_file(bin, Path::new(name))
+    let root = bin.parent().ok_or("CLI kurulum kökü bulunamadı")?;
+    read_destination_file(root, path.strip_prefix(root)?)
 }
 
 pub(super) fn replace_cli(
