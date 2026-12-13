@@ -51,6 +51,16 @@ fn a_missing_built_cli_identifies_the_generate_step() {
     assert_launch_failure(result, "missing-cli generate");
 }
 
+#[test]
+fn generate_reports_launch_failure_even_when_the_binary_exists() {
+    let root = tempdir().unwrap();
+    let binary = std::env::current_exe().unwrap();
+
+    let result = check_generated(&binary, &root.path().join("missing checkout"));
+
+    assert_launch_failure(result, &format!("{} generate", binary.display()));
+}
+
 fn assert_launch_failure<T>(result: Result<T>, command: &str) {
     let error = result.map(drop).unwrap_err();
     let message = error.to_string();

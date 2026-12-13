@@ -72,7 +72,7 @@ impl CurrentCli {
 
     fn finish(&self, cli: Binary<'_>, change: impl FnOnce(&Path)) -> Result<()> {
         assert_installed_skill(&self.root);
-        assert_eq!(self.status.label(), "güncel");
+        assert!(matches!(&self.status, Status::Current(bytes) if bytes == COMPLETE));
         change(&self.path);
         cli.apply(&self.status, &self.path)
     }
