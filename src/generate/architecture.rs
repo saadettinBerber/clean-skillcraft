@@ -119,7 +119,7 @@ fn check_generation_order(
 }
 
 #[test]
-fn each_decorator_uses_its_core_and_layers_once() {
+fn each_decorator_renders_its_core_once_and_declares_unique_layers() {
     for skill in SKILLS {
         assert_core_once(skill, &rules(skill.core));
         assert_unique_layers(skill);

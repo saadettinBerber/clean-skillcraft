@@ -1,6 +1,9 @@
 use super::{Installed, Plan, skill_text};
 use crate::{Result, ownership::Conflict};
-use std::{fs, path::Path};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 #[test]
 fn rollback_preserves_a_replacement_directory_with_a_matching_entry() {
@@ -177,17 +180,24 @@ fn replacing_the_backup_directory_cannot_supply_a_different_original() {
     let fixture = Installed::original();
     let root = fixture.roots()[0].clone();
 
-    let error = abort_with_swapped_backup(fixture.update(), &root);
+    let (backup, error) = abort_with_swapped_backup(fixture.update(), &root);
 
-    assert_foreign_backup_untouched(&root, &error);
+    assert_foreign_backup_untouched(&root, &backup, &error);
 }
 
-fn abort_with_swapped_backup(plan: Plan, root: &Path) -> String {
-    let swap = || swap_directory(&backup_for(root, "alpha"), seed_original);
-    plan.commit(swap).unwrap_err().to_string()
+fn abort_with_swapped_backup(plan: Plan, root: &Path) -> (PathBuf, String) {
+    let mut backup = PathBuf::new();
+    let abort = || replace_backup(root, &mut backup).and(Err("CLI install failed".into()));
+    let error = plan.commit(abort).unwrap_err().to_string();
+    (backup, error)
 }
 
-fn backup_for(root: &Path, skill: &str) -> std::path::PathBuf {
+fn replace_backup(root: &Path, backup: &mut PathBuf) -> Result<()> {
+    *backup = backup_for(root, "alpha");
+    replace_directory(backup, seed_original)
+}
+
+fn backup_for(root: &Path, skill: &str) -> PathBuf {
     let entries = fs::read_dir(root).unwrap();
     let mut paths = entries.map(|entry| entry.unwrap().path());
     let original = skill_text(skill, "original");
@@ -203,17 +213,16 @@ fn seed_original(directory: &Path) -> Result<()> {
     Ok(())
 }
 
-fn assert_foreign_backup_untouched(root: &Path, error: &str) {
+fn assert_foreign_backup_untouched(root: &Path, backup: &Path, error: &str) {
     let alpha = fs::read_to_string(root.join("alpha/SKILL.md")).unwrap();
     assert_eq!(alpha, skill_text("alpha", "new"));
     assert!(error.contains("yedek doğrulanamadı"), "{error}");
-    assert_foreign_original(root);
+    assert_foreign_original(backup);
 }
 
-fn assert_foreign_original(root: &Path) {
-    let mut entries = fs::read_dir(root).unwrap();
-    let foreign = |entry: std::io::Result<fs::DirEntry>| read_original(&entry.unwrap().path());
-    assert!(entries.any(|entry| foreign(entry) == "foreign"));
+fn assert_foreign_original(backup: &Path) {
+    let original = fs::read_to_string(backup.join("original")).unwrap();
+    assert_eq!(original, "foreign", "{backup:?}");
 }
 
 #[test]
@@ -221,14 +230,16 @@ fn successful_commit_does_not_clean_up_a_foreign_backup_directory() {
     let fixture = Installed::original();
     let root = fixture.roots()[0].clone();
 
-    commit_after_backup_swap(fixture.update(), &root);
+    let backup = commit_after_backup_swap(fixture.update(), &root);
 
-    assert_foreign_original(&root);
+    assert_foreign_original(&backup);
 }
 
-fn commit_after_backup_swap(plan: Plan, root: &Path) {
-    let replace = || replace_directory(&backup_for(root, "alpha"), seed_original);
+fn commit_after_backup_swap(plan: Plan, root: &Path) -> PathBuf {
+    let mut backup = PathBuf::new();
+    let replace = || replace_backup(root, &mut backup);
     plan.commit(replace).unwrap();
+    backup
 }
 
 #[test]
