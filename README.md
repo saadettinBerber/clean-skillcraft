@@ -18,7 +18,9 @@ The [skill review](docs/skill-review.md) maps all 35 skills to their responsibil
 
 ## Writing in plain Markdown
 
-Use [`/simple`](skills/simple/SKILL.md) to shorten an explanation while preserving meaning. [`/readable`](skills/readable/SKILL.md) adds grouping and ordering for instructions. For example, “Explain why the export failed” calls for `simple`. “Turn the recovery steps into a checklist” calls for `readable`.
+Use [`simple`](skills/simple/SKILL.md) to shorten an explanation while preserving meaning. [`readable`](skills/readable/SKILL.md) adds grouping and ordering for instructions. For example, “Explain why the export failed” calls for `simple`. “Turn the recovery steps into a checklist” calls for `readable`.
+
+To select a skill in ChatGPT, type `@` and search for its name. In Codex CLI and the IDE extension, type `$simple` or open `/skills`. See [OpenAI’s guide to invoking skills](https://learn.chatgpt.com/docs/build-skills).
 
 The [ten writing skills](docs/skill-review.md#markdown-ve-yazım) adapt the [Notion Styles workflows](https://github.com/saadettinBerber/notion-styles-page/tree/f9f2958/skill) to ordinary Markdown. The document is ready to use as a `.md` file. A preview is optional for layout checks. Source review belongs to the two verification skills.
 
@@ -86,7 +88,11 @@ cargo run --locked -- update [--source <dir>] [--pull] [--root <dir>] [--skills-
 
 Use a trusted checkout for `--source`. Both commands verify the Cargo package name, skill names and generated documents before planning changes. If a generated document is missing or stale, run `cargo run --locked -- generate` in that checkout first. An update with `--pull` repeats validation after the fast-forward.
 
-Each skill has a `.clean-skillcraft-source.json` receipt with SHA-256 hashes. Both commands stop on a conflicting local edit or an unrelated file at a package path. Back up local work before using `install --force` to adopt an unverified directory or replace conflicting files. Unrelated notes stay in place. The CLI also checks ownership before removing retired files.
+Both `java-next-step` and `rust-next-step` require a nonblank UTF-8 file at `agents/openai.yaml`. A missing or linked configuration stops the installation before the CLI can remove a working copy.
+
+Each skill has a `.clean-skillcraft-source.json` receipt with SHA-256 hashes. The CLI can migrate a matching `SKILL.md` without a receipt. It requires proof of ownership for an existing support file even when its contents match the package. Back up local work before using `install --force` to adopt untracked files or replace local edits. Unrelated notes stay in place.
+
+A corrupt receipt stops the operation and the error identifies its path. Automatic discovery skips a root containing only another package’s valid records. Even with `--force`, the CLI refuses to replace a foreign package’s recorded skill or follow a skill directory link to an unrelated location. Links to the matching source skill remain read-only.
 
 Automatic update discovery looks for evidence of an installation, such as a valid receipt or matching instructions. A skill name alone is insufficient. To update one installation, specify its directory explicitly.
 
@@ -94,7 +100,7 @@ Automatic update discovery looks for evidence of an installation, such as a vali
 cargo run --locked -- update --skills-dir "$HOME/.agents/skills"
 ```
 
-Install and update lock the selected skill roots and recheck the plan before writing. If another CLI process holds a lock, retry after it finishes. When a write or Cargo installation fails, the CLI attempts to restore the previous skills, receipts and executable. If a concurrent edit prevents restoration, check the error for a backup path.
+Planning leaves missing skill directories untouched. During installation the CLI creates missing directories, locks the selected skill roots and rechecks the plan. On failure it removes empty directories it created. If another CLI process holds a lock, retry after it finishes. When a write or Cargo installation fails, the CLI attempts to restore the previous skills, receipts and executable. If a concurrent edit prevents restoration, check the error for a backup path.
 
 Rollback covers errors returned during publication. A completed Git pull, Cargo bookkeeping, build artifacts and recovery after process interruption are outside its scope. Other programs can still edit files while the CLI holds a lock.
 
