@@ -22,7 +22,7 @@ fn new_package_file_cannot_claim_an_unmanaged_file() {
     let installed = Installation::previous_version();
     installed.write(SUPPORT, b"personal agent configuration");
 
-    installed.assert_blocked(SUPPORT);
+    installed.assert_unmanaged_support(installed.rejected_install(SUPPORT));
     assert_eq!(installed.read(ENTRY), OLD_VERSION);
 }
 
@@ -30,9 +30,9 @@ fn new_package_file_cannot_claim_an_unmanaged_file() {
 fn identical_contents_do_not_transfer_ownership_of_an_unrecorded_file() {
     let installed = Installation::with_matching_unmanaged_support();
 
-    let error = installed.install().unwrap_err();
+    let conflict = installed.rejected_install(SUPPORT);
 
-    installed.assert_unmanaged_support(error.as_ref());
+    installed.assert_unmanaged_support(conflict);
     installed.assert_original_files();
 }
 
@@ -61,7 +61,7 @@ fn local_edits_to_a_managed_file_block_replacement() {
     let installed = Installation::previous_version();
     installed.write(ENTRY, b"customized instructions");
 
-    installed.assert_blocked(ENTRY);
+    installed.assert_modified_entry(installed.rejected_install(ENTRY));
     assert!(!installed.path(SUPPORT).exists());
 }
 
@@ -107,8 +107,10 @@ fn discovery_skips_unmanaged_namesakes_without_blocking_owned_roots() {
 fn discovery_rejects_conflicts_inside_an_owned_root() {
     let owned = Installation::previous_version();
     owned.write(ENTRY, b"customized instructions");
-    assert_conflict(owned.discover_with(&Installation::unmanaged()), ENTRY);
-    assert_eq!(owned.read(ENTRY), b"customized instructions");
+
+    let result = owned.discover_with(&Installation::unmanaged());
+
+    owned.assert_unchanged_after_conflict(result);
 }
 
 #[test]
@@ -117,7 +119,7 @@ fn editing_a_previously_current_file_invalidates_the_plan() {
 
     installed.write(ENTRY, b"concurrent edit");
 
-    assert_invalid(plan, ENTRY);
+    installed.assert_changed(plan, ENTRY);
     assert_eq!(installed.read(ENTRY), b"concurrent edit");
 }
 
@@ -127,7 +129,7 @@ fn deleting_a_previously_current_file_invalidates_the_plan() {
 
     fs::remove_file(installed.path(SUPPORT)).unwrap();
 
-    assert_invalid(plan, "openai.yaml");
+    installed.assert_changed(plan, SUPPORT);
     assert!(!installed.path(SUPPORT).exists());
 }
 
@@ -137,18 +139,21 @@ fn changing_an_unchanged_receipt_invalidates_the_plan() {
 
     installed.write(RECEIPT, b"updated concurrently");
 
-    assert_invalid(plan, RECEIPT);
+    installed.assert_changed(plan, RECEIPT);
     assert_eq!(installed.read(RECEIPT), b"updated concurrently");
 }
 
-fn assert_invalid(plan: install::Plan, filename: &str) {
-    assert_conflict(plan.check(), filename);
-    assert_conflict(plan.apply().map(drop), filename);
+fn conflict(result: Result<()>, path: &Path) -> Conflict {
+    let error = result.expect_err("conflict went undetected");
+    let name = path.file_name().unwrap().to_str().unwrap();
+    assert!(error.to_string().contains(name), "{error}");
+    *error.downcast::<Conflict>().unwrap()
 }
 
-fn assert_conflict(result: Result<()>, filename: &str) {
-    let error = result.expect_err("conflict went undetected").to_string();
-    assert!(error.contains(filename), "{filename} missing from {error}");
+fn assert_changed_path(result: Result<()>, expected: &Path) {
+    let error = conflict(result, expected);
+    let changed = matches!(&error, Conflict::Changed(path) if path == expected);
+    assert!(changed, "expected Changed({expected:?}), got {error:?}");
 }
 
 fn digest(data: &[u8]) -> String {
@@ -179,11 +184,32 @@ impl Installation {
         installed
     }
 
-    fn assert_unmanaged_support(&self, error: &(dyn std::error::Error + 'static)) {
-        let expected = self.path(SUPPORT).canonicalize().unwrap();
-        let conflict = error.downcast_ref::<Conflict>();
-        let unmanaged = matches!(conflict, Some(Conflict::Unmanaged(p)) if p == &expected);
-        assert!(unmanaged, "{error}");
+    fn expected_path(&self, relative: &str) -> PathBuf {
+        let root = self.root().canonicalize().unwrap();
+        root.join(SKILL).join(relative)
+    }
+
+    fn assert_unmanaged_support(&self, error: Conflict) {
+        let expected = self.expected_path(SUPPORT);
+        let unmanaged = matches!(&error, Conflict::Unmanaged(path) if *path == expected);
+        assert!(unmanaged, "expected Unmanaged({expected:?}), got {error:?}");
+    }
+
+    fn assert_modified_entry(&self, error: Conflict) {
+        let expected = self.expected_path(ENTRY);
+        let modified = matches!(&error, Conflict::Modified(path) if *path == expected);
+        assert!(modified, "expected Modified({expected:?}), got {error:?}");
+    }
+
+    fn assert_unchanged_after_conflict(&self, result: Result<()>) {
+        self.assert_modified_entry(conflict(result, &self.expected_path(ENTRY)));
+        assert_eq!(self.read(ENTRY), b"customized instructions");
+    }
+
+    fn assert_changed(&self, plan: install::Plan, relative: &str) {
+        let expected = self.expected_path(relative);
+        assert_changed_path(plan.check(), &expected);
+        assert_changed_path(plan.apply().map(drop), &expected);
     }
 
     fn assert_original_files(&self) {
@@ -205,11 +231,11 @@ impl Installation {
         (installed, plan)
     }
 
-    fn assert_blocked(&self, path: &str) {
+    fn rejected_install(&self, path: &str) -> Conflict {
         let before = (self.read(path), self.read(RECEIPT));
-        let filename = Path::new(path).file_name().unwrap().to_str().unwrap();
-        assert_conflict(self.install(), filename);
+        let result = self.install();
         assert_eq!((self.read(path), self.read(RECEIPT)), before);
+        conflict(result, &self.expected_path(path))
     }
 
     fn customize(&self) {
