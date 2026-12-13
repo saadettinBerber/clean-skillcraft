@@ -34,14 +34,10 @@ pub struct UpdateArgs {
 
 const PROGRAM: &str = env!("CARGO_PKG_NAME");
 pub fn run(args: UpdateArgs) -> Result<()> {
-    let source = open_source(args.source.as_deref())?;
+    let source = SourceRepository::preflight(args.source.as_deref())?;
     let root = installation_root(args.root.as_deref())?;
     let locked = locking::lock(root)?;
     args.refresh(source, &locked)
-}
-
-fn open_source(explicit: Option<&Path>) -> Result<SourceRepository> {
-    SourceRepository::open_for_update(explicit)
 }
 
 impl UpdateArgs {
@@ -61,14 +57,14 @@ impl UpdateArgs {
 
     fn update_cli(&self, source: &SourceRepository, root: &LockedRoot) -> Result<()> {
         let catalog = install::Catalog::load(source)?;
-        let plan = self.plan(&catalog, source.path())?;
+        let plan = self.plan(&catalog)?;
         let built = build_verified(source, &catalog)?;
         publish(Binary { source: source.path(), root }, plan, &built)
     }
 
-    fn plan(&self, catalog: &install::Catalog, source: &Path) -> Result<install::Plan> {
+    fn plan(&self, catalog: &install::Catalog) -> Result<install::Plan> {
         if self.skills_dirs.is_empty() {
-            return discover(catalog, source);
+            return discover(catalog);
         }
         catalog.plan(&self.skills_dirs, install::Mode::Install)
     }
@@ -77,7 +73,7 @@ impl UpdateArgs {
 fn pull(source: &Path) -> Result<SourceRepository> {
     let mut git = Command::new("git");
     checked(git.current_dir(source).args(["pull", "--ff-only"]))?;
-    open_source(Some(source))
+    SourceRepository::preflight(Some(source))
 }
 
 struct Binary<'a> {
@@ -193,10 +189,10 @@ fn executable_root(exe: &Path) -> Option<PathBuf> {
     tracked.then(|| root.to_owned())
 }
 
-fn discover(catalog: &install::Catalog, source: &Path) -> Result<install::Plan> {
+fn discover(catalog: &install::Catalog) -> Result<install::Plan> {
     let mut roots = global_roots()?;
     roots.extend(project_roots(&env::current_dir()?));
-    roots.extend(project_roots(source));
+    roots.extend(project_roots(catalog.source()));
     catalog.plan(&roots, install::Mode::Discover)
 }
 

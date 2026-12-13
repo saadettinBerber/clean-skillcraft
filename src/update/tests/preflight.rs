@@ -1,4 +1,4 @@
-use crate::{checkout::copy_checkout, source::SourceRepository, update::open_source};
+use crate::{checkout::copy_checkout, source::SourceRepository};
 use std::fs;
 use tempfile::{TempDir, tempdir};
 
@@ -6,7 +6,7 @@ use tempfile::{TempDir, tempdir};
 fn update_accepts_a_checkout_that_retired_a_generated_skill() {
     let checkout = without_reviewer();
 
-    let source = open_source(Some(checkout.path())).unwrap();
+    let source = SourceRepository::preflight(Some(checkout.path())).unwrap();
 
     assert_eq!(source.path(), checkout.path().canonicalize().unwrap());
 }
@@ -25,7 +25,7 @@ fn install_still_checks_the_running_catalog() {
 fn update_rejects_a_different_package_before_building() {
     let checkout = another_package();
 
-    let result = open_source(Some(checkout.path()));
+    let result = SourceRepository::preflight(Some(checkout.path()));
 
     assert_package_error(result.map(drop).unwrap_err().to_string());
 }

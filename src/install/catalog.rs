@@ -36,6 +36,10 @@ const AGENT_CONFIG: &str = "agents/openai.yaml";
 struct InvalidAgentConfig(PathBuf);
 
 impl Catalog {
+    pub(crate) fn source(&self) -> &Path {
+        &self.registry.source
+    }
+
     pub(crate) fn verify_snapshot(&self, source: &SourceRepository) -> Result<()> {
         if &Self::load(source)? != self {
             return Err("Derleme sırasında kaynak skill dosyaları değişti.".into());

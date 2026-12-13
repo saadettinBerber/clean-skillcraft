@@ -28,12 +28,12 @@ enum SourceError {
 
 impl SourceRepository {
     pub(crate) fn open(explicit: Option<&Path>) -> Result<Self> {
-        let source = Self::open_for_update(explicit)?;
+        let source = Self::preflight(explicit)?;
         generate::check_all(&source.0)?;
         Ok(source)
     }
 
-    pub(crate) fn open_for_update(explicit: Option<&Path>) -> Result<Self> {
+    pub(crate) fn preflight(explicit: Option<&Path>) -> Result<Self> {
         let path = resolve(explicit)?;
         validate_manifest(&path.join("Cargo.toml"))?;
         validate_skills(&path.join("skills"))?;
