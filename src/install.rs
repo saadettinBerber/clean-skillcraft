@@ -484,3 +484,6 @@ fn installed_destination(path: &Path) -> Result<Option<PathBuf>> {
 fn path_key(relative: &Path) -> String {
     relative.to_string_lossy().replace('\\', "/")
 }
+
+#[cfg(test)]
+mod source_tests;
