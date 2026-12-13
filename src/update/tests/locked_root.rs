@@ -106,7 +106,7 @@ fn returning_the_same_bin_under_a_different_root_cannot_confirm_installation() {
     let temp = tempdir().unwrap();
     let locked = lock_cargo_root(temp.path());
 
-    let result = install_into_changed_root(locked.path(), Ok(()));
+    let result = install_into_changed_root(&locked, Ok(()));
 
     assert_root_conflict(result, locked.path());
 }
@@ -116,19 +116,26 @@ fn failed_install_never_removes_the_binary_from_a_different_root() {
     let temp = tempdir().unwrap();
     let locked = lock_cargo_root(temp.path());
 
-    assert_failed_install_preserved(locked.path());
+    assert_failed_install_preserved(&locked);
 }
 
-fn assert_failed_install_preserved(root: &Path) {
-    let failure = install_into_changed_root(root, Err("install failed".into())).unwrap_err();
-    assert!(failure.to_string().contains("install failed"), "{failure}");
-    assert!(failure.to_string().contains(&root.display().to_string()));
-    assert_eq!(fs::read(root.join("bin/tool")).unwrap(), COMPLETE);
+fn assert_failed_install_preserved(root: &LockedRoot) {
+    let result = install_into_changed_root(root, Err("install failed".into()));
+    let message = result.unwrap_err().to_string();
+    assert_failure_message(root.path(), &message);
+    assert_eq!(fs::read(root.path().join("bin/tool")).unwrap(), COMPLETE);
 }
 
-fn install_into_changed_root(root: &Path, outcome: Result<()>) -> Result<()> {
-    let path = root.join("bin/tool");
-    super::replace_cli(&path, COMPLETE, || return_bin(root).and(outcome))
+fn assert_failure_message(root: &Path, message: &str) {
+    let conflict = Conflict::Changed(root.to_owned());
+    assert!(message.contains("install failed"), "{message}");
+    assert!(message.contains(&conflict.to_string()), "{message}");
+}
+
+fn install_into_changed_root(root: &LockedRoot, outcome: Result<()>) -> Result<()> {
+    let path = &root.path().join("bin/tool");
+    let target = super::Target { root, path };
+    target.replace(COMPLETE, || return_bin(root.path()).and(outcome))
 }
 
 fn return_bin(root: &Path) -> Result<()> {
@@ -151,14 +158,19 @@ fn displaced_backup_survives_and_its_name_in_the_new_root_is_untouched() {
     let locked = lock_cargo_root(temp.path());
     let path = write_matching_cli(locked.path().join("bin/tool"));
 
-    check_displaced_backup(locked.path(), &path);
+    check_displaced_backup(&locked, &path);
 }
 
-fn check_displaced_backup(root: &Path, path: &Path) {
-    let install = || replace_backup_location(root);
-    let failure = super::replace_cli(path, COMPLETE, install).unwrap_err();
+fn check_displaced_backup(root: &LockedRoot, path: &Path) {
+    let target = super::Target { root, path };
+    let install = || replace_backup_location(root.path());
+    let failure = target.replace(COMPLETE, install).unwrap_err();
+    check_files(root.path(), &failure.to_string());
+}
+
+fn check_files(root: &Path, message: &str) {
     let name = backup_name(&root.with_file_name("original"));
-    assert_both_files(root, &name, &failure.to_string());
+    assert_both_files(root, &name, message);
 }
 
 fn replace_backup_location(root: &Path) -> Result<()> {

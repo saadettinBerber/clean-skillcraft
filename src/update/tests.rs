@@ -1,4 +1,4 @@
-use super::replace_cli;
+use super::Target;
 use crate::{Result, locking::lock_roots};
 use std::{
     fs,
@@ -12,7 +12,7 @@ fn a_dangling_cli_link_is_preserved_without_running_install() {
     let dir = tempdir().unwrap();
     let target = dir.path().join("missing");
 
-    assert_link_rejected(&dir.path().join("tool"), &target);
+    assert_link_rejected(&create_bin(dir.path()).join("tool"), &target);
 
     assert!(!target.try_exists().unwrap());
 }
@@ -29,7 +29,7 @@ fn verify_live_link(dir: &Path) {
     let target = dir.join("another-tool");
     fs::write(&target, b"another binary").unwrap();
 
-    assert_link_rejected(&dir.join("tool"), &target);
+    assert_link_rejected(&create_bin(dir).join("tool"), &target);
     assert_eq!(fs::read(&target).unwrap(), b"another binary");
 }
 
@@ -65,6 +65,13 @@ fn assert_invalid_link(cli: &Path, result: Result<()>) {
     let error = result.unwrap_err();
     let expected = crate::ownership::Conflict::InvalidFile(cli.to_owned());
     assert_eq!(error.downcast_ref(), Some(&expected), "{error}");
+}
+
+fn replace_cli(path: &Path, expected: &[u8], install: impl FnOnce() -> Result<()>) -> Result<()> {
+    let directory = path.parent().unwrap().parent().unwrap();
+    let root = crate::locking::lock(directory.to_owned())?;
+    let target = Target { root: &root, path };
+    target.replace(expected, install)
 }
 
 const COMPLETE: &[u8] = b"complete binary";
@@ -211,7 +218,7 @@ fn truncated_first_install_does_not_delete_unrecognized_bytes() {
 #[test]
 fn failed_first_install_preserves_an_unrelated_file() {
     let dir = tempdir().unwrap();
-    let cli = dir.path().join("tool");
+    let cli = create_bin(dir.path()).join("tool");
 
     let error = failed_install_after_edit(&cli);
 

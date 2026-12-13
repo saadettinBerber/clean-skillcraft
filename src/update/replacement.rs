@@ -1,5 +1,6 @@
 use crate::{
     Result,
+    locking::LockedRoot,
     ownership::{Conflict, read_destination_file},
 };
 use same_file::Handle;
@@ -103,14 +104,34 @@ fn remove_empty(path: &Path) -> Result<()> {
     }
 }
 
-pub(super) fn replace_cli(
-    path: &Path,
-    expected: &[u8],
-    install: impl FnOnce() -> Result<()>,
-) -> Result<()> {
-    let backup = backup_cli(path)?;
-    let replacement = Replacement::prepare(path, expected)?;
-    replacement.finish(backup, install())
+pub(super) struct Target<'a> {
+    pub(super) root: &'a LockedRoot,
+    pub(super) path: &'a Path,
+}
+
+impl Target<'_> {
+    pub(super) fn replace(
+        self,
+        expected: &[u8],
+        install: impl FnOnce() -> Result<()>,
+    ) -> Result<()> {
+        let backup = self.backup()?;
+        let replacement = Replacement::prepare(self, expected)?;
+        replacement.finish(backup, install())
+    }
+
+    fn backup(&self) -> Result<Option<NamedTempFile>> {
+        self.root.verify()?;
+        let saved = backup_cli(self.path)?;
+        self.check_backup(saved)
+    }
+
+    fn check_backup(&self, saved: Option<NamedTempFile>) -> Result<Option<NamedTempFile>> {
+        match self.root.verify() {
+            Ok(()) => Ok(saved),
+            Err(change) => Err(retain_backup(saved, change)),
+        }
+    }
 }
 
 fn backup_cli(path: &Path) -> Result<Option<NamedTempFile>> {
@@ -127,26 +148,21 @@ struct Replacement<'a> {
     path: &'a Path,
     expected: &'a [u8],
     bin: Bin<'a>,
-    root: Handle,
+    root: &'a LockedRoot,
 }
 
 impl<'a> Replacement<'a> {
-    fn prepare(path: &'a Path, expected: &'a [u8]) -> Result<Self> {
-        let root = Handle::from_path(installation_root(path)?)?;
+    fn prepare(target: Target<'a>, expected: &'a [u8]) -> Result<Self> {
+        let Target { path, root } = target;
         let bin = Bin::prepare(bin_directory(path)?)?;
         Ok(Self { path, expected, bin, root })
     }
 
     fn finish(&self, backup: Option<NamedTempFile>, installed: Result<()>) -> Result<()> {
-        match self.verify_root() {
+        match self.root.verify() {
             Ok(()) => self.confirm(backup, installed),
             Err(change) => Err(detached_root(backup, installed, change)),
         }
-    }
-
-    fn verify_root(&self) -> Result<()> {
-        let root = installation_root(self.path)?;
-        crate::locking::verify_directory(root, &self.root)
     }
 
     fn confirm(&self, backup: Option<NamedTempFile>, installed: Result<()>) -> Result<()> {

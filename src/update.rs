@@ -1,7 +1,7 @@
 mod cargo;
 mod replacement;
 
-use replacement::replace_cli;
+use replacement::Target;
 use std::env;
 use std::fs;
 use std::io::{self, Write};
@@ -132,9 +132,8 @@ fn publish(cli: Binary<'_>, plan: install::Plan, built: &Path) -> Result<()> {
 
 impl Binary<'_> {
     fn replace(&self, path: &Path, expected: &[u8]) -> Result<()> {
-        replace_cli(path, expected, || {
-            cargo::install(self.source, self.root.path())
-        })
+        let target = Target { root: self.root, path };
+        target.replace(expected, || cargo::install(self.source, self.root.path()))
     }
 
     fn installed(&self) -> PathBuf {
