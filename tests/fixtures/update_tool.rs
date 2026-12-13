@@ -155,7 +155,9 @@ fn write_if(key: &str, path: PathBuf, text: &str) {
 fn install(root: &Path, action: &str, args: &[String]) {
     assert_eq!(action, "install");
     fail_if("UPDATE_FAIL_INSTALL");
-    replace_cli(root, &bin_dir(args));
+    if env::var_os("UPDATE_SKIP_WRITE").is_none() {
+        replace_cli(root, &bin_dir(args));
+    }
 }
 
 fn replace_cli(root: &Path, bin: &Path) {
