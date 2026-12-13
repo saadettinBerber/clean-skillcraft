@@ -5,9 +5,11 @@ use crate::{
 use same_file::Handle;
 use std::{
     fs::{self, File, Permissions},
-    io::Write,
+    io::{Read, Write},
     path::{Path, PathBuf},
 };
+
+type Failure = Box<dyn std::error::Error>;
 
 pub(super) struct CliCopy {
     path: PathBuf,
@@ -18,14 +20,39 @@ pub(super) struct CliCopy {
 
 impl CliCopy {
     pub(super) fn write(
-        (mut file, path): (File, PathBuf),
+        (file, path): (File, PathBuf),
         bytes: &[u8],
         permissions: Permissions,
     ) -> Result<Self> {
-        let identity = read_handle(&file, &path)?;
+        let identity = Handle::from_file(file)?;
+        let hash = FileHash::of(bytes);
+        let copy = Self { path, identity, hash, permissions };
+        copy.populate(bytes)
+    }
+
+    fn populate(mut self, bytes: &[u8]) -> Result<Self> {
+        let write = self.write_contents(bytes);
+        self.identity = write.map_err(|err| with_cleanup(err, self.remove_partial()))?;
+        Ok(self)
+    }
+
+    fn write_contents(&self, bytes: &[u8]) -> Result<Handle> {
+        let mut file = self.identity.as_file();
         file.write_all(bytes)?;
-        file.set_permissions(permissions.clone())?;
-        Ok(Self { path, identity, hash: FileHash::of(bytes), permissions })
+        file.set_permissions(self.permissions.clone())?;
+        self.read_handle()
+    }
+
+    fn read_handle(&self) -> Result<Handle> {
+        let path = &self.path;
+        unchanged(path, fs::symlink_metadata(path)?.is_file(), true)?;
+        let reader = Handle::from_file(File::open(path)?)?;
+        unchanged(path, &reader, &self.identity).map(|()| reader)
+    }
+
+    fn remove_partial(&self) -> Result<()> {
+        self.read_handle()?;
+        Ok(fs::remove_file(&self.path)?)
     }
 
     pub(super) fn path(&self) -> &Path {
@@ -41,14 +68,16 @@ impl CliCopy {
     }
 
     pub(super) fn verify(&self) -> Result<()> {
-        let meta = fs::symlink_metadata(&self.path)?;
-        unchanged(
-            &self.path,
-            meta.is_file() && meta.permissions() == self.permissions,
-            true,
-        )?;
-        unchanged(&self.path, &Handle::from_path(&self.path)?, &self.identity)?;
-        unchanged(&self.path, self.matches(&fs::read(&self.path)?), true)
+        let reader = self.read_handle()?;
+        let permissions = reader.as_file().metadata()?.permissions();
+        unchanged(&self.path, &permissions, &self.permissions)?;
+        self.verify_contents(reader.as_file())
+    }
+
+    fn verify_contents(&self, mut file: &File) -> Result<()> {
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes)?;
+        unchanged(&self.path, self.matches(&bytes), true)
     }
 
     pub(super) fn remove(&self) -> Result<()> {
@@ -63,9 +92,9 @@ impl CliCopy {
     }
 }
 
-fn read_handle(file: &File, path: &Path) -> Result<Handle> {
-    let reader = Handle::from_path(path)?;
-    let writer = Handle::from_file(file.try_clone()?)?;
-    unchanged(path, &reader, &writer)?;
-    Ok(reader)
+pub(super) fn with_cleanup(cause: Failure, cleanup: Result<()>) -> Failure {
+    match cleanup {
+        Ok(()) => cause,
+        Err(err) => format!("{cause}. Temizlik başarısız: {err}").into(),
+    }
 }

@@ -1,4 +1,4 @@
-use super::cli_copy::CliCopy;
+use super::cli_copy::{CliCopy, with_cleanup};
 use crate::{
     Result,
     locking::LockedRoot,
@@ -118,8 +118,8 @@ impl Target<'_> {
     ) -> Result<()> {
         let backup = self.backup()?;
         let prepare = Replacement::prepare(self, expected);
-        let replacement = prepare.inspect_err(|_| discard(backup.as_ref()))?;
-        replacement.finish(backup, install())
+        let failed = |err| with_cleanup(err, discard(backup.as_ref()));
+        prepare.map_err(failed)?.finish(backup, install())
     }
 
     fn backup(&self) -> Result<Option<CliCopy>> {
@@ -143,14 +143,13 @@ fn backup_cli(path: &Path) -> Result<Option<CliCopy>> {
 
 fn copy_cli(path: &Path, bytes: &[u8]) -> Result<CliCopy> {
     let permissions = fs::metadata(path)?.permissions();
-    let saved = NamedTempFile::new_in(installation_root(path)?)?.keep()?;
-    CliCopy::write(saved, bytes, permissions)
+    let mut saved = NamedTempFile::new_in(installation_root(path)?)?;
+    saved.disable_cleanup(true);
+    CliCopy::write(saved.keep()?, bytes, permissions)
 }
 
-fn discard(backup: Option<&CliCopy>) {
-    if let Some(saved) = backup {
-        drop(saved.remove());
-    }
+fn discard(backup: Option<&CliCopy>) -> Result<()> {
+    backup.map_or(Ok(()), CliCopy::remove)
 }
 
 struct Replacement<'a> {
@@ -176,10 +175,8 @@ impl<'a> Replacement<'a> {
 
     fn confirm(&self, backup: Option<CliCopy>, installed: Result<()>) -> Result<()> {
         let verified = installed.and_then(|()| self.verify_installation());
-        match verified {
-            Ok(()) => Ok(discard(backup.as_ref())),
-            Err(cause) => self.rollback(backup, cause),
-        }
+        let confirmed = verified.inspect(|()| drop(discard(backup.as_ref())));
+        confirmed.or_else(|cause| self.rollback(backup, cause))
     }
 
     fn verify_installation(&self) -> Result<()> {
@@ -204,38 +201,41 @@ impl<'a> Replacement<'a> {
     }
 
     fn restore_previous(&self, saved: CliCopy) -> Result<()> {
-        match self.needs_restore(Some(&saved)) {
-            Ok(true) => saved.restore(self.path),
-            Ok(false) => saved.remove(),
-            Err(error) => Err(keep_backup(saved, error)),
+        if self.needs_restore(&saved)? {
+            return saved.restore(self.path);
         }
+        saved.remove()
     }
 
-    fn needs_restore(&self, saved: Option<&CliCopy>) -> Result<bool> {
+    fn current(&self) -> Result<Option<Vec<u8>>> {
         let current = read_cli(self.path)?;
         self.bin.verify()?;
-        self.should_restore(current.as_deref(), saved)
+        Ok(current)
     }
 
-    fn should_restore(&self, current: Option<&[u8]>, saved: Option<&CliCopy>) -> Result<bool> {
-        match (current, saved) {
-            (None, None) => Ok(false),
-            (Some(bytes), Some(copy)) if copy.matches(bytes) => {
-                self.repair_permissions(bytes, copy)
-            }
-            _ => self.verify(current).map(|()| true),
+    fn needs_restore(&self, saved: &CliCopy) -> Result<bool> {
+        let compare = |bytes: Option<Vec<u8>>| self.should_restore(bytes.as_deref(), saved);
+        let needed = self.current().and_then(compare);
+        needed.map_err(|error| keep_backup(saved, error))
+    }
+
+    fn should_restore(&self, current: Option<&[u8]>, saved: &CliCopy) -> Result<bool> {
+        if current.is_some_and(|bytes| saved.matches(bytes)) {
+            return Ok(current == Some(self.expected) && saved.permissions_changed(self.path)?);
         }
-    }
-
-    fn repair_permissions(&self, bytes: &[u8], saved: &CliCopy) -> Result<bool> {
-        Ok(bytes == self.expected && saved.permissions_changed(self.path)?)
+        self.verify(current).map(|()| true)
     }
 
     fn remove_created(&self) -> Result<()> {
-        if self.needs_restore(None)? {
-            fs::remove_file(self.path)?;
+        if let Some(bytes) = self.current()? {
+            self.remove_expected(&bytes)?;
         }
         self.bin.prune()
+    }
+
+    fn remove_expected(&self, bytes: &[u8]) -> Result<()> {
+        self.verify(Some(bytes))?;
+        Ok(fs::remove_file(self.path)?)
     }
 
     fn verify(&self, current: Option<&[u8]>) -> Result<()> {
@@ -246,7 +246,7 @@ impl<'a> Replacement<'a> {
     }
 }
 
-fn keep_backup(file: CliCopy, cause: Failure) -> Failure {
+fn keep_backup(file: &CliCopy, cause: Failure) -> Failure {
     match file.verify() {
         Ok(()) => format!("{cause}. Yedek: {}", file.path().display()).into(),
         Err(error) => format!("{cause}. Yedek doğrulanamadı: {error}").into(),

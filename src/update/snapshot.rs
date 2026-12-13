@@ -1,4 +1,4 @@
-use super::cli_copy::CliCopy;
+use super::cli_copy::{CliCopy, with_cleanup};
 use crate::{Result, ownership::unchanged};
 use same_file::Handle;
 use std::{
@@ -13,7 +13,7 @@ pub(super) fn check_snapshot(
 ) -> Result<()> {
     let workspace = Workspace::create(built)?;
     let snapshot = workspace.write(built, expected)?;
-    let checked = check(snapshot.path());
+    let checked = workspace.check(&snapshot, check);
     finish(checked, workspace.cleanup(snapshot))
 }
 
@@ -26,17 +26,36 @@ impl Workspace {
     fn create(built: &Path) -> Result<Self> {
         let parent = built.parent().ok_or("Derleme dizini eksik")?;
         let path = tempfile::tempdir_in(parent)?.keep();
-        let identity = Handle::from_path(&path)?;
+        Self::claim(path)
+    }
+
+    fn claim(path: PathBuf) -> Result<Self> {
+        let failed = |err| format!("Denetim dizini doğrulanamadı ({}): {err}", path.display());
+        let identity = Handle::from_path(&path).map_err(failed)?;
         Ok(Self { path, identity })
     }
 
     fn write(&self, built: &Path, expected: &[u8]) -> Result<CliCopy> {
-        let path = self
-            .path
-            .join(built.file_name().ok_or("CLI dosya adı eksik")?);
+        let write = self.create_snapshot(built, expected);
+        write.map_err(|err| with_cleanup(err, self.close()))
+    }
+
+    fn create_snapshot(&self, built: &Path, expected: &[u8]) -> Result<CliCopy> {
+        let name = built.file_name().ok_or("CLI dosya adı eksik")?;
         let permissions = fs::metadata(built)?.permissions();
-        let file = fs::File::create_new(&path)?;
-        CliCopy::write((file, path), expected, permissions)
+        let file = self.create_file(self.path.join(name))?;
+        CliCopy::write(file, expected, permissions)
+    }
+
+    fn create_file(&self, path: PathBuf) -> Result<(fs::File, PathBuf)> {
+        self.verify()?;
+        Ok((fs::File::create_new(&path)?, path))
+    }
+
+    fn check(&self, snapshot: &CliCopy, check: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
+        self.verify()?;
+        snapshot.verify()?;
+        check(snapshot.path())
     }
 
     fn verify(&self) -> Result<()> {
@@ -46,17 +65,21 @@ impl Workspace {
 
     fn cleanup(self, snapshot: CliCopy) -> Result<()> {
         self.verify()?;
-        snapshot.remove()?;
+        let removed = snapshot.remove();
+        drop(snapshot);
+        finish(removed, self.close())
+    }
+
+    fn close(&self) -> Result<()> {
         self.verify()?;
-        Ok(fs::remove_dir(self.path)?)
+        let failed = |err| format!("{}: {err}", self.path.display());
+        Ok(fs::remove_dir(&self.path).map_err(failed)?)
     }
 }
 
 fn finish(checked: Result<()>, cleanup: Result<()>) -> Result<()> {
-    match (checked, cleanup) {
-        (Err(cause), Err(err)) => {
-            Err(format!("{cause}. Denetim dizini temizlenemedi: {err}").into())
-        }
-        (outcome, clean) => outcome.and(clean),
+    match checked {
+        Ok(()) => cleanup,
+        Err(cause) => Err(with_cleanup(cause, cleanup)),
     }
 }
