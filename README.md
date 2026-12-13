@@ -86,7 +86,11 @@ cargo run --locked -- update [--source <dir>] [--pull] [--root <dir>] [--skills-
 
 ### Protecting local installations
 
-Use a trusted checkout for `--source`. Both commands verify the Cargo package name, skill names and generated documents before planning changes. If a generated document is missing or stale, run `cargo run --locked -- generate` in that checkout first. An update with `--pull` repeats validation after the fast-forward.
+Use a trusted checkout for `--source`. Both commands verify the Cargo package name and skill names before planning changes. An update with `--pull` repeats these checks after the fast-forward.
+
+`install` checks generated documents with the running CLI. During `update`, the CLI builds and runs the selected checkout’s binary with `generate --check` before publishing anything. This lets the new version add or retire generated skills. Changes to the planned source files during the build stop publication. If a generated document is missing or stale, run `cargo run --locked -- generate` in that checkout first.
+
+The default skill location requires an absolute home directory in `USERPROFILE` on Windows or `HOME` elsewhere. You can still pass a relative directory with `--skills-dir`.
 
 Both `java-next-step` and `rust-next-step` require a nonblank UTF-8 file at `agents/openai.yaml`. A missing or linked configuration stops the installation before the CLI can remove a working copy.
 
@@ -101,6 +105,8 @@ cargo run --locked -- update --skills-dir "$HOME/.agents/skills"
 ```
 
 Planning leaves missing skill directories untouched. During installation the CLI creates missing directories, locks the selected skill roots and rechecks the plan. On failure it removes empty directories it created. If another CLI process holds a lock, retry after it finishes. When a write or Cargo installation fails, the CLI attempts to restore the previous skills, receipts and executable. If a concurrent edit prevents restoration, check the error for a backup path.
+
+The CLI rejects symbolic links at the installed executable path. If Cargo fails, rollback checks the target against the expected build before restoring or removing it. If the file differs from both the previous and expected versions, the CLI preserves it and reports the backup location when available. Skill removal also rechecks ownership records and link targets under the lock.
 
 Rollback covers errors returned during publication. A completed Git pull, Cargo bookkeeping, build artifacts and recovery after process interruption are outside its scope. Other programs can still edit files while the CLI holds a lock.
 
