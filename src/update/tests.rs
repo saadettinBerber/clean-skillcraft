@@ -189,6 +189,7 @@ fn assert_preserved(cli: &Path, error: &str) {
 }
 
 mod preflight;
+mod roots;
 
 #[cfg(unix)]
 mod permissions;
