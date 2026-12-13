@@ -11,7 +11,7 @@ use std::{
 };
 use tempfile::{TempDir, tempdir_in};
 
-type Undo<'a> = Box<dyn FnOnce(&Directories) -> Result<()> + 'a>;
+type Undo<'a> = Box<dyn FnOnce(&mut Directories) -> Result<()> + 'a>;
 type Failure = Box<dyn Error>;
 
 #[derive(Default)]
@@ -66,7 +66,7 @@ impl<'a> Journal<'a> {
         self.directories.watch(parent(&path)?)
     }
 
-    fn record(&mut self, restore: impl FnOnce(&Directories) -> Result<()> + 'a) {
+    fn record(&mut self, restore: impl FnOnce(&mut Directories) -> Result<()> + 'a) {
         self.undo.push(Box::new(restore));
     }
 
@@ -85,33 +85,29 @@ impl<'a> Journal<'a> {
     }
 
     pub(super) fn retire(&mut self, path: &Path, base: &Path) -> Result<()> {
-        let backup = Backup::new(path, base)?;
-        fs::rename(path, backup.saved())?;
-        self.record(move |_| backup.recover());
+        self.directories.watch(parent(path)?)?;
+        let backup = move_original(path, base)?;
+        self.record(move |dirs| backup.recover(dirs));
         Ok(())
     }
 
     pub(super) fn prune(&mut self, path: &Path) -> Result<()> {
+        self.directories.watch(parent(path)?)?;
+        self.directories.watch(path)?;
         let permissions = fs::metadata(path)?.permissions();
-        let original = path.to_owned();
-        let restore = move || recreate(original, permissions);
-        self.record_pruned(path, restore)
+        self.record_pruned(path.to_owned(), permissions)
     }
 
-    fn record_pruned(
-        &mut self,
-        path: &Path,
-        restore: impl FnOnce() -> Result<()> + 'a,
-    ) -> Result<()> {
-        if remove_empty(path)? {
-            self.record(move |_| restore());
+    fn record_pruned(&mut self, path: PathBuf, permissions: fs::Permissions) -> Result<()> {
+        if remove_empty(&path)? {
+            self.record(move |dirs| dirs.recreate(path, permissions));
         }
         Ok(())
     }
 
-    fn rollback(self, cause: Failure) -> Failure {
+    fn rollback(mut self, cause: Failure) -> Failure {
         let steps = self.undo.into_iter().rev();
-        let failures = steps.filter_map(|restore| restore(&self.directories).err());
+        let failures = steps.filter_map(|restore| restore(&mut self.directories).err());
         failures.fold(cause, combine_errors)
     }
 }
@@ -131,8 +127,9 @@ impl Backup {
         self.storage.path().join("original")
     }
 
-    fn recover(self) -> Result<()> {
-        let available = ensure_missing(&self.path);
+    fn recover(self, dirs: &Directories) -> Result<()> {
+        let check = parent(&self.path).and_then(|dir| dirs.verify(dir));
+        let available = check.and_then(|()| ensure_missing(&self.path));
         self.restore(available)
     }
 
@@ -173,7 +170,7 @@ impl FileUpdate {
         &'a self,
         root: &'a Path,
         backup: Option<Backup>,
-    ) -> impl FnOnce(&Directories) -> Result<()> + 'a {
+    ) -> impl FnOnce(&mut Directories) -> Result<()> + 'a {
         move |dirs| {
             let check = self.check_undo(dirs, root);
             restore_file(&root.join(&self.relative), backup, check)
@@ -200,6 +197,12 @@ fn restore_file(path: &Path, backup: Option<Backup>, check: Result<()>) -> Resul
     }
 }
 
+fn move_original(path: &Path, base: &Path) -> Result<Backup> {
+    let backup = Backup::new(path, base)?;
+    fs::rename(path, backup.saved())?;
+    Ok(backup)
+}
+
 fn copy_original(skill: &Path, path: &Path) -> Result<Backup> {
     let backup = Backup::new(path, parent(skill)?)?;
     fs::copy(path, backup.saved())?;
@@ -215,10 +218,4 @@ fn if_occupied(err: std::io::Error) -> Result<bool> {
         ErrorKind::NotFound | ErrorKind::DirectoryNotEmpty => Ok(false),
         _ => Err(err.into()),
     }
-}
-
-fn recreate(path: PathBuf, permissions: fs::Permissions) -> Result<()> {
-    root::verify(parent(&path)?)?;
-    fs::create_dir(&path)?;
-    Ok(fs::set_permissions(path, permissions)?)
 }

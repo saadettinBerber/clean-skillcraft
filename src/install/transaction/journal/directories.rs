@@ -3,6 +3,7 @@ use crate::ownership::Conflict;
 use same_file::Handle;
 use std::{
     collections::{BTreeMap, BTreeSet},
+    fs,
     path::{Path, PathBuf},
 };
 
@@ -52,6 +53,13 @@ impl Directories {
         let expected = self.0.get(path);
         let check = |id| compare(path, id, &Handle::from_path(path)?);
         expected.map_or(Ok(()), check)
+    }
+
+    pub(super) fn recreate(&mut self, path: PathBuf, permissions: fs::Permissions) -> Result<()> {
+        self.verify(parent(&path)?)?;
+        fs::create_dir(&path)?;
+        self.0.insert(path.clone(), Handle::from_path(&path)?);
+        Ok(fs::set_permissions(path, permissions)?)
     }
 
     pub(super) fn remove(&self, path: &Path) -> Result<()> {
