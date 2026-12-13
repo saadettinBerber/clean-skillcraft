@@ -94,3 +94,70 @@ fn assert_preserved(cli: &Path, message: &str) {
     let (_, saved) = message.split_once("Yedek: ").expect(message);
     assert_eq!(fs::read(saved).unwrap(), b"previous");
 }
+
+#[test]
+fn failed_install_cannot_restore_an_edited_cli_backup() {
+    let (root, cli) = previous_cli();
+    let mut saved = PathBuf::new();
+
+    let result = replace_cli(&cli, EXPECTED, || {
+        saved = backup_file(root.path());
+        fs::write(&saved, b"damaged!")?;
+        super::write_then_abort(&cli, EXPECTED)
+    });
+
+    assert_failed_install(&cli, result);
+    assert_eq!(fs::read(saved).unwrap(), b"damaged!");
+}
+
+#[test]
+fn failed_install_cannot_restore_a_substituted_cli_backup_with_identical_bytes() {
+    let (root, cli) = previous_cli();
+    let mut saved = PathBuf::new();
+
+    let result = replace_cli(&cli, EXPECTED, || {
+        saved = substitute_backup(root.path())?;
+        super::write_then_abort(&cli, EXPECTED)
+    });
+
+    assert_failed_install(&cli, result);
+    assert_eq!(fs::read(saved).unwrap(), b"previous");
+}
+
+#[test]
+fn successful_install_keeps_a_substituted_cli_backup_with_identical_bytes() {
+    let (root, cli) = previous_cli();
+    let mut saved = PathBuf::new();
+
+    replace_cli(&cli, EXPECTED, || {
+        saved = substitute_backup(root.path())?;
+        publish(&cli, EXPECTED)
+    })
+    .unwrap();
+
+    assert_eq!(fs::read(cli).unwrap(), EXPECTED);
+    assert_eq!(fs::read(saved).unwrap(), b"previous");
+}
+
+fn backup_file(root: &Path) -> PathBuf {
+    let mut entries = fs::read_dir(root)
+        .unwrap()
+        .map(|entry| entry.unwrap().path());
+    let saved = entries.find(|path| path.is_file()).unwrap();
+    assert_eq!(fs::read(&saved).unwrap(), b"previous");
+    saved
+}
+
+fn substitute_backup(root: &Path) -> Result<PathBuf> {
+    let saved = backup_file(root);
+    let moved = root.join("moved");
+    fs::rename(&saved, &moved)?;
+    fs::copy(moved, &saved)?;
+    Ok(saved)
+}
+
+fn assert_failed_install(cli: &Path, result: Result<()>) {
+    let error = result.unwrap_err().to_string();
+    assert!(error.contains("interrupted install"), "{error}");
+    assert_eq!(fs::read(cli).unwrap(), EXPECTED, "{error}");
+}

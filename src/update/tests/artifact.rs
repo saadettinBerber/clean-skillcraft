@@ -91,3 +91,68 @@ fn assert_snapshot(built: &Path, snapshot: &Path, observed: Vec<u8>) -> Result<(
 fn permissions(path: &Path) -> fs::Permissions {
     fs::metadata(path).unwrap().permissions()
 }
+
+#[test]
+fn a_swapped_snapshot_workspace_blocks_publication_and_keeps_the_replacement() {
+    let root = tempdir().unwrap();
+    let built = artifact(root.path());
+    let mut replacement = PathBuf::new();
+
+    let result = verify_build(&built, |snapshot| {
+        replacement = snapshot.to_owned();
+        swap_workspace(snapshot)
+    });
+
+    assert!(result.is_err(), "accepted a swapped workspace: {result:?}");
+    assert_eq!(fs::read(&replacement).unwrap(), CHECKED);
+    assert_unrelated_file(&replacement);
+}
+
+fn swap_workspace(snapshot: &Path) -> Result<()> {
+    let directory = snapshot.parent().unwrap();
+    fs::rename(directory, directory.with_file_name("moved"))?;
+    fs::create_dir(directory)?;
+    fs::write(snapshot, CHECKED)?;
+    add_unrelated_file(snapshot)
+}
+
+#[test]
+fn an_unexpected_snapshot_workspace_entry_blocks_publication_and_survives_cleanup() {
+    let root = tempdir().unwrap();
+    let built = artifact(root.path());
+    let mut checked = PathBuf::new();
+
+    let result = verify_build(&built, |snapshot| {
+        checked = snapshot.to_owned();
+        add_unrelated_file(snapshot)
+    });
+
+    assert!(result.is_err(), "accepted an unexpected file: {result:?}");
+    assert_unrelated_file(&checked);
+}
+
+#[test]
+fn snapshot_cleanup_preserves_the_failed_check_and_unrelated_files() {
+    let root = tempdir().unwrap();
+    let built = artifact(root.path());
+    let mut checked = PathBuf::new();
+
+    let result = verify_build(&built, |snapshot| {
+        checked = snapshot.to_owned();
+        add_unrelated_file(snapshot)?;
+        Err("catalog check failed".into())
+    });
+
+    let error = result.unwrap_err().to_string();
+    assert!(error.contains("catalog check failed"), "{error}");
+    assert_unrelated_file(&checked);
+}
+
+fn add_unrelated_file(snapshot: &Path) -> Result<()> {
+    Ok(fs::write(snapshot.with_file_name("notes"), b"unrelated")?)
+}
+
+fn assert_unrelated_file(snapshot: &Path) {
+    let notes = snapshot.with_file_name("notes");
+    assert_eq!(fs::read(notes).unwrap(), b"unrelated");
+}
