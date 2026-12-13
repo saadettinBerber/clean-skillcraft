@@ -2,6 +2,7 @@ use crate::{
     Result,
     ownership::{Conflict, read_destination_file},
 };
+use same_file::Handle;
 use std::{fs, path::Path};
 use tempfile::NamedTempFile;
 use thiserror::Error;
@@ -43,9 +44,20 @@ fn read_cli(path: &Path) -> Result<Option<Vec<u8>>> {
 }
 
 fn installation_root(path: &Path) -> Result<&Path> {
-    let bin = path.parent().ok_or("CLI üst dizini bulunamadı")?;
-    bin.parent()
+    bin_directory(path)?
+        .parent()
         .ok_or_else(|| "CLI kurulum kökü bulunamadı".into())
+}
+
+fn bin_directory(path: &Path) -> Result<&Path> {
+    path.parent()
+        .ok_or_else(|| "CLI üst dizini bulunamadı".into())
+}
+
+fn existing_bin(path: &Path) -> Result<Option<Handle>> {
+    let bin = bin_directory(path)?;
+    let capture = || Handle::from_path(bin);
+    Ok(bin.try_exists()?.then(capture).transpose()?)
 }
 
 pub(super) fn replace_cli(
@@ -53,8 +65,8 @@ pub(super) fn replace_cli(
     expected: &[u8],
     install: impl FnOnce() -> Result<()>,
 ) -> Result<()> {
+    let replacement = Replacement { path, expected, bin: existing_bin(path)? };
     let backup = backup_cli(path)?;
-    let replacement = Replacement { path, expected };
     let verified = install().and_then(|()| replacement.verify_installation());
     verified.or_else(|cause| replacement.rollback(backup, cause))
 }
@@ -72,6 +84,7 @@ fn copy_cli(path: &Path) -> Result<NamedTempFile> {
 struct Replacement<'a> {
     path: &'a Path,
     expected: &'a [u8],
+    bin: Option<Handle>,
 }
 
 impl Replacement<'_> {
@@ -79,7 +92,13 @@ impl Replacement<'_> {
         if !is_current(self.path, self.expected)? {
             return Err(InvalidInstallation(self.path.into()).into());
         }
-        Ok(())
+        self.verify_bin()
+    }
+
+    fn verify_bin(&self) -> Result<()> {
+        let bin = bin_directory(self.path)?;
+        let verify = |original| check_identity(bin, original);
+        self.bin.as_ref().map_or(Ok(()), verify)
     }
 
     fn rollback(&self, backup: Option<NamedTempFile>, cause: Failure) -> Result<()> {
@@ -111,6 +130,7 @@ impl Replacement<'_> {
 
     fn needs_restore(&self, saved: Option<&Path>) -> Result<bool> {
         let current = read_cli(self.path)?;
+        self.verify_bin()?;
         self.should_restore(current.as_deref(), saved)
     }
 
@@ -146,6 +166,13 @@ impl Replacement<'_> {
         }
         Ok(())
     }
+}
+
+fn check_identity(bin: &Path, original: &Handle) -> Result<()> {
+    if &Handle::from_path(bin)? != original {
+        return Err(Conflict::Changed(bin.to_owned()).into());
+    }
+    Ok(())
 }
 
 fn different_permissions(original: &Path, installed: &Path) -> Result<bool> {
