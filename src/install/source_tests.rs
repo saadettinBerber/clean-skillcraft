@@ -140,3 +140,98 @@ fn assert_failure(result: crate::Result<super::Applied>, cause: &str) {
     let error = result.map(drop).unwrap_err().to_string();
     assert!(error.contains(cause), "expected {cause} in {error}");
 }
+
+const JAVA: &str = "java-next-step";
+const RUST: &str = "rust-next-step";
+const CONFIG: &str = "agents/openai.yaml";
+
+#[test]
+fn both_next_step_skills_install_their_agent_configs() {
+    let checkout = Checkout::new();
+
+    run_install(checkout.args()).unwrap();
+
+    checkout.assert_config_installed(JAVA);
+    checkout.assert_config_installed(RUST);
+}
+
+#[test]
+fn missing_java_config_blocks_forced_reinstall_without_retiring_local_files() {
+    Checkout::new().assert_missing_config_protects_installation(JAVA);
+}
+
+#[test]
+fn missing_rust_config_blocks_forced_reinstall_without_retiring_local_files() {
+    Checkout::new().assert_missing_config_protects_installation(RUST);
+}
+
+#[test]
+fn directory_in_place_of_an_agent_config_is_not_a_valid_source() {
+    let checkout = Checkout::new();
+    let path = checkout.config(RUST);
+
+    replace_with_directory(&path);
+    checkout.assert_invalid_config(RUST);
+}
+
+#[test]
+fn whitespace_only_agent_config_is_not_a_valid_source() {
+    let checkout = Checkout::new();
+
+    fs::write(checkout.config(JAVA), b"  \r\n\t").unwrap();
+
+    checkout.assert_invalid_config(JAVA);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_symlink_cannot_stand_in_for_an_agent_config() {
+    let checkout = Checkout::new();
+    fs::remove_file(checkout.config(RUST)).unwrap();
+    std::os::unix::fs::symlink(checkout.config(JAVA), checkout.config(RUST)).unwrap();
+    checkout.assert_invalid_config(RUST);
+}
+
+fn replace_with_directory(path: &Path) {
+    fs::remove_file(path).unwrap();
+    fs::create_dir(path).unwrap();
+}
+
+impl Checkout {
+    fn config(&self, skill: &str) -> PathBuf {
+        self.skill(skill).join(CONFIG)
+    }
+
+    fn assert_config_installed(&self, skill: &str) {
+        let config = self.installed().join(skill).join(CONFIG);
+        let expected = fs::read(self.config(skill)).unwrap();
+        assert_eq!(fs::read(config).unwrap(), expected, "{skill}");
+    }
+
+    fn assert_missing_config_protects_installation(&self, skill: &str) {
+        run_install(self.args()).unwrap();
+        let before = self.installed_config_and_receipt(skill);
+        self.remove_config_and_try_force(skill);
+        assert_eq!(self.installed_config_and_receipt(skill), before, "{skill}");
+    }
+
+    fn installed_config_and_receipt(&self, skill: &str) -> [Vec<u8>; 2] {
+        let root = self.installed().join(skill);
+        [CONFIG, crate::ownership::RECEIPT].map(|name| fs::read(root.join(name)).unwrap())
+    }
+
+    fn remove_config_and_try_force(&self, skill: &str) {
+        fs::remove_file(self.config(skill)).unwrap();
+        let expected = Self::config_path_in_error(skill);
+        assert_failure(run_install(self.forced()), &expected);
+    }
+
+    fn assert_invalid_config(&self, skill: &str) {
+        let expected = Self::config_path_in_error(skill);
+        self.assert_rejected_before_install(self.args(), &expected);
+    }
+
+    fn config_path_in_error(skill: &str) -> String {
+        Path::new(skill).join(CONFIG).display().to_string()
+    }
+}
