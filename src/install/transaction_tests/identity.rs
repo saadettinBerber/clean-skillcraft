@@ -183,14 +183,14 @@ fn replacing_the_backup_directory_cannot_supply_a_different_original() {
 }
 
 fn abort_with_swapped_backup(plan: Plan, root: &Path) -> String {
-    let swap = || swap_directory(&alpha_backup(root), seed_original);
+    let swap = || swap_directory(&backup_for(root, "alpha"), seed_original);
     plan.commit(swap).unwrap_err().to_string()
 }
 
-fn alpha_backup(root: &Path) -> std::path::PathBuf {
+fn backup_for(root: &Path, skill: &str) -> std::path::PathBuf {
     let entries = fs::read_dir(root).unwrap();
     let mut paths = entries.map(|entry| entry.unwrap().path());
-    let original = skill_text("alpha", "original");
+    let original = skill_text(skill, "original");
     paths.find(|p| read_original(p) == original).unwrap()
 }
 
@@ -227,6 +227,33 @@ fn successful_commit_does_not_clean_up_a_foreign_backup_directory() {
 }
 
 fn commit_after_backup_swap(plan: Plan, root: &Path) {
-    let replace = || replace_directory(&alpha_backup(root), seed_original);
+    let replace = || replace_directory(&backup_for(root, "alpha"), seed_original);
     plan.commit(replace).unwrap();
+}
+
+#[test]
+fn a_directory_cannot_replace_the_backup_of_a_retired_entry() {
+    let fixture = Installed::original();
+    let root = fixture.roots()[0].clone();
+
+    let error = abort_with_invalid_original(fixture.update(), &root);
+
+    assert_rejected_original(&root, &error);
+}
+
+fn abort_with_invalid_original(plan: Plan, root: &Path) -> String {
+    let swap = || replace_original(&backup_for(root, "beta").join("original"));
+    plan.commit(swap).unwrap_err().to_string()
+}
+
+fn replace_original(saved: &Path) -> Result<()> {
+    fs::remove_file(saved)?;
+    fs::create_dir(saved)?;
+    Err("CLI install failed".into())
+}
+
+fn assert_rejected_original(root: &Path, error: &str) {
+    assert!(!root.join("beta/SKILL.md").try_exists().unwrap());
+    assert!(error.contains("yedek doğrulanamadı"), "{error}");
+    assert!(!error.contains("yedek: "), "{error}");
 }

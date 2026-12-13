@@ -47,6 +47,7 @@ fn fail_after_swap(bin: &Path) -> String {
 }
 
 fn swap(bin: &Path) -> Result<()> {
+    fs::create_dir_all(bin)?;
     fs::rename(bin, bin.with_file_name("moved"))?;
     fs::create_dir(bin)?;
     publish(&bin.join("tool"))
@@ -69,4 +70,45 @@ fn assert_preserved(bin: &Path, error: &str) {
     assert_foreign_cli(bin, error);
     let (_, backup) = error.split_once("Yedek: ").expect(error);
     assert_eq!(fs::read(backup).expect(error), b"old");
+}
+
+#[test]
+fn first_install_into_a_missing_bin_spares_the_replacement_directory() {
+    let root = tempdir().unwrap();
+    let bin = root.path().join("bin");
+
+    let error = fail_after_swap(&bin);
+
+    assert_foreign_cli(&bin, &error);
+}
+
+#[test]
+fn failed_install_removes_its_own_empty_bin() {
+    let root = tempdir().unwrap();
+    let bin = root.path().join("bin");
+
+    abort_first_install(&bin);
+
+    assert!(!bin.try_exists().unwrap());
+}
+
+#[test]
+fn failed_install_preserves_a_preexisting_empty_bin() {
+    let root = tempdir().unwrap();
+    let bin = create_bin(root.path());
+
+    abort_first_install(&bin);
+
+    assert!(bin.is_dir());
+}
+
+fn abort_first_install(bin: &Path) {
+    let install = || create_empty_bin_and_fail(bin);
+    let error = replace_cli(&bin.join("tool"), b"new", install).unwrap_err();
+    assert_eq!(error.to_string(), "aborted install");
+}
+
+fn create_empty_bin_and_fail(bin: &Path) -> Result<()> {
+    fs::create_dir_all(bin)?;
+    Err("aborted install".into())
 }
