@@ -19,9 +19,9 @@ pub fn success(output: Output) -> String {
 }
 
 #[cfg(windows)]
-const HOME_KEYS: [&str; 2] = ["USERPROFILE", "HOME"];
+pub const HOME_KEYS: [&str; 2] = ["USERPROFILE", "HOME"];
 #[cfg(not(windows))]
-const HOME_KEYS: [&str; 2] = ["HOME", "USERPROFILE"];
+pub const HOME_KEYS: [&str; 2] = ["HOME", "USERPROFILE"];
 
 pub fn configure_homes(command: &mut Command, root: &Path) {
     let [native, alternate] = HOME_KEYS;

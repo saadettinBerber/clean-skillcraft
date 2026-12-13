@@ -195,6 +195,9 @@ fn require_not_found(error: std::io::Error) -> Result<()> {
 }
 
 #[cfg(test)]
+mod home_tests;
+
+#[cfg(test)]
 mod source_tests;
 
 #[cfg(test)]

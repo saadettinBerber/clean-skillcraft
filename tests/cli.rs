@@ -266,3 +266,38 @@ fn assert_unmanaged(existing: &Path) {
     assert_eq!(contents, b"Unrelated third-party skill");
     assert!(!existing.join(RECEIPT).exists());
 }
+
+#[test]
+fn default_install_rejects_a_missing_home_without_writing() {
+    assert_no_install_with_home(None);
+}
+
+#[test]
+fn default_install_rejects_an_empty_home_without_writing() {
+    assert_no_install_with_home(Some(""));
+}
+
+#[test]
+fn default_install_rejects_a_relative_home_without_writing() {
+    assert_no_install_with_home(Some("relative"));
+}
+
+fn assert_no_install_with_home(home: Option<&str>) {
+    let cwd = tempdir().unwrap();
+    let result = attempt_default_install(cwd.path(), home);
+    assert_eq!(entries(cwd.path()).count(), 0);
+    assert_home_error(result);
+}
+
+fn attempt_default_install(cwd: &Path, home: Option<&str>) -> Output {
+    let mut command = cli(cwd);
+    command.args(["install", "--source"]).arg(checkout());
+    command.envs(home.map(|value| (support::HOME_KEYS[0], value)));
+    command.output().unwrap()
+}
+
+fn assert_home_error(result: Output) {
+    let error = String::from_utf8_lossy(&result.stderr);
+    assert!(!result.status.success());
+    assert!(error.contains(support::HOME_KEYS[0]), "{error}");
+}
