@@ -199,3 +199,6 @@ mod retirement;
 mod roots;
 
 mod identity;
+
+#[cfg(unix)]
+mod permissions;

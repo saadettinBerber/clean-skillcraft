@@ -2,7 +2,8 @@ use crate::{
     Result,
     ownership::{Conflict, read_destination_file},
 };
-use std::{fs, path::Path};
+use same_file::Handle;
+use std::{fs, io::ErrorKind, path::Path};
 use tempfile::NamedTempFile;
 use thiserror::Error;
 
@@ -43,9 +44,63 @@ fn read_cli(path: &Path) -> Result<Option<Vec<u8>>> {
 }
 
 fn installation_root(path: &Path) -> Result<&Path> {
-    let bin = path.parent().ok_or("CLI üst dizini bulunamadı")?;
-    bin.parent()
+    bin_directory(path)?
+        .parent()
         .ok_or_else(|| "CLI kurulum kökü bulunamadı".into())
+}
+
+fn bin_directory(path: &Path) -> Result<&Path> {
+    path.parent()
+        .ok_or_else(|| "CLI üst dizini bulunamadı".into())
+}
+
+struct Bin<'a> {
+    path: &'a Path,
+    identity: Handle,
+    created: bool,
+}
+
+impl<'a> Bin<'a> {
+    fn prepare(path: &'a Path) -> Result<Self> {
+        let created = create_if_missing(path)?;
+        let identity = Handle::from_path(path)?;
+        Ok(Self { path, identity, created })
+    }
+
+    fn verify(&self) -> Result<()> {
+        if Handle::from_path(self.path)? != self.identity {
+            return Err(Conflict::Changed(self.path.into()).into());
+        }
+        Ok(())
+    }
+
+    fn prune(&self) -> Result<()> {
+        if self.created {
+            return self.verify().and_then(|()| remove_empty(self.path));
+        }
+        Ok(())
+    }
+}
+
+fn create_if_missing(bin: &Path) -> Result<bool> {
+    match fs::create_dir(bin) {
+        Ok(()) => Ok(true),
+        Err(error) => existing_directory(bin, error),
+    }
+}
+
+fn existing_directory(bin: &Path, error: std::io::Error) -> Result<bool> {
+    if error.kind() == ErrorKind::AlreadyExists && fs::symlink_metadata(bin)?.is_dir() {
+        return Ok(false);
+    }
+    Err(error.into())
+}
+
+fn remove_empty(path: &Path) -> Result<()> {
+    match fs::remove_dir(path) {
+        Err(error) if error.kind() == ErrorKind::DirectoryNotEmpty => Ok(()),
+        result => Ok(result?),
+    }
 }
 
 pub(super) fn replace_cli(
@@ -54,7 +109,7 @@ pub(super) fn replace_cli(
     install: impl FnOnce() -> Result<()>,
 ) -> Result<()> {
     let backup = backup_cli(path)?;
-    let replacement = Replacement { path, expected };
+    let replacement = Replacement::prepare(path, expected)?;
     let verified = install().and_then(|()| replacement.verify_installation());
     verified.or_else(|cause| replacement.rollback(backup, cause))
 }
@@ -72,14 +127,20 @@ fn copy_cli(path: &Path) -> Result<NamedTempFile> {
 struct Replacement<'a> {
     path: &'a Path,
     expected: &'a [u8],
+    bin: Bin<'a>,
 }
 
-impl Replacement<'_> {
+impl<'a> Replacement<'a> {
+    fn prepare(path: &'a Path, expected: &'a [u8]) -> Result<Self> {
+        let bin = Bin::prepare(bin_directory(path)?)?;
+        Ok(Self { path, expected, bin })
+    }
+
     fn verify_installation(&self) -> Result<()> {
         if !is_current(self.path, self.expected)? {
             return Err(InvalidInstallation(self.path.into()).into());
         }
-        Ok(())
+        self.bin.verify()
     }
 
     fn rollback(&self, backup: Option<NamedTempFile>, cause: Failure) -> Result<()> {
@@ -111,6 +172,7 @@ impl Replacement<'_> {
 
     fn needs_restore(&self, saved: Option<&Path>) -> Result<bool> {
         let current = read_cli(self.path)?;
+        self.bin.verify()?;
         self.should_restore(current.as_deref(), saved)
     }
 
@@ -137,7 +199,7 @@ impl Replacement<'_> {
         if self.needs_restore(None)? {
             fs::remove_file(self.path)?;
         }
-        Ok(())
+        self.bin.prune()
     }
 
     fn verify(&self, current: Option<&[u8]>) -> Result<()> {

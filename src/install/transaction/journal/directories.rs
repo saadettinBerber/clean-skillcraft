@@ -75,7 +75,7 @@ fn staged_directories(files: &[FileUpdate]) -> Result<BTreeSet<PathBuf>> {
     Ok(ancestors.map(Path::to_owned).collect())
 }
 
-fn compare(path: &Path, expected: &Handle, current: &Handle) -> Result<()> {
+pub(super) fn compare(path: &Path, expected: &Handle, current: &Handle) -> Result<()> {
     if expected != current {
         return Err(Conflict::Changed(path.to_owned()).into());
     }

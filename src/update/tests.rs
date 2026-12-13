@@ -264,16 +264,13 @@ fn assert_saved_original(error: &str) {
     assert_eq!(fs::read(backup).unwrap(), b"previous");
 }
 
-mod preflight;
-mod roots;
-
-#[cfg(unix)]
-mod permissions;
-
-#[cfg(unix)]
-mod redirect;
-
-mod publication;
-
+mod bin_identity;
 mod current;
 mod launch;
+#[cfg(unix)]
+mod permissions;
+mod preflight;
+mod publication;
+#[cfg(unix)]
+mod redirect;
+mod roots;
