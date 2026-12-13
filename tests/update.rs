@@ -9,7 +9,7 @@ use std::{
     path::{Path, PathBuf},
     process::{Command, Output},
 };
-use support::{sha256_hex as hash, success};
+use support::{configure_homes, sha256_hex as hash, success};
 
 const SOURCE: &str = "saadettinBerber/clean-skillcraft";
 const RECEIPT: &str = ".clean-skillcraft-source.json";
@@ -142,7 +142,7 @@ impl Fixture {
     }
 
     fn prepare_environment(&self) {
-        fs::create_dir_all(self.path("home")).unwrap();
+        fs::create_dir_all(self.path("tmp")).unwrap();
         fs::create_dir_all(self.skills()).unwrap();
         install_test_tools(&self.path("tools"));
         write(self.path("built-cli"), "new cli binary");
@@ -183,9 +183,9 @@ impl Fixture {
     }
 
     fn private_home(&self, command: &mut Command) {
-        let home = self.path("home");
-        command.env("HOME", &home).env("USERPROFILE", &home);
-        command.env("TEMP", &home).env("TMP", &home);
+        configure_homes(command, self.0.path());
+        let temp = self.path("tmp");
+        command.env("TEMP", &temp).env("TMP", &temp);
         preserve_platform_environment(command);
     }
 
@@ -437,6 +437,7 @@ impl Fixture {
 
     fn install_active_roots(&self) {
         self.copy_entry("home/.agents/skills", "rust-developer");
+        self.copy_entry("alternate/.agents/skills", "rust-developer");
         self.copy_entry("my-project/.agents/skills", "codebase-research");
         fs::create_dir_all(self.path("codex/skills")).unwrap();
     }
@@ -462,10 +463,24 @@ impl Fixture {
     }
 
     fn assert_discovered_roots_updated(&self) {
-        self.assert_java_skill("home/.agents/skills");
+        self.assert_platform_home_selected();
         self.assert_java_skill("my-project/.agents/skills");
         self.assert_java_skill("claude/skills");
         assert!(!self.path("claude/skills/retired-only").exists());
+    }
+
+    fn assert_platform_home_selected(&self) {
+        self.assert_java_skill("home/.agents/skills");
+        let alternate = self.path("alternate/.agents/skills");
+        assert!(!alternate.join("java-developer").exists());
+        self.assert_alternate_skill_untouched(&alternate.join("rust-developer"));
+    }
+
+    fn assert_alternate_skill_untouched(&self, directory: &Path) {
+        let source = self.source().join("skills/rust-developer/SKILL.md");
+        let entry = fs::read(directory.join("SKILL.md")).unwrap();
+        assert_eq!(entry, fs::read(source).unwrap());
+        assert!(!directory.join(RECEIPT).exists());
     }
 
     fn assert_java_skill(&self, root: &str) {

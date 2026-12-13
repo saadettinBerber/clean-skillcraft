@@ -8,7 +8,7 @@ use std::{
     path::{Path, PathBuf},
     process::{Command, Output},
 };
-use support::{sha256_hex, success};
+use support::{configure_homes, sha256_hex, success};
 use tempfile::{TempDir, tempdir};
 
 const RECEIPT: &str = ".clean-skillcraft-source.json";
@@ -169,6 +169,27 @@ fn hashes(files: &Files) -> Value {
     let hashes = files.iter().map(|(name, data)| (name, [sha256_hex(data)]));
     let digests = hashes.collect::<BTreeMap<_, _>>();
     json!(digests)
+}
+
+#[test]
+fn default_install_writes_only_to_the_platform_home() {
+    let temp = tempdir().unwrap();
+
+    install_without_target(temp.path());
+
+    assert_default_target(temp.path());
+}
+
+fn assert_default_target(root: &Path) {
+    let entry = root.join("home/.agents/skills/simple/SKILL.md");
+    assert!(entry.is_file(), "missing {}", entry.display());
+    assert!(!root.join("alternate/.agents").exists());
+}
+
+fn install_without_target(root: &Path) {
+    let mut command = cli(checkout());
+    configure_homes(&mut command, root);
+    success(command.arg("install").output().unwrap());
 }
 
 #[test]
