@@ -155,10 +155,16 @@ fn failed_first_install_preserves_an_unrelated_file() {
 #[test]
 fn failed_update_preserves_an_unrelated_edit_and_reports_the_backup() {
     let dir = tempdir().unwrap();
-    let cli = dir.path().join("tool");
+    let cli = create_bin(dir.path()).join("tool");
     let error = failed_replacement_after_edit(&cli);
 
     assert_preserved(&cli, &error);
+}
+
+fn create_bin(root: &Path) -> PathBuf {
+    let bin = root.join("bin");
+    fs::create_dir(&bin).unwrap();
+    bin
 }
 
 fn failed_replacement_after_edit(cli: &Path) -> String {
