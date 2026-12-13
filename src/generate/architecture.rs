@@ -167,3 +167,11 @@ fn decision_adds_the_project_format_to_decision_management() {
     let text = rules(skill.output);
     assert!(!text.contains("## Test sınırı"));
 }
+
+#[test]
+fn development_setup_builds_on_research_without_writing_a_plan() {
+    let setup = spec("skills/development-setup/SKILL.md");
+    assert_eq!(setup.core, "skills/codebase-research/SKILL.md");
+    let text = rules(setup.output);
+    assert!(!text.contains("## Decision summary"));
+}

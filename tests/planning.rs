@@ -101,3 +101,11 @@ fn check_decision_operations(decision: &str) {
         assert!(decision.contains(rule), "{rule}");
     }
 }
+
+#[test]
+fn setup_recommends_a_workflow_and_hands_off_approved_choices() {
+    let setup = standalone("development-setup");
+    assert!(setup.contains("/decision"));
+    assert!(setup.contains("read-only"));
+    check_standards(&setup);
+}

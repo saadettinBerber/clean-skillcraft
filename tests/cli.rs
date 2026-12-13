@@ -94,7 +94,7 @@ impl Installation {
 
     fn assert_complete(&self) {
         let names = source_skills();
-        assert_eq!(names.len(), 36);
+        assert_eq!(names.len(), 37);
         assert_eq!(entries(&self.root()).collect::<BTreeSet<_>>(), names);
         names.iter().for_each(|name| self.assert_skill(name));
     }

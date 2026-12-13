@@ -144,7 +144,14 @@ const PLANNERS: &[&str] = &["java-planner", "rust-planner"];
 #[test]
 fn decision_formats_and_standards_have_one_source_each() {
     assert_fragment_owners("decision-format", DECISION_WRITERS);
-    assert_fragment_owners("development-standards", DECISION_WRITERS);
+    let consumers = [DECISION_WRITERS, &["development-setup"]].concat();
+    assert_fragment_owners("development-standards", &consumers);
     assert_fragment_owners("planner", PLANNERS);
-    assert_fragment_owners("resource-guidance", &["decision"]);
+}
+
+#[test]
+fn recommendations_distinguish_sequential_agent_reuse_from_parallel_work() {
+    assert_fragment_owners("resource-guidance", &["decision", "development-setup"]);
+    let guidance = fragment_text("resource-guidance");
+    assert!(guidance.contains("Ardışık Red ve Green"));
 }
