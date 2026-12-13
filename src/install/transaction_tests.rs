@@ -193,5 +193,7 @@ fn assert_new_edit_survived(target: &Path) {
     assert!(!target.join(crate::ownership::RECEIPT).exists());
 }
 
+#[cfg(unix)]
+mod redirect;
 mod retirement;
 mod roots;
