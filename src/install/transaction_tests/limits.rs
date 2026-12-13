@@ -41,10 +41,10 @@ fn retire_support_files() {
 }
 
 fn install_then_retire(fixture: &Installed, root: &std::path::Path) {
-    let roots = &[root.to_owned()];
-    install_support_files(fixture, roots);
+    install_support_files(fixture, &[root.to_owned()]);
+    assert_installed_count(root);
     fs::remove_dir_all(fixture.skill("alpha/support")).unwrap();
-    fixture.plan(roots).apply().unwrap();
+    fixture.plan(&[root.to_owned()]).apply().unwrap();
 }
 
 fn install_support_files(fixture: &Installed, roots: &[std::path::PathBuf]) {
@@ -52,4 +52,10 @@ fn install_support_files(fixture: &Installed, roots: &[std::path::PathBuf]) {
     fs::create_dir(&support).unwrap();
     (0..100).for_each(|i| fs::write(support.join(i.to_string()), b"guide").unwrap());
     fixture.plan(roots).apply().unwrap();
+}
+
+fn assert_installed_count(root: &std::path::Path) {
+    let entries = fs::read_dir(root.join("alpha/support")).unwrap();
+    let files = entries.collect::<std::io::Result<Vec<_>>>().unwrap();
+    assert_eq!(files.len(), 100);
 }
