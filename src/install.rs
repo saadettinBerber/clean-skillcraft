@@ -487,3 +487,6 @@ fn path_key(relative: &Path) -> String {
 
 #[cfg(test)]
 mod source_tests;
+
+#[cfg(test)]
+mod transaction_tests;
