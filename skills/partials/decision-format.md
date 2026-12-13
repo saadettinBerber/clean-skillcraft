@@ -67,7 +67,8 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 | Yolculuk biçimi | <seçilen biçim> |
 | Geliştirme modeli | <model> |
 | Ajan kullanımı | <devir kuralı> |
-| Bağlam sınırı | <geçerliyse eşik> |
+| Bağlam sınırı | <geçerliyse eşik ve devir koşulu> |
+| Kaynak sınırları | <gerekiyorsa seçilen düzen, yedek seçenek ve geçiş koşulu> |
 | Çalışma düzeni | <düzen> |
 | Çatışma çözümü | <seçilen yöntem> |
 | Refactoring | <zaman veya planlanan noktalar> |

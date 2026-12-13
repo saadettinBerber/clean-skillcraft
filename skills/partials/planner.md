@@ -4,6 +4,7 @@
 
 **Reuse current research, present the plan and stop for approval. Planning never starts implementation or dispatches development work.**
 
+- For standalone onboarding or harness configuration use `/development-setup`. For a decision record alone use `/decision`. When planning, reuse their confirmed choices and flag stale evidence. Neither skill is a prerequisite. Keep settings and implementation unchanged during planning.
 - Follow the project's decision guide when available. Reuse existing decisions from the conversation and project instructions. Ask only about missing choices that affect the work.
 - Write the requested plan files. When the project or user keeps decisions in `AGENTS.md` or the conversation, use that context and present the summary in the response. Do not create a duplicate decision file or edit `AGENTS.md` unasked.
 - Run the **plan review** before approval. Show findings, apply accepted revisions and identify open questions that block an item.
@@ -17,6 +18,7 @@
 
 - **Constraints:** For each material constraint affected by the item, use a short label and verified concern reference (bank and node ID when available). Identify the component that enforces it, the invalid action it prevents or rejects and the evidence that would expose a regression. Reuse existing protection where sufficient. Omit the section when none apply.
 - **Placement:** Keep this mapping in the item plan, including a short plan. With `Az` or inline work carry it in the assigned slice or inline item. Never move it into `decision.md` or its inline summary. Link each applicable row to the journey that verifies it, including a combined check for a cross-branch constraint.
+- **Risks** — Include only credible failure, concurrency, data integrity and resource risks. Tie each to the relevant journey, observable outcome and verification. Revisit new entry points and recovery paths in the covering refactor. Where mutation runs are due, name a plausible defect and the test expected to expose it.
 - **Test boundary:** The public interface the tests drive. What it catches, what it leaves to other tests and which existing test to copy.
 - **Small journey:** Group behavior according to the selected format. Link Red and Green to the required refactor point. Order journeys so each builds on the last.
 - **Format:** Adapt the full template below to the selected journey format. Omit unused fields and sections.

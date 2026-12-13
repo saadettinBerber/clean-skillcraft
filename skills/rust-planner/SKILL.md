@@ -214,10 +214,12 @@ Reuse evidence that still matches the current code and request. Name the sources
   - Use one agent per item or per journey when selected.
   - For context-based reuse, continue until the chosen `Bağlam sınırı`. If usage is unavailable, agree on an observable handoff point.
   - Give the next agent a fresh brief with the branch, base, last verified commit, test and check evidence, open warnings, pending refactors and next step.
-- For `Paralel Red ve Green`, start two agents in separate worktrees at the same journey base. Include role, ownership and handoff in each brief.
+- For `Paralel Red ve Green`, assign two agents in separate worktrees at the same journey base. They can overlap or stagger their starts within available capacity. Record the role, full ID, base, worktree, ownership and handoff in each brief.
   1. Red writes tests and proves the expected failure against unchanged production code. Green may draft production code concurrently in isolation.
-  2. Apply the draft to verified Red in the item worktree. Preserve Red before Green. If a hook prevents a Red commit, keep the failing test patch and output.
+  2. Before combining, match the verified Red handoff to the full ID, unchanged base, test commit or patch and failure evidence. Apply the draft to verified Red in the item worktree. Preserve Red before Green. If a hook prevents a Red commit, keep the failing test patch and output.
   3. The Green agent verifies the combined work inside Green. Apply the selected conflict policy if needed. The orchestrator verifies the result before advancing.
+
+For a pipeline across independent items, keep each handoff tied to its own base. Red can move on only after preserving the previous handoff. Reuse a worktree only when the previous work is safe and no active agent needs it. When a dependency or shared edit changes the base, wait for the prerequisite and renew Red evidence before Green. Never let the next item bypass a scheduled refactor or review.
 
 **Green is complete only when the affected tests and project change check pass together on the same code.** Include the range since the pre-Red base, warning dispositions and verification evidence in every handoff.
 
@@ -226,6 +228,21 @@ Reuse evidence that still matches the current code and request. Name the sources
 - Map every journey or slice to a refactor point during planning. Use journey, item or group ends, or exact `R<n>` steps in `Çalışma sırası`. A point can fall within an item or span items.
 - Record its trigger, covered range, pre-change base, worktree and checklist evidence. For a cross-branch range integrate all covered changes first and use their common pre-change base.
 - Pause the affected sequence at each point. Apply the full production and test checklists at that point, run covered tests and check whole affected units from the recorded base. Record the result even when no edit was needed. Never close work with an uncovered or pending refactor.
+
+## Choose a workflow within resource limits
+
+Explain the bottleneck, its effect, the feasible choices and their trade-offs. Recommend the smallest arrangement that meets the task. Distinguish measured limits, user estimates and unknowns. Ask only about missing choices that would change the plan. Keep transient readings out of permanent defaults.
+
+| Signal | Recommendation and fallback |
+|---|---|
+| Low disk space | Check free space on the checkout and build volumes. Estimate peak use from a comparable checkout, build outputs, dependencies and temporary copies. Reuse one Red and one Green worktree across items. If even that pair will not fit, delay work or agree on sequential isolation. Protect unmerged work, local files and logs. Clean only authorized, inactive outputs. |
+| Few agent slots | Count the coordinator and reserve capacity for independent review when due. Queue work if a role cannot start. With `Ardışık Red ve Green`, one developer can alternate Red and Green in separate worktrees. A required independent review still needs a different reviewer. |
+| API rate limit | Check both request and token rates across all agents. Stagger starts, batch reads, respect retry delays and reduce concurrency on throttling. Two roles can alternate requests. With headroom, Red can test the next independent item while Green implements the last verified Red. Extra agents consume the same shared budget. |
+| Small remaining quota or five-hour usage window | Use reported remaining usage and reset time when available. Budget for final checks and review, split at verified commits, reuse agents and proceed sequentially. If the next slice will not fit, save a handoff and resume after capacity returns. Serial work reduces bursts but cannot guarantee a quota will last. |
+
+Apply the tightest constraint. Preserve the verified Red handoff, separate worktrees when required and the agreed E2E schedule. Recheck capacity before increasing concurrency. Record the selected arrangement, fallback and trigger for changing it.
+
+**Context management.** For a requested 50% threshold, check the harness and effective window for each agent. Prefer a native percentage trigger. For a token threshold use half the usable window, rounded down, and recalculate after model or window changes. Distinguish in-turn checks from turn-end compaction. Leave configuration to an explicitly requested setup step. Apply only authorized settings at the narrowest scope during setup, validate the loaded configuration and report which agents inherit it. If unsupported or unobservable, say so and use a checkpoint or fresh agent at a verified boundary. Never claim that a prompt triggered compaction. Carry forward the task, worktrees, verified revision, evidence, pending risks and next action. Compaction does not replenish API quota.
 
 ## Project verification
 
@@ -322,7 +339,8 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 | Yolculuk biçimi | <seçilen biçim> |
 | Geliştirme modeli | <model> |
 | Ajan kullanımı | <devir kuralı> |
-| Bağlam sınırı | <geçerliyse eşik> |
+| Bağlam sınırı | <geçerliyse eşik ve devir koşulu> |
+| Kaynak sınırları | <gerekiyorsa seçilen düzen, yedek seçenek ve geçiş koşulu> |
 | Çalışma düzeni | <düzen> |
 | Çatışma çözümü | <seçilen yöntem> |
 | Refactoring | <zaman veya planlanan noktalar> |
@@ -359,6 +377,7 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 
 **Reuse current research, present the plan and stop for approval. Planning never starts implementation or dispatches development work.**
 
+- For standalone onboarding or harness configuration use `/development-setup`. For a decision record alone use `/decision`. When planning, reuse their confirmed choices and flag stale evidence. Neither skill is a prerequisite. Keep settings and implementation unchanged during planning.
 - Follow the project's decision guide when available. Reuse existing decisions from the conversation and project instructions. Ask only about missing choices that affect the work.
 - Write the requested plan files. When the project or user keeps decisions in `AGENTS.md` or the conversation, use that context and present the summary in the response. Do not create a duplicate decision file or edit `AGENTS.md` unasked.
 - Run the **plan review** before approval. Show findings, apply accepted revisions and identify open questions that block an item.
@@ -372,6 +391,7 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 
 - **Constraints:** For each material constraint affected by the item, use a short label and verified concern reference (bank and node ID when available). Identify the component that enforces it, the invalid action it prevents or rejects and the evidence that would expose a regression. Reuse existing protection where sufficient. Omit the section when none apply.
 - **Placement:** Keep this mapping in the item plan, including a short plan. With `Az` or inline work carry it in the assigned slice or inline item. Never move it into `decision.md` or its inline summary. Link each applicable row to the journey that verifies it, including a combined check for a cross-branch constraint.
+- **Risks** — Include only credible failure, concurrency, data integrity and resource risks. Tie each to the relevant journey, observable outcome and verification. Revisit new entry points and recovery paths in the covering refactor. Where mutation runs are due, name a plausible defect and the test expected to expose it.
 - **Test boundary:** The public interface the tests drive. What it catches, what it leaves to other tests and which existing test to copy.
 - **Small journey:** Group behavior according to the selected format. Link Red and Green to the required refactor point. Order journeys so each builds on the last.
 - **Format:** Adapt the full template below to the selected journey format. Omit unused fields and sections.

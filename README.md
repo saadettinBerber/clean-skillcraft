@@ -69,7 +69,7 @@ The planner can use a project decision file or an approved inline plan. The [dec
 
 - [Project sources](skills/partials/sources.md) — take guidance from the conversation, applicable `AGENTS.md` and any `decision.md`. Clean Code principles apply even without an external source or `kb`.
 - [Constraint enforcement](docs/skill-review.md#kısıtlar-ve-korunma-yöntemleri) — keep the rule and its rationale in the designated concerns bank. The item plan or slice brief identifies the enforcement point and how to verify it. The decision summary can point to the bank.
-- [Execution standards](skills/partials/workflow.md) — choose worktree order and agent assignment separately. Green includes the test and change-check loop. Every journey belongs to a planned refactor.
+- [Execution standards](skills/partials/workflow.md) — choose worktree order and agent assignment separately. Planners and orchestrators use the same resource limits to schedule staggered starts or overlap independent work. Green includes the test and change-check loop. Every journey belongs to a planned refactor.
 - [Project verification](skills/partials/verification.md) — resolve commands and their scope from the project. The commands in the example apply to that project only. An undecided Final or mutation schedule preserves existing requirements without adding new runs.
 - [Integration](skills/cores/orchestrator.md#merge) — choose whether conflicts pause the merge or the orchestrator reconciles them using the plan and project concerns.
 

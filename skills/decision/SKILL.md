@@ -82,7 +82,7 @@ Explain the bottleneck, its effect, the feasible choices and their trade-offs. R
 
 Apply the tightest constraint. Preserve the verified Red handoff, separate worktrees when required and the agreed E2E schedule. Recheck capacity before increasing concurrency. Record the selected arrangement, fallback and trigger for changing it.
 
-**Context management.** For a requested 50% threshold, check the harness and effective window for each agent. Prefer a native percentage trigger. For a token threshold use half the usable window, rounded down, and recalculate after model or window changes. Distinguish in-turn checks from turn-end compaction. Apply only authorized settings at the narrowest scope, validate the loaded configuration and report which agents inherit it. If unsupported or unobservable, say so and use a checkpoint or fresh agent at a verified boundary. Never claim that a prompt triggered compaction. Carry forward the task, worktrees, verified revision, evidence, pending risks and next action. Compaction does not replenish API quota.
+**Context management.** For a requested 50% threshold, check the harness and effective window for each agent. Prefer a native percentage trigger. For a token threshold use half the usable window, rounded down, and recalculate after model or window changes. Distinguish in-turn checks from turn-end compaction. Leave configuration to an explicitly requested setup step. Apply only authorized settings at the narrowest scope during setup, validate the loaded configuration and report which agents inherit it. If unsupported or unobservable, say so and use a checkpoint or fresh agent at a verified boundary. Never claim that a prompt triggered compaction. Carry forward the task, worktrees, verified revision, evidence, pending risks and next action. Compaction does not replenish API quota.
 
 ## Assign work item IDs
 
@@ -153,7 +153,8 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 | Yolculuk biçimi | <seçilen biçim> |
 | Geliştirme modeli | <model> |
 | Ajan kullanımı | <devir kuralı> |
-| Bağlam sınırı | <geçerliyse eşik> |
+| Bağlam sınırı | <geçerliyse eşik ve devir koşulu> |
+| Kaynak sınırları | <gerekiyorsa seçilen düzen, yedek seçenek ve geçiş koşulu> |
 | Çalışma düzeni | <düzen> |
 | Çatışma çözümü | <seçilen yöntem> |
 | Refactoring | <zaman veya planlanan noktalar> |

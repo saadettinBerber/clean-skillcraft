@@ -9,6 +9,8 @@ Prepare the requested plan for approval. Use the inherited design steps for open
 
 {{include:skills/partials/workflow.md}}
 
+{{include:skills/partials/resource-guidance.md}}
+
 {{include:skills/partials/verification.md}}
 
 {{include:skills/partials/development-standards.md}}
