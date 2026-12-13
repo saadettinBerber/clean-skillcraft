@@ -106,22 +106,22 @@ cargo run --locked -- update --skills-dir "$HOME/.agents/skills"
 
 Planning leaves missing skill directories untouched. During installation the CLI creates missing directories, locks the selected skill roots and rechecks the plan. On failure it removes empty directories it created. If another CLI process holds a lock, retry after it finishes. When a write or Cargo installation fails, the CLI attempts to restore the previous skills, receipts and executable. If a concurrent edit prevents restoration, check the error for a backup path.
 
-The CLI rejects symbolic links at the installed executable path. If Cargo fails, rollback checks the target against the expected build before restoring or removing it. If the file differs from both the previous and expected versions, the CLI preserves it and reports the backup location when available. Skill removal also rechecks ownership records and link targets under the lock.
+The CLI rejects symbolic links at the installed executable path. On Unix, an identical binary with no execute bits is reinstalled. If Cargo fails, rollback checks the target against the expected build before restoring or removing it. If the file differs from both the previous and expected versions, the CLI preserves it and reports the backup location when available. Skill removal also rechecks ownership records and link targets under the lock.
 
 Rollback covers errors returned during publication. A completed Git pull, Cargo bookkeeping, build artifacts and recovery after process interruption are outside its scope. Other programs can still edit files while the CLI holds a lock.
 
 ### Verifying CLI changes
 
-Run the checks and unit tests first. The all-target checks compile the integration tests without running them.
+Run the checks, unit tests and planner contract tests first. The all-target checks compile the integration tests without running them.
 
 ```bash
 cargo fmt --all -- --check
 cargo check --locked --all-targets
 cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked --bin clean-skillcraft
+cargo test --locked --bin clean-skillcraft --test planning
 ```
 
-Run the end-to-end tests last. They launch the CLI in temporary directories. Update scenarios use local stand-ins for Git and Cargo.
+Run the end-to-end tests last. They launch the CLI in temporary directories. Update scenarios use local stand-ins for Git, Cargo and the newly built CLI.
 
 ```bash
 cargo test --locked --test cli --test update

@@ -136,14 +136,14 @@ impl Status {
     fn compare(built: &Path, installed: &Path) -> Result<Self> {
         let expected = fs::read(built)?;
         let actual = replacement::read_cli(installed)?;
-        Ok(Self::classify(expected, actual))
+        Self::classify(installed, expected, actual)
     }
 
-    fn classify(expected: Vec<u8>, actual: Option<Vec<u8>>) -> Self {
-        if actual.as_ref() == Some(&expected) {
-            return Self::Current;
+    fn classify(path: &Path, expected: Vec<u8>, actual: Option<Vec<u8>>) -> Result<Self> {
+        if actual.as_ref() == Some(&expected) && executable(path)? {
+            return Ok(Self::Current);
         }
-        Self::Updated(expected)
+        Ok(Self::Updated(expected))
     }
 
     fn report(&self, path: &Path, applied: install::Applied) -> Result<()> {
@@ -159,6 +159,18 @@ impl Status {
             Self::Updated(_) => "güncellendi",
         }
     }
+}
+
+#[cfg(unix)]
+fn executable(path: &Path) -> Result<bool> {
+    use std::os::unix::fs::PermissionsExt;
+    const EXECUTE_BITS: u32 = 0o111;
+    Ok(fs::metadata(path)?.permissions().mode() & EXECUTE_BITS != 0)
+}
+
+#[cfg(not(unix))]
+fn executable(path: &Path) -> Result<bool> {
+    Ok(fs::metadata(path)?.is_file())
 }
 
 fn installation_root(explicit: Option<&Path>) -> Result<PathBuf> {

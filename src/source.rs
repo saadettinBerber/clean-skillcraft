@@ -116,7 +116,7 @@ fn reject_link(path: &Path) -> Result<()> {
 
 fn validate_skill_name(path: &Path, expected: &OsStr) -> Result<()> {
     reject_link(path)?;
-    let text = fs::read_to_string(path)?.replace("\r\n", "\n");
+    let text = generate::read_text(path)?;
     let (header, _) = generate::split_skill(&text, path)?;
     verify_name(path, header, expected)
 }
