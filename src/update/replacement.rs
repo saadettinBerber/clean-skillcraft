@@ -16,7 +16,28 @@ struct RecoveryError {
     source: Failure,
 }
 
-pub(super) fn read_cli(path: &Path) -> Result<Option<Vec<u8>>> {
+#[derive(Debug, Error)]
+#[error("CLI kurulumu doğrulanamadı: {}", .0.display())]
+struct InvalidInstallation(std::path::PathBuf);
+
+pub(super) fn is_current(path: &Path, expected: &[u8]) -> Result<bool> {
+    let actual = read_cli(path)?;
+    Ok(actual.as_deref() == Some(expected) && executable(path)?)
+}
+
+#[cfg(unix)]
+fn executable(path: &Path) -> Result<bool> {
+    use std::os::unix::fs::PermissionsExt;
+    const EXECUTE_BITS: u32 = 0o111;
+    Ok(fs::metadata(path)?.permissions().mode() & EXECUTE_BITS != 0)
+}
+
+#[cfg(not(unix))]
+fn executable(path: &Path) -> Result<bool> {
+    Ok(fs::metadata(path)?.is_file())
+}
+
+fn read_cli(path: &Path) -> Result<Option<Vec<u8>>> {
     let root = installation_root(path)?;
     read_destination_file(root, path.strip_prefix(root)?)
 }
@@ -34,7 +55,8 @@ pub(super) fn replace_cli(
 ) -> Result<()> {
     let backup = backup_cli(path)?;
     let replacement = Replacement { path, expected };
-    install().or_else(|cause| replacement.rollback(backup, cause))
+    let verified = install().and_then(|()| replacement.verify_installation());
+    verified.or_else(|cause| replacement.rollback(backup, cause))
 }
 
 fn backup_cli(path: &Path) -> Result<Option<NamedTempFile>> {
@@ -53,6 +75,13 @@ struct Replacement<'a> {
 }
 
 impl Replacement<'_> {
+    fn verify_installation(&self) -> Result<()> {
+        if !is_current(self.path, self.expected)? {
+            return Err(InvalidInstallation(self.path.into()).into());
+        }
+        Ok(())
+    }
+
     fn rollback(&self, backup: Option<NamedTempFile>, cause: Failure) -> Result<()> {
         match self.restore(backup) {
             Ok(()) => Err(cause),
@@ -68,8 +97,7 @@ impl Replacement<'_> {
     }
 
     fn restore_previous(&self, saved: NamedTempFile) -> Result<()> {
-        let check = fs::read(saved.path()).map_err(Into::into);
-        let needed = check.and_then(|old| self.needs_restore(Some(old)));
+        let needed = self.needs_restore(Some(saved.path()));
         let saved = Self::checked_backup(saved, needed)?;
         saved.map_or(Ok(()), |file| self.persist(file))
     }
@@ -81,16 +109,23 @@ impl Replacement<'_> {
         }
     }
 
-    fn needs_restore(&self, original: Option<Vec<u8>>) -> Result<bool> {
+    fn needs_restore(&self, saved: Option<&Path>) -> Result<bool> {
         let current = read_cli(self.path)?;
-        self.should_restore(current.as_deref(), original.as_deref())
+        self.should_restore(current.as_deref(), saved)
     }
 
-    fn should_restore(&self, current: Option<&[u8]>, original: Option<&[u8]>) -> Result<bool> {
-        if current == original {
-            return Ok(false);
+    fn should_restore(&self, current: Option<&[u8]>, saved: Option<&Path>) -> Result<bool> {
+        if current == saved.map(fs::read).transpose()?.as_deref() {
+            return self.permissions_changed(current, saved);
         }
         self.verify(current).map(|()| true)
+    }
+
+    fn permissions_changed(&self, current: Option<&[u8]>, saved: Option<&Path>) -> Result<bool> {
+        let Some(original) = saved else {
+            return Ok(false);
+        };
+        Ok(current == Some(self.expected) && different_permissions(original, self.path)?)
     }
 
     fn persist(&self, saved: NamedTempFile) -> Result<()> {
@@ -111,6 +146,11 @@ impl Replacement<'_> {
         }
         Ok(())
     }
+}
+
+fn different_permissions(original: &Path, installed: &Path) -> Result<bool> {
+    let previous = fs::metadata(original)?.permissions();
+    Ok(previous != fs::metadata(installed)?.permissions())
 }
 
 fn keep_backup(file: NamedTempFile, cause: Failure) -> Failure {

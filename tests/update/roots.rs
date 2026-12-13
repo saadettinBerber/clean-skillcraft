@@ -101,3 +101,98 @@ impl Fixture {
         self.assert_built_cli_at(&self.installed_cli());
     }
 }
+
+#[test]
+fn empty_codex_home_cannot_adopt_working_directory_skills() {
+    assert_rejected_discovery("CODEX_HOME");
+}
+
+#[test]
+fn empty_claude_config_dir_cannot_adopt_working_directory_skills() {
+    assert_rejected_discovery("CLAUDE_CONFIG_DIR");
+}
+
+fn assert_rejected_discovery(key: &str) {
+    let fixture = Fixture::working_directory_with_matching_entry();
+
+    let output = fixture.discover_with_empty_home(key);
+
+    fixture.assert_discovery_aborted(key, output);
+    assert!(fixture.commands().is_empty());
+}
+
+impl Fixture {
+    fn working_directory_with_matching_entry() -> Self {
+        let fixture = Self::new();
+        fixture.seed_working_skill();
+        fixture
+    }
+
+    fn seed_working_skill(&self) {
+        let relative = "skills/simple/SKILL.md";
+        let content = std::fs::read(self.source().join(relative)).unwrap();
+        super::write(self.path(relative), content);
+    }
+
+    fn discover_with_empty_home(&self, key: &str) -> std::process::Output {
+        let mut update = self.update_base();
+        update.current_dir(self.0.path()).arg("--pull");
+        update.env(key, "").output().unwrap()
+    }
+
+    fn assert_discovery_aborted(&self, key: &str, output: std::process::Output) {
+        assert_variable_error(key, output);
+        assert!(!self.path("skills/simple").join(super::RECEIPT).exists());
+        assert!(!self.path("skills/java-developer").exists());
+        assert!(!self.path(EXPLICIT).exists());
+    }
+}
+
+fn assert_variable_error(key: &str, output: std::process::Output) {
+    let error = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success(), "{key}: unexpected success");
+    assert!(error.contains(key), "{key}: {error}");
+}
+
+#[test]
+fn empty_selected_cargo_install_root_is_rejected() {
+    assert_rejected_cargo_override("CARGO_INSTALL_ROOT");
+}
+
+#[test]
+fn empty_selected_cargo_home_is_rejected() {
+    assert_rejected_cargo_override("CARGO_HOME");
+}
+
+fn assert_rejected_cargo_override(key: &str) {
+    let fixture = Fixture::new();
+    let mut update = fixture.update_without_root();
+
+    let output = update.env(key, "").output().unwrap();
+
+    assert_variable_error(key, output);
+}
+
+#[test]
+fn explicit_relative_dirs_bypass_unused_environment_overrides() {
+    let fixture = Fixture::new();
+    let mut update = fixture.with_relative_targets();
+
+    run(update.env("CODEX_HOME", "").env("CARGO_INSTALL_ROOT", ""));
+
+    fixture.assert_relative_targets();
+}
+
+impl Fixture {
+    fn with_relative_targets(&self) -> Command {
+        let mut update = self.command("update");
+        update.current_dir(self.0.path());
+        update.args(["--root", EXPLICIT, "--skills-dir", "relative-skills"]);
+        update
+    }
+
+    fn assert_relative_targets(&self) {
+        self.assert_only_cli_at(EXPLICIT);
+        assert!(self.path("relative-skills/simple/SKILL.md").is_file());
+    }
+}

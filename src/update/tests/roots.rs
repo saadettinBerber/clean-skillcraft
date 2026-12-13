@@ -45,3 +45,40 @@ fn executable_in(root: &Path, directory: &str) -> PathBuf {
     fs::write(&path, b"binary").unwrap();
     path
 }
+
+#[test]
+fn discovery_rejects_empty_codex_home() {
+    assert_invalid_discovery("CODEX_HOME", "");
+}
+
+#[test]
+fn discovery_rejects_relative_codex_home() {
+    assert_invalid_discovery("CODEX_HOME", "codex");
+}
+
+#[test]
+fn discovery_rejects_empty_claude_config_dir() {
+    assert_invalid_discovery("CLAUDE_CONFIG_DIR", "");
+}
+
+#[test]
+fn discovery_rejects_relative_claude_config_dir() {
+    assert_invalid_discovery("CLAUDE_CONFIG_DIR", "claude");
+}
+
+fn assert_invalid_discovery(key: &str, path: &str) {
+    let home = tempdir().unwrap();
+    let lookup = |name: &str| (name == key).then(|| PathBuf::from(path));
+    let error = crate::update::discovery_roots(home.path(), lookup).unwrap_err();
+    assert!(error.to_string().contains(key), "{key}={path:?}: {error}");
+}
+
+#[test]
+fn absent_overrides_use_platform_home_subdirectories() {
+    let home = tempdir().unwrap();
+
+    let roots = crate::update::discovery_roots(home.path(), |_| None).unwrap();
+
+    let expected = [".agents/skills", ".codex/skills", ".claude/skills"];
+    assert_eq!(roots, expected.map(|part| home.path().join(part)));
+}

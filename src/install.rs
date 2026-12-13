@@ -100,7 +100,10 @@ pub fn user_home() -> Result<PathBuf> {
 
 fn parse_home(key: &str, value: Option<std::ffi::OsString>) -> Result<PathBuf> {
     let missing = || format!("{key} ortam değişkeni tanımlı değil");
-    let home = PathBuf::from(value.ok_or_else(missing)?);
+    absolute_home(key, PathBuf::from(value.ok_or_else(missing)?))
+}
+
+pub(crate) fn absolute_home(key: &str, home: PathBuf) -> Result<PathBuf> {
     let invalid = || format!("{key} mutlak bir dizin yolu olmalı").into();
     home.is_absolute().then_some(home).ok_or_else(invalid)
 }

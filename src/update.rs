@@ -35,17 +35,24 @@ pub struct UpdateArgs {
 const PROGRAM: &str = env!("CARGO_PKG_NAME");
 pub fn run(args: UpdateArgs) -> Result<()> {
     let source = SourceRepository::preflight(args.source.as_deref())?;
-    let root = installation_root(args.root.as_deref())?;
-    let locked = locking::lock(root)?;
-    args.refresh(source, &locked)
+    let targets = args.targets()?;
+    let locked = locking::lock(installation_root(args.root.as_deref())?)?;
+    update_cli(&args.refresh_source(source)?, &locked, targets)
 }
 
 impl UpdateArgs {
-    fn refresh(self, source: SourceRepository, root: &LockedRoot) -> Result<()> {
+    fn targets(&self) -> Result<SkillTargets<'_>> {
+        if self.skills_dirs.is_empty() {
+            return global_roots().map(SkillTargets::Discover);
+        }
+        Ok(SkillTargets::Explicit(&self.skills_dirs))
+    }
+
+    fn refresh_source(&self, source: SourceRepository) -> Result<SourceRepository> {
         writeln!(io::stdout().lock(), "Kaynak: {}", source.path().display())?;
         let source = self.pull_if_requested(source)?;
         cargo::validate_package(source.path())?;
-        self.update_cli(&source, root)
+        Ok(source)
     }
 
     fn pull_if_requested(&self, source: SourceRepository) -> Result<SourceRepository> {
@@ -54,19 +61,30 @@ impl UpdateArgs {
         }
         pull(source.path())
     }
+}
 
-    fn update_cli(&self, source: &SourceRepository, root: &LockedRoot) -> Result<()> {
-        let catalog = install::Catalog::load(source)?;
-        let plan = self.plan(&catalog)?;
-        let built = build_verified(source, &catalog)?;
-        publish(Binary { source: source.path(), root }, plan, &built)
-    }
+enum SkillTargets<'a> {
+    Explicit(&'a [PathBuf]),
+    Discover(Vec<PathBuf>),
+}
 
-    fn plan(&self, catalog: &install::Catalog) -> Result<install::Plan> {
-        if self.skills_dirs.is_empty() {
-            return discover(catalog);
+fn update_cli(
+    source: &SourceRepository,
+    root: &LockedRoot,
+    targets: SkillTargets<'_>,
+) -> Result<()> {
+    let catalog = install::Catalog::load(source)?;
+    let plan = targets.plan(&catalog)?;
+    let built = build_verified(source, &catalog)?;
+    publish(Binary { source: source.path(), root }, plan, &built)
+}
+
+impl SkillTargets<'_> {
+    fn plan(self, catalog: &install::Catalog) -> Result<install::Plan> {
+        match self {
+            Self::Explicit(roots) => catalog.plan(roots, install::Mode::Install),
+            Self::Discover(roots) => discover(catalog, roots),
         }
-        catalog.plan(&self.skills_dirs, install::Mode::Install)
     }
 }
 
@@ -137,13 +155,8 @@ impl Status {
         Self::classify(installed, fs::read(built)?)
     }
 
-    fn is_current(path: &Path, expected: &[u8]) -> Result<bool> {
-        let actual = replacement::read_cli(path)?;
-        Ok(actual.as_deref() == Some(expected) && executable(path)?)
-    }
-
     fn classify(path: &Path, expected: Vec<u8>) -> Result<Self> {
-        if Self::is_current(path, &expected)? {
+        if replacement::is_current(path, &expected)? {
             return Ok(Self::Current);
         }
         Ok(Self::Updated(expected))
@@ -164,27 +177,23 @@ impl Status {
     }
 }
 
-#[cfg(unix)]
-fn executable(path: &Path) -> Result<bool> {
-    use std::os::unix::fs::PermissionsExt;
-    const EXECUTE_BITS: u32 = 0o111;
-    Ok(fs::metadata(path)?.permissions().mode() & EXECUTE_BITS != 0)
-}
-
-#[cfg(not(unix))]
-fn executable(path: &Path) -> Result<bool> {
-    Ok(fs::metadata(path)?.is_file())
-}
-
 fn installation_root(explicit: Option<&Path>) -> Result<PathBuf> {
-    let configured = explicit.map(Path::to_owned).or_else(install_root_env);
-    let root = configured.map_or_else(default_cargo_root, Ok)?;
+    let configured = || cargo_override("CARGO_INSTALL_ROOT", default_cargo_root);
+    let root = explicit.map(Path::to_owned).map_or_else(configured, Ok)?;
     fs::create_dir_all(&root)?;
     Ok(fs::canonicalize(root)?)
 }
 
-fn install_root_env() -> Option<PathBuf> {
-    env_path("CARGO_INSTALL_ROOT")
+fn cargo_override(key: &str, fallback: impl FnOnce() -> Result<PathBuf>) -> Result<PathBuf> {
+    let validate = |path| nonempty_path(key, path);
+    env_path(key).map_or_else(fallback, validate)
+}
+
+fn nonempty_path(key: &str, path: PathBuf) -> Result<PathBuf> {
+    if path.as_os_str().is_empty() {
+        return Err(format!("{key} boş olamaz").into());
+    }
+    Ok(path)
 }
 
 fn env_path(key: &str) -> Option<PathBuf> {
@@ -193,8 +202,9 @@ fn env_path(key: &str) -> Option<PathBuf> {
 
 fn default_cargo_root() -> Result<PathBuf> {
     let exe = fs::canonicalize(env::current_exe()?)?;
-    let root = executable_root(&exe).or_else(|| env_path("CARGO_HOME"));
-    root.map_or_else(|| Ok(install::user_home()?.join(".cargo")), Ok)
+    let home = || Ok(install::user_home()?.join(".cargo"));
+    let fallback = || cargo_override("CARGO_HOME", home);
+    executable_root(&exe).map_or_else(fallback, Ok)
 }
 
 fn executable_root(exe: &Path) -> Option<PathBuf> {
@@ -204,8 +214,7 @@ fn executable_root(exe: &Path) -> Option<PathBuf> {
     tracked.then(|| root.to_owned())
 }
 
-fn discover(catalog: &install::Catalog) -> Result<install::Plan> {
-    let mut roots = global_roots()?;
+fn discover(catalog: &install::Catalog, mut roots: Vec<PathBuf>) -> Result<install::Plan> {
     roots.extend(project_roots(&env::current_dir()?));
     roots.extend(project_roots(catalog.source()));
     catalog.plan(&roots, install::Mode::Discover)
@@ -213,9 +222,21 @@ fn discover(catalog: &install::Catalog) -> Result<install::Plan> {
 
 fn global_roots() -> Result<Vec<PathBuf>> {
     let home = install::user_home()?;
-    let codex = env_path("CODEX_HOME").unwrap_or_else(|| home.join(".codex"));
-    let claude = env_path("CLAUDE_CONFIG_DIR").unwrap_or_else(|| home.join(".claude"));
+    discovery_roots(&home, env_path)
+}
+
+fn discovery_roots(home: &Path, lookup: impl Fn(&str) -> Option<PathBuf>) -> Result<Vec<PathBuf>> {
+    let agent = |key, fallback| agent_home(key, lookup(key), home.join(fallback));
+    let codex = agent("CODEX_HOME", ".codex")?;
+    let claude = agent("CLAUDE_CONFIG_DIR", ".claude")?;
     Ok(skill_dirs([home.join(".agents"), codex, claude]))
+}
+
+fn agent_home(key: &str, configured: Option<PathBuf>, fallback: PathBuf) -> Result<PathBuf> {
+    match configured {
+        Some(path) => install::absolute_home(key, path),
+        None => Ok(fallback),
+    }
 }
 
 fn skill_dirs(paths: [PathBuf; 3]) -> Vec<PathBuf> {
