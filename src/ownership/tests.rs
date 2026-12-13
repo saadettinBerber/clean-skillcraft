@@ -1,3 +1,4 @@
+use super::Conflict;
 use crate::{
     Result,
     install::{self, Mode},
@@ -23,6 +24,36 @@ fn new_package_file_cannot_claim_an_unmanaged_file() {
 
     installed.assert_blocked(SUPPORT);
     assert_eq!(installed.read(ENTRY), OLD_VERSION);
+}
+
+#[test]
+fn identical_contents_do_not_transfer_ownership_of_an_unrecorded_file() {
+    let installed = Installation::with_matching_unmanaged_support();
+
+    let error = installed.install().unwrap_err();
+
+    installed.assert_unmanaged_support(error.as_ref());
+    installed.assert_original_files();
+}
+
+#[test]
+fn force_can_adopt_an_identical_unrecorded_file() {
+    let installed = Installation::with_matching_unmanaged_support();
+
+    installed.force_install().unwrap();
+
+    installed.assert_current(SUPPORT);
+    installed.assert_current(ENTRY);
+}
+
+#[test]
+fn matching_entry_without_a_receipt_migrates_to_a_managed_installation() {
+    let installed = Installation(tempfile::tempdir().unwrap());
+    installed.write(ENTRY, &packaged(ENTRY));
+
+    installed.install().unwrap();
+
+    installed.assert_current(ENTRY);
 }
 
 #[test]
@@ -127,6 +158,11 @@ fn digest(data: &[u8]) -> String {
         .collect()
 }
 
+fn packaged(relative: &str) -> Vec<u8> {
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("skills");
+    fs::read(source.join(SKILL).join(relative)).unwrap()
+}
+
 struct Installation(TempDir);
 
 impl Installation {
@@ -135,6 +171,25 @@ impl Installation {
         installed.write(ENTRY, OLD_VERSION);
         installed.write(RECEIPT, &Self::initial_receipt());
         installed
+    }
+
+    fn with_matching_unmanaged_support() -> Self {
+        let installed = Self::previous_version();
+        installed.write(SUPPORT, &packaged(SUPPORT));
+        installed
+    }
+
+    fn assert_unmanaged_support(&self, error: &(dyn std::error::Error + 'static)) {
+        let expected = self.path(SUPPORT).canonicalize().unwrap();
+        let conflict = error.downcast_ref::<Conflict>();
+        let unmanaged = matches!(conflict, Some(Conflict::Unmanaged(p)) if p == &expected);
+        assert!(unmanaged, "{error}");
+    }
+
+    fn assert_original_files(&self) {
+        assert_eq!(self.read(SUPPORT), packaged(SUPPORT));
+        assert_eq!(self.read(ENTRY), OLD_VERSION);
+        assert_eq!(self.read(RECEIPT), Self::initial_receipt());
     }
 
     fn initial_receipt() -> Vec<u8> {
@@ -236,8 +291,7 @@ impl Installation {
     }
 
     fn assert_current(&self, relative: &str) {
-        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("skills");
-        let expected = fs::read(source.join(SKILL).join(relative)).unwrap();
+        let expected = packaged(relative);
         assert_eq!(self.read(relative), expected, "{relative}");
         self.assert_recorded(relative, &expected);
     }
