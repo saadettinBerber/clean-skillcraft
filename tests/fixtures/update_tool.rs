@@ -31,7 +31,7 @@ fn dispatch(root: &Path, args: &[String]) {
 
 fn dispatch_tool(root: &Path, args: &[String]) {
     match args[0].as_str() {
-        "pull" => pull(&args[1..]),
+        "pull" => pull(root, &args[1..]),
         name => cargo(root, name, args),
     }
 }
@@ -81,9 +81,32 @@ fn report_stale() {
     writeln!(error, "new-review/SKILL.md is missing or stale").unwrap();
 }
 
-fn pull(args: &[String]) {
+fn pull(root: &Path, args: &[String]) {
     assert_eq!(args, ["--ff-only"]);
-    fail_if("UPDATE_FAIL_PULL");
+    let source = root.join("source checkout").canonicalize().unwrap();
+    assert_eq!(env::current_dir().unwrap().canonicalize().unwrap(), source);
+    simulate_pull(&source);
+}
+
+fn simulate_pull(source: &Path) {
+    if env::var_os("UPDATE_FAIL_PULL").is_some() {
+        fail_pull();
+    }
+    apply_pull(source);
+}
+
+fn fail_pull() -> ! {
+    writeln!(io::stderr().lock(), "simulated pull failure").unwrap();
+    process::exit(1)
+}
+
+const BAD_PACKAGE: &str = "[package]\nname = 'different'";
+
+fn apply_pull(source: &Path) {
+    let manifest = source.join("Cargo.toml");
+    let entry = source.join("skills/simple/pulled.md");
+    write_if("UPDATE_PULL_WRONG_PACKAGE", manifest, BAD_PACKAGE);
+    write_if("UPDATE_PULL_CHANGE", entry, "pulled update");
 }
 
 fn fail_if(key: &str) {
@@ -118,8 +141,12 @@ fn simulate_source_edit(root: &Path) {
 }
 
 fn edit_if(key: &str, path: PathBuf) {
+    write_if(key, path, "Concurrent edit");
+}
+
+fn write_if(key: &str, path: PathBuf, text: &str) {
     if env::var_os(key).is_some() {
-        fs::write(path, "Concurrent edit").unwrap();
+        fs::write(path, text).unwrap();
     }
 }
 
