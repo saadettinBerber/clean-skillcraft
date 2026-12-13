@@ -86,7 +86,7 @@ cargo run --locked -- update [--source <dir>] [--pull] [--root <dir>] [--skills-
 
 ### Protecting local installations
 
-Use a trusted checkout for `--source`. Both commands verify the Cargo package name and skill names before planning changes. An update with `--pull` repeats these checks after the fast-forward.
+Use a trusted checkout for `--source`. Both commands verify the Cargo package name and skill names before planning changes. An update with `--pull` repeats these checks after the fast-forward. A symbolic link at a source skill’s `SKILL.md` stops installation, even when its target is missing. This keeps a broken checkout from retiring the installed skill.
 
 `install` checks generated documents with the running CLI. During `update`, the CLI builds and runs the selected checkout’s binary with `generate --check` before publishing anything. This lets the new version add or retire generated skills. Changes to the planned source files during the build stop publication. If a generated document is missing or stale, run `cargo run --locked -- generate` in that checkout first.
 
@@ -108,9 +108,9 @@ cargo run --locked -- update --skills-dir "$HOME/.agents/skills"
 
 Planning leaves missing skill directories untouched. During installation the CLI creates missing directories, locks the selected skill roots and rechecks the plan. On failure it removes empty directories it created. If another CLI process holds a lock, retry after it finishes. When a write or Cargo installation fails, the CLI attempts to restore the previous skills, receipts and executable. If a concurrent edit prevents restoration, check the error for a backup path.
 
-The CLI keeps backups of files it replaces in the locked skill root, outside the individual skill directory. During rollback it checks directory identities before removing files or restoring backups. If another process replaces a watched directory at the same path, the CLI leaves the replacement alone and reports any retained backup.
+The CLI keeps backups of files it replaces in the locked skill root, outside the individual skill directory. During rollback it checks directory identities before removing files or restoring backups. If another process replaces a watched directory at the same path or changes a published skill file’s permissions, the CLI preserves that change. If a moved installation root prevents the CLI from verifying a skill backup, it reports the verification failure. Check the moved root for recovery files before retrying.
 
-The CLI rejects a symbolic link in place of the installation root’s `bin` directory or the installed executable. After Cargo reports success, the CLI checks that the installed file matches the verified build byte for byte. On Unix it also requires at least one execute bit. An identical binary without execute bits triggers a reinstall. If that repair fails, rollback restores the original permissions when the contents still match.
+The CLI rejects a symbolic link in place of the installation root’s `bin` directory or the installed executable. It also checks the identity of the `bin` directory before accepting a replacement or undoing it. At the end of publication, the installed file must match the verified build byte for byte, even if the CLI initially appeared current. On Unix it also requires at least one execute bit. An identical binary without execute bits triggers a reinstall. If that repair fails, rollback restores the original permissions when the contents still match.
 
 If Cargo or verification fails, rollback checks the target against the expected build before restoring or removing it. If the file differs from both the previous and expected versions, the CLI preserves it and reports the backup location when available. Skill removal also rechecks ownership records and link targets under the lock.
 
