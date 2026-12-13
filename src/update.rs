@@ -224,3 +224,6 @@ fn same_contents(source: &Path, target: &Path) -> Result<bool> {
         Err(error) => Err(error.into()),
     }
 }
+
+#[cfg(test)]
+mod tests;
