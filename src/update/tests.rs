@@ -274,3 +274,5 @@ mod permissions;
 mod redirect;
 
 mod publication;
+
+mod bin_identity;
