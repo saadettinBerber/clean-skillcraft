@@ -64,8 +64,8 @@ impl Installed {
     fn assert_late_conflict(&self) {
         self.write_skill("alpha", "new");
         fs::write(self.skill("alpha/beta"), "new support file").unwrap();
-        let failure = self.nested_update().apply().unwrap_err().to_string();
-        assert!(failure.contains("beta"), "{failure}");
+        let failure = self.nested_update().apply().map(drop).unwrap_err();
+        assert!(failure.to_string().contains("beta"), "{failure}");
     }
 
     fn nested_update(&self) -> Plan {

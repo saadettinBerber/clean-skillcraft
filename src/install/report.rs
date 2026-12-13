@@ -1,11 +1,12 @@
-use super::{Cleanup, Plan, Result, SkillUpdate};
-use std::io::{self, Write};
+use super::{Applied, Cleanup, Plan, Result, SkillUpdate};
+use std::io::Write;
 use std::path::PathBuf;
 
-pub(super) fn applied(plan: &Plan) -> Result<()> {
-    let mut out = io::stdout().lock();
-    cleanup(&mut out, &plan.cleanup)?;
-    skills(&mut out, plan)
+impl Applied {
+    pub(crate) fn report(&self, out: &mut impl Write) -> Result<()> {
+        cleanup(out, &self.0.cleanup)?;
+        skills(out, &self.0)
+    }
 }
 
 fn cleanup(out: &mut impl Write, cleanup: &Cleanup) -> Result<()> {

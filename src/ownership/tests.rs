@@ -112,7 +112,7 @@ fn changing_an_unchanged_receipt_invalidates_the_plan() {
 
 fn assert_invalid(plan: install::Plan, filename: &str) {
     assert_conflict(plan.check(), filename);
-    assert_conflict(plan.apply(), filename);
+    assert_conflict(plan.apply().map(drop), filename);
 }
 
 fn assert_conflict(result: Result<()>, filename: &str) {
@@ -196,7 +196,7 @@ impl Installation {
 
     fn discover_with(&self, other: &Self) -> Result<()> {
         let roots = [other.root(), self.root()];
-        Self::plan_roots(&roots, Mode::Discover)?.apply()
+        Self::plan_roots(&roots, Mode::Discover)?.apply().map(drop)
     }
 
     fn assert_only_owned_root_updated(&self, other: &Self) {
@@ -221,11 +221,11 @@ impl Installation {
     }
 
     fn install(&self) -> Result<()> {
-        self.plan(Mode::Install)?.apply()
+        self.plan(Mode::Install)?.apply().map(drop)
     }
 
     fn force_install(&self) -> Result<()> {
-        self.plan(Mode::Force)?.apply()
+        self.plan(Mode::Force)?.apply().map(drop)
     }
 
     fn add_managed_file(&self, relative: &str, contents: &[u8]) {

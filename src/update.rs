@@ -1,3 +1,4 @@
+mod cargo;
 mod replacement;
 
 use replacement::replace_cli;
@@ -6,7 +7,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use clap::Args as ClapArgs;
 
@@ -33,16 +34,6 @@ pub struct UpdateArgs {
 }
 
 const PROGRAM: &str = env!("CARGO_PKG_NAME");
-const METADATA: &[&str] = &["metadata", "--locked", "--no-deps", "--format-version=1"];
-const BUILD: &[&str] = &[
-    "build",
-    "--locked",
-    "--release",
-    "--bin",
-    PROGRAM,
-    "--message-format=json-render-diagnostics",
-];
-
 pub fn run(args: UpdateArgs) -> Result<()> {
     let source = SourceRepository::open(args.source.as_deref())?;
     let root = installation_root(args.root.as_deref())?;
@@ -54,7 +45,7 @@ impl UpdateArgs {
     fn refresh(self, source: SourceRepository, root: &LockedRoot) -> Result<()> {
         writeln!(io::stdout().lock(), "Kaynak: {}", source.path().display())?;
         let source = self.pull_if_requested(source)?;
-        validate_package(source.path())?;
+        cargo::validate_package(source.path())?;
         publish(&source, root, self.plan(&source)?)
     }
 
@@ -69,7 +60,7 @@ impl UpdateArgs {
         if self.skills_dirs.is_empty() {
             return discover(source);
         }
-        install::plan(source, &self.skills_dirs, install::Mode::Update)
+        install::plan(source, &self.skills_dirs, install::Mode::Install)
     }
 }
 
@@ -92,13 +83,14 @@ enum Status {
 
 fn publish(source: &SourceRepository, root: &LockedRoot, plan: install::Plan) -> Result<()> {
     let cli = Binary { source: source.path(), root };
-    let built = build(cli.source)?;
-    cli.commit(plan, &built)
+    let built = cargo::build(cli.source)?;
+    let (applied, status) = cli.commit(plan, &built)?;
+    status.report(&cli.installed(), applied)
 }
 
 impl Binary<'_> {
     fn replace(&self, path: &Path) -> Result<()> {
-        replace_cli(path, || install_binary(self.source, self.root.path()))
+        replace_cli(path, || cargo::install(self.source, self.root.path()))
     }
 
     fn installed(&self) -> PathBuf {
@@ -106,11 +98,11 @@ impl Binary<'_> {
         self.root.path().join("bin").join(filename)
     }
 
-    fn commit(&self, plan: install::Plan, built: &Path) -> Result<()> {
+    fn commit(&self, plan: install::Plan, built: &Path) -> Result<(install::Applied, Status)> {
         let target = self.installed();
         let status = Status::compare(built, &target)?;
-        plan.apply_update(self.root, || self.apply(status, &target))?;
-        status.report(&target)
+        let applied = plan.apply_update(self.root, || self.apply(status, &target))?;
+        Ok((applied, status))
     }
 
     fn apply(&self, status: Status, path: &Path) -> Result<()> {
@@ -129,8 +121,9 @@ impl Status {
         }
     }
 
-    fn report(&self, path: &Path) -> Result<()> {
+    fn report(&self, path: &Path, applied: install::Applied) -> Result<()> {
         let mut out = io::stdout().lock();
+        applied.report(&mut out)?;
         writeln!(out, "CLI {}: {}", self.label(), path.display())?;
         Ok(writeln!(out, "Güncelleme tamamlandı.")?)
     }
@@ -141,13 +134,6 @@ impl Status {
             Self::Updated => "güncellendi",
         }
     }
-}
-
-fn install_binary(source: &Path, root: &Path) -> Result<()> {
-    let mut command = cargo(source);
-    command.args(["install", "--locked", "--path"]).arg(source);
-    command.arg("--root").arg(root);
-    checked(command.args(["--bin", PROGRAM, "--force"]))
 }
 
 fn installation_root(explicit: Option<&Path>) -> Result<PathBuf> {
@@ -200,12 +186,6 @@ fn project_roots(project: &Path) -> [PathBuf; 3] {
     [".agents/skills", ".codex/skills", ".claude/skills"].map(|name| project.join(name))
 }
 
-fn cargo(source: &Path) -> Command {
-    let mut command = Command::new("cargo");
-    command.current_dir(source);
-    command
-}
-
 fn checked(command: &mut Command) -> Result<()> {
     let status = command.status()?;
     let program = command.get_program().to_string_lossy();
@@ -217,69 +197,6 @@ fn ensure_success(status: std::process::ExitStatus, message: String) -> Result<(
         return Err(message.into());
     }
     Ok(())
-}
-
-fn capture(source: &Path, args: &[&str], error: &str) -> Result<Vec<u8>> {
-    let mut cmd = cargo(source);
-    let output = cmd.args(args).stderr(Stdio::inherit()).output()?;
-    ensure_success(output.status, error.to_owned())?;
-    Ok(output.stdout)
-}
-
-fn validate_package(source: &Path) -> Result<()> {
-    let data = capture(source, METADATA, "Kaynak paket bilgisi okunamadı.")?;
-    let metadata: Metadata = serde_json::from_slice(&data)?;
-    metadata.validate(&source.join("Cargo.toml"))
-}
-
-#[derive(serde::Deserialize)]
-struct Metadata {
-    packages: Vec<Package>,
-}
-
-#[derive(serde::Deserialize)]
-struct Package {
-    name: String,
-    manifest_path: PathBuf,
-}
-
-impl Metadata {
-    fn validate(&self, path: &Path) -> Result<()> {
-        if self.packages.iter().any(|p| p.matches(path)) {
-            return Ok(());
-        }
-        Err("Kaynak repo clean-skillcraft paketini içermiyor.".into())
-    }
-}
-
-impl Package {
-    fn matches(&self, path: &Path) -> bool {
-        self.name == PROGRAM && self.manifest_path == path
-    }
-}
-
-fn build(source: &Path) -> Result<PathBuf> {
-    let message = "CLI derlenemedi; kurulu dosyalar değiştirilmedi.";
-    let output = capture(source, BUILD, message)?;
-    executable(&output)
-}
-
-fn executable(output: &[u8]) -> Result<PathBuf> {
-    let lines = output.split(|&byte| byte == b'\n');
-    let binary = lines.filter_map(artifact).find_map(program_path);
-    binary.ok_or_else(|| "Cargo derlenen CLI yolunu bildirmedi.".into())
-}
-
-fn artifact(line: &[u8]) -> Option<serde_json::Value> {
-    let data: serde_json::Value = serde_json::from_slice(line).ok()?;
-    (data["reason"] == "compiler-artifact").then_some(data)
-}
-
-fn program_path(message: serde_json::Value) -> Option<PathBuf> {
-    let target = &message["target"];
-    let executable = message["executable"].as_str()?;
-    let binary = target["kind"][0] == "bin" && target["name"] == PROGRAM;
-    binary.then(|| executable.into())
 }
 
 fn same_contents(source: &Path, target: &Path) -> Result<bool> {

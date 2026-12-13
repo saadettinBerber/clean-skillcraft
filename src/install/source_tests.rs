@@ -136,7 +136,7 @@ impl Checkout {
     }
 }
 
-fn assert_failure(result: crate::Result<()>, cause: &str) {
-    let error = result.unwrap_err().to_string();
+fn assert_failure(result: crate::Result<super::Applied>, cause: &str) {
+    let error = result.map(drop).unwrap_err().to_string();
     assert!(error.contains(cause), "expected {cause} in {error}");
 }

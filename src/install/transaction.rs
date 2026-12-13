@@ -1,7 +1,6 @@
 mod journal;
-mod report;
 
-use super::{FileUpdate, Plan, SkillUpdate, ensure_missing};
+use super::{Applied, FileUpdate, Plan, SkillUpdate, ensure_missing};
 use crate::{Result, locking::LockedRoot, ownership::Cleanup};
 use journal::Journal;
 use std::{
@@ -12,24 +11,25 @@ use std::{
 use tempfile::{NamedTempFile, tempdir_in};
 
 impl Plan {
-    pub fn apply(self) -> Result<()> {
-        self.commit(|| Ok(()))
+    pub(crate) fn apply(self) -> Result<Applied> {
+        self.commit(|| Ok(()))?;
+        Ok(Applied(self))
     }
 
     pub(crate) fn apply_update(
         mut self,
         locked: &LockedRoot,
         finish: impl FnOnce() -> Result<()>,
-    ) -> Result<()> {
+    ) -> Result<Applied> {
         self.roots.retain(|root| root != locked.path());
-        self.commit(finish)
+        self.commit(finish)?;
+        Ok(Applied(self))
     }
 
-    pub(super) fn commit(self, finish: impl FnOnce() -> Result<()>) -> Result<()> {
+    pub(super) fn commit(&self, finish: impl FnOnce() -> Result<()>) -> Result<()> {
         let _locks = crate::locking::lock_roots(&self.roots)?;
         self.check()?;
-        self.transact(finish)?;
-        report::applied(&self)
+        self.transact(finish)
     }
 
     fn transact(&self, finish: impl FnOnce() -> Result<()>) -> Result<()> {

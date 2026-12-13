@@ -62,7 +62,7 @@ fn run(command: Command) -> Result<()> {
 
 fn distribute(command: Distribution) -> Result<()> {
     match command {
-        Distribution::Install(args) => install::run_install(args),
+        Distribution::Install(args) => install::run_install(args)?.report(&mut io::stdout().lock()),
         Distribution::Update(args) => update::run(args),
     }
 }

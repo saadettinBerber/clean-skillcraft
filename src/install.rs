@@ -1,6 +1,7 @@
 mod catalog;
 mod changes;
 mod planning;
+mod report;
 mod transaction;
 
 use crate::{
@@ -33,9 +34,10 @@ pub struct InstallArgs {
 pub(crate) enum Mode {
     Install,
     Force,
-    Update,
     Discover,
 }
+
+pub(crate) struct Applied(Plan);
 
 pub(crate) struct Plan {
     skills: Vec<SkillUpdate>,
@@ -65,7 +67,7 @@ struct FileUpdate {
     source_permissions: fs::Permissions,
 }
 
-pub fn run_install(args: InstallArgs) -> Result<()> {
+pub fn run_install(args: InstallArgs) -> Result<Applied> {
     let source = SourceRepository::open(args.source.as_deref())?;
     let mode = args.mode();
     let roots = install_roots(args.skills_dirs)?;
