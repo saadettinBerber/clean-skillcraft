@@ -389,3 +389,6 @@ fn resolve_link(path: &Path) -> Result<PathBuf> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
