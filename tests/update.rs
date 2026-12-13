@@ -19,6 +19,7 @@ const SOURCE: &str = "saadettinBerber/clean-skillcraft";
 const RECEIPT: &str = ".clean-skillcraft-source.json";
 const OBSOLETE: &str = "extra/obsolete.md";
 const INSTALL: &str = "install --locked --path";
+const FAST_FORWARD: &str = "pull --ff-only";
 const EDIT: &[u8] = b"Concurrent edit";
 const LEGACY: &[u8] = b"---\nname: old-clean-skill\n---\nOld version";
 const OTHER: &[u8] = b"---\nname: other-tool-skill\n---\nThird-party instructions";
@@ -50,7 +51,27 @@ fn pull_failure_preserves_cli_and_skills() {
 
     let output = fixture.attempt_update(&["--pull"], "UPDATE_FAIL_PULL");
 
-    fixture.assert_failed_command(output, ("pull", "git başarısız"));
+    fixture.assert_simulated_pull_failure(output);
+    assert_eq!(fixture.pending_files(), before);
+}
+
+#[test]
+fn successful_pull_installs_files_from_the_new_checkout() {
+    let fixture = Fixture::installed();
+
+    let output = fixture.attempt_update(&["--pull"], "UPDATE_PULL_CHANGE");
+
+    success(output);
+    fixture.assert_pulled_update();
+}
+
+#[test]
+fn a_different_package_after_pull_stops_before_cargo_and_preserves_the_installation() {
+    let (fixture, before) = Fixture::pending_with_snapshot();
+
+    let output = fixture.attempt_update(&["--pull"], "UPDATE_PULL_WRONG_PACKAGE");
+
+    fixture.assert_stopped_after_pull(output, "Cargo.toml");
     assert_eq!(fixture.pending_files(), before);
 }
 
@@ -305,6 +326,25 @@ impl Fixture {
         let mut command = self.update_command();
         command.args(args).env(fault, "1");
         command.output().unwrap()
+    }
+
+    fn assert_simulated_pull_failure(&self, output: Output) {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(stderr.contains("simulated pull failure"), "{stderr}");
+        self.assert_stopped_after_pull(output, "git başarısız");
+    }
+
+    fn assert_stopped_after_pull(&self, output: Output, reason: &'static str) {
+        let commands = self.commands();
+        assert_eq!(commands.lines().collect::<Vec<_>>(), [FAST_FORWARD]);
+        self.assert_failed_command(output, ("pull", reason));
+    }
+
+    fn assert_pulled_update(&self) {
+        let pulled = self.skills().join("simple/pulled.md");
+        assert_eq!(self.commands().lines().next(), Some(FAST_FORWARD));
+        assert_eq!(fs::read(pulled).unwrap(), b"pulled update");
+        assert_eq!(fs::read(self.installed_cli()).unwrap(), self.built_cli());
     }
 
     fn assert_conflict_before_install(&self, output: Output) {
