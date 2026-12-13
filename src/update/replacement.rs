@@ -97,8 +97,7 @@ impl Replacement<'_> {
     }
 
     fn restore_previous(&self, saved: NamedTempFile) -> Result<()> {
-        let check = fs::read(saved.path()).map_err(Into::into);
-        let needed = check.and_then(|old| self.needs_restore(Some(old)));
+        let needed = self.needs_restore(Some(saved.path()));
         let saved = Self::checked_backup(saved, needed)?;
         saved.map_or(Ok(()), |file| self.persist(file))
     }
@@ -110,16 +109,23 @@ impl Replacement<'_> {
         }
     }
 
-    fn needs_restore(&self, original: Option<Vec<u8>>) -> Result<bool> {
+    fn needs_restore(&self, saved: Option<&Path>) -> Result<bool> {
         let current = read_cli(self.path)?;
-        self.should_restore(current.as_deref(), original.as_deref())
+        self.should_restore(current.as_deref(), saved)
     }
 
-    fn should_restore(&self, current: Option<&[u8]>, original: Option<&[u8]>) -> Result<bool> {
-        if current == original {
-            return Ok(false);
+    fn should_restore(&self, current: Option<&[u8]>, saved: Option<&Path>) -> Result<bool> {
+        if current == saved.map(fs::read).transpose()?.as_deref() {
+            return self.repaired_permissions(current, saved);
         }
         self.verify(current).map(|()| true)
+    }
+
+    fn repaired_permissions(&self, current: Option<&[u8]>, saved: Option<&Path>) -> Result<bool> {
+        let Some(original) = saved else {
+            return Ok(false);
+        };
+        Ok(current == Some(self.expected) && !executable(original)? && executable(self.path)?)
     }
 
     fn persist(&self, saved: NamedTempFile) -> Result<()> {
