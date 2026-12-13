@@ -52,10 +52,10 @@ fn existing_paths(directory: &Path, current: &Files) -> Result<BTreeSet<PathBuf>
 }
 
 fn existing_path(path: PathBuf) -> Result<Option<PathBuf>> {
-    if !path.try_exists()? {
-        return Ok(None);
+    match fs::canonicalize(path) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        result => Ok(Some(result?)),
     }
-    Ok(Some(fs::canonicalize(path)?))
 }
 
 impl<'a> Obsolete<'a> {
