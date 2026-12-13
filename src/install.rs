@@ -140,9 +140,16 @@ impl SkillUpdate {
 
     fn resolve(&self, path: &Path) -> Result<PathBuf> {
         if !self.is_new() {
-            return Ok(fs::canonicalize(path)?);
+            return self.resolve_existing(path);
         }
         self.resolve_new(path)
+    }
+
+    fn resolve_existing(&self, path: &Path) -> Result<PathBuf> {
+        if !self.is_linked() && path.is_symlink() {
+            return Err(Conflict::Changed(path.to_owned()).into());
+        }
+        Ok(fs::canonicalize(path)?)
     }
 
     fn resolve_new(&self, path: &Path) -> Result<PathBuf> {

@@ -101,14 +101,13 @@ impl Catalog {
 impl SourceSkill {
     fn installed_at(&self, root: &Path, registry: &Registry) -> Result<bool> {
         let path = root.join(&self.name);
-        Ok(path.is_dir() && self.known(&fs::canonicalize(path)?, registry)?)
+        Ok(path.is_dir() && self.known(&path, registry)?)
     }
 
-    fn known(&self, destination: &Path, registry: &Registry) -> Result<bool> {
-        if destination == self.directory {
-            return Ok(true);
-        }
-        self.belongs_to_package(destination, registry)
+    fn known(&self, path: &Path, registry: &Registry) -> Result<bool> {
+        let target = fs::canonicalize(path)?;
+        let managed = target == self.directory;
+        Ok(managed || (!path.is_symlink() && self.belongs_to_package(&target, registry)?))
     }
 
     fn belongs_to_package(&self, destination: &Path, registry: &Registry) -> Result<bool> {
@@ -176,6 +175,23 @@ impl SkillUpdate {
 }
 
 fn destination(path: &Path, source: &SourceSkill) -> Result<(InstallationState, PathBuf)> {
+    if path.is_symlink() {
+        return source_link(path, source);
+    }
+    directory_destination(path, source)
+}
+
+fn source_link(path: &Path, source: &SourceSkill) -> Result<(InstallationState, PathBuf)> {
+    if fs::canonicalize(path).is_ok_and(|target| target == source.directory) {
+        return Ok((InstallationState::Linked, source.directory.clone()));
+    }
+    Err(Conflict::InvalidFile(path.to_owned()).into())
+}
+
+fn directory_destination(
+    path: &Path,
+    source: &SourceSkill,
+) -> Result<(InstallationState, PathBuf)> {
     if !path.try_exists()? {
         return new_destination(path, source);
     }

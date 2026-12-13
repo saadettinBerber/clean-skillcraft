@@ -12,8 +12,7 @@ use tempfile::{TempDir, tempdir};
 
 #[test]
 fn force_refuses_a_skill_link_to_an_unrelated_directory() {
-    let fixture = Checkout::new();
-    let foreign = fixture.link_foreign_directory();
+    let (fixture, foreign) = Checkout::with_foreign_link();
 
     let result = fixture.force_install();
 
@@ -34,6 +33,12 @@ fn force_keeps_a_link_to_the_same_source_skill_read_only() {
 struct Checkout(TempDir);
 
 impl Checkout {
+    fn with_foreign_link() -> (Self, PathBuf) {
+        let fixture = Self::new();
+        let foreign = fixture.link_foreign_directory();
+        (fixture, foreign)
+    }
+
     fn new() -> Self {
         let fixture = Self(tempdir().unwrap());
         checkout::copy_checkout(&fixture.source());
