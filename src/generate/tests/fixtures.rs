@@ -43,6 +43,10 @@ const CRAFTING_TEMPLATE_TEXT: &str = "---\nname: skill-crafting\ndescription: Cr
 
 const FIXTURE_SOURCES: &[(&str, &str)] = &[
     (CORE, CORE_TEXT),
+    (
+        super::super::catalog::DECISION.core,
+        "---\nname: decision-management\n---\n\nPreserve history.\n",
+    ),
     (TEMPLATE, TEMPLATE_TEXT),
     (PRINCIPLES.core, PRINCIPLES_CORE_TEXT),
     (PRINCIPLES.template, PRINCIPLES_TEMPLATE_TEXT),

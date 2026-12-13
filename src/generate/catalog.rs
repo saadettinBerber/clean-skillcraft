@@ -26,6 +26,8 @@ const SIMPLE: &str = "skills/simple/SKILL.md";
 catalog! {
     RESEARCH: "thinking-before-coding", "skills/codebase-research/SKILL.md", &[];
 
+    DECISION: "decision", "skills/cores/decision-management.md", &[];
+
     PRINCIPLES: "clean-code-principles", "skills/cores/clean-code-principles.md", &[];
     FORMATTING: "clean-code-formatting", PRINCIPLES.output, &[];
     READABILITY: "clean-code-test-readability", FORMATTING.output, &[];

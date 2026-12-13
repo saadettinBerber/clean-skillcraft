@@ -5,6 +5,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 ## Skill Families
 
 - **Skill authoring** — [`skill-crafting`](skills/skill-crafting/SKILL.md)
+- **Project decisions** — [`decision`](skills/decision/SKILL.md)
 - **Research & design:** `codebase-research`, `thinking-before-coding`
 - **Clean Code foundations:** `clean-code-principles`, `clean-code-formatting`, `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`
 - **Refactoring** — `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring`
@@ -14,7 +15,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 - **Markdown documents** — `markdown-page`, `generate-markdown`, `generate-markdown-with-review`, `visual-verification`
 - **Source verification** — `verified-notes`, `verified-notes-reviewer`
 
-The [skill review](docs/skill-review.md) maps all 35 skills to their responsibilities and handoffs.
+The [skill review](docs/skill-review.md) maps all 36 skills to their responsibilities and handoffs.
 
 ## Writing in plain Markdown
 
@@ -57,6 +58,8 @@ Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) 
 - `docs/skill-decorator.md` — decorator layering guide
 
 ## Planning a change
+
+Use [`decision`](skills/decision/SKILL.md) to create, update or validate the project’s choices. It extends the [decision management core](skills/cores/decision-management.md) with the project summary, ID rules and development standards. Validation is read-only.
 
 The [example decision file](docs/decision-example.md) shows the target, selected sources, development standards, open work, execution order and merge rules. The usernames, bank names and context limit are examples. New work uses `D<number>-<git-username>`. Each contributor numbers their own items. For example, `D1-ayse` and `D1-mert` have separate plans and briefs. Refactors appear alongside the work they cover.
 
