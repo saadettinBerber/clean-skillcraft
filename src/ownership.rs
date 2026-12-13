@@ -18,7 +18,7 @@ pub(crate) use receipt::{
 };
 pub(crate) use retirement::Registry;
 
-#[derive(Debug, Error)]
+#[derive(Debug, Error, PartialEq, Eq)]
 pub(crate) enum Conflict {
     #[error("{}: dosya güncelleme sırasında değişti", .0.display())]
     Changed(PathBuf),

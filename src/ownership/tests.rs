@@ -19,26 +19,27 @@ const OLD_VERSION: &[u8] = b"---\nname: rust-next-step\n---\nOlder version\n";
 
 #[test]
 fn new_package_file_cannot_claim_an_unmanaged_file() {
-    let installed = Installation::previous_version();
-    installed.write(SUPPORT, b"personal agent configuration");
+    let installed = Installation::previous_with(SUPPORT, b"personal agent configuration");
 
-    installed.assert_unmanaged_support(installed.rejected_install(SUPPORT));
+    let error = installed.rejected_install(SUPPORT);
+
+    assert_eq!(error, Conflict::Unmanaged(installed.expected_path(SUPPORT)));
     assert_eq!(installed.read(ENTRY), OLD_VERSION);
 }
 
 #[test]
 fn identical_contents_do_not_transfer_ownership_of_an_unrecorded_file() {
-    let installed = Installation::with_matching_unmanaged_support();
+    let installed = Installation::previous_with(SUPPORT, &packaged(SUPPORT));
 
-    let conflict = installed.rejected_install(SUPPORT);
+    let error = installed.rejected_install(SUPPORT);
 
-    installed.assert_unmanaged_support(conflict);
+    assert_eq!(error, Conflict::Unmanaged(installed.expected_path(SUPPORT)));
     installed.assert_original_files();
 }
 
 #[test]
 fn force_can_adopt_an_identical_unrecorded_file() {
-    let installed = Installation::with_matching_unmanaged_support();
+    let installed = Installation::previous_with(SUPPORT, &packaged(SUPPORT));
 
     installed.force_install().unwrap();
 
@@ -58,10 +59,11 @@ fn matching_entry_without_a_receipt_migrates_to_a_managed_installation() {
 
 #[test]
 fn local_edits_to_a_managed_file_block_replacement() {
-    let installed = Installation::previous_version();
-    installed.write(ENTRY, b"customized instructions");
+    let installed = Installation::previous_with(ENTRY, b"customized instructions");
 
-    installed.assert_modified_entry(installed.rejected_install(ENTRY));
+    let error = installed.rejected_install(ENTRY);
+
+    assert_eq!(error, Conflict::Modified(installed.expected_path(ENTRY)));
     assert!(!installed.path(SUPPORT).exists());
 }
 
@@ -99,14 +101,15 @@ fn removing_obsolete_support_files_preserves_user_changes() {
 fn discovery_skips_unmanaged_namesakes_without_blocking_owned_roots() {
     let owned = Installation::previous_version();
     let unrelated = Installation::unmanaged();
+
     owned.discover_with(&unrelated).unwrap();
+
     owned.assert_only_owned_root_updated(&unrelated);
 }
 
 #[test]
 fn discovery_rejects_conflicts_inside_an_owned_root() {
-    let owned = Installation::previous_version();
-    owned.write(ENTRY, b"customized instructions");
+    let owned = Installation::previous_with(ENTRY, b"customized instructions");
 
     let result = owned.discover_with(&Installation::unmanaged());
 
@@ -150,12 +153,6 @@ fn conflict(result: Result<()>, path: &Path) -> Conflict {
     *error.downcast::<Conflict>().unwrap()
 }
 
-fn assert_changed_path(result: Result<()>, expected: &Path) {
-    let error = conflict(result, expected);
-    let changed = matches!(&error, Conflict::Changed(path) if path == expected);
-    assert!(changed, "expected Changed({expected:?}), got {error:?}");
-}
-
 fn digest(data: &[u8]) -> String {
     Sha256::digest(data)
         .iter()
@@ -178,9 +175,9 @@ impl Installation {
         installed
     }
 
-    fn with_matching_unmanaged_support() -> Self {
+    fn previous_with(relative: &str, bytes: &[u8]) -> Self {
         let installed = Self::previous_version();
-        installed.write(SUPPORT, &packaged(SUPPORT));
+        installed.write(relative, bytes);
         installed
     }
 
@@ -189,27 +186,17 @@ impl Installation {
         root.join(SKILL).join(relative)
     }
 
-    fn assert_unmanaged_support(&self, error: Conflict) {
-        let expected = self.expected_path(SUPPORT);
-        let unmanaged = matches!(&error, Conflict::Unmanaged(path) if *path == expected);
-        assert!(unmanaged, "expected Unmanaged({expected:?}), got {error:?}");
-    }
-
-    fn assert_modified_entry(&self, error: Conflict) {
-        let expected = self.expected_path(ENTRY);
-        let modified = matches!(&error, Conflict::Modified(path) if *path == expected);
-        assert!(modified, "expected Modified({expected:?}), got {error:?}");
-    }
-
     fn assert_unchanged_after_conflict(&self, result: Result<()>) {
-        self.assert_modified_entry(conflict(result, &self.expected_path(ENTRY)));
+        let path = self.expected_path(ENTRY);
+        assert_eq!(conflict(result, &path), Conflict::Modified(path));
         assert_eq!(self.read(ENTRY), b"customized instructions");
     }
 
     fn assert_changed(&self, plan: install::Plan, relative: &str) {
-        let expected = self.expected_path(relative);
-        assert_changed_path(plan.check(), &expected);
-        assert_changed_path(plan.apply().map(drop), &expected);
+        let path = self.expected_path(relative);
+        let expected = Conflict::Changed(path.clone());
+        assert_eq!(conflict(plan.check(), &path), expected);
+        assert_eq!(conflict(plan.apply().map(drop), &path), expected);
     }
 
     fn assert_original_files(&self) {

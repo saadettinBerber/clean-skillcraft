@@ -81,8 +81,8 @@ impl Checkout {
     fn assert_rejected(&self, result: Result<()>) {
         let error = result.expect_err("force accepted an unrelated skill link");
         let conflict = error.downcast_ref::<Conflict>();
-        let refused = matches!(conflict, Some(Conflict::InvalidFile(p)) if *p == self.link());
-        assert!(refused, "{error}");
+        let expected = Conflict::InvalidFile(self.link());
+        assert_eq!(conflict, Some(&expected), "{error}");
     }
 
     fn assert_untouched(&self, target: &Path, expected: &[u8]) {

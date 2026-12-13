@@ -81,12 +81,6 @@ fn cause(error: &InvalidReceipt) -> &ReceiptError {
     source.downcast_ref().expect("expected receipt error")
 }
 
-fn assert_unknown_owner(error: &Conflict, target: &Path) {
-    let refused = matches!(error, Conflict::UnknownOwner(path) if path == target);
-    assert!(refused, "{error}");
-    assert!(error.to_string().contains(super::SKILL));
-}
-
 impl Installation {
     fn with_receipt(bytes: &[u8]) -> Self {
         let installed = Self::previous_version();
@@ -115,7 +109,8 @@ impl Installation {
     fn assert_foreign_refused(&self, mode: Mode) {
         let error = self.rejected(mode).downcast::<Conflict>().unwrap();
         let target = self.root().canonicalize().unwrap().join(super::SKILL);
-        assert_unknown_owner(&error, &target);
+        assert_eq!(*error, Conflict::UnknownOwner(target));
+        assert!(error.to_string().contains(super::SKILL));
     }
 
     fn assert_malformed_json(&self, mode: Mode) {

@@ -26,7 +26,9 @@ const RETIRED: [&str; 3] = ["temp-unmodified", "temp-with-extra", "temp-modified
 fn updates_cli_and_preserves_extra_skill_files() {
     let fixture = Fixture::installed();
     let note = fixture.add_note("Keep this note");
+
     let output = fixture.update();
+
     fixture.assert_upgraded_with_note(&output, &note);
 }
 
@@ -34,14 +36,18 @@ fn updates_cli_and_preserves_extra_skill_files() {
 fn skips_reinstall_when_current() {
     let fixture = Fixture::installed();
     fixture.update();
+
     let second = fixture.update();
+
     fixture.assert_current_without_installing(&second);
 }
 
 #[test]
 fn pull_failure_preserves_cli_and_skills() {
     let (fixture, before) = Fixture::pending_with_snapshot();
+
     let output = fixture.attempt_update(&["--pull"], "UPDATE_FAIL_PULL");
+
     fixture.assert_failed_command(output, ("pull", "git başarısız"));
     assert_eq!(fixture.pending_files(), before);
 }
@@ -49,7 +55,9 @@ fn pull_failure_preserves_cli_and_skills() {
 #[test]
 fn build_failure_preserves_cli_and_skills() {
     let (fixture, before) = Fixture::pending_with_snapshot();
+
     let output = fixture.attempt_update(&[], "UPDATE_FAIL_BUILD");
+
     fixture.assert_failed_command(output, ("build", "CLI derlenemedi"));
     assert_eq!(fixture.pending_files(), before);
 }
@@ -57,7 +65,9 @@ fn build_failure_preserves_cli_and_skills() {
 #[test]
 fn install_failure_preserves_cli_and_skills() {
     let (fixture, before) = Fixture::pending_with_snapshot();
+
     let output = fixture.attempt_update(&[], "UPDATE_FAIL_INSTALL");
+
     fixture.assert_failed_command(output, ("install", "cargo başarısız"));
     assert_eq!(fixture.pending_files(), before);
 }
@@ -65,7 +75,9 @@ fn install_failure_preserves_cli_and_skills() {
 #[test]
 fn concurrent_skill_edit_during_build_aborts_before_replacement() {
     let (fixture, [_, obsolete, receipt]) = Fixture::pending_with_snapshot();
+
     let output = fixture.attempt_update(&[], "UPDATE_CHANGE_SKILL");
+
     fixture.assert_conflict_before_install(output);
     assert_eq!(fixture.pending_files(), [EDIT.to_vec(), obsolete, receipt]);
 }
@@ -73,7 +85,9 @@ fn concurrent_skill_edit_during_build_aborts_before_replacement() {
 #[test]
 fn concurrent_obsolete_edit_during_build_aborts_before_removal() {
     let (fixture, [skill, _, receipt]) = Fixture::pending_with_snapshot();
+
     let output = fixture.attempt_update(&[], "UPDATE_CHANGE_OBSOLETE");
+
     fixture.assert_conflict_before_install(output);
     assert_eq!(fixture.pending_files(), [skill, EDIT.to_vec(), receipt]);
 }
@@ -81,7 +95,9 @@ fn concurrent_obsolete_edit_during_build_aborts_before_removal() {
 #[test]
 fn retires_removed_managed_skills_and_preserves_extra_and_modified_files() {
     let fixture = Fixture::retired();
+
     let output = fixture.update();
+
     assert_retirement_report(&output);
     fixture.assert_only_managed_files_removed();
 }
@@ -89,7 +105,9 @@ fn retires_removed_managed_skills_and_preserves_extra_and_modified_files() {
 #[test]
 fn legacy_json_retires_unreceipted_skills_and_leaves_unrelated_skills_untouched() {
     let fixture = Fixture::legacy();
+
     fixture.update();
+
     fixture.assert_old_skills_retired();
     fixture.assert_third_party_files_preserved();
 }
@@ -97,7 +115,9 @@ fn legacy_json_retires_unreceipted_skills_and_leaves_unrelated_skills_untouched(
 #[test]
 fn discovers_global_and_project_local_roots_and_migrates_retired_only_root() {
     let fixture = Fixture::with_discoverable_roots();
+
     fixture.update_discovered_roots();
+
     fixture.assert_discovered_roots_updated();
     assert!(!fixture.path("codex/skills/java-developer").exists());
 }

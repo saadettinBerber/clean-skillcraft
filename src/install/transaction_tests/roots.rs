@@ -119,8 +119,6 @@ fn prepare(roots: &[PathBuf]) -> Result<Plan> {
 }
 
 fn assert_unknown_owner(error: &(dyn std::error::Error + 'static), directory: &Path) {
-    let expected = directory.canonicalize().unwrap();
-    let conflict = error.downcast_ref::<Conflict>();
-    let unknown = matches!(conflict, Some(Conflict::UnknownOwner(path)) if *path == expected);
-    assert!(unknown, "{error}");
+    let expected = Conflict::UnknownOwner(directory.canonicalize().unwrap());
+    assert_eq!(error.downcast_ref::<Conflict>(), Some(&expected), "{error}");
 }
