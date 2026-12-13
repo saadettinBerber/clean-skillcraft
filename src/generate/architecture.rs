@@ -157,6 +157,7 @@ fn behavior_tests_cover_new_regression_paths_and_target_mutations() {
 fn assert_targeted_mutations(evidence: &str) {
     assert!(evidence.contains("only when requested or due under the project policy"));
     assert!(evidence.contains("target a credible defect in changed behavior"));
+    assert!(evidence.contains("skipping rollback"));
     assert!(evidence.contains("killed, survived or went untested"));
 }
 

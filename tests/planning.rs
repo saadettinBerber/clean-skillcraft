@@ -97,16 +97,30 @@ fn standalone_decisions_share_the_planner_summary_and_preserve_history() {
 }
 
 fn check_decision_operations(decision: &str) {
-    for rule in ["Create", "Update", "Validate", "read-only", "history"] {
-        assert!(decision.contains(rule), "{rule}");
-    }
+    assert!(rule(decision, "- **Create**").contains("existing record"));
+    let update = rule(decision, "- **Update**");
+    assert!(update.contains("Preserve unrelated choices, overrides, status, links and history"));
+    assert!(rule(decision, "- **Validate**").contains("validation read-only"));
+}
+
+fn rule<'a>(text: &'a str, prefix: &str) -> &'a str {
+    let mut lines = text.lines();
+    lines.find(|line| line.starts_with(prefix)).expect(prefix)
+}
+
+#[test]
+fn decision_preserves_document_conventions_and_leaves_plans_to_the_planner() {
+    let decision = standalone("decision");
+    assert!(decision.contains("Preserve the existing language and layout"));
+    assert!(decision.contains("The planner updates plans in place"));
+    assert!(decision.contains("The planner records the branch and worktree"));
 }
 
 #[test]
 fn setup_recommends_a_workflow_and_hands_off_approved_choices() {
     let setup = standalone("development-setup");
-    assert!(setup.contains("/decision"));
-    assert!(setup.contains("read-only"));
+    let handoff = rule(&setup, "For a requested decision file");
+    assert!(handoff.contains("only approved choices and their sources to `/decision`"));
     check_standards(&setup);
 }
 
@@ -119,7 +133,7 @@ fn setup_limits_compaction_configuration_to_explicit_requests() {
 }
 
 fn check_compaction(mode: &str) {
-    assert!(mode.contains("model_auto_compact_token_limit`"));
+    assert!(mode.contains("`model_auto_compact_token_limit`"));
     assert!(mode.contains("model_post_turn_compact_threshold_percent = 50"));
     assert!(mode.contains("model_auto_compact_token_limit_scope = \"total\""));
 }
@@ -146,7 +160,7 @@ fn planners_and_orchestrators_allow_staggered_work_with_verified_red() {
 fn check_handoff(skill: &str) {
     let (_, rules) = skill.split_once(RESOURCE_HEADING).expect(RESOURCE_HEADING);
     assert!(skill.contains("stagger their starts"));
-    assert!(skill.contains("verified Red handoff"));
+    assert!(rule(skill, "  2. Before combining").contains("verified Red handoff"));
     check_signals(rules);
 }
 
@@ -154,4 +168,11 @@ fn check_signals(rules: &str) {
     for signal in RESOURCE_SIGNALS {
         assert!(rules.contains(signal), "{signal}");
     }
+}
+
+#[test]
+fn onboarding_investigation_is_read_only() {
+    let setup = standalone("development-setup");
+    let scope = rule(&setup, "Help a new contributor");
+    assert!(scope.contains("investigation read-only"));
 }
