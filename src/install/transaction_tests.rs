@@ -197,3 +197,5 @@ fn assert_new_edit_survived(target: &Path) {
 mod redirect;
 mod retirement;
 mod roots;
+
+mod identity;
