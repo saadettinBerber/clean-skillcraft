@@ -268,7 +268,7 @@ fn read_text(path: &Path) -> Result<String> {
     Ok(normalize(&text))
 }
 
-fn split_skill<'a>(text: &'a str, path: &Path) -> Result<(&'a str, &'a str)> {
+pub(crate) fn split_skill<'a>(text: &'a str, path: &Path) -> Result<(&'a str, &'a str)> {
     let (header, body) = text
         .strip_prefix("---\n")
         .and_then(|text| text.split_once("\n---\n"))
