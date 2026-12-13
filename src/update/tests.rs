@@ -36,7 +36,7 @@ fn verify_live_link(dir: &Path) {
 #[cfg(unix)]
 fn assert_link_rejected(cli: &Path, target: &Path) {
     std::os::unix::fs::symlink(target, cli).unwrap();
-    let result = replace_cli(cli, b"partial", || panic!("installer ran on {cli:?}"));
+    let result = replace_cli(cli, b"new", || panic!("installer ran on {cli:?}"));
 
     assert_invalid_link(cli, result);
     assert_eq!(fs::read_link(cli).ok().as_deref(), Some(target));
@@ -67,31 +67,43 @@ fn assert_invalid_link(cli: &Path, result: Result<()>) {
     assert_eq!(error.downcast_ref(), Some(&expected), "{error}");
 }
 
+const COMPLETE: &[u8] = b"complete binary";
+
 #[test]
-fn failed_replacement_restores_cli_even_after_partial_write() {
+fn failure_after_writing_the_expected_binary_restores_the_previous_cli() {
     let dir = tempdir().unwrap();
-    let cli = dir.path().join("tool");
+    let cli = create_bin(dir.path()).join("tool");
     fs::write(&cli, b"previous").unwrap();
+
     assert_restored(&cli);
 }
 
 fn assert_restored(cli: &Path) {
-    let error = replace_cli(cli, b"partial", || fail_after_write(cli)).unwrap_err();
-    assert!(error.to_string().contains("failed install"));
+    fail_after_writing(cli, COMPLETE);
+
     assert_eq!(fs::read(cli).unwrap(), b"previous");
 }
 
 #[test]
-fn failed_first_install_leaves_no_partial_binary() {
+fn failure_after_writing_the_first_complete_binary_removes_it() {
     let dir = tempdir().unwrap();
-    let cli = dir.path().join("tool");
-    assert!(replace_cli(&cli, b"partial", || fail_after_write(&cli)).is_err());
+    let cli = create_bin(dir.path()).join("tool");
+
+    fail_after_writing(&cli, COMPLETE);
+
     assert!(!cli.exists());
 }
 
-fn fail_after_write(cli: &Path) -> Result<()> {
-    fs::write(cli, b"partial")?;
-    Err("failed install".into())
+fn fail_after_writing(cli: &Path, written: &[u8]) -> String {
+    let install = || write_then_abort(cli, written);
+    let error = replace_cli(cli, COMPLETE, install).unwrap_err().to_string();
+    assert!(error.contains("interrupted install"), "{error}");
+    error
+}
+
+fn write_then_abort(cli: &Path, written: &[u8]) -> Result<()> {
+    fs::write(cli, written)?;
+    Err("interrupted install".into())
 }
 
 #[test]
@@ -117,29 +129,77 @@ fn a_root_listed_twice_needs_only_one_lock() {
 #[test]
 fn cargo_root_can_also_be_the_skill_root() {
     let temp = tempdir().unwrap();
-    let source = crate::source::SourceRepository::open(None).unwrap();
     let root = temp.path().canonicalize().unwrap();
-    install_with_shared_root(&source, &root);
+
+    install_with_shared_root(&root);
+
+    assert_installed_skill(&root);
 }
 
-fn install_with_shared_root(source: &crate::source::SourceRepository, root: &Path) {
-    let roots = [root.to_owned()];
-    let plan = crate::install::plan(source, &roots, crate::install::Mode::Install).unwrap();
+fn install_with_shared_root(root: &Path) {
+    let plan = shared_root_plan(root);
     let lock = crate::locking::lock(root.to_owned()).unwrap();
-    publish_current(source.path(), &lock, plan);
+    let finish = || verify_publication(root);
+    plan.apply_update(&lock, finish).unwrap();
 }
 
-fn publish_current(source: &Path, root: &crate::locking::LockedRoot, plan: crate::install::Plan) {
-    let cli = super::Binary { source, root };
-    fs::create_dir_all(root.path().join("bin")).unwrap();
-    write_current_binary(&cli.installed());
-    cli.commit(plan, &cli.installed()).unwrap();
+fn shared_root_plan(root: &Path) -> crate::install::Plan {
+    let checkout = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let source = crate::source::SourceRepository::open(Some(checkout)).unwrap();
+    let roots = [root.to_owned()];
+    crate::install::plan(&source, &roots, crate::install::Mode::Install).unwrap()
 }
 
-fn write_current_binary(path: &Path) {
-    fs::write(path, b"already current").unwrap();
-    #[cfg(unix)]
-    permissions::set_mode(path, 0o755);
+fn verify_publication(root: &Path) -> Result<()> {
+    assert_installed_skill(root);
+    assert!(lock_roots(&[root.to_owned()]).is_err());
+    Ok(())
+}
+
+fn assert_installed_skill(root: &Path) {
+    let simple = root.join("simple");
+    let entry = fs::read(simple.join("SKILL.md")).unwrap();
+    assert_eq!(entry, include_bytes!("../../skills/simple/SKILL.md"));
+    assert_entry_receipt(&simple, &entry);
+}
+
+fn assert_entry_receipt(simple: &Path, entry: &[u8]) {
+    let receipt = fs::read(simple.join(crate::ownership::RECEIPT)).unwrap();
+    let json: serde_json::Value = serde_json::from_slice(&receipt).unwrap();
+    let digest = entry_hash(entry);
+    assert_eq!(json["files"]["SKILL.md"], serde_json::json!([digest]));
+}
+
+fn entry_hash(entry: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    let digest = Sha256::digest(entry);
+    digest.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+#[test]
+fn truncated_replacement_keeps_unrecognized_bytes_and_a_readable_backup() {
+    let dir = tempdir().unwrap();
+    let cli = create_bin(dir.path()).join("tool");
+    fs::write(&cli, b"previous").unwrap();
+
+    verify_truncated_replacement(&cli);
+}
+
+fn verify_truncated_replacement(cli: &Path) {
+    let error = fail_after_writing(cli, b"comp");
+
+    assert_eq!(fs::read(cli).unwrap(), b"comp");
+    assert_saved_original(&error);
+}
+
+#[test]
+fn truncated_first_install_does_not_delete_unrecognized_bytes() {
+    let dir = tempdir().unwrap();
+    let cli = create_bin(dir.path()).join("tool");
+
+    fail_after_writing(&cli, b"comp");
+
+    assert_eq!(fs::read(cli).unwrap(), b"comp");
 }
 
 #[test]
@@ -190,6 +250,10 @@ fn assert_edit(cli: &Path, error: &str) {
 
 fn assert_preserved(cli: &Path, error: &str) {
     assert_edit(cli, error);
+    assert_saved_original(error);
+}
+
+fn assert_saved_original(error: &str) {
     let (_, backup) = error.split_once("Yedek: ").unwrap();
     assert_eq!(fs::read(backup).unwrap(), b"previous");
 }
