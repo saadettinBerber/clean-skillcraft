@@ -123,3 +123,35 @@ fn check_compaction(mode: &str) {
     assert!(mode.contains("model_post_turn_compact_threshold_percent = 50"));
     assert!(mode.contains("model_auto_compact_token_limit_scope = \"total\""));
 }
+
+#[test]
+fn planners_route_standalone_choices_to_their_owners() {
+    for planner in [JAVA, RUST] {
+        assert!(planner.contains("/development-setup"));
+        assert!(planner.contains("/decision`"));
+    }
+}
+
+const RESOURCE_HEADING: &str = "## Choose a workflow within resource limits";
+const RESOURCE_SIGNALS: &[&str] = &["disk", "agent slots", "rate limit", "five-hour", "50%"];
+
+#[test]
+fn planners_and_orchestrators_allow_staggered_work_with_verified_red() {
+    let java = standalone("java-orchestrator");
+    let rust = standalone("rust-orchestrator");
+    let roles = [JAVA, RUST, &java, &rust];
+    roles.into_iter().for_each(check_handoff);
+}
+
+fn check_handoff(skill: &str) {
+    let (_, rules) = skill.split_once(RESOURCE_HEADING).expect(RESOURCE_HEADING);
+    assert!(skill.contains("stagger their starts"));
+    assert!(skill.contains("verified Red handoff"));
+    check_signals(rules);
+}
+
+fn check_signals(rules: &str) {
+    for signal in RESOURCE_SIGNALS {
+        assert!(rules.contains(signal), "{signal}");
+    }
+}

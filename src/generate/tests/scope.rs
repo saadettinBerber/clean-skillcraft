@@ -151,7 +151,13 @@ fn decision_formats_and_standards_have_one_source_each() {
 
 #[test]
 fn recommendations_distinguish_sequential_agent_reuse_from_parallel_work() {
-    assert_fragment_owners("resource-guidance", &["decision", "development-setup"]);
+    let coordination = [
+        "java-orchestrator",
+        "rust-orchestrator",
+        "development-setup",
+    ];
+    let consumers = [DECISION_WRITERS, &coordination].concat();
+    assert_fragment_owners("resource-guidance", &consumers);
     let guidance = fragment_text("resource-guidance");
     assert!(guidance.contains("Ardışık Red ve Green"));
 }
