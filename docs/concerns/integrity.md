@@ -1,5 +1,7 @@
 # Kurulumda dosyaların korunması
 
+Aşağıdaki koşullar açık işler için kabul ölçütleridir. Uygulama durumu [karar kaydında](../decision.md) izlenir.
+
 ## Geri alma
 
 CLI yedeği yalnızca alınan dosyanın kimliği, türü, içeriği ve izinleri doğrulandığında kullanılabilir. Kurulumun başarılı olması, yedek yoluna sonradan konmuş bir dosyayı silme yetkisi vermez. Asıl hata ile kurtarma sorunu birlikte görülebilmelidir.

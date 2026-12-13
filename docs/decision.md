@@ -4,6 +4,8 @@
 
 **Geliştirme dili** Rust
 
+**14 Aralık 2026** · Kararlar incelemeye hazır. CLI geliştirmesi durduruldu. Bu kayıt işleri kendiliğinden başlatmaz.
+
 ## Kaynaklar
 
 | Kaynak | Erişim | Konum |
@@ -11,7 +13,7 @@
 | Proje kuralları | Markdown | [AGENTS.md](../AGENTS.md) |
 | Kodlama ilkeleri | Markdown | [Clean Code](../skills/clean-code-principles/SKILL.md) ve [testler](../skills/clean-code-tests/SKILL.md) |
 | Yazılım kaygıları | Markdown | [Dosyaların korunması](concerns/integrity.md) ve [doğrulama](concerns/testing.md) |
-| Çalışma ortamı | Markdown | [Kaynak kullanımı](../skills/partials/resource-guidance.md) ve [Codex bağlamı](concerns/context.md) |
+| Çalışma ortamı | Markdown | [Kaynak sınırları](#kaynak-sınırlarına-göre-çalışma) ve [Codex bağlamı](concerns/context.md) |
 
 ## Geliştirme standartları
 
@@ -28,6 +30,35 @@
 | Belgesiz okuma | Son refactor sonrasında bağımsız ajanlar davranışı kod ve testlerden çıkarır. |
 | Mutation testing | Riskli davranışlarda geliştirici seçilen hatayı geçici kopyada dener. E2E gerektiren denemeler finalde yapılır. |
 | Final | Orkestratör biçimi, tüm Rust hedeflerini, üretilen belgeleri, birim ve plan testlerini denetler. Geçici kurulum ve E2E en son çalışır. |
+
+## Kaynak sınırlarına göre çalışma
+
+| Durum | Önerilen düzen |
+|---|---|
+| Disk daralıyor | Worktree, derleme çıktıları ve geçici kopyaların toplamını ölç. İki çalışma alanını sırayla kullan. Yalnız izin verilen, kullanılmayan çıktıları ve tamamen birleştirilmiş temiz worktree’leri kaldır. |
+| Tek geliştirici ajanına yer var | Aynı ajan ayrı dizinlerde önce Red sonra Green çalışır. Bağımsız refactor için geliştirici durduğunda farklı bir ajan devralır. |
+| İstek veya token hızı sınırlı | Ajanların toplam hızını dikkate al. Başlangıçları kaydır. İki ajan olsa bile gerekirse tek seferde yalnız biri istek göndersin. |
+| Beş saatlik kota azalıyor | Kalan kullanım ve yenilenme zamanını sağlayıcıdan kontrol et. Final denetimlerine pay ayır. Sonraki adım sığmıyorsa doğrulanmış commit ve kalan işle birlikte devir kaydı bırak. |
+| Kota bilgisi yok | Bilinmeyen bir kapasiteye güvenme. Önce sıralı çalış, ölçüm geldikçe yeniden değerlendir. |
+
+Sıralı çalışma istek yoğunluğunu azaltabilir. Toplam kotayı artırmaz. Birden çok sınır varsa hepsini karşılayan düzeni seç.
+
+## Yapılacak işler
+
+Bu tablodaki D1–D6, `4ba9c78` incelemesinin bulgularıdır. Durumlar `main` dalını gösterir. Ayrı worktree’lerdeki denemeler kabul kanıtı sayılmaz.
+
+| İş | Kabul koşulu | Durum |
+|---|---|---|
+| D1 — CLI yedeği | İçeriği değişmiş yedek veya yerine konan başka bir dosya geri yüklenmez ve silinmez. Kurulum hatası korunur. | Açık |
+| D2 — Geçici dizin | Aynı yere gelen başka dizin ve ilgisiz dosyalar korunur. Değişmiş çalışma alanıyla doğrulama başarılı sayılmaz. | Açık |
+| D3 — Bağlantı hedefi | Planlama sonrası hedefe yalnızca son eğik çizgi eklense bile işlem durur ve düzenlenen bağlantı korunur. | Açık |
+| D4 — Açık dosya sınırı | 64 açık dosya sınırında 100 ayrı dizine dosya kurulabilir ve bu dosyalar kalıntı bırakmadan kaldırılabilir. | Açık |
+| D5 — Yedek dizini testi | Dosya adı ve içerik aynı kaldığında dizin kimliği denetimini kaldırmak testi bozar. | Açık |
+| [D6 — Çalışan CLI](plans/D6.md) | Aynı içerikle geçici kopya çalıştığında E2E geçer, doğrudan Cargo çıktısı çalıştığında dosya kimliği nedeniyle başarısız olur. | Açık |
+
+## Çalışma sırası
+
+Geliştirme yeniden başlatılırsa önce D1 ve D2 birlikte ele alınır. Bağımsız inceleme sonrasında D3–D6 grubu değerlendirilir. İkinci grubun incelemesi ve uyarı denetimleri tamamlandıktan sonra E2E çalışır.
 
 ## Birleştirme kuralları
 

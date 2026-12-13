@@ -1,9 +1,19 @@
 # Codex bağlamını yönetme
 
-[Proje ayarları](../../.codex/config.toml) iki ayrı zamanda devreye girer.
+**Karar** Her ajan için kullanılabilir bağlamın %50’sinde otomatik sıkıştırma hedeflenir. Bu değer iki ayrı zamanda uygulanır.
 
 - Tur sonunda Codex kullanılabilir bağlamın %50’sine ulaşan konuşmayı sıkıştırır.
 - Tur içinde Codex toplam etkin bağlamı belirlenen token eşiğiyle karşılaştırır. Uzun bir araç çıktısı eşiği tek seferde aşabilir. Eşik, kullanımın her an %50’nin altında kalacağını garanti etmez.
+
+## İncelenen yapılandırma
+
+14 Aralık 2026 tarihinde Red ve Green worktree’lerinde Codex CLI 0.177.4, proje katmanından aşağıdaki değerleri okudu. Bu kayıt, ayarların yüklendiğini gösterir. Bir sıkıştırma olayını gözlemlemedik. Ayarlar [proje yapılandırmasında](../../.codex/config.toml) yer alıyor. Genel kullanıcı profili değişmedi.
+
+```toml
+model_post_turn_compact_threshold_percent = 50
+model_auto_compact_token_limit = 129200
+model_auto_compact_token_limit_scope = "total"
+```
 
 ## Model değiştiğinde
 
