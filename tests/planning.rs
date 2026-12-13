@@ -42,21 +42,30 @@ fn a_scoped_agent_receives_the_applicable_constraint() {
     }
 }
 
+const REFACTOR_RULES: [&str; 5] = [
+    "| Bağımlılık yönü",
+    "| Kod kokuları",
+    "| İş kuralı",
+    "| Testler FIRST",
+    "| Testlerin hataları yakalama",
+];
+
 #[test]
 fn the_planned_refactor_covers_production_and_test_quality_together() {
     for planner in [JAVA, RUST] {
         let item = template(planner, "## Test sınırı");
-        let (journeys, point) = item.split_once("## Refactor\n").unwrap();
-        let (criteria, _) = point.split_once("## Bitiş").unwrap();
-        for rule in [
-            "| Bağımlılık yönü",
-            "| Kod kokuları",
-            "| İş kuralı",
-            "| Testler FIRST",
-            "| Testlerin hataları yakalama",
-        ] {
-            assert_eq!(criteria.matches(rule).count(), 1, "{rule}");
-            assert!(!journeys.contains(rule), "{rule}");
-        }
+        assert_refactor_criteria(item);
     }
+}
+
+fn assert_refactor_criteria(item: &str) {
+    let (journeys, point) = item.split_once("## Refactor\n").expect("refactor section");
+    let (criteria, _) = point.split_once("## Bitiş").expect("## Bitiş");
+    let check = |rule| assert_only_in_refactor(rule, journeys, criteria);
+    REFACTOR_RULES.into_iter().for_each(check);
+}
+
+fn assert_only_in_refactor(rule: &str, journeys: &str, criteria: &str) {
+    assert_eq!(criteria.matches(rule).count(), 1, "{rule}");
+    assert!(!journeys.contains(rule), "{rule}");
 }
