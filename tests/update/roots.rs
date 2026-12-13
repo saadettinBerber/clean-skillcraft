@@ -215,9 +215,15 @@ impl Fixture {
         fixture
     }
 
+    fn assert_custom_codex_managed(&self) {
+        let selected = self.path("custom codex/skills/rust-developer");
+        self.assert_java_skill("custom codex/skills");
+        assert!(selected.join(super::RECEIPT).is_file());
+    }
+
     fn assert_only_custom_codex_updated(&self) {
         let default = self.path("home/.codex/skills");
-        self.assert_java_skill("custom codex/skills");
+        self.assert_custom_codex_managed();
         self.assert_alternate_skill_untouched(&default.join("rust-developer"));
         assert!(!default.join("java-developer").exists());
     }
