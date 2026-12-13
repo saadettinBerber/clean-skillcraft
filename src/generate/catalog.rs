@@ -1,0 +1,65 @@
+//! Declaration order is generation order. Derived skills reference their input by name.
+use super::SkillSpec;
+
+macro_rules! catalog {
+    ($($id:ident: $name:literal, $core:expr, $layers:expr;)+) => {
+        $(pub(super) const $id: &SkillSpec = &SkillSpec {
+            core: $core,
+            layers: $layers,
+            template: concat!("skills/templates/", $name, ".template.md"),
+            output: concat!("skills/", $name, "/SKILL.md"),
+        };)+
+        pub(super) const SKILLS: [&SkillSpec; [$($id),+].len()] = [$($id),+];
+    };
+}
+
+pub(super) const DEVELOPMENT_LAYERS: &[&str] = &[
+    TESTS.template,
+    CODING.template,
+    PRODUCTION_REFACTORING.template,
+    TEST_REFACTORING.template,
+    REFACTORING.template,
+];
+const REFACTORING_LAYERS: &[&str] = &[PRODUCTION_REFACTORING.template, TEST_REFACTORING.template];
+const SIMPLE: &str = "skills/simple/SKILL.md";
+
+catalog! {
+    RESEARCH: "thinking-before-coding", "skills/codebase-research/SKILL.md", &[];
+
+    PRINCIPLES: "clean-code-principles", "skills/cores/clean-code-principles.md", &[];
+    FORMATTING: "clean-code-formatting", PRINCIPLES.output, &[];
+    READABILITY: "clean-code-test-readability", FORMATTING.output, &[];
+    TESTS: "clean-code-tests", FORMATTING.output, &[];
+    CODING: "clean-code-coding", FORMATTING.output, &[];
+    PRODUCTION_REFACTORING: "clean-code-production-refactoring", FORMATTING.output, &[];
+    TEST_REFACTORING: "clean-code-test-refactoring", FORMATTING.output, &[];
+    REFACTORING: "clean-code-refactoring", FORMATTING.output, REFACTORING_LAYERS;
+
+    JAVA_THINKING: "java-thinking-before-coding", RESEARCH.output, &[];
+    JAVA_PLANNER: "java-planner", JAVA_THINKING.output, &[];
+    JAVA_REFACTORING: "java-refactoring", REFACTORING.output, &[];
+    JAVA_DEVELOPER: "java-developer", FORMATTING.output, DEVELOPMENT_LAYERS;
+    JAVA_PLAN_REVIEW: "java-plan-review", "skills/cores/plan-review.md", &[];
+    JAVA_ORCHESTRATOR: "java-orchestrator", "skills/cores/orchestrator.md", &[];
+    JAVA_NEXT_STEP: "java-next-step", "skills/cores/next-step.md", &[];
+
+    RUST_THINKING: "rust-thinking-before-coding", RESEARCH.output, &[];
+    RUST_PLANNER: "rust-planner", RUST_THINKING.output, &[];
+    RUST_REFACTORING: "rust-refactoring", REFACTORING.output, &[];
+    RUST_DEVELOPER: "rust-developer", FORMATTING.output, DEVELOPMENT_LAYERS;
+    RUST_PLAN_REVIEW: "rust-plan-review", "skills/cores/plan-review.md", &[];
+    RUST_ORCHESTRATOR: "rust-orchestrator", "skills/cores/orchestrator.md", &[];
+    RUST_NEXT_STEP: "rust-next-step", "skills/cores/next-step.md", &[];
+
+    CRAFTING: "skill-crafting", "skills/cores/skill-design.md", &[];
+
+    READABLE: "readable", SIMPLE, &[];
+    BASIC_MAKE_NOTES: "basic-make-notes", READABLE.output, &[];
+    TURKISH_WRITING: "turkish-writing", SIMPLE, &[];
+    MARKDOWN_PAGE: "markdown-page", SIMPLE, &[];
+    GENERATE_MARKDOWN: "generate-markdown", MARKDOWN_PAGE.output, &[TURKISH_WRITING.template];
+    GENERATE_MARKDOWN_WITH_REVIEW: "generate-markdown-with-review", GENERATE_MARKDOWN.output, &[];
+    VISUAL_VERIFICATION: "visual-verification", SIMPLE, &[];
+    VERIFIED_NOTES: "verified-notes", GENERATE_MARKDOWN_WITH_REVIEW.output, &[];
+    VERIFIED_NOTES_REVIEWER: "verified-notes-reviewer", SIMPLE, &[];
+}
