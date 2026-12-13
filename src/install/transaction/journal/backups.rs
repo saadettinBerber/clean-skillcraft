@@ -3,6 +3,7 @@ use crate::ownership::{Conflict, FileHash, unchanged};
 use same_file::Handle;
 use std::{
     collections::{BTreeMap, btree_map::Entry},
+    ffi::OsString,
     fs,
     path::{Path, PathBuf},
     rc::Rc,
@@ -19,36 +20,44 @@ struct Storage {
 
 pub(super) struct Backup {
     path: PathBuf,
+    slot: Slot,
+}
+
+struct Slot {
     saved: TempPath,
     storage: Rc<Storage>,
-    original: Contents,
+    state: State,
+}
+
+enum State {
+    Reserved(Handle),
+    Stored(Contents),
 }
 
 #[derive(PartialEq)]
 enum Contents {
     File(FileHash),
-    Link(PathBuf),
+    Link(OsString),
 }
 
 impl Backups {
     pub(super) fn retire(&mut self, path: &Path, base: &Path) -> Result<Backup> {
-        let backup = self.reserve(path, base)?;
-        fs::rename(path, &backup.saved)?;
-        Ok(backup)
+        self.reserve(base)?
+            .fill(path, |src, dst| fs::rename(src, dst))
     }
 
     pub(super) fn copy(&mut self, path: &Path, base: &Path) -> Result<Backup> {
-        let backup = self.reserve(path, base)?;
-        fs::copy(path, &backup.saved)?;
-        backup.verify_saved()?;
+        let slot = self.reserve(base)?;
+        let backup = slot.fill(path, |src, dst| fs::copy(src, dst))?;
+        backup.slot.verify()?;
         Ok(backup)
     }
 
-    fn reserve(&mut self, path: &Path, base: &Path) -> Result<Backup> {
-        let original = Contents::read(path)?;
+    fn reserve(&mut self, base: &Path) -> Result<Slot> {
         let storage = self.storage(base)?;
-        let saved = storage.slot()?;
-        Ok(Backup { path: path.into(), saved, storage, original })
+        let (file, saved) = storage.slot()?.into_parts();
+        let state = State::Reserved(Handle::from_file(file)?);
+        Ok(Slot { saved, storage, state })
     }
 
     fn storage(&mut self, base: &Path) -> Result<Rc<Storage>> {
@@ -66,9 +75,9 @@ impl Storage {
         Ok(Self { directory: directory.keep(), identity })
     }
 
-    fn slot(&self) -> Result<TempPath> {
+    fn slot(&self) -> Result<NamedTempFile> {
         self.verify()?;
-        Ok(NamedTempFile::new_in(&self.directory)?.into_temp_path())
+        Ok(NamedTempFile::new_in(&self.directory)?)
     }
 
     fn verify(&self) -> Result<()> {
@@ -95,7 +104,7 @@ impl Contents {
 
     fn from_path(path: &Path, kind: fs::FileType) -> Result<Self> {
         if kind.is_symlink() {
-            return Ok(Self::Link(fs::read_link(path)?));
+            return Ok(Self::Link(fs::read_link(path)?.into_os_string()));
         }
         Self::regular_file(path, kind)
     }
@@ -122,33 +131,62 @@ impl Backup {
 
     fn restore_file(&self) -> Result<()> {
         root::verify(parent(&self.path)?)?;
-        self.verify_saved()?;
-        Ok(fs::rename(&self.saved, &self.path)?)
-    }
-
-    fn verify_saved(&self) -> Result<()> {
-        self.storage.verify()?;
-        let current = Contents::read(&self.saved)?;
-        unchanged(&self.saved, &current, &self.original)
+        self.slot.verify()?;
+        Ok(fs::rename(&self.slot.saved, &self.path)?)
     }
 
     fn keep(mut self, error: Failure) -> Failure {
-        self.saved.disable_cleanup(true);
+        self.slot.saved.disable_cleanup(true);
         let recovery = self.recovery_message();
         format!("{}: {error}, {recovery}", self.path.display()).into()
     }
 
     fn recovery_message(&self) -> String {
-        match self.verify_saved() {
-            Ok(()) => format!("yedek: {}", self.saved.display()),
+        match self.slot.verify() {
+            Ok(()) => format!("yedek: {}", self.slot.saved.display()),
             Err(cause) => format!("yedek doğrulanamadı ({cause})"),
         }
     }
 }
 
-impl Drop for Backup {
+impl Slot {
+    fn fill<T>(
+        mut self,
+        path: &Path,
+        save: impl FnOnce(&Path, &Path) -> std::io::Result<T>,
+    ) -> Result<Backup> {
+        let original = Contents::read(path)?;
+        save(path, self.verified_path()?)?;
+        self.state = State::Stored(original);
+        Ok(Backup { path: path.into(), slot: self })
+    }
+
+    fn verified_path(&self) -> Result<&Path> {
+        self.verify()?;
+        Ok(&self.saved)
+    }
+
+    fn verify(&self) -> Result<()> {
+        self.storage.verify()?;
+        self.verify_entry()
+    }
+
+    fn verify_entry(&self) -> Result<()> {
+        match &self.state {
+            State::Reserved(id) => self.verify_reservation(id),
+            State::Stored(old) => unchanged(&self.saved, &Contents::read(&self.saved)?, old),
+        }
+    }
+
+    fn verify_reservation(&self, id: &Handle) -> Result<()> {
+        root::verify(&self.saved)?;
+        directories::compare(&self.saved, id, &Handle::from_path(&self.saved)?)
+    }
+}
+
+impl Drop for Slot {
     fn drop(&mut self) {
-        if self.verify_saved().is_err() {
+        if self.verify().is_err() {
             self.saved.disable_cleanup(true);
         }
     }
