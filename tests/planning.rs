@@ -109,3 +109,17 @@ fn setup_recommends_a_workflow_and_hands_off_approved_choices() {
     assert!(setup.contains("read-only"));
     check_standards(&setup);
 }
+
+#[test]
+fn setup_limits_compaction_configuration_to_explicit_requests() {
+    let setup = standalone("development-setup");
+    let heading = "## Configure only on explicit request";
+    let (_, mode) = setup.split_once(heading).expect(heading);
+    check_compaction(mode);
+}
+
+fn check_compaction(mode: &str) {
+    assert!(mode.contains("model_auto_compact_token_limit`"));
+    assert!(mode.contains("model_post_turn_compact_threshold_percent = 50"));
+    assert!(mode.contains("model_auto_compact_token_limit_scope = \"total\""));
+}
