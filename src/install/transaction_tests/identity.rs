@@ -111,3 +111,25 @@ fn assert_conflict(path: &Path, error: &str) {
     assert!(error.contains("CLI install failed"), "{error}");
     assert!(error.contains(&expected), "{error}");
 }
+
+#[test]
+fn rollback_reports_a_readable_backup_when_an_updated_skill_moves() {
+    let fixture = Installed::original();
+    let alpha = fixture.roots()[0].join("alpha");
+
+    let error = abort_after_swap(fixture.update(), &alpha, seed_alpha);
+
+    assert_original_backed_up(&alpha, &error);
+}
+
+fn assert_original_backed_up(alpha: &Path, error: &str) {
+    assert_alpha_intact(alpha, error);
+    let original = skill_text("alpha", "original");
+    let mut backups = error.split("yedek: ").skip(1).map(read_backup);
+    assert!(backups.any(|data| data == original), "{error}");
+}
+
+fn read_backup(report: &str) -> String {
+    let path = report.split("; geri alma hatası: ").next().unwrap();
+    fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"))
+}
