@@ -90,7 +90,9 @@ Use a trusted checkout for `--source`. Both commands verify the Cargo package na
 
 `install` checks generated documents with the running CLI. During `update`, the CLI builds and runs the selected checkout’s binary with `generate --check` before publishing anything. This lets the new version add or retire generated skills. Changes to the planned source files during the build stop publication. If a generated document is missing or stale, run `cargo run --locked -- generate` in that checkout first.
 
-The default skill location requires an absolute home directory in `USERPROFILE` on Windows or `HOME` elsewhere. You can still pass a relative directory with `--skills-dir`.
+The default skill location requires an absolute home directory in `USERPROFILE` on Windows or `HOME` elsewhere. When `update` discovers installations, any configured `CODEX_HOME` and `CLAUDE_CONFIG_DIR` must also be absolute. Invalid values stop discovery before the CLI creates a Cargo root or runs Git or Cargo. Passing `--skills-dir` skips discovery.
+
+The CLI rejects an empty `CARGO_INSTALL_ROOT` or `CARGO_HOME` when it selects that variable for the install location. You can pass relative paths with `--root` and `--skills-dir`.
 
 Both `java-next-step` and `rust-next-step` require a nonblank UTF-8 file at `agents/openai.yaml`. A missing or linked configuration stops the installation before the CLI can remove a working copy.
 
@@ -106,7 +108,11 @@ cargo run --locked -- update --skills-dir "$HOME/.agents/skills"
 
 Planning leaves missing skill directories untouched. During installation the CLI creates missing directories, locks the selected skill roots and rechecks the plan. On failure it removes empty directories it created. If another CLI process holds a lock, retry after it finishes. When a write or Cargo installation fails, the CLI attempts to restore the previous skills, receipts and executable. If a concurrent edit prevents restoration, check the error for a backup path.
 
-The CLI rejects a symbolic link in place of the installation root’s `bin` directory or the installed executable. On Unix, an identical binary with no execute bits is reinstalled. If Cargo fails, rollback checks the target against the expected build before restoring or removing it. If the file differs from both the previous and expected versions, the CLI preserves it and reports the backup location when available. Skill removal also rechecks ownership records and link targets under the lock.
+The CLI keeps backups of files it replaces in the locked skill root, outside the individual skill directory. During rollback it checks directory identities before removing files or restoring backups. If another process replaces a watched directory at the same path, the CLI leaves the replacement alone and reports any retained backup.
+
+The CLI rejects a symbolic link in place of the installation root’s `bin` directory or the installed executable. After Cargo reports success, the CLI checks that the installed file matches the verified build byte for byte. On Unix it also requires at least one execute bit. An identical binary without execute bits triggers a reinstall. If that repair fails, rollback restores the original permissions when the contents still match.
+
+If Cargo or verification fails, rollback checks the target against the expected build before restoring or removing it. If the file differs from both the previous and expected versions, the CLI preserves it and reports the backup location when available. Skill removal also rechecks ownership records and link targets under the lock.
 
 Rollback covers errors returned during publication. A completed Git pull, Cargo bookkeeping, build artifacts and recovery after process interruption are outside its scope. Other programs can still edit files while the CLI holds a lock.
 
