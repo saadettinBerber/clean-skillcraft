@@ -1,4 +1,6 @@
-use super::{Fixture, binary, fs, run};
+use super::{Fixture, binary, run};
+#[cfg(unix)]
+use std::fs;
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 use std::process::Command;
@@ -68,7 +70,7 @@ impl Fixture {
 
     fn assert_only_cli_at(&self, expected: &str) {
         let installed = binary(&self.path(expected).join("bin"), "clean-skillcraft");
-        assert_eq!(fs::read(installed).unwrap(), self.built_cli());
+        self.assert_built_cli_at(&installed);
         let unused = CANDIDATES.into_iter().filter(|path| *path != expected);
         unused.for_each(|path| assert!(!self.path(path).try_exists().unwrap(), "{path}"));
     }
@@ -96,6 +98,6 @@ impl Fixture {
     fn assert_executable(&self) {
         let metadata = fs::metadata(self.installed_cli()).unwrap();
         assert_ne!(metadata.permissions().mode() & 0o100, 0);
-        assert_eq!(fs::read(self.installed_cli()).unwrap(), self.built_cli());
+        self.assert_built_cli_at(&self.installed_cli());
     }
 }

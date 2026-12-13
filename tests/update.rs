@@ -191,8 +191,9 @@ impl Fixture {
         tools::install(&self.path("tools"));
     }
 
-    fn built_cli(&self) -> Vec<u8> {
-        fs::read(binary(&self.path("tools"), "built-cli")).unwrap()
+    fn assert_built_cli_at(&self, path: &Path) {
+        let built = binary(&self.path("tools"), "built-cli");
+        assert_binary(path, &fs::read(built).unwrap());
     }
 
     fn path(&self, name: &str) -> PathBuf {
@@ -276,7 +277,7 @@ impl Fixture {
 
     fn assert_upgraded_with_note(&self, output: &str, note: &Path) {
         assert!(output.contains("CLI güncellendi:"));
-        assert_eq!(fs::read(self.installed_cli()).unwrap(), self.built_cli());
+        self.assert_built_cli_at(&self.installed_cli());
         assert_eq!(fs::read(note).unwrap(), b"Keep this note");
         assert!(self.commands().contains(INSTALL));
     }
@@ -346,7 +347,7 @@ impl Fixture {
         let pulled = self.skills().join("simple/pulled.md");
         assert_eq!(self.commands().lines().next(), Some(FAST_FORWARD));
         assert_eq!(fs::read(pulled).unwrap(), b"pulled update");
-        assert_eq!(fs::read(self.installed_cli()).unwrap(), self.built_cli());
+        self.assert_built_cli_at(&self.installed_cli());
     }
 
     fn assert_conflict_before_install(&self, output: Output) {
@@ -355,15 +356,26 @@ impl Fixture {
     }
 
     fn assert_replacement_rolled_back(&self, output: Output) {
-        let replaced = fs::read(self.path("cli-at-failure")).unwrap();
-        assert_eq!(replaced, self.built_cli());
+        self.assert_built_cli_at(&self.path("cli-at-failure"));
         self.assert_failed_command(output, ("install", "cargo başarısız"));
     }
 
     fn assert_failed_command(&self, output: Output, error: ExpectedFailure) {
         assert_failure_at(output, &self.commands(), error);
-        assert_eq!(fs::read(self.installed_cli()).unwrap(), b"old cli binary");
+        assert_binary(&self.installed_cli(), b"old cli binary");
     }
+}
+
+fn assert_binary(path: &Path, expected: &[u8]) {
+    let actual = fs::read(path).unwrap();
+    let mismatch = || describe_binary_diff(path, &actual, expected);
+    assert!(actual == expected, "{}", mismatch());
+}
+
+fn describe_binary_diff(path: &Path, actual: &[u8], expected: &[u8]) -> String {
+    let actual = hash(actual);
+    let expected = hash(expected);
+    format!("{}: expected {expected}, got {actual}", path.display())
 }
 
 fn assert_failure_at(output: Output, commands: &str, (phase, reason): ExpectedFailure) {
