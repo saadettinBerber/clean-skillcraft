@@ -268,3 +268,51 @@ fn assert_rejected_original(root: &Path, error: &str) {
     assert!(error.contains("yedek doğrulanamadı"), "{error}");
     assert!(!error.contains("yedek: "), "{error}");
 }
+
+#[test]
+fn a_changed_backup_is_neither_restored_nor_reported_as_recoverable() {
+    let fixture = Installed::original();
+    let root = fixture.roots()[0].clone();
+
+    let (saved, result) = edit_saved_entry(fixture.update(), &root, fail_install);
+
+    assert_changed_backup(&root, &saved, result.unwrap_err().to_string());
+}
+
+fn fail_install() -> Result<()> {
+    Err("CLI install failed".into())
+}
+
+fn assert_changed_backup(root: &Path, saved: &Path, error: String) {
+    assert_rejected_original(root, &error);
+    assert!(error.contains("CLI install failed"), "{error}");
+    assert_eq!(fs::read(saved).unwrap(), b"changed");
+}
+
+#[test]
+fn successful_install_preserves_a_changed_backup_file() {
+    let fixture = Installed::original();
+    let root = fixture.roots()[0].clone();
+
+    let (saved, result) = edit_saved_entry(fixture.update(), &root, || Ok(()));
+
+    assert_saved_edit(saved, result);
+}
+
+fn assert_saved_edit(saved: PathBuf, result: Result<()>) {
+    result.unwrap();
+    assert_eq!(fs::read(&saved).unwrap(), b"changed", "{saved:?}");
+}
+
+fn edit_saved_entry(plan: Plan, root: &Path, finish: fn() -> Result<()>) -> (PathBuf, Result<()>) {
+    let mut saved = PathBuf::new();
+    let edit = || edit_original(root, &mut saved).and_then(|()| finish());
+    let result = plan.commit(edit);
+    (saved, result)
+}
+
+fn edit_original(root: &Path, saved: &mut PathBuf) -> Result<()> {
+    *saved = backup_for(root, "beta").join("original");
+    fs::write(saved, b"changed")?;
+    Ok(())
+}

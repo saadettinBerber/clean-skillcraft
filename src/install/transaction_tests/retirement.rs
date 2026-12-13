@@ -64,6 +64,35 @@ mod links {
         fixture.assert_link_preserved(&link, pending);
     }
 
+    #[test]
+    fn rollback_refuses_a_changed_link_target_in_a_backup() {
+        let fixture = Installed::original();
+        let (link, pending) = fixture.retire_link();
+
+        let result = pending.commit(|| replace_saved_link(&fixture));
+
+        assert_link_not_restored(&link, result.unwrap_err().to_string());
+    }
+
+    fn replace_saved_link(fixture: &Installed) -> crate::Result<()> {
+        let link = saved_link(fixture);
+        fs::remove_file(&link)?;
+        symlink("other", &link)?;
+        Err("CLI install failed".into())
+    }
+
+    fn saved_link(fixture: &Installed) -> PathBuf {
+        let children = fs::read_dir(&fixture.roots()[0]).unwrap();
+        let mut paths = children.map(|entry| entry.unwrap().path().join("original"));
+        paths.find(|path| path.is_symlink()).unwrap()
+    }
+
+    fn assert_link_not_restored(link: &Path, error: String) {
+        assert!(!link.is_symlink());
+        assert!(error.contains("yedek doğrulanamadı"), "{error}");
+        assert!(!error.contains("yedek: "), "{error}");
+    }
+
     impl Installed {
         fn redirect(&self) -> PathBuf {
             self.0.path().join("redirect")
