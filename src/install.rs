@@ -97,9 +97,10 @@ pub fn user_home() -> Result<PathBuf> {
 }
 
 fn parse_home(key: &str, value: Option<std::ffi::OsString>) -> Result<PathBuf> {
-    value
-        .map(PathBuf::from)
-        .ok_or_else(|| format!("{key} ortam değişkeni tanımlı değil").into())
+    let missing = || format!("{key} ortam değişkeni tanımlı değil");
+    let home = PathBuf::from(value.ok_or_else(missing)?);
+    let invalid = || format!("{key} mutlak bir dizin yolu olmalı").into();
+    home.is_absolute().then_some(home).ok_or_else(invalid)
 }
 
 pub(crate) fn plan(source: &SourceRepository, roots: &[PathBuf], mode: Mode) -> Result<Plan> {
