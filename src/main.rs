@@ -1,5 +1,6 @@
 mod generate;
 mod install;
+mod locking;
 mod ownership;
 mod source;
 mod update;

@@ -1,13 +1,17 @@
+use crate::locking;
+mod replacement;
+
+use replacement::replace_cli;
 use std::env;
 use std::fs;
 use std::io::ErrorKind;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
 
 use clap::Args as ClapArgs;
 
-use crate::{Result, generate, install};
+use crate::{Result, install, source::SourceRepository};
 
 #[derive(ClapArgs)]
 pub struct UpdateArgs {
@@ -25,128 +29,168 @@ pub struct UpdateArgs {
     skills_dirs: Vec<PathBuf>,
 }
 
-struct Lock(PathBuf);
+const PROGRAM: &str = env!("CARGO_PKG_NAME");
+const METADATA: &[&str] = &["metadata", "--locked", "--no-deps", "--format-version=1"];
+const BUILD: &[&str] = &[
+    "build",
+    "--locked",
+    "--release",
+    "--bin",
+    PROGRAM,
+    "--message-format=json-render-diagnostics",
+];
 
-impl Lock {
-    fn acquire(path: &Path) -> Result<Self> {
-        let mut lock = path.as_os_str().to_os_string();
-        lock.push(".lock");
-        let lock = PathBuf::from(lock);
-        let deadline = Instant::now() + Duration::from_secs(10);
-        loop {
-            match fs::create_dir(&lock) {
-                Ok(()) => return Ok(Self(lock)),
-                Err(error)
-                    if error.kind() == ErrorKind::AlreadyExists && Instant::now() < deadline =>
-                {
-                    std::thread::sleep(Duration::from_millis(50));
-                }
-                Err(error) => {
-                    return Err(format!(
-                        "Güncelleme kilidi alınamadı ({}): {error}",
-                        lock.display()
-                    )
-                    .into());
-                }
-            }
+pub fn run(args: UpdateArgs) -> Result<()> {
+    let source = SourceRepository::open(args.source.as_deref())?;
+    let root = installation_root(args.root.as_deref())?;
+    let _lock = locking::lock(&root)?;
+    args.refresh(source, &root)
+}
+
+impl UpdateArgs {
+    fn refresh(self, source: SourceRepository, root: &Path) -> Result<()> {
+        writeln!(io::stdout().lock(), "Kaynak: {}", source.path().display())?;
+        let source = self.pull_if_requested(source)?;
+        validate_package(source.path())?;
+        publish(&source, root, self.plan(&source)?)
+    }
+
+    fn pull_if_requested(&self, source: SourceRepository) -> Result<SourceRepository> {
+        if !self.pull {
+            return Ok(source);
+        }
+        pull(source.path())
+    }
+
+    fn plan(&self, source: &SourceRepository) -> Result<install::Plan> {
+        if self.skills_dirs.is_empty() {
+            return discover(source);
+        }
+        install::plan(source, &self.skills_dirs, install::Mode::Update)
+    }
+}
+
+fn pull(source: &Path) -> Result<SourceRepository> {
+    let mut git = Command::new("git");
+    checked(git.current_dir(source).args(["pull", "--ff-only"]))?;
+    SourceRepository::open(Some(source))
+}
+
+struct Binary<'a> {
+    source: &'a Path,
+    root: &'a Path,
+}
+
+#[derive(Clone, Copy)]
+enum Status {
+    Current,
+    Updated,
+}
+
+fn publish(source: &SourceRepository, root: &Path, plan: install::Plan) -> Result<()> {
+    let cli = Binary { source: source.path(), root };
+    let built = build(cli.source)?;
+    cli.commit(plan, &built)
+}
+
+impl Binary<'_> {
+    fn installed(&self) -> PathBuf {
+        let filename = format!("{PROGRAM}{}", env::consts::EXE_SUFFIX);
+        self.root.join("bin").join(filename)
+    }
+
+    fn commit(&self, plan: install::Plan, built: &Path) -> Result<()> {
+        let target = self.installed();
+        let status = Status::compare(built, &target)?;
+        plan.apply_update(|| self.apply(status, &target))?;
+        status.report(&target)
+    }
+
+    fn apply(&self, status: Status, path: &Path) -> Result<()> {
+        match status {
+            Status::Current => Ok(()),
+            Status::Updated => replace_cli(path, || install_binary(self.source, self.root)),
         }
     }
 }
 
-impl Drop for Lock {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir(&self.0);
+impl Status {
+    fn compare(built: &Path, installed: &Path) -> Result<Self> {
+        match same_contents(built, installed)? {
+            true => Ok(Self::Current),
+            false => Ok(Self::Updated),
+        }
+    }
+
+    fn report(&self, path: &Path) -> Result<()> {
+        let mut out = io::stdout().lock();
+        writeln!(out, "CLI {}: {}", self.label(), path.display())?;
+        Ok(writeln!(out, "Güncelleme tamamlandı.")?)
+    }
+
+    fn label(&self) -> &'static str {
+        match self {
+            Self::Current => "güncel",
+            Self::Updated => "güncellendi",
+        }
     }
 }
 
-pub fn run(args: UpdateArgs) -> Result<()> {
-    let source = install::source_directory(args.source.as_deref())?;
-    let root = installation_root(args.root.as_deref())?;
-    fs::create_dir_all(&root)?;
-    let root = fs::canonicalize(root)?;
-    let _lock = Lock::acquire(&root.join(".clean-skillcraft-update"))?;
-    println!("Kaynak: {}", source.display());
-    if args.pull {
-        checked(
-            Command::new("git")
-                .current_dir(&source)
-                .args(["pull", "--ff-only"]),
-        )?;
-    }
-    validate_package(&source)?;
-    generate::check_all(&source)?;
-
-    let (roots, only_existing) = if args.skills_dirs.is_empty() {
-        (default_skill_roots(&source)?, true)
-    } else {
-        (args.skills_dirs, false)
-    };
-    let plan = install::plan(&source, &roots, only_existing, false)?;
-    let built = build(&source)?;
-    // Compilation can take time; re-check destinations before replacing the CLI or skills.
-    plan.check()?;
-
-    let installed = root
-        .join("bin")
-        .join(format!("clean-skillcraft{}", env::consts::EXE_SUFFIX));
-    if same_contents(&built, &installed)? {
-        println!("CLI güncel: {}", installed.display());
-    } else {
-        checked(
-            cargo(&source)
-                .args(["install", "--locked", "--path"])
-                .arg(&source)
-                .arg("--root")
-                .arg(&root)
-                .args(["--bin", "clean-skillcraft", "--force"]),
-        )?;
-        println!("CLI güncellendi: {}", installed.display());
-    }
-    plan.apply(true)?;
-    println!("Güncelleme tamamlandı.");
-    Ok(())
+fn install_binary(source: &Path, root: &Path) -> Result<()> {
+    let mut command = cargo(source);
+    command.args(["install", "--locked", "--path"]).arg(source);
+    command.arg("--root").arg(root);
+    checked(command.args(["--bin", PROGRAM, "--force"]))
 }
 
 fn installation_root(explicit: Option<&Path>) -> Result<PathBuf> {
-    if let Some(path) = explicit {
-        return Ok(path.to_path_buf());
-    }
-    if let Some(path) = env::var_os("CARGO_INSTALL_ROOT") {
-        return Ok(path.into());
-    }
-    let executable = fs::canonicalize(env::current_exe()?)?;
-    if let Some(bin) = executable.parent()
-        && bin.file_name().is_some_and(|name| name == "bin")
-        && let Some(root) = bin.parent()
-        && (root.join(".crates2.json").is_file() || root.join(".crates.toml").is_file())
-    {
-        return Ok(root.to_path_buf());
-    }
-    match env::var_os("CARGO_HOME") {
-        Some(path) => Ok(path.into()),
-        None => Ok(install::user_home()?.join(".cargo")),
-    }
+    let configured = explicit.map(Path::to_owned).or_else(install_root_env);
+    let root = configured.map_or_else(default_cargo_root, Ok)?;
+    fs::create_dir_all(&root)?;
+    Ok(fs::canonicalize(root)?)
 }
 
-fn default_skill_roots(source: &Path) -> Result<Vec<PathBuf>> {
+fn install_root_env() -> Option<PathBuf> {
+    env_path("CARGO_INSTALL_ROOT")
+}
+
+fn env_path(key: &str) -> Option<PathBuf> {
+    env::var_os(key).map(PathBuf::from)
+}
+
+fn default_cargo_root() -> Result<PathBuf> {
+    let exe = fs::canonicalize(env::current_exe()?)?;
+    let root = executable_root(&exe).or_else(|| env_path("CARGO_HOME"));
+    root.map_or_else(|| Ok(install::user_home()?.join(".cargo")), Ok)
+}
+
+fn executable_root(exe: &Path) -> Option<PathBuf> {
+    let bin = exe.parent().filter(|p| p.ends_with("bin"))?;
+    let root = bin.parent()?;
+    let tracked = root.join(".crates2.json").is_file() || root.join(".crates.toml").is_file();
+    tracked.then(|| root.to_owned())
+}
+
+fn discover(source: &SourceRepository) -> Result<install::Plan> {
+    let mut roots = global_roots()?;
+    roots.extend(project_roots(&env::current_dir()?));
+    roots.extend(project_roots(source.path()));
+    install::plan(source, &roots, install::Mode::Discover)
+}
+
+fn global_roots() -> Result<Vec<PathBuf>> {
     let home = install::user_home()?;
-    let mut roots = vec![
-        home.join(".agents/skills"),
-        env::var_os("CODEX_HOME")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| home.join(".codex"))
-            .join("skills"),
-        env::var_os("CLAUDE_CONFIG_DIR")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| home.join(".claude"))
-            .join("skills"),
-    ];
-    for project in [env::current_dir()?.as_path(), source] {
-        for directory in [".agents/skills", ".codex/skills", ".claude/skills"] {
-            roots.push(project.join(directory));
-        }
-    }
-    Ok(roots)
+    let codex = env_path("CODEX_HOME").unwrap_or_else(|| home.join(".codex"));
+    let claude = env_path("CLAUDE_CONFIG_DIR").unwrap_or_else(|| home.join(".claude"));
+    Ok(skill_dirs([home.join(".agents"), codex, claude]))
+}
+
+fn skill_dirs(paths: [PathBuf; 3]) -> Vec<PathBuf> {
+    paths.map(|dir| dir.join("skills")).into()
+}
+
+fn project_roots(project: &Path) -> [PathBuf; 3] {
+    [".agents/skills", ".codex/skills", ".claude/skills"].map(|name| project.join(name))
 }
 
 fn cargo(source: &Path) -> Command {
@@ -157,72 +201,92 @@ fn cargo(source: &Path) -> Command {
 
 fn checked(command: &mut Command) -> Result<()> {
     let status = command.status()?;
+    let program = command.get_program().to_string_lossy();
+    ensure_success(status, format!("{program} başarısız: {status}"))
+}
+
+fn ensure_success(status: std::process::ExitStatus, message: String) -> Result<()> {
     if !status.success() {
-        return Err(format!(
-            "{} başarısız: {status}",
-            command.get_program().to_string_lossy()
-        )
-        .into());
+        return Err(message.into());
     }
     Ok(())
+}
+
+fn capture(source: &Path, args: &[&str], error: &str) -> Result<Vec<u8>> {
+    let mut cmd = cargo(source);
+    let output = cmd.args(args).stderr(Stdio::inherit()).output()?;
+    ensure_success(output.status, error.to_owned())?;
+    Ok(output.stdout)
 }
 
 fn validate_package(source: &Path) -> Result<()> {
-    let output = cargo(source)
-        .args(["metadata", "--locked", "--no-deps", "--format-version=1"])
-        .stderr(Stdio::inherit())
-        .output()?;
-    if !output.status.success() {
-        return Err("Kaynak paket bilgisi okunamadı.".into());
+    let data = capture(source, METADATA, "Kaynak paket bilgisi okunamadı.")?;
+    let metadata: Metadata = serde_json::from_slice(&data)?;
+    metadata.validate(&source.join("Cargo.toml"))
+}
+
+#[derive(serde::Deserialize)]
+struct Metadata {
+    packages: Vec<Package>,
+}
+
+#[derive(serde::Deserialize)]
+struct Package {
+    name: String,
+    manifest_path: PathBuf,
+}
+
+impl Metadata {
+    fn validate(&self, path: &Path) -> Result<()> {
+        if self.packages.iter().any(|p| p.matches(path)) {
+            return Ok(());
+        }
+        Err("Kaynak repo clean-skillcraft paketini içermiyor.".into())
     }
-    let metadata: serde_json::Value = serde_json::from_slice(&output.stdout)?;
-    let expected = source.join("Cargo.toml");
-    if !metadata["packages"].as_array().is_some_and(|packages| {
-        packages.iter().any(|package| {
-            package["name"] == "clean-skillcraft"
-                && package["manifest_path"]
-                    .as_str()
-                    .is_some_and(|path| Path::new(path) == expected)
-        })
-    }) {
-        return Err("Kaynak repo clean-skillcraft paketini içermiyor.".into());
+}
+
+impl Package {
+    fn matches(&self, path: &Path) -> bool {
+        self.name == PROGRAM && self.manifest_path == path
     }
-    Ok(())
 }
 
 fn build(source: &Path) -> Result<PathBuf> {
-    let output = cargo(source)
-        .args([
-            "build",
-            "--locked",
-            "--release",
-            "--bin",
-            "clean-skillcraft",
-            "--message-format=json-render-diagnostics",
-        ])
-        .stderr(Stdio::inherit())
-        .output()?;
-    if !output.status.success() {
-        return Err("CLI derlenemedi; kurulu dosyalar değiştirilmedi.".into());
-    }
-    for line in output.stdout.split(|&byte| byte == b'\n') {
-        if let Ok(message) = serde_json::from_slice::<serde_json::Value>(line)
-            && message["reason"] == "compiler-artifact"
-            && message["target"]["name"] == "clean-skillcraft"
-            && let Some(path) = message["executable"].as_str()
-        {
-            return Ok(PathBuf::from(path));
-        }
-    }
-    Err("Cargo derlenen CLI yolunu bildirmedi.".into())
+    let message = "CLI derlenemedi; kurulu dosyalar değiştirilmedi.";
+    let output = capture(source, BUILD, message)?;
+    executable(&output)
+}
+
+fn executable(output: &[u8]) -> Result<PathBuf> {
+    let lines = output.split(|&byte| byte == b'\n');
+    let binary = lines.filter_map(artifact).find_map(program_path);
+    binary.ok_or_else(|| "Cargo derlenen CLI yolunu bildirmedi.".into())
+}
+
+fn artifact(line: &[u8]) -> Option<serde_json::Value> {
+    let data: serde_json::Value = serde_json::from_slice(line).ok()?;
+    (data["reason"] == "compiler-artifact").then_some(data)
+}
+
+fn program_path(message: serde_json::Value) -> Option<PathBuf> {
+    let target = &message["target"];
+    let executable = message["executable"].as_str()?;
+    let binary = target["kind"][0] == "bin" && target["name"] == PROGRAM;
+    binary.then(|| executable.into())
 }
 
 fn same_contents(source: &Path, target: &Path) -> Result<bool> {
     match fs::read(target) {
-        Ok(target) => Ok(fs::read(source)? == target),
-        Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
-        Err(error) => Err(error.into()),
+        Ok(bytes) => Ok(fs::read(source)? == bytes),
+        Err(error) => missing_file(error),
     }
+}
+
+fn missing_file(error: io::Error) -> Result<bool> {
+    if error.kind() != ErrorKind::NotFound {
+        return Err(error.into());
+    }
+    Ok(false)
 }
 
 #[cfg(test)]
