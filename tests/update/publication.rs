@@ -14,21 +14,22 @@ fn a_successful_installer_that_keeps_the_old_binary_rolls_back_skills() {
 #[test]
 fn one_root_can_receive_both_the_cli_and_managed_skills() {
     let fixture = Fixture::new();
-    let root = fixture.path("installation");
 
-    run(fixture.update_base().arg("--skills-dir").arg(&root));
+    update_shared_root(&fixture);
 
     fixture.assert_built_cli_at(&fixture.installed_cli());
     assert_managed_skill(&fixture);
 }
 
+fn update_shared_root(fixture: &Fixture) {
+    let root = fixture.path("installation");
+    run(fixture.update_base().arg("--skills-dir").arg(root));
+}
+
 fn assert_managed_skill(fixture: &Fixture) {
     let skill = fixture.path("installation/simple");
-    let original = fixture.source().join("skills/simple/SKILL.md");
-    assert_eq!(
-        fs::read(skill.join("SKILL.md")).unwrap(),
-        fs::read(original).unwrap()
-    );
+    let original = fs::read(fixture.source().join("skills/simple/SKILL.md")).unwrap();
+    assert_eq!(fs::read(skill.join("SKILL.md")).unwrap(), original);
     assert!(skill.join(RECEIPT).is_file());
 }
 
@@ -39,14 +40,18 @@ mod permissions {
 
     #[test]
     fn failed_execute_bit_repair_restores_original_mode_and_skills() {
-        let (fixture, before) = Fixture::pending_with_snapshot();
-        install_non_executable_copy(&fixture);
+        let (fixture, before) = pending_repair();
 
         let output = fixture.attempt_update(&[], "UPDATE_FAIL_AFTER_REPLACE");
 
-        assert_failure_at(output, &fixture.commands(), ("install", "cargo başarısız"));
-        assert_repair_reverted(&fixture);
+        assert_repair_reverted(&fixture, output);
         assert_eq!(fixture.pending_files(), before);
+    }
+
+    fn pending_repair() -> (Fixture, super::super::PendingFiles) {
+        let pending = Fixture::pending_with_snapshot();
+        install_non_executable_copy(&pending.0);
+        pending
     }
 
     fn install_non_executable_copy(fixture: &Fixture) {
@@ -55,12 +60,17 @@ mod permissions {
         fs::set_permissions(fixture.installed_cli(), fs::Permissions::from_mode(0o644)).unwrap();
     }
 
-    fn assert_repair_reverted(fixture: &Fixture) {
+    fn assert_repair_reverted(fixture: &Fixture, output: std::process::Output) {
+        assert_failure_at(output, &fixture.commands(), ("install", "cargo başarısız"));
+        assert_executable_at_failure(fixture);
+        fixture.assert_built_cli_at(&fixture.installed_cli());
+        assert_eq!(mode(&fixture.installed_cli()), 0o644);
+    }
+
+    fn assert_executable_at_failure(fixture: &Fixture) {
         let repaired = fixture.path("cli-at-failure");
         fixture.assert_built_cli_at(&repaired);
         assert_ne!(mode(&repaired) & 0o111, 0);
-        fixture.assert_built_cli_at(&fixture.installed_cli());
-        assert_eq!(mode(&fixture.installed_cli()), 0o644);
     }
 
     fn mode(path: &Path) -> u32 {
