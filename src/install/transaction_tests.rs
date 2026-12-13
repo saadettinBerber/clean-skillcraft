@@ -193,4 +193,5 @@ fn assert_new_edit_survived(target: &Path) {
     assert!(!target.join(crate::ownership::RECEIPT).exists());
 }
 
+mod retirement;
 mod roots;
