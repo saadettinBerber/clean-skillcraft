@@ -10,7 +10,7 @@ type Contents = BTreeMap<PathBuf, Option<Vec<u8>>>;
 
 #[test]
 fn late_destination_conflict_restores_the_previous_installation() {
-    let fixture = Installed::original();
+    let fixture = Installed::with_nested_root();
     let original = fixture.contents();
     fixture.assert_late_conflict();
     assert_eq!(fixture.contents(), original);
@@ -41,6 +41,13 @@ fn assert_edit_and_backup(entry: &Path, backup: &Path) {
 struct Installed(tempfile::TempDir);
 
 impl Installed {
+    fn with_nested_root() -> Self {
+        let fixture = Self::original();
+        let nested = fixture.roots()[0].join("alpha");
+        drop(crate::locking::lock(nested).unwrap());
+        fixture
+    }
+
     fn original() -> Self {
         let fixture = Self(tempfile::tempdir().unwrap());
         copy_checkout(&fixture.source());
@@ -69,14 +76,14 @@ impl Installed {
 
     fn fail_after_user_edit(&self, entry: &Path) -> PathBuf {
         let commit = || edit_before_failure(entry);
-        let error = self.update().apply_update(commit).unwrap_err();
+        let error = self.update().commit(commit).unwrap_err();
         let report = error.to_string();
         report.split_once("yedek: ").unwrap().1.into()
     }
 
     fn assert_commit_failure(&self) {
         let commit = || self.fail_after_cleanup();
-        let failure = self.update().apply_update(commit).unwrap_err();
+        let failure = self.update().commit(commit).unwrap_err();
         assert_eq!(failure.to_string(), "CLI install failed");
     }
 
@@ -174,7 +181,7 @@ impl Installed {
         self.write_skill("gamma", "new");
         fs::write(self.skill("gamma/guide.md"), "package file").unwrap();
         let edit = || edit_before_failure(&target.join("SKILL.md"));
-        self.update().apply_update(edit).unwrap_err();
+        self.update().commit(edit).unwrap_err();
     }
 }
 

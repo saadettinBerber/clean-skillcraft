@@ -14,17 +14,28 @@ struct LockError {
     source: std::io::Error,
 }
 
-pub(crate) fn lock_roots(roots: &[PathBuf]) -> Result<Vec<File>> {
-    let paths = roots.iter().map(fs::canonicalize);
-    let unique = paths.collect::<std::io::Result<BTreeSet<_>>>()?;
-    unique.iter().map(|path| lock(path)).collect()
+pub(crate) struct LockedRoot {
+    path: PathBuf,
+    _guard: File,
 }
 
-pub(crate) fn lock(root: &Path) -> Result<File> {
-    let file = lock_handle(root)?;
-    let busy = |source| LockError { path: root.into(), source };
+impl LockedRoot {
+    pub(crate) fn path(&self) -> &Path {
+        &self.path
+    }
+}
+
+pub(crate) fn lock_roots(roots: &[PathBuf]) -> Result<Vec<LockedRoot>> {
+    let paths = roots.iter().map(fs::canonicalize);
+    let unique = paths.collect::<std::io::Result<BTreeSet<_>>>()?;
+    unique.into_iter().map(lock).collect()
+}
+
+pub(crate) fn lock(path: PathBuf) -> Result<LockedRoot> {
+    let file = lock_handle(&path)?;
+    let busy = |source| LockError { path: path.clone(), source };
     FileExt::try_lock_exclusive(&file).map_err(busy)?;
-    Ok(file)
+    Ok(LockedRoot { path, _guard: file })
 }
 
 #[cfg(unix)]

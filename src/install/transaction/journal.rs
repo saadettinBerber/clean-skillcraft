@@ -22,7 +22,14 @@ struct Backup {
 impl<'a> Journal<'a> {
     pub(super) fn install(&mut self, staging: TempDir, skill: &'a SkillUpdate) -> Result<()> {
         fs::rename(staging.path(), &skill.destination)?;
-        self.record(|| uninstall(skill))
+        let root = &skill.destination;
+        let track = |file| self.track_new_file(root, file);
+        skill.files.iter().try_for_each(track)
+    }
+
+    fn track_new_file(&mut self, root: &'a Path, file: &'a FileUpdate) -> Result<()> {
+        self.record(move || prune_parents(root, &file.relative))?;
+        self.record(move || file.remove_created(root))
     }
 
     pub(super) fn write(&mut self, skill: &'a SkillUpdate, file: &'a FileUpdate) -> Result<()> {
@@ -154,13 +161,6 @@ fn copy_original(path: &Path) -> Result<Backup> {
     let backup = Backup::new(path, parent(path)?)?;
     fs::copy(path, backup.saved())?;
     Ok(backup)
-}
-
-fn uninstall(skill: &SkillUpdate) -> Result<()> {
-    let remove = |file: &FileUpdate| file.remove_created(&skill.destination);
-    let prune = |file: &FileUpdate| prune_parents(&skill.destination, &file.relative);
-    skill.files.iter().try_for_each(remove)?;
-    skill.files.iter().try_for_each(prune)
 }
 
 fn prune_parents(root: &Path, relative: &Path) -> Result<()> {

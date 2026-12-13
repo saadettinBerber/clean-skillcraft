@@ -2,7 +2,7 @@ mod journal;
 mod report;
 
 use super::{FileUpdate, Plan, SkillUpdate, ensure_missing};
-use crate::{Result, ownership::Cleanup};
+use crate::{Result, locking::LockedRoot, ownership::Cleanup};
 use journal::Journal;
 use std::{
     fs,
@@ -16,11 +16,16 @@ impl Plan {
         self.commit(|| Ok(()))
     }
 
-    pub fn apply_update(self, finish: impl FnOnce() -> Result<()>) -> Result<()> {
+    pub(crate) fn apply_update(
+        mut self,
+        locked: &LockedRoot,
+        finish: impl FnOnce() -> Result<()>,
+    ) -> Result<()> {
+        self.roots.retain(|root| root != locked.path());
         self.commit(finish)
     }
 
-    fn commit(self, finish: impl FnOnce() -> Result<()>) -> Result<()> {
+    pub(super) fn commit(self, finish: impl FnOnce() -> Result<()>) -> Result<()> {
         let _locks = crate::locking::lock_roots(&self.roots)?;
         self.check()?;
         self.transact(finish)?;

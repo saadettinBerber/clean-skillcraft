@@ -1,4 +1,3 @@
-use crate::locking;
 mod replacement;
 
 use replacement::replace_cli;
@@ -11,7 +10,11 @@ use std::process::{Command, Stdio};
 
 use clap::Args as ClapArgs;
 
-use crate::{Result, install, source::SourceRepository};
+use crate::{
+    Result, install,
+    locking::{self, LockedRoot},
+    source::SourceRepository,
+};
 
 #[derive(ClapArgs)]
 pub struct UpdateArgs {
@@ -43,12 +46,12 @@ const BUILD: &[&str] = &[
 pub fn run(args: UpdateArgs) -> Result<()> {
     let source = SourceRepository::open(args.source.as_deref())?;
     let root = installation_root(args.root.as_deref())?;
-    let _lock = locking::lock(&root)?;
-    args.refresh(source, &root)
+    let locked = locking::lock(root)?;
+    args.refresh(source, &locked)
 }
 
 impl UpdateArgs {
-    fn refresh(self, source: SourceRepository, root: &Path) -> Result<()> {
+    fn refresh(self, source: SourceRepository, root: &LockedRoot) -> Result<()> {
         writeln!(io::stdout().lock(), "Kaynak: {}", source.path().display())?;
         let source = self.pull_if_requested(source)?;
         validate_package(source.path())?;
@@ -78,7 +81,7 @@ fn pull(source: &Path) -> Result<SourceRepository> {
 
 struct Binary<'a> {
     source: &'a Path,
-    root: &'a Path,
+    root: &'a LockedRoot,
 }
 
 #[derive(Clone, Copy)]
@@ -87,29 +90,33 @@ enum Status {
     Updated,
 }
 
-fn publish(source: &SourceRepository, root: &Path, plan: install::Plan) -> Result<()> {
+fn publish(source: &SourceRepository, root: &LockedRoot, plan: install::Plan) -> Result<()> {
     let cli = Binary { source: source.path(), root };
     let built = build(cli.source)?;
     cli.commit(plan, &built)
 }
 
 impl Binary<'_> {
+    fn replace(&self, path: &Path) -> Result<()> {
+        replace_cli(path, || install_binary(self.source, self.root.path()))
+    }
+
     fn installed(&self) -> PathBuf {
         let filename = format!("{PROGRAM}{}", env::consts::EXE_SUFFIX);
-        self.root.join("bin").join(filename)
+        self.root.path().join("bin").join(filename)
     }
 
     fn commit(&self, plan: install::Plan, built: &Path) -> Result<()> {
         let target = self.installed();
         let status = Status::compare(built, &target)?;
-        plan.apply_update(|| self.apply(status, &target))?;
+        plan.apply_update(self.root, || self.apply(status, &target))?;
         status.report(&target)
     }
 
     fn apply(&self, status: Status, path: &Path) -> Result<()> {
         match status {
             Status::Current => Ok(()),
-            Status::Updated => replace_cli(path, || install_binary(self.source, self.root)),
+            Status::Updated => self.replace(path),
         }
     }
 }

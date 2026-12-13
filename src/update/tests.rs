@@ -92,15 +92,15 @@ fn cargo_root_can_also_be_the_skill_root() {
 }
 
 fn install_with_shared_root(source: &crate::source::SourceRepository, root: &Path) {
-    let cli = super::Binary { source: source.path(), root };
     let roots = [root.to_owned()];
     let plan = crate::install::plan(source, &roots, crate::install::Mode::Update).unwrap();
-    publish_current(cli, plan);
+    let lock = crate::locking::lock(root.to_owned()).unwrap();
+    publish_current(source.path(), &lock, plan);
 }
 
-fn publish_current(cli: super::Binary<'_>, plan: crate::install::Plan) {
-    let _lock = crate::locking::lock(cli.root).unwrap();
-    fs::create_dir_all(cli.root.join("bin")).unwrap();
+fn publish_current(source: &Path, root: &crate::locking::LockedRoot, plan: crate::install::Plan) {
+    let cli = super::Binary { source, root };
+    fs::create_dir_all(root.path().join("bin")).unwrap();
     fs::write(cli.installed(), b"already current").unwrap();
     cli.commit(plan, &cli.installed()).unwrap();
 }
