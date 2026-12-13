@@ -16,21 +16,22 @@ fn a_new_catalog_can_retire_a_previously_generated_skill() {
 
 #[test]
 fn stale_new_generated_skill_rejected_by_built_cli_leaves_installation_untouched() {
-    let (fixture, before) = Fixture::pending_with_snapshot();
-    fixture.add_stale_leaf();
+    let (fixture, before) = Fixture::with_stale_leaf();
 
-    fixture.assert_check_failed(("UPDATE_STALE_OUTPUT", STALE), before);
+    let output = fixture.attempt_update(&[], "UPDATE_STALE_OUTPUT");
 
-    assert!(!fixture.skills().join("new-review").exists());
+    fixture.assert_failed_command(output, ("generate", STALE));
+    fixture.assert_not_published(before, "new-review");
 }
 
 #[test]
 fn a_source_edit_during_build_aborts_before_installation() {
     let (fixture, before) = Fixture::pending_with_snapshot();
 
-    fixture.assert_check_failed(("UPDATE_CHANGE_SOURCE", CHANGED), before);
+    let output = fixture.attempt_update(&[], "UPDATE_CHANGE_SOURCE");
 
-    assert!(!fixture.skills().join("simple/notes.md").exists());
+    fixture.assert_failed_command(output, ("generate", CHANGED));
+    fixture.assert_not_published(before, "simple/notes.md");
 }
 
 impl Fixture {
@@ -48,6 +49,12 @@ impl Fixture {
         assert!(!self.skills().join(RETIRED_LEAF).exists());
     }
 
+    fn with_stale_leaf() -> (Self, PendingFiles) {
+        let (fixture, before) = Self::pending_with_snapshot();
+        fixture.add_stale_leaf();
+        (fixture, before)
+    }
+
     fn add_stale_leaf(&self) {
         let source = self.source().join("skills");
         add_skill(&source, "new-review");
@@ -55,9 +62,8 @@ impl Fixture {
         write(template, "Updated template");
     }
 
-    fn assert_check_failed(&self, (fault, reason): super::ExpectedFailure, before: PendingFiles) {
-        let output = self.attempt_update(&[], fault);
-        self.assert_failed_command(output, ("generate", reason));
+    fn assert_not_published(&self, before: PendingFiles, relative: &str) {
         assert_eq!(self.pending_files(), before);
+        assert!(!self.skills().join(relative).exists());
     }
 }
