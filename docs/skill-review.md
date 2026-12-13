@@ -39,13 +39,13 @@ Bu on skill standart Markdown kullanır. Belgeyi doğrudan `.md` olarak okuyabil
 |---|---|
 | [skill-crafting](../skills/skill-crafting/SKILL.md) | Skill oluşturur, günceller veya inceler. Adın görevle neden uyuştuğunu ve Decorator katmanının çekirdeğe ne eklediğini açıklar. İncelemede bulguları bildirir ve dosyaları değiştirmez. |
 | [codebase-research](../skills/codebase-research/SKILL.md) | Çalışan kod yolunu, bağımlılıkları ve belirsizliği gösterir. Doğrudan soruda bulguyla yetinir. |
-| [thinking-before-coding](../skills/thinking-before-coding/SKILL.md) | Bulgulardan doğrulanabilir tasarım çıkarır. Onaylı planı tekrar araştırmaya açmaz. |
-| [clean-code-principles](../skills/clean-code-principles/SKILL.md) | Niyet, sorumluluk ve bağımlılıkları değerlendirir. İnceleme sırasında kodu değiştirmez. |
+| [thinking-before-coding](../skills/thinking-before-coding/SKILL.md) | Kuralın sahibini, bağımlılık yönünü, atomik işlemleri, hata yollarını ve gerekli kanıtları belirler. Onaylı planı tekrar araştırmaya açmaz. |
+| [clean-code-principles](../skills/clean-code-principles/SKILL.md) | [SOLID, tasarım sadeliği ve bağımlılık sınırlarını](skill-decorator.md#tasarım-kararları-ve-doğrulama) somut bir değişiklik üzerinden değerlendirir. İnceleme sırasında kodu değiştirmez. |
 | [clean-code-formatting](../skills/clean-code-formatting/SKILL.md) | Dosyayı okuma sırasına göre düzenler. Davranışı, sözleşmeleri ve gerekli API belgelerini korur. |
-| [clean-code-coding](../skills/clean-code-coding/SKILL.md) | Onaylanan davranışı anlaşılır isimler, açık girdiler ve görünür hata yollarıyla uygular. |
-| [clean-code-tests](../skills/clean-code-tests/SKILL.md) | Davranışa uygun test sınırını seçer. [FIRST ilkelerine](../skills/partials/first.md) göre test yazar ve doğrular. |
+| [clean-code-coding](../skills/clean-code-coding/SKILL.md) | Onaylanan davranışı uygular. Veri ile davranışı ayırır, eksik değerleri, hataları ve eşzamanlı erişimi yönetir. |
+| [clean-code-tests](../skills/clean-code-tests/SKILL.md) | Tasarımın riskine göre sözleşme, mimari veya davranış testini seçer. [FIRST ilkelerine](../skills/partials/first.md) göre test yazar ve doğrular. |
 | [clean-code-test-readability](../skills/clean-code-test-readability/SKILL.md) | Testlerden anlaşılan davranışı ve belirsiz noktaları bildirir. Geliştiricinin kendi doğrulamasından bağımsız çalışır. |
-| [clean-code-production-refactoring](../skills/clean-code-production-refactoring/SKILL.md) | Testleri sabit tutar. Değişkenleri, fonksiyonları, türleri, iş kurallarını ve logları inceler. |
+| [clean-code-production-refactoring](../skills/clean-code-production-refactoring/SKILL.md) | Testleri sabit tutar. 43 ölçütü uygular. [12 kod kokusunu](../skills/partials/code-smells.md) ve [karmaşıklığı](../skills/partials/complexity.md) somut etkileriyle değerlendirir. |
 | [clean-code-test-refactoring](../skills/clean-code-test-refactoring/SKILL.md) | Üretim kodunu sabit tutar. FIRST’e göre test verilerini, kurulumu ve doğrulamaları düzenler. Önceden yakalanan hataların hâlâ yakalanabildiğini kontrol eder. |
 | [clean-code-refactoring](../skills/clean-code-refactoring/SKILL.md) | İki incelemeyi aynı noktada yürütür. Üretim kodunu ve testleri ayrı ayrı değiştirir. Her değişikliği doğrular ve sonuçları birlikte bildirir. |
 

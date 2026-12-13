@@ -16,6 +16,23 @@ Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleşt
 
 [Örnek karar dosyasında](decision-example.md) iki kullanıcı da ilk işine 1 numarasını verir. Git kullanıcı adı işleri ayırır. Örneğin `D1-saadettinBerber` ve `D1-ayse` ayrı plan dosyaları kullanır. İki dal aynı kayıt tablosuna farklı sıralama seçenekleri ekler. Orkestratör seçenekleri birleştirir ve iki dalı kapsayan refactor noktasını doğrular.
 
+## Tasarım kararları ve doğrulama
+
+`clean-code-principles` bütün Clean Code görevlerinde geçerli ilkeleri taşır. [Çekirdek](../skills/cores/clean-code-principles.md) kodun niyetini görünür kılmayı ve kısıtları yazılımla korumayı ister. [Şablon](../skills/templates/clean-code-principles.template.md) üç ayrı denetim ekler.
+
+- [SOLID](../skills/partials/solid.md) her ilke için bir karar sorusu verir. Örneğin bir depolama bileşeninin yerine başka biri geçtiğinde çağıran aynı hata sözleşmesine güvenebilir mi?
+- [Tasarım ilkeleri](../skills/partials/design-principles.md) tekrarlanan kararları, gereksiz soyutlamaları ve birbiriyle ilişkili sorumlulukları değerlendirmeye yardımcı olur.
+- [Bağımlılık sınırları](../skills/partials/dependency-boundaries.md) modüllerin birbirine hangi yönde bağlandığını ve dış kütüphanenin ayrıntılarının nerede kaldığını sorgular.
+
+Örneğin bir kaydın bulunamaması ile depolama hizmetinin yanıt vermemesi farklı sonuçlar gerektiriyorsa her katman ayrı bir karar verir.
+
+| Aşama | Karar veya kanıt |
+|---|---|
+| Tasarım | `thinking-before-coding` iki sonucun hangi sınırda ayrılacağını ve çağıranın ne göreceğini belirler. |
+| Kodlama | `clean-code-coding` [veri sınırını](../skills/partials/objects-and-data.md) belirler, [geçerli yokluğu](../skills/partials/null-safety.md) ve [hataları](../skills/partials/error-handling.md) ayrı ifade eder. Paylaşılan durumda [eşzamanlı erişimi](../skills/partials/concurrency.md) ele alır. |
+| Test | [Tasarımın doğrulanması](../skills/partials/design-tests.md) aynı senaryoları gerçek bileşenle ve onun yerine kullanılan test bileşeniyle sınar. |
+| Refactor | [Kod kokuları](../skills/partials/code-smells.md) olası sorunları ve etkilerini gösterir. [Karmaşıklık incelemesi](../skills/partials/complexity.md) bağımsız akış yollarını ve kodu izlemenin güçlüğünü ayrı değerlendirir. İki sonucun ayrımı korunur. |
+
 ## Test yazımı ve refactor
 
 `clean-code-formatting` ortak temeldir. Üretim kodu ve testler için ayrı refactor skill’leri vardır. İkisi de tek başına çalışabilir.
@@ -114,7 +131,7 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 35 skill’in üçü doğrudan kaynak olarak tutulur. Üretici kalan 32 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Formatlama, kendisinden türeyen skill’lerden önce üretilir. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 35 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 33 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
@@ -129,6 +146,7 @@ Depodaki 35 skill’in üçü doğrudan kaynak olarak tutulur. Üretici kalan 32
 | `simple` + `notes-review.md` | `verified-notes-reviewer.template.md` | `verified-notes-reviewer` |
 | `skills/cores/skill-design.md` + `skills/partials/skill-verification.md` | `skills/templates/skill-crafting.template.md` | `skill-crafting` |
 | `skills/codebase-research/SKILL.md` | `skills/templates/thinking-before-coding.template.md` | `thinking-before-coding` |
+| `skills/cores/clean-code-principles.md` + `solid`, `design-principles`, `dependency-boundaries` | `skills/templates/clean-code-principles.template.md` | `clean-code-principles` |
 | `skills/clean-code-principles/SKILL.md` | `skills/templates/clean-code-formatting.template.md` | `clean-code-formatting` |
 | `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-test-readability.template.md` | `clean-code-test-readability` |
 | `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-tests.template.md` | `clean-code-tests` |
@@ -152,7 +170,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 32 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 33 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 

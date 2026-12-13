@@ -6,6 +6,20 @@ use std::{collections::HashSet, path::Path};
 const REPOSITORY: &str = env!("CARGO_MANIFEST_DIR");
 
 #[test]
+fn clean_code_principles_are_generated_before_formatting() {
+    let principles = SKILLS
+        .iter()
+        .find(|skill| skill.output == "skills/clean-code-principles/SKILL.md")
+        .expect("generate clean-code-principles from its maintained core");
+    assert_eq!(principles.core, "skills/cores/clean-code-principles.md");
+    let formatting = SKILLS
+        .iter()
+        .find(|skill| skill.output == "skills/clean-code-formatting/SKILL.md")
+        .unwrap();
+    assert_eq!(formatting.core, principles.output);
+}
+
+#[test]
 fn repeatability_accounts_for_machine_specific_inputs() {
     let first = read_text(&Path::new(REPOSITORY).join("skills/partials/first.md")).unwrap();
     let repeatable = first

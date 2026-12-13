@@ -49,12 +49,14 @@ fn the_planned_refactor_covers_production_and_test_quality_together() {
         let (journeys, point) = item.split_once("## Refactor\n").unwrap();
         let (criteria, _) = point.split_once("## Bitiş").unwrap();
         for rule in [
+            "| Bağımlılık yönü",
+            "| Kod kokuları",
             "| İş kuralı",
             "| Testler FIRST",
             "| Testlerin hataları yakalama",
         ] {
-            assert_eq!(criteria.matches(rule).count(), 1);
-            assert!(!journeys.contains(rule));
+            assert_eq!(criteria.matches(rule).count(), 1, "{rule}");
+            assert!(!journeys.contains(rule), "{rule}");
         }
     }
 }

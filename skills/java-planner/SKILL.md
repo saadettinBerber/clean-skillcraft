@@ -24,10 +24,21 @@ When invoked on its own, end with a design proposal. When planning, carry that p
 ## Decide what needs to change
 
 - State the intended behavior, invariants, constraints, edge cases and assumptions. Ask about ambiguity that affects the choice. Continue work that is independent of an open question.
-- Identify the owners of the behavior and the data crossing their boundaries. Prefer existing structures and evaluate cohesion, coupling, encapsulation and testability.
-- For each affected invariant, explain where invalid use becomes impossible or gets rejected. Consider module boundaries, types and access before adding runtime checks. For shared state, identify which operation must be atomic.
-- Specify how to verify the guarantee and which bypasses remain. Distinguish a mechanism that prevents a violation from a test or static check that detects a regression.
-- Keep business rules separate from infrastructure. Introduce a pattern only when it solves an identified design problem.
+- Prefer existing structures. Evaluate cohesion, coupling, encapsulation and testability. Introduce a pattern only when it solves an identified design problem.
+
+## Check the design against a concrete change
+
+Use the traced path to answer the questions that affect the proposal.
+
+- **Ownership** — Who owns each business rule? Which data crosses that boundary and which details stay private?
+- **Dependencies** — Which modules depend on which contracts? Where should external services, library types or infrastructure details be isolated from business rules?
+- **Validity** — Where does each invalid state or call become impossible or get rejected? Consider module boundaries, types and access before adding runtime checks.
+- **Atomicity** — Which operations must succeed together? Could concurrent callers violate the rule between a check and a write?
+- **Failures** — Which layer can recover or translate the error? What should callers observe and what state must remain intact?
+- **Evidence** — What enforces each guarantee, which paths could bypass it and what test or static check would detect a regression?
+
+## Propose the change
+
 - Compare viable approaches against the same criteria. Explain the chosen change, affected components, complexity and tradeoffs.
 - State the acceptance criteria, how to verify them and which questions remain open.
 
@@ -435,6 +446,8 @@ Kapsamdaki tüm yolculuklar için üretim kodunu ve testleri aynı noktada değe
 | Değişken adları amacı, birimleri ve kullanılan kavramı açıklıyor. | <ilke ve ilgili kod> | [ ] |
 | Fonksiyonlar tek iş yapıyor. Girdileri ve etkileri açık. | <ilke ve ilgili kod> | [ ] |
 | Her tür tek bir kaygıyı karşılıyor. | <sorumluluk tarifi ve alanları kullanan metotlar> | [ ] |
+| Bağımlılık yönü ve çağıranların güvendiği sözleşmeler korunuyor. | <etkilenen modül sınırı, çağıran ve doğrulama sonucu> | [ ] |
+| Kod kokuları ve karmaşıklık, değişen davranış yolları üzerinden değerlendirildi. | <somut etki, varsa proje ölçümü ve değişiklik kararı> | [ ] |
 | İş kuralı tek yerde tanımlı. Değişen yollar ilgili kısıtları koruyor. | <koruma noktası ve doğrulama sonucu> | [ ] |
 | Loglar projenin seviye, içerik ve gizlilik kurallarına uyuyor. | <log testi veya kapsam dışı olma gerekçesi> | [ ] |
 | Testler FIRST ilkelerine uyuyor. Senaryo, veriler ve beklenen sonuç açık. | <kurulum, bağımlılıklar, kaynak temizliği ve çalıştırma sonuçları> | [ ] |

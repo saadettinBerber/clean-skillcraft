@@ -24,7 +24,7 @@
 - [ ] **Name:** The name says what it does, including any side effect.
 - [ ] **Arguments:** Prefer few inputs. Reconsider long signatures, flag arguments and output parameters. Preserve required contracts and group only related inputs.
 - [ ] **Command or query:** Queries and commands are distinct. Any required atomic operation makes its effects explicit.
-- [ ] **Errors:** Use the language’s failure mechanism. Keep failure distinct from absence or a valid negative answer.
+- [ ] **Errors:** Use the language’s failure mechanism. Preserve the cause, cleanup and caller-visible distinction between failure, absence and a valid negative answer.
 - [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place.
 - [ ] **Type switches:** Consolidate repeated decisions about the same alternatives in their natural owner.
 - [ ] **Order:** Calls that require prior steps accept evidence of those steps or reject invalid order. Check whether another entry point can skip a prerequisite.
@@ -40,7 +40,7 @@
 - [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
 - [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
 - [ ] **Order and access:** Follow the language’s declaration rules and keep visibility narrow.
-- [ ] **State:** Construction, restoration and updates preserve valid states. Keep data immutable unless it must change.
+- [ ] **State:** Construction, restoration and updates preserve valid states. Check whether a setter or returned collection lets a caller bypass validation. Keep data immutable unless it must change.
 - [ ] **Dependencies:** Collaborators are visible and named for the need. Introduce an abstraction where real variation requires one.
 - [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives.
 - [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects.
@@ -57,8 +57,8 @@
 - [ ] **Boundaries:** Every place that applies the rule treats its boundaries the same way.
 - [ ] **Location:** The rule sits where a reader looks for it.
 - [ ] **Expected behavior:** Preserve existing observable behavior. Report a suspected omission separately.
-- [ ] **Dependencies:** A module that relies on another's rule asks it; it does not assume it.
-- [ ] **Precision:** Money, time, rounding, nulls and concurrency are handled on purpose.
+- [ ] **Dependencies:** A module that relies on another's rule asks its owner. Check that moving code preserved dependency direction and kept vendor details behind the intended boundary.
+- [ ] **Precision:** Preserve money, time and rounding rules and the meaning of missing and null values. For concurrent paths, check that extraction preserved the atomic operation and lock order.
 - [ ] **Agreement:** Code, tests and the documented concern say the same thing; a difference is fixed in scope or reported.
 
 ### Logging

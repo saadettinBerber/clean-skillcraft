@@ -28,6 +28,17 @@ Use `skill-crafting` to create, revise or review a skill. Explain why its name m
 
 The [skill design core](skills/cores/skill-design.md) defines naming and responsibility boundaries. The [Decorator template](skills/templates/skill-crafting.template.md) adds this repository’s workflow and includes the [verification steps](skills/partials/skill-verification.md). The [architecture tests](src/generate/architecture.rs) check generated names and paths, ordering, ownership and composition.
 
+## Design and implementation
+
+[Clean Code principles](skills/clean-code-principles/SKILL.md) combine the [core](skills/cores/clean-code-principles.md) with [SOLID](skills/partials/solid.md), [design simplicity](skills/partials/design-principles.md) and [dependency boundaries](skills/partials/dependency-boundaries.md). Generate this skill before formatting and its descendants.
+
+For example, consider two customers trying to book the last seat.
+
+- [Design](skills/thinking-before-coding/SKILL.md) identifies which operation must be atomic and who owns the seat count.
+- [Implementation](skills/clean-code-coding/SKILL.md) makes the outcome explicit and protects the update against competing writers.
+- [Test selection](skills/partials/design-tests.md) checks both responses and the final number of bookings.
+- [Production refactoring](skills/clean-code-production-refactoring/SKILL.md) preserves that guarantee. Use [code smells](skills/partials/code-smells.md) and [complexity](skills/partials/complexity.md) to investigate concrete risks. Apply the project's own thresholds when available.
+
 ## Test writing and refactoring
 
 [Writing behavior tests](skills/clean-code-tests/SKILL.md) and [refactoring tests](skills/clean-code-test-refactoring/SKILL.md) share [FIRST](skills/partials/first.md). The [independent readability review](skills/clean-code-test-readability/SKILL.md) stays separate.
@@ -38,7 +49,7 @@ Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) 
 
 ## Source Structure
 
-- `skills/cores/` — language-neutral cores (`skill-design`, `plan-review`, `orchestrator`, `next-step`)
+- `skills/cores/` — language-neutral cores (`clean-code-principles`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
 - `skills/partials/` — shared fragments (`research`, `planner`, `developer`, `refactoring`, `agent-prompts`, `plan-free-reading`) and language family tables/additions (`java-*`, `rust-*`)
 - `skills/templates/` — decorator templates combining cores and partials
 - `docs/skill-decorator.md` — decorator layering guide

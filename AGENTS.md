@@ -18,6 +18,9 @@ Maintain shared rules and added behavior in these sources:
   + `skills/partials/skill-verification.md` → `skills/skill-crafting/SKILL.md`.
 - `skills/codebase-research/SKILL.md` + `skills/templates/thinking-before-coding.template.md`
   → `skills/thinking-before-coding/SKILL.md`.
+- `skills/cores/clean-code-principles.md` + `skills/templates/clean-code-principles.template.md`
+  + the `solid`, `design-principles` and `dependency-boundaries` partials
+  → `skills/clean-code-principles/SKILL.md`.
 - `skills/clean-code-principles/SKILL.md` + `skills/templates/clean-code-formatting.template.md`
   → `skills/clean-code-formatting/SKILL.md`.
 - `skills/clean-code-formatting/SKILL.md` + `skills/templates/clean-code-test-readability.template.md`
@@ -49,9 +52,12 @@ Language families share neutral text in `skills/partials/` and `skills/cores/`, 
 a template pulls a fragment in with `{{include:skills/partials/<name>.md}}`.
 Each language adds only its family table (`skills/partials/<language>-family.md`), references and tool additions.
 
-Generate formatting before its descendants. Each output contains all inherited rules.
+Generate principles before formatting and formatting before its descendants. Each output contains all inherited rules.
 Readability and test development are independent siblings; do not embed readability in tests.
 A composed skill embeds each template's added rules after its core. Include principles and formatting once.
+The coding template owns the `objects-and-data`, `null-safety`, `error-handling` and `concurrency` partials.
+Keep the `design-tests` partial in the test writing template and the `code-smells` and `complexity`
+partials in the production refactoring template.
 Maintain FIRST only in `skills/partials/first.md` for both test writing and test refactoring.
 Keep the common process in `skills/partials/refactor-common.md` and the two checklists in
 `skills/partials/refactor-checklist.md` (production) and `skills/partials/test-refactor-checklist.md` (tests).

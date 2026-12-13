@@ -9,8 +9,8 @@ Make the code’s purpose, behavior and boundaries understandable from its struc
 
 - Use names that reveal intent and domain meaning.
 - Give each part a clear responsibility.
-- Make data flow, dependencies, and side effects easy to follow.
-- Keep interfaces focused and contracts consistent; separate business rules from infrastructure.
+- Make data flow, dependencies and side effects easy to follow.
+- Keep interfaces focused and contracts consistent. Separate business rules from infrastructure.
 - Add structure only when it clarifies a real need.
 
 ## Enforce constraints through software
@@ -20,6 +20,34 @@ For each important constraint, ask what prevents a caller who has never read the
 - Prefer a design that makes invalid states, calls or dependencies impossible through module boundaries, types or restricted construction.
 - When validity depends on runtime data or shared state, enforce it at the boundary that owns the decision. Use an atomic operation or a storage constraint when concurrent writers can bypass a local check.
 - Choose evidence that exercises the risk, such as a compiler diagnostic, an architecture check or a test of rejected input. Reuse effective guarantees. Add a new type or check only to close an identified gap.
+
+## Apply SOLID to a concrete change
+
+Use the relevant questions within the assigned scope. Tie a finding to a caller, a broken promise or a change that would affect unrelated code.
+
+| Principle | What to check |
+|---|---|
+| Single responsibility (SRP) | Which decisions cause this component to change? Separate concerns that evolve independently, such as pricing and invoice layout. |
+| Open/closed (OCP) | For a known variation, can a new case be added without repeatedly editing stable rules across callers? Localize the variation where it occurs. |
+| Liskov substitution (LSP) | Can every implementation accept the contract’s valid inputs and preserve its promised results, failure behavior and side effects? Check any caller forced to special-case a substitute. |
+| Interface segregation (ISP) | Which operations does each caller use? Narrow the contract when callers depend on unused operations or implementers must supply meaningless methods. |
+| Dependency inversion (DIP) | Does business policy depend on a specific tool? Express what the policy needs in its own terms and let infrastructure supply it. |
+
+## Keep the design simple
+
+- **Avoid duplicated knowledge (DRY)** — Give each decision one owner. Share logic when the same rule must change everywhere. Similar code for independent rules can evolve separately.
+- **Keep it simple (KISS)** — Choose the simplest design that preserves the required behavior. Check whether removing a layer makes the path easier to follow without weakening a guarantee.
+- **Build for current needs (YAGNI)** — Identify the current requirement for each option, abstraction or extension point. Defer those justified only by imagined future use.
+- **Separation of concerns and cohesion** — Keep operations that protect the same rule together. Isolate work that changes for a different reason.
+- **Encapsulation and information hiding** — Protect state through the operations that own it. Check whether changing a private representation would force callers to change.
+- **Law of Demeter** — Ask a direct collaborator for the decision it owns. Watch for callers that navigate its internal object graph to reconstruct that decision.
+
+## Check dependency boundaries
+
+- **Module direction** — Trace imports and public signatures against the intended dependency direction. Look for cycles, access to internals and unnecessary coupling that spreads a local change across modules.
+- **Third-party dependencies** — Identify the vendor types, defaults and errors that callers rely on. Translate them at the integration boundary when they would leak into business rules. Add an adapter only for a concrete need.
+
+For example, if a storage library changes its missing-key error, the storage integration should absorb that change. Callers should still distinguish a missing record from an unavailable store.
 
 ## Make code read like an article
 

@@ -63,6 +63,7 @@ fn assert_installed_skills(skills_dir: &Path) {
     }
     for name in [
         "rust-developer",
+        "clean-code-principles",
         "clean-code-production-refactoring",
         "clean-code-test-refactoring",
         "skill-crafting",

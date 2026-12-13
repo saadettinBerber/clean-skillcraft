@@ -140,8 +140,8 @@ Make the code’s purpose, behavior and boundaries understandable from its struc
 
 - Use names that reveal intent and domain meaning.
 - Give each part a clear responsibility.
-- Make data flow, dependencies, and side effects easy to follow.
-- Keep interfaces focused and contracts consistent; separate business rules from infrastructure.
+- Make data flow, dependencies and side effects easy to follow.
+- Keep interfaces focused and contracts consistent. Separate business rules from infrastructure.
 - Add structure only when it clarifies a real need.
 
 ## Enforce constraints through software
@@ -151,6 +151,34 @@ For each important constraint, ask what prevents a caller who has never read the
 - Prefer a design that makes invalid states, calls or dependencies impossible through module boundaries, types or restricted construction.
 - When validity depends on runtime data or shared state, enforce it at the boundary that owns the decision. Use an atomic operation or a storage constraint when concurrent writers can bypass a local check.
 - Choose evidence that exercises the risk, such as a compiler diagnostic, an architecture check or a test of rejected input. Reuse effective guarantees. Add a new type or check only to close an identified gap.
+
+## Apply SOLID to a concrete change
+
+Use the relevant questions within the assigned scope. Tie a finding to a caller, a broken promise or a change that would affect unrelated code.
+
+| Principle | What to check |
+|---|---|
+| Single responsibility (SRP) | Which decisions cause this component to change? Separate concerns that evolve independently, such as pricing and invoice layout. |
+| Open/closed (OCP) | For a known variation, can a new case be added without repeatedly editing stable rules across callers? Localize the variation where it occurs. |
+| Liskov substitution (LSP) | Can every implementation accept the contract’s valid inputs and preserve its promised results, failure behavior and side effects? Check any caller forced to special-case a substitute. |
+| Interface segregation (ISP) | Which operations does each caller use? Narrow the contract when callers depend on unused operations or implementers must supply meaningless methods. |
+| Dependency inversion (DIP) | Does business policy depend on a specific tool? Express what the policy needs in its own terms and let infrastructure supply it. |
+
+## Keep the design simple
+
+- **Avoid duplicated knowledge (DRY)** — Give each decision one owner. Share logic when the same rule must change everywhere. Similar code for independent rules can evolve separately.
+- **Keep it simple (KISS)** — Choose the simplest design that preserves the required behavior. Check whether removing a layer makes the path easier to follow without weakening a guarantee.
+- **Build for current needs (YAGNI)** — Identify the current requirement for each option, abstraction or extension point. Defer those justified only by imagined future use.
+- **Separation of concerns and cohesion** — Keep operations that protect the same rule together. Isolate work that changes for a different reason.
+- **Encapsulation and information hiding** — Protect state through the operations that own it. Check whether changing a private representation would force callers to change.
+- **Law of Demeter** — Ask a direct collaborator for the decision it owns. Watch for callers that navigate its internal object graph to reconstruct that decision.
+
+## Check dependency boundaries
+
+- **Module direction** — Trace imports and public signatures against the intended dependency direction. Look for cycles, access to internals and unnecessary coupling that spreads a local change across modules.
+- **Third-party dependencies** — Identify the vendor types, defaults and errors that callers rely on. Translate them at the integration boundary when they would leak into business rules. Add an adapter only for a concrete need.
+
+For example, if a storage library changes its missing-key error, the storage integration should absorb that change. Callers should still distinguish a missing record from an unavailable store.
 
 ## Make code read like an article
 
@@ -220,14 +248,27 @@ When checking a collection, assert the expected contents. A count alone cannot s
 | Unit | A coherent rule or component can run in isolation | Use direct inputs and deterministic real dependencies where practical. Use a focused stub or faithful fake when control matters. Verify calls or order only when part of the contract. |
 | Integration | Wiring, storage, conversion or configuration matters | Exercise the production path with the real dependency and isolated resources. Check success and meaningful failure, such as saving and reloading a document through its adapter. Report unavailable prerequisites. |
 | Learning | A library assumption is uncertain or an upgrade changes behavior | Ask one concrete question against the resolved version with a distinguishing input. Keep the assertion discoverable, repeat it on upgrades and investigate changed expectations. |
-| Contract | A fake or alternative must match a real dependency | Apply the same observable success, absence and failure scenarios to each implementation. Verify again when either changes. A fake alone cannot establish compatibility. |
+| Contract | Callers must be able to substitute one implementation for another | Run the same valid inputs, success, absence and failure cases against each implementation. Compare promised results and side effects. Recheck when either changes. A fake alone cannot establish compatibility. |
+
+### Choose evidence for a design risk
+
+**Start with a defect a caller could observe or a dependency the architecture forbids.** Select the checks that expose that risk. Reuse existing guarantees.
+
+- **Substitution (LSP)** — For example, if every store promises that a missing key returns absence, run that case against the real adapter and its fake. An implementation that throws for the same valid key breaks the contract.
+
+- **Dependency direction (DIP)** — Use the project's module or architecture checks to verify that business policy can depend on its contract and that a direct dependency on a forbidden adapter fails for the intended reason. Include public signatures when a vendor type could cross the boundary.
+
+- **Third-party behavior** — Isolate an uncertain library default in a learning test. Then exercise the adapter against the real dependency to verify the result promised to callers, including how it translates a failure.
+
+- **Missing data and failures** — Distinguish omitted fields, explicit `null`, empty values and valid input when the contract treats them differently. Trigger a domain rejection and an infrastructure failure separately. Check the error visible to the caller, cleanup and any state that must remain unchanged.
+
+- **Concurrency** — Coordinate competing operations at the shared boundary with a barrier or observable event. Bound the wait and check each outcome and the final state. For a single remaining seat, verify one reservation succeeds, the other is refused and only one booking exists, regardless of which caller wins.
 
 ### Boundaries and reliability
 
 - Before choosing a fixture, identify which environment inputs belong to the contract. For example, run a date export under two different host time zones. If the format promises UTC, assert the same exact UTC value in both runs.
 - Verify a reachable violation at the enforcing boundary. Check the rejection and any state or side effects that must remain unchanged. Include an allowed case so a blanket rejection cannot pass.
 - For a compiler, module or static guarantee, exercise the prohibited use with the project's existing checks when needed. Verify the intended diagnostic and a valid use. A broken import proves nothing about the constraint. Test raw input at conversion rather than constructing an impossible value.
-- If simultaneous operations can violate the rule, test the shared boundary under controlled contention and check the final state.
 - Cover typical inputs, relevant empty or invalid cases and failures. For a defect, reproduce it and inspect adjacent cases. Group regressions with the behavior they protect.
 - Test below, at and above each meaningful threshold. For autosave at 2,000 ms, check 1,999, 2,000 and 2,001 ms. The exact threshold distinguishes `>=` from `>`.
 
@@ -245,8 +286,8 @@ Use the approved scope, existing contracts and the project's language convention
 
 - Use domain vocabulary and meaningful units. Prefer `timeoutSeconds` to `timeout` when the unit would be ambiguous. Let context carry its share of the name, as in `customer.address`.
 - Name operations for their effects and constants for their meaning. For example, `sendInvoices(pendingInvoices)` and `MAX_DELIVERY_ATTEMPTS` explain what changes and what limits it.
-- Keep a function at one level of detail. Name complex decisions such as `isEligibleForDiscount(order)`. Use positive conditions and early returns when they clarify the flow.
-- Look for an existing owner of a repeated decision. Share behavior for the same reason to change. Keep independent concepts separate even when they currently look alike.
+- Keep a function at one level of detail. When branches multiply or nest, separate independent decisions, name complex conditions such as `isEligibleForDiscount(order)` and use early returns where they clarify the flow. Prefer positive conditions.
+- Before adding another branch for the same alternatives, find the owner of that decision. Share behavior that changes for the same reason. Keep independent concepts separate even when they currently look alike.
 - Extract a helper when it names a useful concept. Use a strategy, factory or other pattern only when it clarifies a concrete variation.
 
 ### Inputs and effects
@@ -255,13 +296,32 @@ Use the approved scope, existing contracts and the project's language convention
 - Group a circle's coordinates into a center point and pass the radius separately. Avoid bundles of unrelated values and hidden global dependencies.
 - Replace ambiguous flags for distinct actions with named operations. Return transformation results directly when the language and contract allow.
 - Separate queries from commands. Preserve required atomic operations and expose their effects. Express necessary ordering by passing one result into the next operation.
-- Convert untrusted input into a valid domain value at the owning boundary. Keep alternate constructors, deserialization and updates subject to the same rule. Let downstream code rely on the resulting guarantee instead of copying the validation.
 
-### Failures
+### Objects and data structures
 
-- Follow the language and project's error conventions. Keep recovery separate from the main flow. Include the failed operation and useful, safe context.
-- Handle a failure where a meaningful response is possible. Otherwise propagate it with its cause. Preserve consistent state and release resources.
-- Use empty values for valid absence. Make a failed operation distinguishable from a successful empty result.
+- Use a plain data structure when callers only need values. A data transfer object (DTO) can carry fields across a boundary. Map it to domain values where the external representation or validation rules differ. Keep transport details there.
+- Place decisions with the object or module that owns the rules. For example, ask an order to cancel itself. A caller that reads the status and then sets it to cancelled can bypass the cancellation policy.
+- Expose only the queries and updates callers need. Prefer immutable values. Check that getters, setters and references to mutable collections cannot bypass the rules.
+- Convert untrusted input at the owning boundary. Apply the same constraints to alternate constructors, deserialization and updates. Let downstream code rely on the validated value.
+
+### Missing values and null safety
+
+- Decide whether each input is required or optional. Reject missing required values at entry. Represent valid absence explicitly using the language's conventions so callers can handle it once.
+- Distinguish an omitted field from an explicit `null` when the contract assigns different meanings. For example, an update can leave an omitted nickname unchanged and clear it on `null`.
+- Return an empty collection for a successful search with no matches. Keep an unavailable result or a failed search distinguishable from zero matches.
+
+### Error handling
+
+- Follow the project's exception or error conventions. Keep recovery separate from the successful path. Handle a failure where a meaningful response is possible. Otherwise propagate it with its cause.
+- Distinguish a domain rejection from an infrastructure failure. Translate dependency errors at the adapter when callers need a stable contract. Include the failed operation and safe context. Keep sensitive details out of public errors.
+- Release owned resources on every exit, including cancellation. Use scoped cleanup where available. Preserve consistent state when a step fails and keep the original failure visible if cleanup also fails.
+
+### Concurrency and thread safety
+
+- When work can overlap, identify who owns each mutable resource and which readers and writers can share it. Prefer immutable snapshots or a single owner where practical.
+- Prevent a race between a check and its update. For example, reserve the last seat with a conditional write and check its outcome. A process-local lock cannot protect against writers in other processes.
+- Keep critical sections small. If multiple locks are necessary, acquire them in a consistent order to prevent deadlocks. Avoid waiting on external work or invoking unknown callbacks while holding a lock.
+- Give background work an owner that observes failures, handles cancellation and waits for completion before releasing shared resources.
 
 ## Refactor on green
 
@@ -302,7 +362,7 @@ Keep tests and their expectations fixed during this pass. Trace affected callers
 - [ ] **Name:** The name says what it does, including any side effect.
 - [ ] **Arguments:** Prefer few inputs. Reconsider long signatures, flag arguments and output parameters. Preserve required contracts and group only related inputs.
 - [ ] **Command or query:** Queries and commands are distinct. Any required atomic operation makes its effects explicit.
-- [ ] **Errors:** Use the language’s failure mechanism. Keep failure distinct from absence or a valid negative answer.
+- [ ] **Errors:** Use the language’s failure mechanism. Preserve the cause, cleanup and caller-visible distinction between failure, absence and a valid negative answer.
 - [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place.
 - [ ] **Type switches:** Consolidate repeated decisions about the same alternatives in their natural owner.
 - [ ] **Order:** Calls that require prior steps accept evidence of those steps or reject invalid order. Check whether another entry point can skip a prerequisite.
@@ -318,7 +378,7 @@ Keep tests and their expectations fixed during this pass. Trace affected callers
 - [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
 - [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
 - [ ] **Order and access:** Follow the language’s declaration rules and keep visibility narrow.
-- [ ] **State:** Construction, restoration and updates preserve valid states. Keep data immutable unless it must change.
+- [ ] **State:** Construction, restoration and updates preserve valid states. Check whether a setter or returned collection lets a caller bypass validation. Keep data immutable unless it must change.
 - [ ] **Dependencies:** Collaborators are visible and named for the need. Introduce an abstraction where real variation requires one.
 - [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives.
 - [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects.
@@ -335,8 +395,8 @@ Keep tests and their expectations fixed during this pass. Trace affected callers
 - [ ] **Boundaries:** Every place that applies the rule treats its boundaries the same way.
 - [ ] **Location:** The rule sits where a reader looks for it.
 - [ ] **Expected behavior:** Preserve existing observable behavior. Report a suspected omission separately.
-- [ ] **Dependencies:** A module that relies on another's rule asks it; it does not assume it.
-- [ ] **Precision:** Money, time, rounding, nulls and concurrency are handled on purpose.
+- [ ] **Dependencies:** A module that relies on another's rule asks its owner. Check that moving code preserved dependency direction and kept vendor details behind the intended boundary.
+- [ ] **Precision:** Preserve money, time and rounding rules and the meaning of missing and null values. For concurrent paths, check that extraction preserved the atomic operation and lock order.
 - [ ] **Agreement:** Code, tests and the documented concern say the same thing; a difference is fixed in scope or reported.
 
 ### Logging
@@ -353,6 +413,34 @@ Keep tests and their expectations fixed during this pass. Trace affected callers
 - [ ] **Injection:** Messages use constant templates with placeholders, not concatenation; values from users are encoded against CR, LF and delimiters.
 - [ ] **Boundary:** The logging library is used through the project's own convention; a new library is learned with learning tests first.
 - [ ] **Verification:** Check required logging behavior with tests.
+
+### Diagnose production code smells
+
+Use these signals to investigate checklist findings. Trace an affected caller or change to establish the cost. Recommend the smallest repair that preserves the contract. Leave the code alone when the signal has no concrete consequence.
+
+| Smell | Signal and risk | Possible repair |
+|---|---|---|
+| Long Method | Pricing, persistence and notification share one routine. Their order and failure paths are hard to see. | Extract named steps. Keep their order, transaction scope and failure handling visible. |
+| Large Class | Separate groups of methods use disjoint fields. Readers must track unrelated state. | Extract a cohesive group with its state and delegate through the existing interface. |
+| Feature Envy | A caller reads several account fields to decide eligibility. Changes to account rules can bypass that caller. | Move the decision to the owner of the rule and ask for the result. |
+| Data Clumps | Start and end dates travel together across several signatures. Callers can swap them. | Pass a named date range internally. Preserve the accepted endpoints and public signatures. |
+| Primitive Obsession | Amounts in different units share a numeric type. Adding them can silently mix units. | Carry the unit in a domain value and preserve conversions at the boundary. |
+| Shotgun Surgery | One change to a discount rule requires edits in several modules. Missing a site yields conflicting totals. | Bring the shared decision under one owner and route each entry point through it. |
+| Divergent Change | Tax policy and file format changes both edit one class. Each change risks the other concern. | Separate calculation from serialization behind the existing entry point. |
+| Message Chains | A caller walks through order, customer and address to get a region. Changing that structure breaks the caller. | Ask for the needed region at a stable boundary. Preserve how missing data is handled. |
+| Speculative Generality | An unused extension hook forces every caller to configure a single implementation. | Inline the concrete path after checking registration, configuration and public extension contracts. |
+| Temporary Field | A field is meaningful only during one calculation. A later call can observe stale state. | Move it into a local variable or a per-call calculation object. |
+| Dead Code | A branch appears unreachable and obscures supported cases. | Check callers, configuration, dynamic dispatch and public use before removing a proven unused path. |
+| Duplicated Code | Import and edit repeat the same validation. Fixes can leave the two paths inconsistent. | Confirm both enforce the same rule, then extract that rule and retain each path's error reporting. |
+
+### Assess control flow and complexity
+
+Use the project's configured tools and thresholds where available. Without a configured limit, describe the difficult path and its impact. Do not invent a cutoff.
+
+- **Cyclomatic complexity** reflects independent control-flow paths. Trace branches, loops and compound conditions. Check which alternatives the tests distinguish. Consolidate repeated decisions without changing short-circuit evaluation or side effects.
+- **Cognitive complexity** estimates how hard the flow is to follow. Look for deep nesting, abrupt changes of direction and conditions that mix business rules with low-level details. Name a predicate or use a guard clause when it makes the main path easier to follow.
+
+For example, flattening nested checks into early returns can reduce nesting while leaving the same decisions in place. Recheck error precedence, cleanup and observable effects. If reporting a metric change, compare the same tool, settings and scope, including extracted helpers. Explain what became easier to understand.
 
 ## Refactor tests
 

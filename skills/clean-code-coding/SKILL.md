@@ -1,6 +1,6 @@
 ---
 name: clean-code-coding
-description: Implement requested production behavior with clear names, focused functions, explicit effects and idiomatic failure handling.
+description: Implement production behavior with focused functions and explicit contracts for state, missing values, failures and concurrent access.
 ---
 
 ## Write for the next reader
@@ -9,8 +9,8 @@ Make the code’s purpose, behavior and boundaries understandable from its struc
 
 - Use names that reveal intent and domain meaning.
 - Give each part a clear responsibility.
-- Make data flow, dependencies, and side effects easy to follow.
-- Keep interfaces focused and contracts consistent; separate business rules from infrastructure.
+- Make data flow, dependencies and side effects easy to follow.
+- Keep interfaces focused and contracts consistent. Separate business rules from infrastructure.
 - Add structure only when it clarifies a real need.
 
 ## Enforce constraints through software
@@ -20,6 +20,34 @@ For each important constraint, ask what prevents a caller who has never read the
 - Prefer a design that makes invalid states, calls or dependencies impossible through module boundaries, types or restricted construction.
 - When validity depends on runtime data or shared state, enforce it at the boundary that owns the decision. Use an atomic operation or a storage constraint when concurrent writers can bypass a local check.
 - Choose evidence that exercises the risk, such as a compiler diagnostic, an architecture check or a test of rejected input. Reuse effective guarantees. Add a new type or check only to close an identified gap.
+
+## Apply SOLID to a concrete change
+
+Use the relevant questions within the assigned scope. Tie a finding to a caller, a broken promise or a change that would affect unrelated code.
+
+| Principle | What to check |
+|---|---|
+| Single responsibility (SRP) | Which decisions cause this component to change? Separate concerns that evolve independently, such as pricing and invoice layout. |
+| Open/closed (OCP) | For a known variation, can a new case be added without repeatedly editing stable rules across callers? Localize the variation where it occurs. |
+| Liskov substitution (LSP) | Can every implementation accept the contract’s valid inputs and preserve its promised results, failure behavior and side effects? Check any caller forced to special-case a substitute. |
+| Interface segregation (ISP) | Which operations does each caller use? Narrow the contract when callers depend on unused operations or implementers must supply meaningless methods. |
+| Dependency inversion (DIP) | Does business policy depend on a specific tool? Express what the policy needs in its own terms and let infrastructure supply it. |
+
+## Keep the design simple
+
+- **Avoid duplicated knowledge (DRY)** — Give each decision one owner. Share logic when the same rule must change everywhere. Similar code for independent rules can evolve separately.
+- **Keep it simple (KISS)** — Choose the simplest design that preserves the required behavior. Check whether removing a layer makes the path easier to follow without weakening a guarantee.
+- **Build for current needs (YAGNI)** — Identify the current requirement for each option, abstraction or extension point. Defer those justified only by imagined future use.
+- **Separation of concerns and cohesion** — Keep operations that protect the same rule together. Isolate work that changes for a different reason.
+- **Encapsulation and information hiding** — Protect state through the operations that own it. Check whether changing a private representation would force callers to change.
+- **Law of Demeter** — Ask a direct collaborator for the decision it owns. Watch for callers that navigate its internal object graph to reconstruct that decision.
+
+## Check dependency boundaries
+
+- **Module direction** — Trace imports and public signatures against the intended dependency direction. Look for cycles, access to internals and unnecessary coupling that spreads a local change across modules.
+- **Third-party dependencies** — Identify the vendor types, defaults and errors that callers rely on. Translate them at the integration boundary when they would leak into business rules. Add an adapter only for a concrete need.
+
+For example, if a storage library changes its missing-key error, the storage integration should absorb that change. Callers should still distinguish a missing record from an unavailable store.
 
 ## Make code read like an article
 
@@ -47,8 +75,8 @@ Use the approved scope, existing contracts and the project's language convention
 
 - Use domain vocabulary and meaningful units. Prefer `timeoutSeconds` to `timeout` when the unit would be ambiguous. Let context carry its share of the name, as in `customer.address`.
 - Name operations for their effects and constants for their meaning. For example, `sendInvoices(pendingInvoices)` and `MAX_DELIVERY_ATTEMPTS` explain what changes and what limits it.
-- Keep a function at one level of detail. Name complex decisions such as `isEligibleForDiscount(order)`. Use positive conditions and early returns when they clarify the flow.
-- Look for an existing owner of a repeated decision. Share behavior for the same reason to change. Keep independent concepts separate even when they currently look alike.
+- Keep a function at one level of detail. When branches multiply or nest, separate independent decisions, name complex conditions such as `isEligibleForDiscount(order)` and use early returns where they clarify the flow. Prefer positive conditions.
+- Before adding another branch for the same alternatives, find the owner of that decision. Share behavior that changes for the same reason. Keep independent concepts separate even when they currently look alike.
 - Extract a helper when it names a useful concept. Use a strategy, factory or other pattern only when it clarifies a concrete variation.
 
 ### Inputs and effects
@@ -57,10 +85,29 @@ Use the approved scope, existing contracts and the project's language convention
 - Group a circle's coordinates into a center point and pass the radius separately. Avoid bundles of unrelated values and hidden global dependencies.
 - Replace ambiguous flags for distinct actions with named operations. Return transformation results directly when the language and contract allow.
 - Separate queries from commands. Preserve required atomic operations and expose their effects. Express necessary ordering by passing one result into the next operation.
-- Convert untrusted input into a valid domain value at the owning boundary. Keep alternate constructors, deserialization and updates subject to the same rule. Let downstream code rely on the resulting guarantee instead of copying the validation.
 
-### Failures
+### Objects and data structures
 
-- Follow the language and project's error conventions. Keep recovery separate from the main flow. Include the failed operation and useful, safe context.
-- Handle a failure where a meaningful response is possible. Otherwise propagate it with its cause. Preserve consistent state and release resources.
-- Use empty values for valid absence. Make a failed operation distinguishable from a successful empty result.
+- Use a plain data structure when callers only need values. A data transfer object (DTO) can carry fields across a boundary. Map it to domain values where the external representation or validation rules differ. Keep transport details there.
+- Place decisions with the object or module that owns the rules. For example, ask an order to cancel itself. A caller that reads the status and then sets it to cancelled can bypass the cancellation policy.
+- Expose only the queries and updates callers need. Prefer immutable values. Check that getters, setters and references to mutable collections cannot bypass the rules.
+- Convert untrusted input at the owning boundary. Apply the same constraints to alternate constructors, deserialization and updates. Let downstream code rely on the validated value.
+
+### Missing values and null safety
+
+- Decide whether each input is required or optional. Reject missing required values at entry. Represent valid absence explicitly using the language's conventions so callers can handle it once.
+- Distinguish an omitted field from an explicit `null` when the contract assigns different meanings. For example, an update can leave an omitted nickname unchanged and clear it on `null`.
+- Return an empty collection for a successful search with no matches. Keep an unavailable result or a failed search distinguishable from zero matches.
+
+### Error handling
+
+- Follow the project's exception or error conventions. Keep recovery separate from the successful path. Handle a failure where a meaningful response is possible. Otherwise propagate it with its cause.
+- Distinguish a domain rejection from an infrastructure failure. Translate dependency errors at the adapter when callers need a stable contract. Include the failed operation and safe context. Keep sensitive details out of public errors.
+- Release owned resources on every exit, including cancellation. Use scoped cleanup where available. Preserve consistent state when a step fails and keep the original failure visible if cleanup also fails.
+
+### Concurrency and thread safety
+
+- When work can overlap, identify who owns each mutable resource and which readers and writers can share it. Prefer immutable snapshots or a single owner where practical.
+- Prevent a race between a check and its update. For example, reserve the last seat with a conditional write and check its outcome. A process-local lock cannot protect against writers in other processes.
+- Keep critical sections small. If multiple locks are necessary, acquire them in a consistent order to prevent deadlocks. Avoid waiting on external work or invoking unknown callbacks while holding a lock.
+- Give background work an owner that observes failures, handles cancellation and waits for completion before releasing shared resources.
