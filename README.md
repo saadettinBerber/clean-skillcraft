@@ -59,7 +59,7 @@ Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) 
 
 ## Planning a change
 
-Use [`development-setup`](skills/development-setup/SKILL.md) to choose a workflow for a project. It extends [codebase research](skills/codebase-research/SKILL.md) with a read-only assessment of project checks, [development standards](skills/partials/development-standards.md) and [resource limits](skills/partials/resource-guidance.md).
+Use [`development-setup`](skills/development-setup/SKILL.md) to choose a workflow for a project. It extends [codebase research](skills/codebase-research/SKILL.md) with a read-only assessment of project checks, [development standards](skills/partials/development-standards.md) and [resource limits](skills/partials/resource-guidance.md). On explicit request it also configures supported project settings and verifies which agents load them.
 
 Use [`decision`](skills/decision/SKILL.md) to create, update or validate the project’s choices. It extends the [decision management core](skills/cores/decision-management.md) with the project summary, ID rules and development standards. Validation is read-only.
 

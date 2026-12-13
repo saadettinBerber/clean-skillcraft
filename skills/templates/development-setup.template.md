@@ -1,6 +1,6 @@
 ---
 name: development-setup
-description: Onboard a project by inspecting its code, tests and constraints and recommending a development workflow. Use before planning to choose standards, checks, worktrees and agent handoffs. Return a read-only proposal.
+description: Onboard a project by inspecting its code, tests and constraints and recommending a development workflow. Use before planning to choose standards, checks, worktrees and agent handoffs. Propose by default. Configure supported project settings only on explicit request.
 ---
 
 # Set up a development workflow
@@ -21,8 +21,19 @@ Help a new contributor answer how to work here and which choices still need agre
 
 {{include:skills/partials/resource-guidance.md}}
 
+## Configure only on explicit request
+
+For a requested harness change, verify the installed version, supported keys, effective model and project layer before editing. Change only authorized project settings. Preserve unrelated values and global defaults. If support or the usable window is unknown, leave the affected setting alone and explain the checkpoint fallback.
+
+For example, check the [Codex configuration reference](https://developers.openai.com/codex/config-reference/) against the installed harness. In a trusted project that supports these keys, use the project's `.codex/config.toml` for a requested 50% threshold.
+
+- For turn-end compaction, set `model_post_turn_compact_threshold_percent = 50`.
+- For in-turn compaction, set `model_auto_compact_token_limit` to half the verified usable window in tokens, rounded down, with `model_auto_compact_token_limit_scope = "total"`. Check the model and usable fraction for each affected agent. Avoid one fixed threshold across unequal windows.
+
+Verify syntax and inspect the effective settings from the project directory. Confirm which agents load the values and whether a restart is needed. If verification fails, undo only your failed edit, explain the gap and provide the handoff fallback. Report the path, previous and effective values and evidence. Distinguish loaded settings from an observed compaction event.
+
 ## Hand off the choices
 
 Return a compact inline proposal with the observed baseline, confirmed choices, recommended changes and reasons, fallback triggers and unanswered questions. Explain the first verification step and when to reassess. For example, when two items edit the same module, sequence them even if two worktrees fit.
 
-For a requested decision file, pass only approved choices and their sources to `/decision`. For a feature plan, pass the confirmed workflow to the appropriate planner. Otherwise stop at the proposal. Leave project files, settings, worktrees and agents unchanged.
+For a requested decision file, pass only approved choices and their sources to `/decision`. For a feature plan, pass the confirmed workflow to the appropriate planner. Stop after the proposal and any requested configuration. Leave development, worktree creation and dispatch to their owners.
