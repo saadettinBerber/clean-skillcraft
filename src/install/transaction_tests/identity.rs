@@ -133,3 +133,36 @@ fn read_backup(report: &str) -> String {
     let path = report.split("; geri alma hatası: ").next().unwrap();
     fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"))
 }
+
+#[test]
+fn rollback_leaves_a_replacement_of_a_retired_skill_empty() {
+    let fixture = Installed::original();
+    let beta = fixture.roots()[0].join("beta");
+
+    let error = abort_after_replacement(fixture.update(), &beta);
+
+    assert_retired_backup(&beta, &error);
+}
+
+fn abort_after_replacement(plan: Plan, path: &Path) -> String {
+    let failure = plan.commit(|| replace_retired_skill(path)).unwrap_err();
+    failure.to_string()
+}
+
+fn replace_retired_skill(path: &Path) -> Result<()> {
+    assert!(!path.exists());
+    fs::create_dir(path)?;
+    Err("CLI install failed".into())
+}
+
+fn assert_retired_backup(path: &Path, error: &str) {
+    assert_eq!(fs::read_dir(path).unwrap().count(), 0, "{error}");
+    assert_conflict(path, error);
+    assert_beta_backup(error);
+}
+
+fn assert_beta_backup(error: &str) {
+    let original = skill_text("beta", "original");
+    let mut backups = error.split("yedek: ").skip(1).map(read_backup);
+    assert!(backups.any(|data| data == original), "{error}");
+}
