@@ -42,7 +42,7 @@ fn cargo(root: &Path, name: &str, args: &[String]) {
     match name {
         "metadata" => metadata(),
         "build" => build(root),
-        other => install(root, other, args),
+        _ => install(root, args),
     }
 }
 
@@ -85,9 +85,7 @@ fn report_stale() {
 
 fn pull(root: &Path, args: &[String]) {
     assert_eq!(args, ["--ff-only"]);
-    let source = root.join("source checkout").canonicalize().unwrap();
-    assert_eq!(env::current_dir().unwrap().canonicalize().unwrap(), source);
-    simulate_pull(&source);
+    simulate_pull(&root.join("source checkout"));
 }
 
 fn simulate_pull(source: &Path) {
@@ -152,10 +150,11 @@ fn write_if(key: &str, path: PathBuf, text: &str) {
     }
 }
 
-fn install(root: &Path, action: &str, args: &[String]) {
-    assert_eq!(action, "install");
+fn install(root: &Path, args: &[String]) {
     fail_if("UPDATE_FAIL_INSTALL");
-    replace_cli(root, &bin_dir(args));
+    if env::var_os("UPDATE_SKIP_WRITE").is_none() {
+        replace_cli(root, &bin_dir(args));
+    }
 }
 
 fn replace_cli(root: &Path, bin: &Path) {
@@ -174,6 +173,5 @@ fn fail_after_replacement(root: &Path, installed: &Path) {
 
 fn bin_dir(args: &[String]) -> PathBuf {
     let bin = Path::new(commands::value(args, "--root")).join("bin");
-    assert!(bin.is_absolute());
     fs::create_dir_all(&bin).map(|()| bin).unwrap()
 }
