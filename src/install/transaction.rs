@@ -21,6 +21,7 @@ impl Plan {
         locked: &LockedRoot,
         finish: impl FnOnce() -> Result<()>,
     ) -> Result<Applied> {
+        locked.verify()?;
         self.roots.retain(|root| root != locked.path());
         self.commit(finish)?;
         Ok(Applied(self))

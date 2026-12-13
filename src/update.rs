@@ -191,10 +191,8 @@ impl Binary<'_> {
     }
 
     fn apply(&self, status: &Status, path: &Path) -> Result<()> {
-        match status {
-            Status::Current(bytes) => verify_current(path, bytes),
-            Status::Updated(bytes) => self.replace(path, bytes),
-        }
+        self.root.verify()?;
+        status.apply_to(self, path)
     }
 }
 
@@ -206,6 +204,13 @@ fn verify_current(path: &Path, expected: &[u8]) -> Result<()> {
 }
 
 impl Status {
+    fn apply_to(&self, cli: &Binary<'_>, path: &Path) -> Result<()> {
+        match self {
+            Self::Current(bytes) => verify_current(path, bytes),
+            Self::Updated(bytes) => cli.replace(path, bytes),
+        }
+    }
+
     fn classify(path: &Path, expected: Vec<u8>) -> Result<Self> {
         if replacement::is_current(path, &expected)? {
             return Ok(Self::Current(expected));
