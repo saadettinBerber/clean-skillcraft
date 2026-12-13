@@ -5,6 +5,7 @@ use std::fs;
 const SKILL: &str = "sample-review";
 const SAMPLE_ENTRY: &[u8] = b"---\nname: sample-review\n---\nSample review";
 const GUIDE: &[u8] = b"Guide contents";
+const GUIDE_SHA256: &str = "d02cf3ecd9d1d98139269e6db79b3ba06057744c4b00b8bf6ad33460bf2ada17";
 
 #[cfg(unix)]
 #[test]
@@ -35,6 +36,23 @@ fn a_distinct_rename_removes_the_obsolete_guide() {
     run_install(checkout.forced()).unwrap();
 
     checkout.assert_replaced_guide();
+}
+
+#[test]
+fn a_distinct_hard_link_keeps_only_the_managed_name_after_rename() {
+    let checkout = sample_with_hard_link();
+
+    checkout.rename_guide("manual.md");
+    run_install(checkout.forced()).unwrap();
+
+    checkout.assert_replaced_guide();
+}
+
+fn sample_with_hard_link() -> Checkout {
+    let checkout = installed_sample();
+    let skill = checkout.installed().join(SKILL);
+    fs::hard_link(skill.join("guide.md"), skill.join("manual.md")).unwrap();
+    checkout
 }
 
 fn installed_sample() -> Checkout {
@@ -94,7 +112,7 @@ impl Checkout {
     fn assert_receipt_renamed(&self, name: &str) {
         let data = fs::read(self.installed().join(SKILL).join(RECEIPT)).unwrap();
         let receipt: serde_json::Value = serde_json::from_slice(&data).unwrap();
-        assert!(receipt["files"][name].is_array(), "{receipt}");
+        assert_eq!(receipt["files"][name], serde_json::json!([GUIDE_SHA256]));
         assert!(receipt["files"].get("guide.md").is_none(), "{receipt}");
     }
 }
