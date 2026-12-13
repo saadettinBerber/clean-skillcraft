@@ -1,26 +1,39 @@
-use crate::Result;
-use std::{fs, io::ErrorKind, path::Path};
+use crate::{
+    Result,
+    ownership::{Conflict, read_destination_file},
+};
+use std::{fs, path::Path};
 use tempfile::NamedTempFile;
 use thiserror::Error;
+
+type Failure = Box<dyn std::error::Error>;
 
 #[derive(Debug, Error)]
 #[error("{cause}. CLI geri yüklenemedi ({}): {source}", path.display())]
 struct RecoveryError {
     path: std::path::PathBuf,
-    cause: Box<dyn std::error::Error>,
-    source: Box<dyn std::error::Error>,
+    cause: Failure,
+    source: Failure,
 }
 
-pub(super) fn replace_cli(path: &Path, install: impl FnOnce() -> Result<()>) -> Result<()> {
+pub(super) fn read_cli(path: &Path) -> Result<Option<Vec<u8>>> {
+    let bin = path.parent().ok_or("CLI üst dizini bulunamadı")?;
+    let name = path.file_name().ok_or("CLI dosya adı bulunamadı")?;
+    read_destination_file(bin, Path::new(name))
+}
+
+pub(super) fn replace_cli(
+    path: &Path,
+    expected: &[u8],
+    install: impl FnOnce() -> Result<()>,
+) -> Result<()> {
     let backup = backup_cli(path)?;
-    install().or_else(|cause| rollback(path, backup, cause))
+    let replacement = Replacement { path, expected };
+    install().or_else(|cause| replacement.rollback(backup, cause))
 }
 
 fn backup_cli(path: &Path) -> Result<Option<NamedTempFile>> {
-    if !path.try_exists()? {
-        return Ok(None);
-    }
-    Ok(Some(copy_cli(path)?))
+    read_cli(path)?.map(|_| copy_cli(path)).transpose()
 }
 
 fn copy_cli(path: &Path) -> Result<NamedTempFile> {
@@ -30,40 +43,70 @@ fn copy_cli(path: &Path) -> Result<NamedTempFile> {
     Ok(saved)
 }
 
-fn rollback(
-    path: &Path,
-    backup: Option<NamedTempFile>,
-    cause: Box<dyn std::error::Error>,
-) -> Result<()> {
-    match restore(path, backup) {
-        Ok(()) => Err(cause),
-        Err(source) => Err(RecoveryError { path: path.into(), cause, source }.into()),
+struct Replacement<'a> {
+    path: &'a Path,
+    expected: &'a [u8],
+}
+
+impl Replacement<'_> {
+    fn rollback(&self, backup: Option<NamedTempFile>, cause: Failure) -> Result<()> {
+        match self.restore(backup) {
+            Ok(()) => Err(cause),
+            Err(source) => Err(RecoveryError { path: self.path.into(), cause, source }.into()),
+        }
+    }
+
+    fn restore(&self, backup: Option<NamedTempFile>) -> Result<()> {
+        match backup {
+            Some(saved) => self.restore_previous(saved),
+            None => self.remove_created(),
+        }
+    }
+
+    fn restore_previous(&self, saved: NamedTempFile) -> Result<()> {
+        let check = fs::read(saved.path()).map_err(Into::into);
+        let needed = check.and_then(|old| self.needs_restore(Some(old)));
+        let saved = Self::checked_backup(saved, needed)?;
+        saved.map_or(Ok(()), |file| self.persist(file))
+    }
+
+    fn checked_backup(saved: NamedTempFile, needed: Result<bool>) -> Result<Option<NamedTempFile>> {
+        match needed {
+            Ok(restore) => Ok(restore.then_some(saved)),
+            Err(error) => Err(keep_backup(saved, error)),
+        }
+    }
+
+    fn needs_restore(&self, original: Option<Vec<u8>>) -> Result<bool> {
+        let current = read_cli(self.path)?;
+        let changed = current != original;
+        let verify = || self.verify(current.as_deref()).map(|()| true);
+        changed.then(verify).unwrap_or(Ok(false))
+    }
+
+    fn persist(&self, saved: NamedTempFile) -> Result<()> {
+        let keep = |err: tempfile::PersistError| keep_backup(err.file, err.error.into());
+        saved.persist(self.path).map(drop).map_err(keep)
+    }
+
+    fn remove_created(&self) -> Result<()> {
+        if self.needs_restore(None)? {
+            fs::remove_file(self.path)?;
+        }
+        Ok(())
+    }
+
+    fn verify(&self, current: Option<&[u8]>) -> Result<()> {
+        if current != Some(self.expected) {
+            return Err(Conflict::Changed(self.path.to_owned()).into());
+        }
+        Ok(())
     }
 }
 
-fn restore(path: &Path, backup: Option<NamedTempFile>) -> Result<()> {
-    match backup {
-        Some(saved) => restore_previous(path, saved),
-        None => remove_partial(path),
-    }
-}
-
-fn restore_previous(path: &Path, saved: NamedTempFile) -> Result<()> {
-    if matches!(super::same_contents(saved.path(), path), Ok(true)) {
-        return Ok(());
-    }
-    saved.persist(path).map(|_| ()).map_err(keep_backup)
-}
-
-fn keep_backup(error: tempfile::PersistError) -> Box<dyn std::error::Error> {
-    let (cause, file) = (error.error, error.file);
-    let location = file.into_temp_path().keep();
-    format!("{cause}. Yedek: {location:?}").into()
-}
-
-fn remove_partial(path: &Path) -> Result<()> {
-    match fs::remove_file(path) {
-        Err(error) if error.kind() != ErrorKind::NotFound => Err(error.into()),
-        _ => Ok(()),
+fn keep_backup(file: NamedTempFile, cause: Failure) -> Failure {
+    match file.into_temp_path().keep() {
+        Ok(path) => format!("{cause}. Yedek: {}", path.display()).into(),
+        Err(error) => format!("{cause}. Yedek saklanamadı: {error}").into(),
     }
 }

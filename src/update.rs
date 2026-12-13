@@ -4,7 +4,6 @@ mod replacement;
 use replacement::replace_cli;
 use std::env;
 use std::fs;
-use std::io::ErrorKind;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -75,10 +74,9 @@ struct Binary<'a> {
     root: &'a LockedRoot,
 }
 
-#[derive(Clone, Copy)]
 enum Status {
     Current,
-    Updated,
+    Updated(Vec<u8>),
 }
 
 fn publish(source: &SourceRepository, root: &LockedRoot, plan: install::Plan) -> Result<()> {
@@ -89,8 +87,10 @@ fn publish(source: &SourceRepository, root: &LockedRoot, plan: install::Plan) ->
 }
 
 impl Binary<'_> {
-    fn replace(&self, path: &Path) -> Result<()> {
-        replace_cli(path, || cargo::install(self.source, self.root.path()))
+    fn replace(&self, path: &Path, expected: &[u8]) -> Result<()> {
+        replace_cli(path, expected, || {
+            cargo::install(self.source, self.root.path())
+        })
     }
 
     fn installed(&self) -> PathBuf {
@@ -101,24 +101,30 @@ impl Binary<'_> {
     fn commit(&self, plan: install::Plan, built: &Path) -> Result<(install::Applied, Status)> {
         let target = self.installed();
         let status = Status::compare(built, &target)?;
-        let applied = plan.apply_update(self.root, || self.apply(status, &target))?;
+        let applied = plan.apply_update(self.root, || self.apply(&status, &target))?;
         Ok((applied, status))
     }
 
-    fn apply(&self, status: Status, path: &Path) -> Result<()> {
+    fn apply(&self, status: &Status, path: &Path) -> Result<()> {
         match status {
             Status::Current => Ok(()),
-            Status::Updated => self.replace(path),
+            Status::Updated(bytes) => self.replace(path, bytes),
         }
     }
 }
 
 impl Status {
     fn compare(built: &Path, installed: &Path) -> Result<Self> {
-        match same_contents(built, installed)? {
-            true => Ok(Self::Current),
-            false => Ok(Self::Updated),
+        let expected = fs::read(built)?;
+        let actual = replacement::read_cli(installed)?;
+        Ok(Self::classify(expected, actual))
+    }
+
+    fn classify(expected: Vec<u8>, actual: Option<Vec<u8>>) -> Self {
+        if actual.as_ref() == Some(&expected) {
+            return Self::Current;
         }
+        Self::Updated(expected)
     }
 
     fn report(&self, path: &Path, applied: install::Applied) -> Result<()> {
@@ -131,7 +137,7 @@ impl Status {
     fn label(&self) -> &'static str {
         match self {
             Self::Current => "güncel",
-            Self::Updated => "güncellendi",
+            Self::Updated(_) => "güncellendi",
         }
     }
 }
@@ -197,20 +203,6 @@ fn ensure_success(status: std::process::ExitStatus, message: String) -> Result<(
         return Err(message.into());
     }
     Ok(())
-}
-
-fn same_contents(source: &Path, target: &Path) -> Result<bool> {
-    match fs::read(target) {
-        Ok(bytes) => Ok(fs::read(source)? == bytes),
-        Err(error) => missing_file(error),
-    }
-}
-
-fn missing_file(error: io::Error) -> Result<bool> {
-    if error.kind() != ErrorKind::NotFound {
-        return Err(error.into());
-    }
-    Ok(false)
 }
 
 #[cfg(test)]
