@@ -202,3 +202,5 @@ mod permissions;
 
 #[cfg(unix)]
 mod redirect;
+
+mod publication;
