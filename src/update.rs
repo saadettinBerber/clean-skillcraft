@@ -134,13 +134,16 @@ impl Binary<'_> {
 
 impl Status {
     fn compare(built: &Path, installed: &Path) -> Result<Self> {
-        let expected = fs::read(built)?;
-        let actual = replacement::read_cli(installed)?;
-        Self::classify(installed, expected, actual)
+        Self::classify(installed, fs::read(built)?)
     }
 
-    fn classify(path: &Path, expected: Vec<u8>, actual: Option<Vec<u8>>) -> Result<Self> {
-        if actual.as_ref() == Some(&expected) && executable(path)? {
+    fn is_current(path: &Path, expected: &[u8]) -> Result<bool> {
+        let actual = replacement::read_cli(path)?;
+        Ok(actual.as_deref() == Some(expected) && executable(path)?)
+    }
+
+    fn classify(path: &Path, expected: Vec<u8>) -> Result<Self> {
+        if Self::is_current(path, &expected)? {
             return Ok(Self::Current);
         }
         Ok(Self::Updated(expected))
