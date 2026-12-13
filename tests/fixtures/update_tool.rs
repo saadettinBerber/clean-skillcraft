@@ -75,8 +75,21 @@ fn edit_if(key: &str, path: PathBuf) {
 fn install(root: &Path, action: &str, args: &[String]) {
     assert_eq!(action, "install");
     fail_if("UPDATE_FAIL_INSTALL");
+    replace_cli(root, &bin_dir(args));
+}
+
+fn replace_cli(root: &Path, bin: &Path) {
     let executable = format!("clean-skillcraft{}", env::consts::EXE_SUFFIX);
-    fs::copy(root.join("built-cli"), bin_dir(args).join(executable)).unwrap();
+    let installed = bin.join(executable);
+    fs::copy(root.join("built-cli"), &installed).unwrap();
+    fail_after_replacement(root, &installed);
+}
+
+fn fail_after_replacement(root: &Path, installed: &Path) {
+    if env::var_os("UPDATE_FAIL_AFTER_REPLACE").is_some() {
+        fs::copy(installed, root.join("cli-at-failure")).unwrap();
+        process::exit(1);
+    }
 }
 
 fn bin_dir(args: &[String]) -> PathBuf {

@@ -73,6 +73,16 @@ fn install_failure_preserves_cli_and_skills() {
 }
 
 #[test]
+fn install_failure_after_cli_replacement_restores_old_binary_and_skills() {
+    let (fixture, before) = Fixture::pending_with_snapshot();
+
+    let output = fixture.attempt_update(&[], "UPDATE_FAIL_AFTER_REPLACE");
+
+    fixture.assert_replacement_rolled_back(output);
+    assert_eq!(fixture.pending_files(), before);
+}
+
+#[test]
 fn concurrent_skill_edit_during_build_aborts_before_replacement() {
     let (fixture, [_, obsolete, receipt]) = Fixture::pending_with_snapshot();
 
@@ -295,6 +305,12 @@ impl Fixture {
     fn assert_conflict_before_install(&self, output: Output) {
         self.assert_failed_command(output, ("build", "güncelleme sırasında değişti"));
         assert!(!self.commands().contains(INSTALL));
+    }
+
+    fn assert_replacement_rolled_back(&self, output: Output) {
+        let replaced = fs::read(self.path("cli-at-failure")).unwrap();
+        assert_eq!(replaced, b"new cli binary");
+        self.assert_failed_command(output, ("install", "cargo başarısız"));
     }
 
     fn assert_failed_command(&self, output: Output, error: ExpectedFailure) {
