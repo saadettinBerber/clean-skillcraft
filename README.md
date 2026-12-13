@@ -76,14 +76,41 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 
 # Install skills into ~/.agents/skills (or custom --skills-dir targets)
-cargo run --locked -- install [--skills-dir <dir>] [--force]
+cargo run --locked -- install [--source <dir>] [--skills-dir <dir>] [--force]
 
 # Update the CLI binary, refresh installed skills, and retire removed skills
-cargo run --locked -- update [--pull] [--root <dir>] [--skills-dir <dir>]
+cargo run --locked -- update [--source <dir>] [--pull] [--root <dir>] [--skills-dir <dir>]
 ```
 
-If another package supplies skills with the same names, back up those directories outside the skill search path before replacing them. Use an explicit target to keep updates scoped to one installation.
+### Protecting local installations
+
+Use a trusted checkout for `--source`. Both commands verify the Cargo package name, skill names and generated documents before planning changes. If a generated document is missing or stale, run `cargo run --locked -- generate` in that checkout first. An update with `--pull` repeats validation after the fast-forward.
+
+Each skill has a `.clean-skillcraft-source.json` receipt with SHA-256 hashes. Both commands stop on a conflicting local edit or an unrelated file at a package path. Back up local work before using `install --force` to adopt an unverified directory or replace conflicting files. Unrelated notes stay in place. The CLI also checks ownership before removing retired files.
+
+Automatic update discovery looks for evidence of an installation, such as a valid receipt or matching instructions. A skill name alone is insufficient. To update one installation, specify its directory explicitly.
 
 ```bash
 cargo run --locked -- update --skills-dir "$HOME/.agents/skills"
+```
+
+Install and update lock the selected skill roots and recheck the plan before writing. If another CLI process holds a lock, retry after it finishes. When a write or Cargo installation fails, the CLI attempts to restore the previous skills, receipts and executable. If a concurrent edit prevents restoration, check the error for a backup path.
+
+Rollback covers errors returned during publication. A completed Git pull, Cargo bookkeeping, build artifacts and recovery after process interruption are outside its scope. Other programs can still edit files while the CLI holds a lock.
+
+### Verifying CLI changes
+
+Run the checks and unit tests first. The all-target checks compile the integration tests without running them.
+
+```bash
+cargo fmt --all -- --check
+cargo check --locked --all-targets
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --bin clean-skillcraft
+```
+
+Run the end-to-end tests last. They launch the CLI in temporary directories. Update scenarios use local stand-ins for Git and Cargo.
+
+```bash
+cargo test --locked --test cli --test update
 ```
