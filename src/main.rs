@@ -24,21 +24,15 @@ pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
     version,
     about = "Generate, install, and update standalone development and Markdown writing skills."
 )]
-struct Cli {
-    #[command(subcommand)]
-    command: Command,
-}
-
-#[derive(Subcommand)]
-enum Command {
+enum Cli {
     /// Generate standalone skills with their complete source instructions.
     Generate(generate::Args),
     #[command(flatten)]
-    Distribution(Distribution),
+    Installation(Installation),
 }
 
 #[derive(Subcommand)]
-enum Distribution {
+enum Installation {
     /// Install skills into local agent skill directories.
     Install(install::InstallArgs),
     /// Update the CLI binary and installed skill directories from this repository.
@@ -46,7 +40,7 @@ enum Distribution {
 }
 
 fn main() -> io::Result<ExitCode> {
-    match run(Cli::parse().command) {
+    match Cli::parse().run() {
         Ok(()) => Ok(ExitCode::SUCCESS),
         Err(error) => report_failure(error.as_ref()),
     }
@@ -57,17 +51,21 @@ fn report_failure(error: &dyn Error) -> io::Result<ExitCode> {
     Ok(ExitCode::FAILURE)
 }
 
-fn run(command: Command) -> Result<()> {
-    match command {
-        Command::Generate(args) => generate::run(args),
-        Command::Distribution(args) => distribute(args),
+impl Cli {
+    fn run(self) -> Result<()> {
+        match self {
+            Self::Generate(args) => generate::run(args),
+            Self::Installation(command) => command.run(),
+        }
     }
 }
 
-fn distribute(command: Distribution) -> Result<()> {
-    match command {
-        Distribution::Install(args) => install::run_install(args)?.report(&mut io::stdout().lock()),
-        Distribution::Update(args) => update::run(args),
+impl Installation {
+    fn run(self) -> Result<()> {
+        match self {
+            Self::Install(args) => install::run_install(args)?.report(&mut io::stdout().lock()),
+            Self::Update(args) => update::run(args),
+        }
     }
 }
 

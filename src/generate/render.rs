@@ -18,13 +18,13 @@ pub(super) fn generate(root: &Path, skill: &SkillSpec) -> Result<String> {
 
 struct Renderer<'a> {
     root: &'a Path,
-    included: HashSet<PathBuf>,
+    included_blocks: HashSet<PathBuf>,
 }
 
 impl<'a> Renderer<'a> {
     fn new(root: &'a Path) -> Self {
-        let included = HashSet::new();
-        Self { root, included }
+        let included_blocks = HashSet::new();
+        Self { root, included_blocks }
     }
 
     fn combine(&mut self, skill: &SkillSpec) -> Result<String> {
@@ -65,14 +65,10 @@ impl<'a> Renderer<'a> {
     }
 
     fn include<'b>(&mut self, output: &mut String, marker: Include<'b>) -> Result<&'b str> {
-        match self.already_included(output, &marker) {
-            true => Ok(marker.tail.strip_prefix("\n\n").unwrap_or(marker.tail)),
-            false => self.write_fragment(output, marker),
+        if is_block(output, marker.tail) && !self.included_blocks.insert(marker.fragment.into()) {
+            return Ok(marker.tail.strip_prefix("\n\n").unwrap_or(marker.tail));
         }
-    }
-
-    fn already_included(&mut self, output: &str, marker: &Include<'_>) -> bool {
-        is_block(output, marker.tail) && !self.included.insert(PathBuf::from(marker.fragment))
+        self.write_fragment(output, marker)
     }
 
     fn write_fragment<'b>(&self, output: &mut String, marker: Include<'b>) -> Result<&'b str> {
