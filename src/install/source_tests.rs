@@ -233,3 +233,25 @@ impl Checkout {
         Path::new(skill).join(CONFIG).display().to_string()
     }
 }
+
+#[test]
+fn generated_skill_with_cr_only_line_endings_passes_check_and_install() {
+    let (checkout, expected) = checkout_with_cr_only_skill();
+
+    crate::generate::check_all(&checkout.source()).unwrap();
+    let installed = checkout.install_test_skill();
+    assert_eq!(installed, expected);
+}
+
+fn checkout_with_cr_only_skill() -> (Checkout, Vec<u8>) {
+    let checkout = Checkout::new();
+    let expected = convert_to_cr_only(&checkout.skill(TEST_SKILL));
+    (checkout, expected)
+}
+
+fn convert_to_cr_only(path: &Path) -> Vec<u8> {
+    let original = fs::read_to_string(path).unwrap();
+    let converted = original.replace("\r\n", "\n").replace('\n', "\r");
+    fs::write(path, &converted).unwrap();
+    converted.into_bytes()
+}

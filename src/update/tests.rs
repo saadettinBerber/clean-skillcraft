@@ -132,8 +132,14 @@ fn install_with_shared_root(source: &crate::source::SourceRepository, root: &Pat
 fn publish_current(source: &Path, root: &crate::locking::LockedRoot, plan: crate::install::Plan) {
     let cli = super::Binary { source, root };
     fs::create_dir_all(root.path().join("bin")).unwrap();
-    fs::write(cli.installed(), b"already current").unwrap();
+    write_current_binary(&cli.installed());
     cli.commit(plan, &cli.installed()).unwrap();
+}
+
+fn write_current_binary(path: &Path) {
+    fs::write(path, b"already current").unwrap();
+    #[cfg(unix)]
+    permissions::set_mode(path, 0o755);
 }
 
 #[test]
@@ -183,3 +189,6 @@ fn assert_preserved(cli: &Path, error: &str) {
 }
 
 mod preflight;
+
+#[cfg(unix)]
+mod permissions;
