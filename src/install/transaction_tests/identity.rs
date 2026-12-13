@@ -176,7 +176,7 @@ fn assert_unavailable(root: &Path, error: &str) {
 }
 
 #[test]
-fn replacing_the_backup_directory_cannot_supply_a_different_original() {
+fn rollback_refuses_a_matching_copy_in_a_replaced_backup_directory() {
     let fixture = Installed::original();
     let root = fixture.roots()[0].clone();
 
@@ -193,8 +193,8 @@ fn abort_with_swapped_backup(plan: Plan, root: &Path) -> (PathBuf, String) {
 }
 
 fn replace_backup(root: &Path, backup: &mut PathBuf) -> Result<()> {
-    *backup = backup_for(root, "alpha").parent().unwrap().to_owned();
-    replace_directory(backup, seed_original)
+    *backup = backup_for(root, "alpha");
+    replace_backup_directory(backup)
 }
 
 fn backup_for(root: &Path, skill: &str) -> PathBuf {
@@ -211,21 +211,23 @@ pub(super) fn backup_files(root: &Path) -> impl Iterator<Item = PathBuf> {
     files.map(|entry| entry.unwrap().path())
 }
 
-fn seed_original(directory: &Path) -> Result<()> {
-    fs::write(directory.join("original"), "foreign")?;
-    Ok(())
+fn replace_backup_directory(saved: &Path) -> Result<()> {
+    let directory = saved.parent().unwrap();
+    let original = fs::read(saved)?;
+    replace_directory(directory, |_| Ok(()))?;
+    Ok(fs::write(saved, original)?)
 }
 
 fn assert_foreign_backup_untouched(root: &Path, backup: &Path, error: &str) {
     let alpha = fs::read_to_string(root.join("alpha/SKILL.md")).unwrap();
     assert_eq!(alpha, skill_text("alpha", "new"));
     assert!(error.contains("yedek doğrulanamadı"), "{error}");
-    assert_foreign_original(backup);
+    assert_matching_backup(backup);
 }
 
-fn assert_foreign_original(backup: &Path) {
-    let original = fs::read_to_string(backup.join("original")).unwrap();
-    assert_eq!(original, "foreign", "{backup:?}");
+fn assert_matching_backup(backup: &Path) {
+    let original = fs::read_to_string(backup).unwrap();
+    assert_eq!(original, skill_text("alpha", "original"), "{backup:?}");
 }
 
 #[test]
@@ -235,7 +237,7 @@ fn successful_commit_does_not_clean_up_a_foreign_backup_directory() {
 
     let backup = commit_after_backup_swap(fixture.update(), &root);
 
-    assert_foreign_original(&backup);
+    assert_matching_backup(&backup);
 }
 
 fn commit_after_backup_swap(plan: Plan, root: &Path) -> PathBuf {
