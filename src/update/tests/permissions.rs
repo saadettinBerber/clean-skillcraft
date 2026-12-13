@@ -10,7 +10,7 @@ fn identical_bytes_without_execute_permission_require_an_update() {
 #[test]
 fn identical_executable_is_current() {
     let status = compare_with_installed_mode(0o755);
-    assert!(matches!(status, Status::Current));
+    assert!(matches!(status, Status::Current(bytes) if bytes == b"binary"));
 }
 
 fn compare_with_installed_mode(mode: u32) -> Status {

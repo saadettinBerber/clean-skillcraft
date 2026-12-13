@@ -100,7 +100,7 @@ struct Binary<'a> {
 }
 
 enum Status {
-    Current,
+    Current(Vec<u8>),
     Updated(Vec<u8>),
 }
 
@@ -111,8 +111,15 @@ fn build_verified(source: &SourceRepository, catalog: &install::Catalog) -> Resu
     Ok(built)
 }
 
+fn generation_command(built: &Path) -> Result<Command> {
+    let program = built.to_owned();
+    let action = "generate".to_owned();
+    let failed = |source| LaunchError { program, action, source };
+    Ok(Command::new(built.canonicalize().map_err(failed)?))
+}
+
 fn check_generated(built: &Path, source: &Path) -> Result<()> {
-    let mut command = Command::new(built.canonicalize()?);
+    let mut command = generation_command(built)?;
     command.args(["generate", "--check", "--source"]);
     command.arg(source).stdout(std::process::Stdio::null());
     checked(command.current_dir(source))
@@ -144,10 +151,17 @@ impl Binary<'_> {
 
     fn apply(&self, status: &Status, path: &Path) -> Result<()> {
         match status {
-            Status::Current => Ok(()),
+            Status::Current(bytes) => verify_current(path, bytes),
             Status::Updated(bytes) => self.replace(path, bytes),
         }
     }
+}
+
+fn verify_current(path: &Path, expected: &[u8]) -> Result<()> {
+    if !replacement::is_current(path, expected)? {
+        return Err(crate::ownership::Conflict::Changed(path.to_owned()).into());
+    }
+    Ok(())
 }
 
 impl Status {
@@ -157,7 +171,7 @@ impl Status {
 
     fn classify(path: &Path, expected: Vec<u8>) -> Result<Self> {
         if replacement::is_current(path, &expected)? {
-            return Ok(Self::Current);
+            return Ok(Self::Current(expected));
         }
         Ok(Self::Updated(expected))
     }
@@ -171,7 +185,7 @@ impl Status {
 
     fn label(&self) -> &'static str {
         match self {
-            Self::Current => "güncel",
+            Self::Current(_) => "güncel",
             Self::Updated(_) => "güncellendi",
         }
     }
@@ -247,8 +261,30 @@ fn project_roots(project: &Path) -> [PathBuf; 3] {
     [".agents/skills", ".codex/skills", ".claude/skills"].map(|name| project.join(name))
 }
 
+#[derive(Debug, thiserror::Error)]
+#[error("{} {action} başlatılamadı: {source}", program.display())]
+struct LaunchError {
+    program: PathBuf,
+    action: String,
+    source: io::Error,
+}
+
+impl LaunchError {
+    fn from_command(command: &Command, source: io::Error) -> Self {
+        let program = PathBuf::from(command.get_program());
+        let action = command.get_args().next().unwrap_or_default();
+        let action = action.to_string_lossy().into_owned();
+        Self { program, action, source }
+    }
+}
+
+fn launch<T>(command: &mut Command, start: fn(&mut Command) -> io::Result<T>) -> Result<T> {
+    let result = start(command);
+    Ok(result.map_err(|source| LaunchError::from_command(command, source))?)
+}
+
 fn checked(command: &mut Command) -> Result<()> {
-    let status = command.status()?;
+    let status = launch(command, Command::status)?;
     let program = command.get_program().to_string_lossy();
     ensure_success(status, format!("{program} başarısız: {status}"))
 }

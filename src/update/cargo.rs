@@ -1,4 +1,4 @@
-use super::{PROGRAM, checked, ensure_success};
+use super::{PROGRAM, checked, ensure_success, launch};
 use crate::Result;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -28,7 +28,7 @@ fn cargo(source: &Path) -> Command {
 
 fn capture(source: &Path, args: &[&str], error: &str) -> Result<Vec<u8>> {
     let mut cmd = cargo(source);
-    let output = cmd.args(args).stderr(Stdio::inherit()).output()?;
+    let output = launch(cmd.args(args).stderr(Stdio::inherit()), Command::output)?;
     ensure_success(output.status, error.to_owned())?;
     Ok(output.stdout)
 }
