@@ -106,8 +106,13 @@ enum Status {
 
 fn build_verified(source: &SourceRepository, catalog: &install::Catalog) -> Result<PathBuf> {
     let built = cargo::build(source.path())?;
-    check_generated(&built, source.path())?;
-    catalog.verify_snapshot(source)?;
+    let check = |path: &Path| check_generated(path, source.path());
+    let verified = verify_build(built, check)?;
+    catalog.verify_snapshot(source).map(|()| verified)
+}
+
+fn verify_build(built: PathBuf, check: impl FnOnce(&Path) -> Result<()>) -> Result<PathBuf> {
+    check(&built)?;
     Ok(built)
 }
 
