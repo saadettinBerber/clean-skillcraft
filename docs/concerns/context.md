@@ -7,7 +7,7 @@
 
 ## İncelenen yapılandırma
 
-14 Aralık 2026 tarihinde Red ve Green worktree’lerinde Codex CLI 0.177.4, proje katmanından aşağıdaki değerleri okudu. Bu kayıt, ayarların yüklendiğini gösterir. Bir sıkıştırma olayını gözlemlemedik. Ayarlar `main` dalına veya genel kullanıcı profiline uygulanmadı.
+14 Aralık 2026 tarihinde Red ve Green worktree’lerinde Codex CLI 0.177.4, proje katmanından aşağıdaki değerleri okudu. Bu kayıt, ayarların yüklendiğini gösterir. Bir sıkıştırma olayını gözlemlemedik. Ayarlar [proje yapılandırmasında](../../.codex/config.toml) yer alıyor. Genel kullanıcı profili değişmedi.
 
 ```toml
 model_post_turn_compact_threshold_percent = 50

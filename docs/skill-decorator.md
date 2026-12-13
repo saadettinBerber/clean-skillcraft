@@ -6,6 +6,8 @@ Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleşt
 
 ## Güncel katman tasarımı
 
+`development-setup`, işe başlamadan önce projenin nasıl geliştirileceğini belirlemeye yardım eder. `codebase-research` çekirdeğine araçları doğrulama, kaynakları değerlendirme ve uygulanabilir bir çalışma düzeni önerme adımlarını ekler. `decision` ise onaylanan seçimleri kaydeder. `decision-management` çekirdeğindeki oluşturma, güncelleme ve doğrulama işlemlerine projenin karar biçimini ekler. Java ve Rust planlayıcıları aynı biçimi ve geliştirme standartlarını kullanır.
+
 **Araştırma, geliştirme ve birleştirme aynı proje kararlarını kullanır.** `thinking-before-coding`, kod tabanını inceler ve bir tasarım önerisi sunar. Java ve Rust planlayıcıları kararları projenin `decision.md` dosyasında veya sohbette özetler.
 
 - **Kaynakları** kullanıcı sohbette, `AGENTS.md` içinde veya varsa `decision.md` dosyasında belirtir. Ajan, seçilen Markdown belgesine, bağlantıya veya `kb` bankasına başvurur. Ek kaynak yoksa Clean Code ilkelerini, proje kodunu ve testleri esas alır.
@@ -131,7 +133,7 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 35 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 33 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 37 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 35 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
@@ -170,7 +172,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 33 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 35 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 

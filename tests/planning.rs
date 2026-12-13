@@ -69,3 +69,110 @@ fn assert_only_in_refactor(rule: &str, journeys: &str, criteria: &str) {
     assert_eq!(criteria.matches(rule).count(), 1, "{rule}");
     assert!(!journeys.contains(rule), "{rule}");
 }
+
+#[test]
+fn both_languages_use_the_same_decision_fields_and_journey_choices() {
+    let summary = |text| template(text, "## Geliştirme standartları");
+    assert_eq!(summary(JAVA), summary(RUST));
+    [JAVA, RUST].into_iter().for_each(check_standards);
+}
+
+fn check_standards(skill: &str) {
+    for choice in ["**Tam**", "**Kısa**", "**Az**"] {
+        assert_eq!(skill.matches(choice).count(), 1, "{choice}");
+    }
+}
+
+fn standalone(name: &str) -> String {
+    let root = env!("CARGO_MANIFEST_DIR");
+    std::fs::read_to_string(format!("{root}/skills/{name}/SKILL.md")).unwrap()
+}
+
+#[test]
+fn standalone_decisions_share_the_planner_summary_and_preserve_history() {
+    let decision = standalone("decision");
+    let section = "## Geliştirme standartları";
+    assert_eq!(template(&decision, section), template(JAVA, section));
+    check_decision_operations(&decision);
+}
+
+fn check_decision_operations(decision: &str) {
+    assert!(rule(decision, "- **Create**").contains("existing record"));
+    let update = rule(decision, "- **Update**");
+    assert!(update.contains("Preserve unrelated choices, overrides, status, links and history"));
+    assert!(rule(decision, "- **Validate**").contains("validation read-only"));
+}
+
+fn rule<'a>(text: &'a str, prefix: &str) -> &'a str {
+    let mut lines = text.lines();
+    lines.find(|line| line.starts_with(prefix)).expect(prefix)
+}
+
+#[test]
+fn decision_preserves_document_conventions_and_leaves_plans_to_the_planner() {
+    let decision = standalone("decision");
+    assert!(decision.contains("Preserve the existing language and layout"));
+    assert!(decision.contains("The planner updates plans in place"));
+    assert!(decision.contains("The planner records the branch and worktree"));
+}
+
+#[test]
+fn setup_recommends_a_workflow_and_hands_off_approved_choices() {
+    let setup = standalone("development-setup");
+    let handoff = rule(&setup, "For a requested decision file");
+    assert!(handoff.contains("only approved choices and their sources to `/decision`"));
+    check_standards(&setup);
+}
+
+#[test]
+fn setup_limits_compaction_configuration_to_explicit_requests() {
+    let setup = standalone("development-setup");
+    let heading = "## Configure only on explicit request";
+    let (_, mode) = setup.split_once(heading).expect(heading);
+    check_compaction(mode);
+}
+
+fn check_compaction(mode: &str) {
+    assert!(mode.contains("`model_auto_compact_token_limit`"));
+    assert!(mode.contains("model_post_turn_compact_threshold_percent = 50"));
+    assert!(mode.contains("model_auto_compact_token_limit_scope = \"total\""));
+}
+
+#[test]
+fn planners_route_standalone_choices_to_their_owners() {
+    for planner in [JAVA, RUST] {
+        assert!(planner.contains("/development-setup"));
+        assert!(planner.contains("/decision`"));
+    }
+}
+
+const RESOURCE_HEADING: &str = "## Choose a workflow within resource limits";
+const RESOURCE_SIGNALS: &[&str] = &["disk", "agent slots", "rate limit", "five-hour", "50%"];
+
+#[test]
+fn planners_and_orchestrators_allow_staggered_work_with_verified_red() {
+    let java = standalone("java-orchestrator");
+    let rust = standalone("rust-orchestrator");
+    let roles = [JAVA, RUST, &java, &rust];
+    roles.into_iter().for_each(check_handoff);
+}
+
+fn check_handoff(skill: &str) {
+    let (_, rules) = skill.split_once(RESOURCE_HEADING).expect(RESOURCE_HEADING);
+    assert!(skill.contains("stagger their starts"));
+    assert!(rule(skill, "  2. Before combining").contains("verified Red handoff"));
+    check_signals(rules);
+}
+
+fn check_signals(rules: &str) {
+    for signal in RESOURCE_SIGNALS {
+        assert!(rules.contains(signal), "{signal}");
+    }
+}
+
+#[test]
+fn onboarding_investigation_is_read_only() {
+    let setup = standalone("development-setup");
+    let scope = rule(&setup, "Help a new contributor");
+    assert!(scope.contains("investigation read-only"));
+}

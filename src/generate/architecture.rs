@@ -145,3 +145,34 @@ fn assert_unique_layers(skill: &SkillSpec) {
         assert!(layers.insert(layer), "repeated {layer} in {}", skill.output);
     }
 }
+
+#[test]
+fn behavior_tests_cover_new_regression_paths_and_target_mutations() {
+    let tests = rules("skills/clean-code-tests/SKILL.md");
+    assert!(tests.contains("new entry point"));
+    let (_, evidence) = tests.split_once("### Test effectiveness").unwrap();
+    assert_targeted_mutations(evidence);
+}
+
+fn assert_targeted_mutations(evidence: &str) {
+    assert!(evidence.contains("only when requested or due under the project policy"));
+    assert!(evidence.contains("target a credible defect in changed behavior"));
+    assert!(evidence.contains("skipping rollback"));
+    assert!(evidence.contains("killed, survived or went untested"));
+}
+
+#[test]
+fn decision_adds_the_project_format_to_decision_management() {
+    let skill = spec("skills/decision/SKILL.md");
+    assert_eq!(skill.core, "skills/cores/decision-management.md");
+    let text = rules(skill.output);
+    assert!(!text.contains("## Test sınırı"));
+}
+
+#[test]
+fn development_setup_builds_on_research_without_writing_a_plan() {
+    let setup = spec("skills/development-setup/SKILL.md");
+    assert_eq!(setup.core, "skills/codebase-research/SKILL.md");
+    let text = rules(setup.output);
+    assert!(!text.contains("## Decision summary"));
+}

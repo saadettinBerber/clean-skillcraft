@@ -16,10 +16,14 @@ Maintain shared rules and added behavior in these sources:
   - `simple` + `skills/partials/notes-review.md` → `verified-notes-reviewer`.
 - `skills/cores/skill-design.md` + `skills/templates/skill-crafting.template.md`
   + `skills/partials/skill-verification.md` → `skills/skill-crafting/SKILL.md`.
+- `skills/cores/decision-management.md` + `skills/templates/decision.template.md`
+  → `skills/decision/SKILL.md`. Share the decision format and development standards with the planners.
+- `skills/codebase-research/SKILL.md` + `skills/templates/development-setup.template.md`
+  → `skills/development-setup/SKILL.md`. Include development standards without the decision format.
 - `skills/codebase-research/SKILL.md` + `skills/templates/thinking-before-coding.template.md`
   → `skills/thinking-before-coding/SKILL.md`.
 - `skills/cores/clean-code-principles.md` + `skills/templates/clean-code-principles.template.md`
-  + the `solid`, `design-principles` and `dependency-boundaries` partials
+  + the `solid`, `design-principles`, `dependency-boundaries` and `lifecycle` partials
   → `skills/clean-code-principles/SKILL.md`.
 - `skills/clean-code-principles/SKILL.md` + `skills/templates/clean-code-formatting.template.md`
   → `skills/clean-code-formatting/SKILL.md`.
@@ -47,6 +51,13 @@ Maintain shared rules and added behavior in these sources:
 - `skills/cores/<plan-review|orchestrator|next-step>.md` + `skills/templates/java-<name>.template.md`
   → `skills/java-<name>/SKILL.md`.
 - Each `rust-<name>` skill has the same sources as its `java-<name>` twin, with `skills/templates/rust-<name>.template.md`.
+
+Both planners share `skills/partials/decision-format.md` for IDs, paths and the summary,
+`skills/partials/development-standards.md` for workflow choices and journey formats and
+`skills/partials/planner.md` for item plans and briefs.
+
+Include `skills/partials/resource-guidance.md` directly in the `decision`, `development-setup`,
+planner and orchestrator templates. Keep staggered role handoffs in `skills/partials/workflow.md`.
 
 Language families share neutral text in `skills/partials/` and `skills/cores/`, written with role names;
 a template pulls a fragment in with `{{include:skills/partials/<name>.md}}`.

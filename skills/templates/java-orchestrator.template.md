@@ -17,6 +17,8 @@ Delegate feature development. Own integration and edit code only to reconcile me
 
 {{include:skills/partials/workflow.md}}
 
+{{include:skills/partials/resource-guidance.md}}
+
 {{core}}
 
 {{include:skills/partials/plan-free-reading.md}}

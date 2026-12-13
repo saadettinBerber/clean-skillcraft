@@ -181,6 +181,18 @@ Use the relevant questions within the assigned scope. Tie a finding to a caller,
 
 For example, if a storage library changes its missing-key error, the storage integration should absorb that change. Callers should still distinguish a missing record from an unavailable store.
 
+## Trace the risks of a change
+
+Within the assigned role, follow the affected operation from acquisition through its last visible effect. Select only credible risks. For each, identify what must stay true, who protects it and what evidence would reveal a regression.
+
+| Risk | Question |
+|---|---|
+| Partial failure | If step two fails after step one commits, which effects remain? What makes rollback, compensation or a retry safe, even if recovery itself fails? |
+| Concurrent access | Can two callers pass the same check, lose an update or observe incomplete state? Where does the operation become atomic? |
+| Data integrity | Do imports, updates and recovery preserve the same relationships and values? What prevents a partial write from replacing valid data? |
+| Resource growth | What grows with input size, elapsed time or repeated work? What bounds the queue, retained memory, open handles or disk usage under load? |
+| Ownership and disposal | Who owns each acquired resource, when does ownership transfer and who releases it exactly once on success, failure or cancellation? Can another caller still be using it? |
+
 ## Make code read like an article
 
 ---
@@ -265,19 +277,23 @@ When checking a collection, assert the expected contents. A count alone cannot s
 
 - **Concurrency** — Coordinate competing operations at the shared boundary with a barrier or observable event. Bound the wait and check each outcome and the final state. For a single remaining seat, verify one reservation succeeds, the other is refused and only one booking exists, regardless of which caller wins.
 
+- **Partial failure and integrity** — Inject failure after a real effect. Check the saved state after rollback or compensation and retry where supported. For a failed file replacement, reopen the original and compare its contents. Check that recovery leaves no abandoned temporary file.
+
+- **Resource lifetime** — Repeat the operation with a controlled limit. Observe peak use and what remains after completion, cancellation and failure. For a borrowed stream, verify the caller can still use it. For an owned stream, verify disposal exactly once.
+
 ### Boundaries and reliability
 
 - Before choosing a fixture, identify which environment inputs belong to the contract. For example, run a date export under two different host time zones. If the format promises UTC, assert the same exact UTC value in both runs.
 - Verify a reachable violation at the enforcing boundary. Check the rejection and any state or side effects that must remain unchanged. Include an allowed case so a blanket rejection cannot pass.
 - For a compiler, module or static guarantee, exercise the prohibited use with the project's existing checks when needed. Verify the intended diagnostic and a valid use. A broken import proves nothing about the constraint. Test raw input at conversion rather than constructing an impossible value.
-- Cover typical inputs, relevant empty or invalid cases and failures. For a defect, reproduce it and inspect adjacent cases. Group regressions with the behavior they protect.
+- Cover typical inputs, relevant empty or invalid cases and failures. For a defect, reproduce it and inspect adjacent cases. Trace each new entry point, fallback or retry to the rules it can bypass. Add a regression case where existing tests would miss a violation. Group regressions with the behavior they protect.
 - Test below, at and above each meaningful threshold. For autosave at 2,000 ms, check 1,999, 2,000 and 2,001 ms. The exact threshold distinguishes `>=` from `>`.
 
 ### Test effectiveness
 
 Use coverage to locate gaps. Check whether assertions detect realistic incorrect behavior. Keep explicit boundary cases even with high coverage.
 
-Run mutation testing only when requested or due under the project policy. Establish passing tests on the unchanged baseline and isolate the mutations. Investigate surviving mutations, distinguish equivalent changes from meaningful gaps and propose or add behavior tests within the assigned scope.
+Run mutation testing only when requested or due under the project policy. Establish a passing baseline and isolate the mutations. Within the required scope, target a credible defect in changed behavior, such as skipping rollback or changing an inclusive boundary. Record the change, the test expected to catch it and whether the mutant was killed, survived or went untested. Explain equivalent behavior with evidence. For a real gap, propose or add a distinguishing test within scope and verify it against the mutant and original. Report timeouts and tool errors separately.
 
 ## Implement the agreed behavior
 
@@ -315,7 +331,8 @@ Use the approved scope, existing contracts and the project's language convention
 
 - Follow the project's exception or error conventions. Keep recovery separate from the successful path. Handle a failure where a meaningful response is possible. Otherwise propagate it with its cause.
 - Distinguish a domain rejection from an infrastructure failure. Translate dependency errors at the adapter when callers need a stable contract. Include the failed operation and safe context. Keep sensitive details out of public errors.
-- Release owned resources on every exit, including cancellation. Use scoped cleanup where available. Preserve consistent state when a step fails and keep the original failure visible if cleanup also fails.
+- For a multi-step write, commit related changes together where possible. If an external effect cannot roll back, record enough to reconcile it before retrying. Keep the original failure visible if cleanup also fails.
+- Pair acquisition with scoped cleanup on every exit, including cancellation. Release only what the operation owns. For a transfer, make the point where the recipient assumes cleanup explicit. Stream large inputs or limit outstanding work when accumulation can exhaust resources.
 
 ### Concurrency and thread safety
 
@@ -398,6 +415,7 @@ Keep tests and their expectations fixed during this pass. Trace affected callers
 - [ ] **Expected behavior:** Preserve existing observable behavior. Report a suspected omission separately.
 - [ ] **Dependencies:** A module that relies on another's rule asks its owner. Check that moving code preserved dependency direction and kept vendor details behind the intended boundary.
 - [ ] **Precision:** Preserve money, time and rounding rules and the meaning of missing and null values. For concurrent paths, check that extraction preserved the atomic operation and lock order.
+- [ ] **Lifecycle** — For relevant risks, compare the old and new transaction boundaries, recovery paths, resource limits and disposal order. Check early returns and ownership transfers against the same evidence.
 - [ ] **Agreement:** Code, tests and the documented concern say the same thing; a difference is fixed in scope or reported.
 
 ### Logging

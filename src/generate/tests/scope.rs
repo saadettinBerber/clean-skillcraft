@@ -132,3 +132,33 @@ fn routing_and_verification_have_independent_scopes() {
     assert_role_owners("progress", &["next-step", "orchestrator"]);
     assert_role_owners("verification", &verify);
 }
+
+#[test]
+fn lifecycle_risks_reach_every_clean_code_role_once() {
+    assert_fragment_owners("lifecycle", DESIGN);
+}
+
+const DECISION_WRITERS: &[&str] = &["decision", "java-planner", "rust-planner"];
+const PLANNERS: &[&str] = &["java-planner", "rust-planner"];
+
+#[test]
+fn decision_formats_and_standards_have_one_source_each() {
+    assert_fragment_owners("decision-format", DECISION_WRITERS);
+    let consumers = [DECISION_WRITERS, &["development-setup"]].concat();
+    assert_fragment_owners("development-standards", &consumers);
+    assert_fragment_owners("planner", PLANNERS);
+}
+
+const COORDINATION: &[&str] = &[
+    "java-orchestrator",
+    "rust-orchestrator",
+    "development-setup",
+];
+
+#[test]
+fn recommendations_distinguish_sequential_agent_reuse_from_parallel_work() {
+    let consumers = [DECISION_WRITERS, COORDINATION].concat();
+    assert_fragment_owners("resource-guidance", &consumers);
+    let guidance = fragment_text("resource-guidance");
+    assert!(guidance.contains("Ardışık Red ve Green"));
+}

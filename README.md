@@ -5,6 +5,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 ## Skill Families
 
 - **Skill authoring** — [`skill-crafting`](skills/skill-crafting/SKILL.md)
+- **Project setup and decisions** — [`development-setup`](skills/development-setup/SKILL.md), [`decision`](skills/decision/SKILL.md)
 - **Research & design:** `codebase-research`, `thinking-before-coding`
 - **Clean Code foundations:** `clean-code-principles`, `clean-code-formatting`, `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`
 - **Refactoring** — `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring`
@@ -14,7 +15,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 - **Markdown documents** — `markdown-page`, `generate-markdown`, `generate-markdown-with-review`, `visual-verification`
 - **Source verification** — `verified-notes`, `verified-notes-reviewer`
 
-The [skill review](docs/skill-review.md) maps all 35 skills to their responsibilities and handoffs.
+The [skill review](docs/skill-review.md) maps all 37 skills to their responsibilities and handoffs.
 
 ## Writing in plain Markdown
 
@@ -32,7 +33,7 @@ The [skill design core](skills/cores/skill-design.md) defines naming and respons
 
 ## Design and implementation
 
-[Clean Code principles](skills/clean-code-principles/SKILL.md) combine the [core](skills/cores/clean-code-principles.md) with [SOLID](skills/partials/solid.md), [design simplicity](skills/partials/design-principles.md) and [dependency boundaries](skills/partials/dependency-boundaries.md). Generate this skill before formatting and its descendants.
+[Clean Code principles](skills/clean-code-principles/SKILL.md) combine the [core](skills/cores/clean-code-principles.md) with [SOLID](skills/partials/solid.md), [design simplicity](skills/partials/design-principles.md), [dependency boundaries](skills/partials/dependency-boundaries.md) and [lifecycle risks](skills/partials/lifecycle.md). Generate this skill before formatting and its descendants.
 
 For example, consider two customers trying to book the last seat.
 
@@ -51,20 +52,24 @@ Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) 
 
 ## Source Structure
 
-- `skills/cores/` — language-neutral cores (`clean-code-principles`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
+- `skills/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
 - `skills/partials/` — shared fragments (`research`, `planner`, `developer`, `refactoring`, `agent-prompts`, `plan-free-reading`) and language family tables/additions (`java-*`, `rust-*`)
 - `skills/templates/` — decorator templates combining cores and partials
 - `docs/skill-decorator.md` — decorator layering guide
 
 ## Planning a change
 
+Use [`development-setup`](skills/development-setup/SKILL.md) to choose a workflow for a project. It extends [codebase research](skills/codebase-research/SKILL.md) with a read-only assessment of project checks, [development standards](skills/partials/development-standards.md) and [resource limits](skills/partials/resource-guidance.md). On explicit request it also configures supported project settings and verifies which agents load them.
+
+Use [`decision`](skills/decision/SKILL.md) to create, update or validate the project’s choices. It extends the [decision management core](skills/cores/decision-management.md) with the project summary, ID rules and development standards. Validation is read-only.
+
 The [example decision file](docs/decision-example.md) shows the target, selected sources, development standards, open work, execution order and merge rules. The usernames, bank names and context limit are examples. New work uses `D<number>-<git-username>`. Each contributor numbers their own items. For example, `D1-ayse` and `D1-mert` have separate plans and briefs. Refactors appear alongside the work they cover.
 
-The planner can use a project decision file or an approved inline plan. The [decision template](skills/partials/planner.md#decision-summary), research notes and item plans start with a Markdown heading. Agent briefs start with the skill command. [Read and review the Markdown directly](skills/partials/document-style.md), without a separate HTML conversion step.
+The planner can use a project decision file or an approved inline plan. The [decision template](skills/partials/decision-format.md#decision-summary), research notes and item plans start with a Markdown heading. Agent briefs start with the skill command. [Read and review the Markdown directly](skills/partials/document-style.md), without a separate HTML conversion step.
 
 - [Project sources](skills/partials/sources.md) — take guidance from the conversation, applicable `AGENTS.md` and any `decision.md`. Clean Code principles apply even without an external source or `kb`.
 - [Constraint enforcement](docs/skill-review.md#kısıtlar-ve-korunma-yöntemleri) — keep the rule and its rationale in the designated concerns bank. The item plan or slice brief identifies the enforcement point and how to verify it. The decision summary can point to the bank.
-- [Execution standards](skills/partials/workflow.md) — choose worktree order and agent assignment separately. Green includes the test and change-check loop. Every journey belongs to a planned refactor.
+- [Execution standards](skills/partials/workflow.md) — choose worktree order and agent assignment separately. Planners and orchestrators use the same resource limits to schedule staggered starts or overlap independent work. Green includes the test and change-check loop. Every journey belongs to a planned refactor.
 - [Project verification](skills/partials/verification.md) — resolve commands and their scope from the project. The commands in the example apply to that project only. An undecided Final or mutation schedule preserves existing requirements without adding new runs.
 - [Integration](skills/cores/orchestrator.md#merge) — choose whether conflicts pause the merge or the orchestrator reconciles them using the plan and project concerns.
 

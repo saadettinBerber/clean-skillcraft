@@ -1,0 +1,7 @@
+# Use 50% of the effective window at turn end, including after a model switch.
+model_post_turn_compact_threshold_percent = 50
+
+# In-turn threshold for the current 272000-token window at 95% usable capacity.
+# Recalculate when the model or window changes. See docs/concerns/context.md.
+model_auto_compact_token_limit = 129200
+model_auto_compact_token_limit_scope = "total"
