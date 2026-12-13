@@ -65,6 +65,32 @@ mod links {
     }
 
     #[test]
+    fn retirement_preserves_a_skill_link_whose_target_gained_a_trailing_slash() {
+        let fixture = Installed::original();
+        let (link, pending) = fixture.retire_link();
+        let target = append_slash(&link);
+        assert_target_preserved(pending, &link, &target);
+    }
+
+    fn append_slash(link: &Path) -> std::ffi::OsString {
+        let mut target = fs::read_link(link).unwrap().into_os_string();
+        target.push("/");
+        replace_link(link, &target);
+        target
+    }
+
+    fn replace_link(link: &Path, target: &std::ffi::OsStr) {
+        fs::remove_file(link).unwrap();
+        symlink(target, link).unwrap();
+    }
+
+    fn assert_target_preserved(pending: Plan, link: &Path, target: &std::ffi::OsStr) {
+        assert_changed(pending, link);
+        assert_eq!(fs::read_link(link).unwrap().as_os_str(), target);
+        assert_original_entry(link);
+    }
+
+    #[test]
     fn rollback_refuses_a_changed_link_target_in_a_backup() {
         let fixture = Installed::original();
         let (link, pending) = fixture.retire_link();
