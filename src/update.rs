@@ -113,9 +113,31 @@ fn build_verified(source: &SourceRepository, catalog: &install::Catalog) -> Resu
 
 fn verify_build(built: &Path, check: impl FnOnce(&Path) -> Result<()>) -> Result<Vec<u8>> {
     let expected = read_build(built)?;
-    check(built)?;
+    check_snapshot(built, &expected, check)?;
     crate::ownership::unchanged(built, &read_build(built)?, &expected)?;
     Ok(expected)
+}
+
+fn check_snapshot(
+    built: &Path,
+    expected: &[u8],
+    check: impl FnOnce(&Path) -> Result<()>,
+) -> Result<()> {
+    let directory = tempfile::tempdir_in(built.parent().ok_or("Derleme dizini eksik")?)?;
+    let snapshot = snapshot_path(directory.path(), built)?;
+    write_snapshot(&snapshot, expected, fs::metadata(built)?.permissions())?;
+    check(&snapshot)
+}
+
+fn snapshot_path(directory: &Path, built: &Path) -> Result<PathBuf> {
+    let name = built.file_name().ok_or("CLI dosya adı eksik")?;
+    Ok(directory.join(name))
+}
+
+fn write_snapshot(path: &Path, bytes: &[u8], permissions: fs::Permissions) -> Result<()> {
+    let mut snapshot = fs::File::create_new(path)?;
+    snapshot.write_all(bytes)?;
+    Ok(snapshot.set_permissions(permissions)?)
 }
 
 #[derive(Debug, thiserror::Error)]
