@@ -4,7 +4,6 @@ use std::{
     env, fs,
     path::{Path, PathBuf},
     process::{Command, Output},
-    sync::OnceLock,
 };
 
 struct Fixture {
@@ -52,34 +51,23 @@ fn success(output: Output) -> String {
     String::from_utf8(output.stdout).unwrap()
 }
 
-fn tools() -> &'static Path {
-    static TOOLS: OnceLock<tempfile::TempDir> = OnceLock::new();
-    TOOLS
-        .get_or_init(|| {
-            let directory = tempfile::tempdir().unwrap();
-            let cargo = directory
-                .path()
-                .join(format!("cargo{}", env::consts::EXE_SUFFIX));
-            success(
-                Command::new("rustc")
-                    .arg(
-                        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/update_tool.rs"),
-                    )
-                    .arg("-o")
-                    .arg(&cargo)
-                    .output()
-                    .unwrap(),
-            );
-            fs::copy(
-                &cargo,
-                directory
-                    .path()
-                    .join(format!("git{}", env::consts::EXE_SUFFIX)),
-            )
-            .unwrap();
-            directory
-        })
-        .path()
+fn install_test_tools(directory: &Path) {
+    fs::create_dir_all(directory).unwrap();
+    let cargo = directory.join(format!("cargo{}", env::consts::EXE_SUFFIX));
+    success(
+        Command::new("rustc")
+            .args(["--edition=2024", "-Dwarnings"])
+            .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/update_tool.rs"))
+            .arg("-o")
+            .arg(&cargo)
+            .output()
+            .unwrap(),
+    );
+    fs::copy(
+        &cargo,
+        directory.join(format!("git{}", env::consts::EXE_SUFFIX)),
+    )
+    .unwrap();
 }
 
 impl Fixture {
@@ -97,6 +85,7 @@ impl Fixture {
         copy_dir_all(&manifest_dir.join("skills"), &source.join("skills"));
         fs::create_dir_all(&skills).unwrap();
         fs::create_dir_all(&home).unwrap();
+        install_test_tools(&root.join("tools"));
         write(root.join("built-cli"), "new cli binary");
 
         Self {
@@ -108,56 +97,105 @@ impl Fixture {
         }
     }
 
-    fn command(&self, args: &[&str], env_vars: &[(&str, &str)]) -> Command {
+    fn command(&self, action: &str) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_clean-skillcraft"));
         command
             .current_dir(&self.source)
             .env_clear()
-            .env("PATH", tools())
+            .env("PATH", self.directory.path().join("tools"))
             .env("HOME", &self.home)
+            .env("USERPROFILE", &self.home)
             .env("UPDATE_FIXTURE", self.directory.path())
-            .args(args);
-        for (key, value) in env_vars {
-            command.env(key, value);
+            .arg(action)
+            .arg("--source")
+            .arg(&self.source);
+        #[cfg(windows)]
+        for key in ["SystemRoot", "WINDIR", "PATHEXT"] {
+            if let Some(value) = env::var_os(key) {
+                command.env(key, value);
+            }
         }
+        command
+    }
+
+    fn update_command(&self) -> Command {
+        write(self.directory.path().join("commands"), "");
+        let mut command = self.command("update");
+        command.arg("--root").arg(&self.installation);
         command
     }
 
     fn update_with_skills_dir(&self, extra: &[&str], env_vars: &[(&str, &str)]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_clean-skillcraft"));
-        command
-            .current_dir(&self.source)
-            .env_clear()
-            .env("PATH", tools())
-            .env("HOME", &self.home)
-            .env("UPDATE_FIXTURE", self.directory.path())
-            .arg("update")
-            .args(["--source"])
-            .arg(&self.source)
-            .args(["--root"])
-            .arg(&self.installation)
-            .args(["--skills-dir"])
+        self.update_command()
+            .arg("--skills-dir")
             .arg(&self.skills)
-            .args(extra);
-        for (key, value) in env_vars {
-            command.env(key, value);
-        }
-        command.output().unwrap()
+            .args(extra)
+            .envs(env_vars.iter().copied())
+            .output()
+            .unwrap()
     }
 
     fn install_skills(&self) {
-        let output = Command::new(env!("CARGO_BIN_EXE_clean-skillcraft"))
-            .current_dir(&self.source)
-            .env_clear()
-            .env("HOME", &self.home)
-            .arg("install")
-            .arg("--source")
-            .arg(&self.source)
-            .arg("--skills-dir")
-            .arg(&self.skills)
-            .output()
-            .unwrap();
-        success(output);
+        success(
+            self.command("install")
+                .arg("--skills-dir")
+                .arg(&self.skills)
+                .output()
+                .unwrap(),
+        );
+    }
+
+    fn with_pending_update() -> Self {
+        let fixture = Self::new();
+        fixture.install_skills();
+        write(fixture.installed_cli(), "old cli binary");
+        let old_skill = b"---\nname: rust-developer\n---\nOld version";
+        let obsolete = b"Obsolete managed file";
+        write(fixture.skills.join("rust-developer/SKILL.md"), old_skill);
+        write(
+            fixture.skills.join("rust-developer/extra/obsolete.md"),
+            obsolete,
+        );
+        write(
+            fixture
+                .skills
+                .join("rust-developer/.clean-skillcraft-source.json"),
+            serde_json::to_vec_pretty(&json!({
+                "source": "saadettinBerber/clean-skillcraft",
+                "skill": "rust-developer",
+                "files": {
+                    "SKILL.md": [sha256_hex(old_skill)],
+                    "extra/obsolete.md": [sha256_hex(obsolete)]
+                }
+            }))
+            .unwrap(),
+        );
+        fixture
+    }
+
+    fn assert_failure_at(&self, output: Output, phase: &str, reason: &str) {
+        let error = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success(), "unexpected success at {phase}");
+        let commands = self.commands();
+        assert_eq!(
+            commands
+                .lines()
+                .last()
+                .and_then(|line| line.split_whitespace().next()),
+            Some(phase),
+            "commands={commands}, error={error}"
+        );
+        assert!(error.contains(reason), "expected {reason}, got {error}");
+        assert_eq!(fs::read(self.installed_cli()).unwrap(), b"old cli binary");
+    }
+
+    fn pending_files(&self) -> [Vec<u8>; 3] {
+        [
+            "SKILL.md",
+            "extra/obsolete.md",
+            ".clean-skillcraft-source.json",
+        ]
+        .map(|name| fs::read(self.skills.join("rust-developer").join(name)).unwrap())
     }
 
     fn installed_cli(&self) -> PathBuf {
@@ -167,7 +205,7 @@ impl Fixture {
     }
 
     fn commands(&self) -> String {
-        fs::read_to_string(self.directory.path().join("commands")).unwrap_or_default()
+        fs::read_to_string(self.directory.path().join("commands")).unwrap()
     }
 }
 
@@ -189,7 +227,6 @@ fn updates_cli_and_skills_and_skips_reinstall_when_current() {
     );
     assert!(f.commands().contains("install --locked --path"));
 
-    fs::remove_file(f.directory.path().join("commands")).unwrap();
     let second = success(f.update_with_skills_dir(&[], &[]));
     assert!(second.contains("CLI güncel:"));
     assert!(second.contains("Skill rust-developer: güncel"));
@@ -197,82 +234,66 @@ fn updates_cli_and_skills_and_skips_reinstall_when_current() {
 }
 
 #[test]
-fn pull_build_and_install_failures_preserve_cli_and_skills() {
-    let f = Fixture::new();
-    f.install_skills();
-    write(f.installed_cli(), "old cli binary");
-    let old_skill = b"old skill content";
-    write(
-        f.source.join("skills/codebase-research/SKILL.md"),
-        "Updated research",
-    );
+fn pull_failure_preserves_cli_and_skills() {
+    let fixture = Fixture::with_pending_update();
+    let before = fixture.pending_files();
 
-    for (extra, env_var) in [
-        (&["--pull"][..], ("UPDATE_FAIL_PULL", "1")),
-        (&[][..], ("UPDATE_FAIL_BUILD", "1")),
-        (&[][..], ("UPDATE_FAIL_INSTALL", "1")),
-    ] {
-        write(f.skills.join("codebase-research/SKILL.md"), old_skill);
-        write(
-            f.skills
-                .join("codebase-research/.clean-skillcraft-source.json"),
-            serde_json::to_vec_pretty(&json!({
-                "source": "saadettinBerber/clean-skillcraft",
-                "skill": "codebase-research",
-                "files": { "SKILL.md": [sha256_hex(old_skill)] }
-            }))
-            .unwrap(),
-        );
-        let output = f.update_with_skills_dir(extra, &[env_var]);
-        assert!(!output.status.success());
-        assert_eq!(fs::read(f.installed_cli()).unwrap(), b"old cli binary");
-        assert_eq!(
-            fs::read(f.skills.join("codebase-research/SKILL.md")).unwrap(),
-            old_skill
-        );
-    }
+    let output = fixture.update_with_skills_dir(&["--pull"], &[("UPDATE_FAIL_PULL", "1")]);
+
+    fixture.assert_failure_at(output, "pull", "git başarısız");
+    assert_eq!(fixture.pending_files(), before);
 }
 
 #[test]
-fn concurrent_edits_during_build_abort_before_replacing_cli_or_skills() {
-    let f = Fixture::new();
-    let obsolete = f.source.join("skills/rust-developer/extra/obsolete.md");
-    write(&obsolete, "Obsolete managed file");
-    f.install_skills();
-    write(f.installed_cli(), "old cli binary");
-    fs::remove_dir_all(f.source.join("skills/rust-developer/extra")).unwrap();
+fn build_failure_preserves_cli_and_skills() {
+    let fixture = Fixture::with_pending_update();
+    let before = fixture.pending_files();
 
-    // Put rust-developer/SKILL.md on an older version so update plans to overwrite it.
-    let old_skill = b"---\nname: rust-developer\n---\nOld version";
-    write(f.skills.join("rust-developer/SKILL.md"), old_skill);
-    write(
-        f.skills
-            .join("rust-developer/.clean-skillcraft-source.json"),
-        serde_json::to_vec_pretty(&json!({
-            "source": "saadettinBerber/clean-skillcraft",
-            "skill": "rust-developer",
-            "files": {
-                "SKILL.md": [sha256_hex(old_skill)],
-                "extra/obsolete.md": [sha256_hex(b"Obsolete managed file")]
-            }
-        }))
-        .unwrap(),
+    let output = fixture.update_with_skills_dir(&[], &[("UPDATE_FAIL_BUILD", "1")]);
+
+    fixture.assert_failure_at(output, "build", "CLI derlenemedi");
+    assert_eq!(fixture.pending_files(), before);
+}
+
+#[test]
+fn install_failure_preserves_cli_and_skills() {
+    let fixture = Fixture::with_pending_update();
+    let before = fixture.pending_files();
+
+    let output = fixture.update_with_skills_dir(&[], &[("UPDATE_FAIL_INSTALL", "1")]);
+
+    fixture.assert_failure_at(output, "install", "cargo başarısız");
+    assert_eq!(fixture.pending_files(), before);
+}
+
+#[test]
+fn concurrent_skill_edit_during_build_aborts_before_replacement() {
+    let fixture = Fixture::with_pending_update();
+    let [_, obsolete, receipt] = fixture.pending_files();
+
+    let output = fixture.update_with_skills_dir(&[], &[("UPDATE_CHANGE_SKILL", "1")]);
+
+    fixture.assert_failure_at(output, "build", "güncelleme sırasında değişti");
+    assert!(!fixture.commands().contains("install --locked --path"));
+    assert_eq!(
+        fixture.pending_files(),
+        [b"Concurrent edit".to_vec(), obsolete, receipt]
     );
+}
 
-    let skill_edit = f.update_with_skills_dir(&[], &[("UPDATE_CHANGE_SKILL", "1")]);
-    assert!(!skill_edit.status.success());
-    assert!(!f.commands().contains("install --locked --path"));
-    assert_eq!(fs::read(f.installed_cli()).unwrap(), b"old cli binary");
+#[test]
+fn concurrent_obsolete_edit_during_build_aborts_before_removal() {
+    let fixture = Fixture::with_pending_update();
+    let [skill, _, receipt] = fixture.pending_files();
 
-    fs::remove_file(f.directory.path().join("commands")).unwrap();
-    write(
-        f.skills.join("rust-developer/SKILL.md"),
-        fs::read(f.source.join("skills/rust-developer/SKILL.md")).unwrap(),
+    let output = fixture.update_with_skills_dir(&[], &[("UPDATE_CHANGE_OBSOLETE", "1")]);
+
+    fixture.assert_failure_at(output, "build", "güncelleme sırasında değişti");
+    assert!(!fixture.commands().contains("install --locked --path"));
+    assert_eq!(
+        fixture.pending_files(),
+        [skill, b"Concurrent edit".to_vec(), receipt]
     );
-    let obsolete_edit = f.update_with_skills_dir(&[], &[("UPDATE_CHANGE_OBSOLETE", "1")]);
-    assert!(!obsolete_edit.status.success());
-    assert!(!f.commands().contains("install --locked --path"));
-    assert_eq!(fs::read(f.installed_cli()).unwrap(), b"old cli binary");
 }
 
 #[test]
@@ -440,20 +461,11 @@ fn discovers_global_and_project_local_roots_and_migrates_retired_only_root() {
     // Empty codex root must remain untouched
     fs::create_dir_all(codex_home.join("skills")).unwrap();
 
-    let mut command = f.command(
-        &[
-            "update",
-            "--source",
-            f.source.to_str().unwrap(),
-            "--root",
-            f.installation.to_str().unwrap(),
-        ],
-        &[
-            ("CODEX_HOME", codex_home.to_str().unwrap()),
-            ("CLAUDE_CONFIG_DIR", claude_dir.to_str().unwrap()),
-        ],
-    );
-    command.current_dir(&project_dir);
+    let mut command = f.update_command();
+    command
+        .current_dir(&project_dir)
+        .env("CODEX_HOME", &codex_home)
+        .env("CLAUDE_CONFIG_DIR", &claude_dir);
     success(command.output().unwrap());
 
     assert!(global_agents.join("java-developer/SKILL.md").is_file());

@@ -15,6 +15,8 @@ fn main() {
             "{{\"packages\":[{{\"name\":\"clean-skillcraft\",\"manifest_path\":{:?}}}]}}",
             env::current_dir()
                 .unwrap()
+                .canonicalize()
+                .unwrap()
                 .join("Cargo.toml")
                 .to_str()
                 .unwrap()
