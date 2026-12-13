@@ -1,5 +1,6 @@
 // Cargo and Git stand-ins never change a real installation or access the network.
 mod cargo_messages;
+mod commands;
 
 use std::{
     env, fs,
@@ -11,6 +12,7 @@ use std::{
 fn main() {
     let args: Vec<_> = env::args().skip(1).collect();
     let root = PathBuf::from(env::var_os("UPDATE_FIXTURE").unwrap());
+    commands::verify(&root, &args);
     log(&root, &args);
     dispatch(&root, &args);
 }
@@ -171,8 +173,7 @@ fn fail_after_replacement(root: &Path, installed: &Path) {
 }
 
 fn bin_dir(args: &[String]) -> PathBuf {
-    let index = args.iter().position(|arg| arg == "--root").unwrap();
-    let bin = Path::new(&args[index + 1]).join("bin");
+    let bin = Path::new(commands::value(args, "--root")).join("bin");
     assert!(bin.is_absolute());
     fs::create_dir_all(&bin).map(|()| bin).unwrap()
 }
