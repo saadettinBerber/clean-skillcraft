@@ -34,10 +34,14 @@ pub struct UpdateArgs {
 
 const PROGRAM: &str = env!("CARGO_PKG_NAME");
 pub fn run(args: UpdateArgs) -> Result<()> {
-    let source = SourceRepository::open(args.source.as_deref())?;
+    let source = open_source(args.source.as_deref())?;
     let root = installation_root(args.root.as_deref())?;
     let locked = locking::lock(root)?;
     args.refresh(source, &locked)
+}
+
+fn open_source(explicit: Option<&Path>) -> Result<SourceRepository> {
+    SourceRepository::open(explicit)
 }
 
 impl UpdateArgs {
@@ -66,7 +70,7 @@ impl UpdateArgs {
 fn pull(source: &Path) -> Result<SourceRepository> {
     let mut git = Command::new("git");
     checked(git.current_dir(source).args(["pull", "--ff-only"]))?;
-    SourceRepository::open(Some(source))
+    open_source(Some(source))
 }
 
 struct Binary<'a> {
