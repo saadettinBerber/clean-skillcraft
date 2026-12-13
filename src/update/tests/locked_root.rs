@@ -180,3 +180,19 @@ fn assert_both_files(root: &Path, name: &std::ffi::OsStr, message: &str) {
     assert_eq!(fs::read(root.join(name)).unwrap(), b"unrelated");
     assert!(message.contains(name.to_str().unwrap()), "{message}");
 }
+
+#[test]
+fn preparing_a_replacement_cannot_adopt_a_different_installation_root() {
+    let temp = tempdir().unwrap();
+    let locked = lock_cargo_root(temp.path());
+    replace_root(locked.path());
+
+    assert_preparation_rejected(&locked, &temp.path().join("missing-source"));
+}
+
+fn assert_preparation_rejected(root: &LockedRoot, source: &Path) {
+    let cli = Binary { root, source };
+    let result = cli.replace(&cli.installed(), COMPLETE);
+    assert_root_conflict(result, root.path());
+    assert!(!root.path().join("bin").exists());
+}
