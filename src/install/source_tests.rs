@@ -255,3 +255,5 @@ fn convert_to_cr_only(path: &Path) -> Vec<u8> {
     fs::write(path, &converted).unwrap();
     converted.into_bytes()
 }
+
+mod entries;

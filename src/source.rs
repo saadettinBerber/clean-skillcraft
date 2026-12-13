@@ -101,21 +101,38 @@ fn validate_entry(entry: &fs::DirEntry) -> Result<()> {
 }
 
 fn check_document(path: &Path, entry: &fs::DirEntry) -> Result<()> {
-    if entry.file_type()?.is_dir() && path.try_exists()? {
+    if entry.file_type()?.is_dir() && has_skill_entry(path)? {
         validate_skill_name(path, &entry.file_name())?;
     }
     Ok(())
 }
 
+pub(crate) fn has_skill_entry(path: &Path) -> Result<bool> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) => reject_link_type(path, meta.file_type()).map(|()| true),
+        Err(error) => missing_entry(error),
+    }
+}
+
+fn missing_entry(error: std::io::Error) -> Result<bool> {
+    if error.kind() == std::io::ErrorKind::NotFound {
+        return Ok(false);
+    }
+    Err(error.into())
+}
+
 fn reject_link(path: &Path) -> Result<()> {
-    if fs::symlink_metadata(path)?.is_symlink() {
+    reject_link_type(path, fs::symlink_metadata(path)?.file_type())
+}
+
+fn reject_link_type(path: &Path, kind: fs::FileType) -> Result<()> {
+    if kind.is_symlink() {
         return Err(SourceError::LinkedSource(path.to_owned()).into());
     }
     Ok(())
 }
 
 fn validate_skill_name(path: &Path, expected: &OsStr) -> Result<()> {
-    reject_link(path)?;
     let text = generate::read_text(path)?;
     let (header, _) = generate::split_skill(&text, path)?;
     verify_name(path, header, expected)

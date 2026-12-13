@@ -1,7 +1,7 @@
 use crate::{
     Result,
     ownership::{self, ENTRY, RECEIPT, Registry, SkillId},
-    source::SourceRepository,
+    source::{SourceRepository, has_skill_entry},
 };
 use std::{
     collections::BTreeMap,
@@ -93,7 +93,7 @@ impl SourceSkill {
     }
 
     fn load(entry: fs::DirEntry) -> Result<Option<Self>> {
-        if !entry.file_type()?.is_dir() || !entry.path().join(ENTRY).is_file() {
+        if !entry.file_type()?.is_dir() || !has_skill_entry(&entry.path().join(ENTRY))? {
             return Ok(None);
         }
         Self::read(entry).map(Some)

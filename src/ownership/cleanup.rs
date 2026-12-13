@@ -2,6 +2,7 @@ use super::{Cleanup, FileHash, Files, Removal, read_destination_file};
 use crate::Result;
 use std::{
     collections::BTreeSet,
+    fs,
     path::{Path, PathBuf},
 };
 
@@ -16,13 +17,53 @@ pub(crate) fn obsolete_files<'a>(
     previous: &'a Files,
     current: &Files,
 ) -> Result<Vec<Obsolete<'a>>> {
+    let candidates = removed_names(directory, previous, current)?;
+    let active = active_paths(directory, current, &candidates)?;
+    let obsolete = candidates.into_iter().map(|file| file.unclaimed(&active));
+    obsolete.filter_map(Result::transpose).collect()
+}
+
+fn removed_names<'a>(
+    directory: &Path,
+    previous: &'a Files,
+    current: &Files,
+) -> Result<Vec<Obsolete<'a>>> {
     let entries = previous.iter();
     let names = entries.filter(|(name, _)| !current.contains_key(*name));
     let files = names.map(|(name, hashes)| Obsolete::read(directory, name, hashes));
     files.filter_map(Result::transpose).collect()
 }
 
+fn active_paths(
+    directory: &Path,
+    current: &Files,
+    candidates: &[Obsolete<'_>],
+) -> Result<BTreeSet<PathBuf>> {
+    if candidates.is_empty() {
+        return Ok(BTreeSet::new());
+    }
+    existing_paths(directory, current)
+}
+
+fn existing_paths(directory: &Path, current: &Files) -> Result<BTreeSet<PathBuf>> {
+    let resolve = |name: &String| existing_path(directory.join(name));
+    let paths = current.keys().map(resolve);
+    paths.filter_map(Result::transpose).collect()
+}
+
+fn existing_path(path: PathBuf) -> Result<Option<PathBuf>> {
+    match fs::canonicalize(path) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        result => Ok(Some(result?)),
+    }
+}
+
 impl<'a> Obsolete<'a> {
+    fn unclaimed(self, active: &BTreeSet<PathBuf>) -> Result<Option<Self>> {
+        let path = fs::canonicalize(self.removal.path())?;
+        Ok((!active.contains(&path)).then_some(self))
+    }
+
     fn read(
         directory: &Path,
         name: &'a str,
