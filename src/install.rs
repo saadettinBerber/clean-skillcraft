@@ -2,6 +2,7 @@ mod catalog;
 mod changes;
 mod planning;
 mod report;
+mod root;
 mod transaction;
 
 use crate::{
@@ -155,7 +156,7 @@ impl SkillUpdate {
     fn resolve_new(&self, path: &Path) -> Result<PathBuf> {
         ensure_missing(path)?;
         let parent = path.parent().ok_or("Skill üst dizini yok")?;
-        Ok(fs::canonicalize(parent)?.join(&self.name))
+        Ok(root::resolve(parent)?.join(&self.name))
     }
 
     fn check_unchanged(&self, relative: &Path, digest: &FileHash) -> Result<()> {

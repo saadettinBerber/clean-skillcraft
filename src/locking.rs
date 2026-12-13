@@ -47,5 +47,31 @@ fn lock_handle(root: &Path) -> std::io::Result<File> {
 fn lock_handle(root: &Path) -> std::io::Result<File> {
     let name = root.file_name().unwrap_or_default().to_string_lossy();
     let path = root.with_file_name(format!(".{name}.clean-skillcraft.lock"));
+    lock_file(&path)
+}
+
+#[cfg(windows)]
+fn lock_file(path: &Path) -> std::io::Result<File> {
+    use std::os::windows::fs::OpenOptionsExt;
+    const FILE_FLAG_DELETE_ON_CLOSE: u32 = 0x04000000;
+    let mut options = File::options();
+    create_lock(path, options.custom_flags(FILE_FLAG_DELETE_ON_CLOSE))
+}
+
+#[cfg(windows)]
+fn create_lock(path: &Path, options: &mut fs::OpenOptions) -> std::io::Result<File> {
+    match options.create_new(true).append(true).open(path) {
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => existing_lock(path),
+        result => result,
+    }
+}
+
+#[cfg(windows)]
+fn existing_lock(path: &Path) -> std::io::Result<File> {
+    File::options().append(true).open(path)
+}
+
+#[cfg(not(any(unix, windows)))]
+fn lock_file(path: &Path) -> std::io::Result<File> {
     File::options().create(true).append(true).open(path)
 }

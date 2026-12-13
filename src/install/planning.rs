@@ -1,6 +1,7 @@
 use super::{
     InstallationState, Mode, Plan, SkillUpdate,
     catalog::{Catalog, SourceSkill},
+    root,
 };
 use crate::{
     Result,
@@ -43,8 +44,7 @@ impl<'a> Planner<'a> {
     }
 
     fn add_skills(&mut self, root: &Path) -> Result<()> {
-        fs::create_dir_all(root)?;
-        self.roots.insert(fs::canonicalize(root)?);
+        self.roots.insert(root::resolve(root)?);
         let mut skills = self.catalog.skills.values();
         skills.try_for_each(|skill| self.add_target(root, skill))
     }
@@ -200,7 +200,7 @@ fn directory_destination(
 
 fn new_destination(path: &Path, source: &SourceSkill) -> Result<(InstallationState, PathBuf)> {
     let parent = path.parent().ok_or("Skill üst dizini yok")?;
-    let target = fs::canonicalize(parent)?.join(&source.name);
+    let target = root::resolve(parent)?.join(&source.name);
     Ok((InstallationState::New, target))
 }
 

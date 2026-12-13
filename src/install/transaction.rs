@@ -27,15 +27,16 @@ impl Plan {
     }
 
     pub(super) fn commit(&self, finish: impl FnOnce() -> Result<()>) -> Result<()> {
-        let _locks = crate::locking::lock_roots(&self.roots)?;
-        self.check()?;
-        self.transact(finish)
+        Journal::run(|directories| {
+            directories.prepare_roots(&self.roots)?;
+            self.commit_locked(finish)
+        })
     }
 
-    fn transact(&self, finish: impl FnOnce() -> Result<()>) -> Result<()> {
-        let mut journal = Journal::default();
-        let result = self.publish(&mut journal).and_then(|()| finish());
-        result.map_err(|error| journal.rollback(error))
+    fn commit_locked(&self, finish: impl FnOnce() -> Result<()>) -> Result<()> {
+        let _locks = crate::locking::lock_roots(&self.roots)?;
+        self.check()?;
+        Journal::run(|journal| self.publish(journal).and_then(|()| finish()))
     }
 
     fn publish<'a>(&'a self, journal: &mut Journal<'a>) -> Result<()> {

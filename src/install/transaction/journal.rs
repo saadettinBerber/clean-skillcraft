@@ -1,5 +1,8 @@
 use super::{FileUpdate, Result, SkillUpdate, ensure_missing, parent};
-use crate::ownership::{Conflict, read_destination_file};
+use crate::{
+    install::root,
+    ownership::{Conflict, read_destination_file},
+};
 use std::{
     error::Error,
     fs,
@@ -20,6 +23,15 @@ struct Backup {
 }
 
 impl<'a> Journal<'a> {
+    pub(super) fn run(action: impl FnOnce(&mut Self) -> Result<()>) -> Result<()> {
+        let mut journal = Self::default();
+        action(&mut journal).map_err(|error| journal.rollback(error))
+    }
+
+    pub(super) fn prepare_roots(&mut self, roots: &[PathBuf]) -> Result<()> {
+        roots.iter().try_for_each(|path| self.ensure_dir(path))
+    }
+
     pub(super) fn install(&mut self, staging: TempDir, skill: &'a SkillUpdate) -> Result<()> {
         fs::rename(staging.path(), &skill.destination)?;
         let root = &skill.destination;
@@ -45,17 +57,17 @@ impl<'a> Journal<'a> {
     }
 
     fn ensure_dir(&mut self, dir: &Path) -> Result<()> {
-        if dir.is_dir() {
-            return Ok(());
+        if !dir.try_exists()? {
+            self.create_dir(dir)?;
         }
-        self.create_dir(dir)
+        root::verify(dir)
     }
 
     fn create_dir(&mut self, dir: &Path) -> Result<()> {
         self.ensure_dir(parent(dir)?)?;
         fs::create_dir(dir)?;
         let path = dir.to_owned();
-        self.record(move || remove_empty(&path).map(drop))
+        self.record(move || remove_created_dir(&path))
     }
 
     pub(super) fn retire(&mut self, path: &Path, base: &Path) -> Result<()> {
@@ -82,7 +94,7 @@ impl<'a> Journal<'a> {
         Ok(())
     }
 
-    pub(super) fn rollback(self, cause: Failure) -> Failure {
+    fn rollback(self, cause: Failure) -> Failure {
         let steps = self.0.into_iter().rev();
         let failures = steps.filter_map(|restore| restore().err());
         failures.fold(cause, combine_errors)
@@ -166,6 +178,11 @@ fn copy_original(path: &Path) -> Result<Backup> {
 fn prune_parents(root: &Path, relative: &Path) -> Result<()> {
     let mut dirs = parent(relative)?.ancestors();
     dirs.try_for_each(|dir| remove_empty(&root.join(dir)).map(drop))
+}
+
+fn remove_created_dir(path: &Path) -> Result<()> {
+    root::verify(path)?;
+    remove_empty(path).map(drop)
 }
 
 fn remove_empty(path: &Path) -> Result<bool> {
