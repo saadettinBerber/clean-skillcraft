@@ -172,3 +172,27 @@ fn assert_rejected_cargo_override(key: &str) {
 
     assert_variable_error(key, output);
 }
+
+#[test]
+fn explicit_relative_dirs_bypass_unused_environment_overrides() {
+    let fixture = Fixture::new();
+    let mut update = fixture.with_relative_targets();
+
+    run(update.env("CODEX_HOME", "").env("CARGO_INSTALL_ROOT", ""));
+
+    fixture.assert_relative_targets();
+}
+
+impl Fixture {
+    fn with_relative_targets(&self) -> Command {
+        let mut update = self.command("update");
+        update.current_dir(self.0.path());
+        update.args(["--root", EXPLICIT, "--skills-dir", "relative-skills"]);
+        update
+    }
+
+    fn assert_relative_targets(&self) {
+        self.assert_only_cli_at(EXPLICIT);
+        assert!(self.path("relative-skills/simple/SKILL.md").is_file());
+    }
+}
