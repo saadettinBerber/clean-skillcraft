@@ -1,5 +1,8 @@
+mod directories;
+
 use super::{FileUpdate, Result, SkillUpdate, ensure_missing, parent};
 use crate::{install::root, ownership::read_destination_file};
+use directories::Directories;
 use std::{
     error::Error,
     fs,
@@ -8,11 +11,14 @@ use std::{
 };
 use tempfile::{TempDir, tempdir_in};
 
-type Undo<'a> = Box<dyn FnOnce() -> Result<()> + 'a>;
+type Undo<'a> = Box<dyn FnOnce(&Directories) -> Result<()> + 'a>;
 type Failure = Box<dyn Error>;
 
 #[derive(Default)]
-pub(super) struct Journal<'a>(Vec<Undo<'a>>);
+pub(super) struct Journal<'a> {
+    undo: Vec<Undo<'a>>,
+    directories: Directories,
+}
 
 struct Backup {
     path: PathBuf,
@@ -30,28 +36,38 @@ impl<'a> Journal<'a> {
     }
 
     pub(super) fn install(&mut self, staging: TempDir, skill: &'a SkillUpdate) -> Result<()> {
+        let folders = self.directories.staged(staging.path(), skill)?;
         fs::rename(staging.path(), &skill.destination)?;
-        let root = &skill.destination;
-        self.track_installation(root, &skill.files);
+        self.track_installation(skill, folders);
         Ok(())
     }
 
-    fn track_installation(&mut self, root: &'a Path, files: &'a [FileUpdate]) {
-        for file in files {
-            self.record(move || prune_parents(root, &file.relative));
-            self.record(move || file.remove_created(root));
-        }
+    fn track_installation(&mut self, skill: &'a SkillUpdate, folders: Vec<PathBuf>) {
+        let track = |path| self.track_directory(path);
+        folders.into_iter().for_each(track);
+        let undo = |file: &'a FileUpdate| self.record(file.undo(&skill.destination, None));
+        skill.files.iter().for_each(undo);
+    }
+
+    fn track_directory(&mut self, path: PathBuf) {
+        self.record(move |dirs| dirs.remove(&path));
     }
 
     pub(super) fn write(&mut self, skill: &'a SkillUpdate, file: &'a FileUpdate) -> Result<()> {
         let root = &skill.destination;
-        self.ensure_dir(parent(&root.join(&file.relative))?)?;
-        let record_backup = |backup| self.record(move || file.restore(root, backup));
-        file.replace(root).map(record_backup)
+        self.prepare_file(root, file)?;
+        let record = |backup| self.record(file.undo(root, backup));
+        file.replace(root).map(record)
     }
 
-    fn record(&mut self, restore: impl FnOnce() -> Result<()> + 'a) {
-        self.0.push(Box::new(restore));
+    fn prepare_file(&mut self, root: &Path, file: &FileUpdate) -> Result<()> {
+        let path = root.join(&file.relative);
+        self.ensure_dir(parent(&path)?)?;
+        self.directories.watch(parent(&path)?)
+    }
+
+    fn record(&mut self, restore: impl FnOnce(&Directories) -> Result<()> + 'a) {
+        self.undo.push(Box::new(restore));
     }
 
     fn ensure_dir(&mut self, dir: &Path) -> Result<()> {
@@ -64,14 +80,14 @@ impl<'a> Journal<'a> {
     fn create_dir(&mut self, path: PathBuf) -> Result<()> {
         self.ensure_dir(parent(&path)?)?;
         fs::create_dir(&path)?;
-        self.record(move || remove_created_dir(&path));
-        Ok(())
+        let created = self.directories.watch(&path);
+        created.map(|()| self.track_directory(path))
     }
 
     pub(super) fn retire(&mut self, path: &Path, base: &Path) -> Result<()> {
         let backup = Backup::new(path, base)?;
         fs::rename(path, backup.saved())?;
-        self.record(move || backup.recover());
+        self.record(move |_| backup.recover());
         Ok(())
     }
 
@@ -88,14 +104,14 @@ impl<'a> Journal<'a> {
         restore: impl FnOnce() -> Result<()> + 'a,
     ) -> Result<()> {
         if remove_empty(path)? {
-            self.record(restore);
+            self.record(move |_| restore());
         }
         Ok(())
     }
 
     fn rollback(self, cause: Failure) -> Failure {
-        let steps = self.0.into_iter().rev();
-        let failures = steps.filter_map(|restore| restore().err());
+        let steps = self.undo.into_iter().rev();
+        let failures = steps.filter_map(|restore| restore(&self.directories).err());
         failures.fold(cause, combine_errors)
     }
 }
@@ -153,23 +169,34 @@ impl FileUpdate {
         self.check(root).map(|()| backup)
     }
 
-    fn restore(&self, root: &Path, backup: Option<Backup>) -> Result<()> {
-        match backup {
-            Some(original) => original.restore(self.unchanged(root)),
-            None => self.remove_created(root),
+    fn undo<'a>(
+        &'a self,
+        root: &'a Path,
+        backup: Option<Backup>,
+    ) -> impl FnOnce(&Directories) -> Result<()> + 'a {
+        move |dirs| {
+            let check = self.check_undo(dirs, root);
+            restore_file(&root.join(&self.relative), backup, check)
         }
     }
 
+    fn check_undo(&self, dirs: &Directories, root: &Path) -> Result<()> {
+        let path = root.join(&self.relative);
+        dirs.verify(parent(&path)?)?;
+        self.unchanged(root)
+    }
+
     fn unchanged(&self, root: &Path) -> Result<()> {
-        root::verify(root)?;
         let current = read_destination_file(root, &self.relative)?;
         let path = root.join(&self.relative);
         crate::ownership::unchanged(&path, current.as_ref(), Some(&self.contents))
     }
+}
 
-    fn remove_created(&self, root: &Path) -> Result<()> {
-        self.unchanged(root)?;
-        Ok(fs::remove_file(root.join(&self.relative))?)
+fn restore_file(path: &Path, backup: Option<Backup>, check: Result<()>) -> Result<()> {
+    match backup {
+        Some(original) => original.restore(check),
+        None => check.and_then(|()| Ok(fs::remove_file(path)?)),
     }
 }
 
@@ -177,16 +204,6 @@ fn copy_original(path: &Path) -> Result<Backup> {
     let backup = Backup::new(path, parent(path)?)?;
     fs::copy(path, backup.saved())?;
     Ok(backup)
-}
-
-fn prune_parents(root: &Path, relative: &Path) -> Result<()> {
-    let mut dirs = parent(relative)?.ancestors();
-    dirs.try_for_each(|dir| remove_created_dir(&root.join(dir)))
-}
-
-fn remove_created_dir(path: &Path) -> Result<()> {
-    root::verify(path)?;
-    remove_empty(path).map(drop)
 }
 
 fn remove_empty(path: &Path) -> Result<bool> {
