@@ -6,6 +6,56 @@ use std::{collections::HashSet, path::Path};
 const REPOSITORY: &str = env!("CARGO_MANIFEST_DIR");
 
 #[test]
+fn repeatability_accounts_for_machine_specific_inputs() {
+    let first = read_text(&Path::new(REPOSITORY).join("skills/partials/first.md")).unwrap();
+    let repeatable = first
+        .lines()
+        .find(|line| line.starts_with("| Repeatable |"))
+        .unwrap();
+    assert!(
+        repeatable.contains("supported environments"),
+        "{repeatable}"
+    );
+    for condition in [
+        "environment variables",
+        "file system",
+        "locale",
+        "time zone",
+        "encoding",
+    ] {
+        assert!(
+            first.contains(condition),
+            "missing FIRST guidance on {condition}"
+        );
+    }
+}
+
+#[test]
+fn writing_skills_share_plain_markdown_without_a_page_converter() {
+    let root = Path::new(REPOSITORY);
+    let simple = root.join("skills/simple/SKILL.md");
+    let text = read_text(&simple).unwrap();
+    let (_, core) = split_skill(&text, &simple).unwrap();
+    let mut family = HashSet::from(["skills/simple/SKILL.md"]);
+    for skill in &SKILLS {
+        if family.contains(skill.core) {
+            let body = generate(root, skill).unwrap();
+            assert_eq!(body.matches(core).count(), 1, "{}", skill.output);
+            for directive in ["notion-page", ":::terms", "notes.html", "YAML frontmatter"] {
+                assert!(
+                    !body.contains(directive),
+                    "{} in {}",
+                    directive,
+                    skill.output
+                );
+            }
+            family.insert(skill.output);
+        }
+    }
+    assert_eq!(family.len(), 10);
+}
+
+#[test]
 fn public_names_match_their_templates_and_installation_paths() {
     for skill in &SKILLS {
         let path = Path::new(REPOSITORY).join(skill.template);

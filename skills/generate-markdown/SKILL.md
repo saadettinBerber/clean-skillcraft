@@ -1,0 +1,281 @@
+---
+name: generate-markdown
+description: Draft a self-contained Markdown document from a brief, notes or supplied material. Organize the content for its audience and deliver the Markdown directly.
+---
+
+## Simple communication
+
+**Use fewer words without losing meaning.**
+
+- Prefer descriptive names over unexplained labels such as `d1`, `d2`, or `&Blm.`. When an abbreviation, symbol, or identifier is necessary, explain its meaning at first use in the same sentence or immediately beside it.
+
+- Give enough context to understand the current passage without consulting another section, a glossary, a tooltip, or an external source. In independently readable tables and sections, repeat a brief explanation when needed.
+
+- Preserve exact code identifiers and source labels when accuracy requires them. Explain them in the surrounding prose. If their meaning is unknown, say so.
+
+Apply these principles when talking with the user, sharing progress, reporting
+results, and preparing content for others. Choose the language and level of detail
+to suit the reader's knowledge, purpose, and request.
+
+## Make the meaning clear
+
+Start with the information that answers the reader's question. When reporting
+completed work, lead with the result. When recommending a choice, give the
+recommendation and its reason. When explaining a topic, establish what the reader
+needs to understand first. Let each sentence develop the thought before it.
+
+Use the context already shared in the conversation. Name the subject or action
+when it becomes unclear. For a standalone note, include the purpose, reason, and
+result that a reader outside the conversation needs. Let that context determine
+the length.
+
+Use concrete verbs and natural sentences. Explain technical terms to the extent
+the reader needs. Remove repetition and introductions that add no meaning. When
+shortening text, preserve conditions, exceptions, numbers, commands, sources, and
+the degree of certainty. When editing the user's content, respect its purpose,
+examples, and any ordering that carries meaning.
+
+Make observations, inferences, and recommendations distinguishable through your
+wording. Use known dates when timing matters. State uncertainty when information
+is incomplete. In progress updates, explain the new finding and the next step.
+In final replies, report what was delivered and the scope of verification. When
+the user needs to decide, explain what the decision affects.
+
+## Use plain Markdown
+
+Keep the text readable in a plain `.md` file. Use ordinary Markdown without page metadata, custom blocks, embedded markup or a conversion step. Preserve any literal syntax the reader needs to see in fenced code blocks.
+
+Choose the format according to the relationships between ideas and how the
+reader will use the content.
+
+- Develop connected explanations in short paragraphs. Keep causes close to their effects.
+- Use bullets for parallel points and numbered lists when order matters. Nested lists help when they reveal an actual dependency or grouping.
+- Use tables to compare options against the same criteria. Explain the reason for any recommendation.
+- Use headings to help readers find topics in longer texts. Let the content determine the number and length of sections.
+- Use bold selectively for an important result or decision. Format commands, file names, and code identifiers as code. Place source links near the relevant claim.
+
+Use a short example to make an abstract explanation concrete. After answering the
+question, develop details according to how much they help the reader understand
+or decide.
+
+## Examples for different situations
+
+The situations below are hypothetical. Consider what the format accomplishes in
+each example, then shape your own response around its topic and reader.
+
+### Brief result update
+
+The user wants to know what was completed and what was verified. One paragraph
+can carry both.
+
+> I added the communication principles to the skill. All 81 tests passed. Trying
+> natural-language skill selection in a new conversation is still pending.
+
+### Explaining a cause
+
+The user asks why automatic refresh slowed the page. Connect the mechanism and
+its effect in the same paragraph.
+
+> Automatic refresh reloaded the order list every five seconds. Each response
+> redrew the entire table, which made the interface stutter with large lists.
+> Disabling refresh stopped that repeated work.
+
+### Comparing options
+
+The user is choosing between a brief note and a detailed guide for the team.
+Comparing them against the same criteria makes the reasoning visible.
+
+| Format | Reader's need | Content |
+|---|---|---|
+| Brief note | Help a team familiar with the topic recall a decision | Decision, reason, and next step |
+| Detailed guide | Help someone complete the process for the first time | Context, ordered steps, conditions, and examples |
+
+> I recommend a detailed guide because new teammates will also use it. We can
+> put a short decision summary at the beginning.
+
+### Ordered instructions
+
+1. Open `notes.md` and give the note a descriptive heading.
+2. Put the decision and its reason in the opening paragraph.
+3. Reread the file and check the commands, conditions and links against the original.
+
+Before finishing, check that the main idea is easy to find and that the shorter text preserves the original meaning.
+
+## Format a standalone Markdown page
+
+---
+
+**Keep every meaningful detail accessible in the source file.**
+
+- Start a new document with one descriptive `#` title. Use `##` for sections and `###` for their subsections. Preserve required headings and numbering in existing documents.
+
+- When converting a page, bring its title and meaningful metadata into the text. Turn callouts into bold lead sentences, expand hidden sections, and put definitions beside their first use. Keep any examples of the original syntax inside code fences.
+
+- Link to sources beside the claims they support. Use relative links for files that travel together. Give images useful alternative text and link to other media. Identify missing assets.
+
+- Keep code, commands and whitespace intact. Use a longer outer fence when showing Markdown that contains fenced examples.
+
+- Read the resulting Markdown directly. Compare the content, order, links and examples with the supplied material. Preserve the original file unless asked to replace it.
+
+## Turkish writing guide
+
+Apply this section only when writing or adapting Turkish content.
+Express meaning through natural Turkish sentence structure while preserving
+technical details and the author's intent. Lead with what the reader needs, use
+shared context in conversation, and give standalone documents enough context to
+make sense on their own. Choose paragraphs, lists, and tables to fit the content.
+
+The instructions are written in English. Turkish words and sentences below are
+language examples, accompanied by English meanings where needed.
+
+### How Turkish conveys meaning
+
+Turkish carries much of its meaning through suffixes and the relationships between words.
+
+- Turkish is agglutinative. The example `dosya-lar-ımız-dan` means “from our files.”
+  When shortening text, preserve suffixes that express number, possession, case,
+  person, or tense.
+- Choose suffixes according to pronunciation and vowel harmony. Examples include
+  `dosyada` (“in the file”), `bellekte` (“in memory”), and `dosyayı` (“the file,”
+  as a definite object). Check foreign names and abbreviations individually.
+- In neutral statements, the predicate usually comes last, as in `Uygulama dosyayı
+  kaydeder.` (“The application saves the file.”). Word order is flexible, and
+  changing it can affect emphasis and context. Place adjectives and modifying
+  clauses before their nouns in most cases, as in `dün eklenen kayıt` (“the record
+  added yesterday”).
+- A subject understood from the verb's person suffix or context can be omitted.
+  Both `Ben dosyayı kaydettim` and `Dosyayı kaydettim` mean “I saved the file,” but
+  the second can be sufficient. Name the person or component when the actor would
+  otherwise be unclear.
+- Turkish has no direct equivalents for the English articles `a`, `an`, and `the`.
+  Use `bir` when the number “one” or an indefinite meaning is needed. Preserve the
+  distinction between `Kayıt seç` (“Select a record”) and `Kaydı seç` (“Select the record”).
+- Turkish has no grammatical gender. The pronoun `o` (“he,” “she,” or “it”) carries
+  no gender distinction. Use a person's name when a pronoun could refer to more
+  than one person.
+
+The discussion of agglutination, subjects, and word order draws on the
+[introduction to A Student Grammar of Turkish](https://assets.cambridge.org/97805217/63462/excerpt/9780521763462_excerpt.pdf)
+and the [Turkish UCCA study](https://www.cambridge.org/core/journals/natural-language-processing/article/building-a-turkish-ucca-dataset/38D65C2F4D10BBA002B092026C11F853).
+The grammatical gender discussion draws on [this study of Turkish](https://dergipark.org.tr/en/pub/dtcfdergisi/article/1182365).
+The writing preferences below are recommendations for this guide.
+
+### Build natural sentences
+
+Understand the meaning first, then construct the sentence in Turkish.
+
+- Use Turkish participial and adverbial constructions where they fit. Examples
+  include `başarısız olan istek` (“the request that failed”) and `dosyayı kaydederken`
+  (“while saving the file”). When modifiers become hard to follow, split the
+  sentence while preserving its reasons, conditions, and consequences.
+- Prefer verbs when expressing actions. For example, `kontrol etmek` (“to check”)
+  is more natural than `Kontrol işleminin gerçekleştirilmesi` (“the execution of
+  the checking operation”). Prefer active voice when the actor matters and is
+  known. Passive voice is appropriate when the actor is irrelevant or unknown,
+  as in `Dosya bulunamadı.` (“The file could not be found.”).
+- Reduce phrases such as `sahip olmak` (“to have”), `olmak` (“to be”), and
+  `bir şekilde` (“in some way”) when they add no meaning. Use the aorist for
+  general behavior and the present progressive for ongoing activity when those
+  forms fit the note. Reserve the formal `-mektedir` ending for contexts that
+  call for it.
+- Include pronouns and possessives when they help the reader. Add `o` (“it”),
+  `onun` (“its”), or `sizin` (“your”) according to Turkish context. If the referent
+  of `bu` (“this”), `böyle` (“like this”), or `bunlar` (“these”) is unclear, name it.
+
+These Turkish examples illustrate more direct wording. The English column gives
+what each example means.
+
+| Heavy or English-influenced phrasing | More natural Turkish | English meaning |
+|---|---|---|
+| `Araç üç farklı seçeneğe sahiptir.` | `Aracın üç seçeneği var.` | The tool has three options. |
+| `Kullanıcı tarafından dosyanın silinmesi gerçekleştirildi.` | `Kullanıcı dosyayı sildi.` | The user deleted the file. |
+| `Sunucu bir yanıt döndürme yeteneğine sahiptir.` | `Sunucu yanıt döndürebilir.` | The server can return a response. |
+| `Bu, işlemin henüz tamamlanmadığı anlamına gelmektedir.` | `Bu ileti, işlemin henüz tamamlanmadığı anlamına gelir.` | This message means the operation is still incomplete. |
+
+In the last example, the referent is known to be a message. Add a referent or
+reason only when the available context supports it.
+
+### Preserve meaning, emphasis, and tone
+
+Keep the original degree of certainty and the relationships between ideas.
+
+- Preserve the differences between `silebilir` (“can delete”), `siler` (“deletes”),
+  and `silmeli` (“should delete”). Keep possibilities, predictions, recommendations,
+  and obligations distinct. Preserve negation, conditions, and the scope of
+  qualifiers such as `yalnızca` (“only”), `henüz` (“yet”), and `yeniden` (“again”).
+- Pay attention to tense and the source of information. Depending on context,
+  `silindi` (“was deleted”) and `silinmiş` (“apparently was deleted”) can express
+  different ways of reporting or discovering an event. Identify the source when
+  useful, as in `günlüğe göre` (“according to the log”). Match certainty to the evidence.
+- Choose a consistent form of address. Turkish distinguishes informal singular
+  `sen` and formal or plural `siz`, both corresponding to English “you.” Use the
+  appropriate imperative consistently, such as `Dosyayı aç` or `Dosyayı açın`
+  (“Open the file”). Explanatory prose can address the topic directly.
+- Form headings as natural Turkish noun phrases, such as `Önbelleği temizleme`
+  (“Clearing the cache”) and `Kurulum seçenekleri` (“Installation options”).
+  Prefer sentence case while preserving proper nouns, the source heading's
+  meaning, and any sequence numbers.
+
+### Handle technical terms and code
+
+Write explanations in Turkish and preserve expressions that must be executed or searched.
+
+- Follow a supplied glossary. Otherwise, choose a familiar and accurate term,
+  and use it consistently. Prefer established terminology that the reader understands.
+- When helpful, give the Turkish and English terms together at first use, as in
+  `gecikme (latency)`. Use the amount of terminology support the reader needs
+  in later mentions.
+- Preserve commands, options, code identifiers, file paths, and product names.
+  Keep expressions such as `--output` and `get_user()` intact and explain them in Turkish.
+- Place Turkish suffixes on surrounding words when that makes code easier to read.
+  Examples include `` `config.json` dosyasında `` (“in the `config.json` file”) and
+  `` `--output` seçeneğiyle `` (“with the `--output` option”). Preserve the case,
+  punctuation, and numeric formatting within code.
+
+### Check spelling
+
+Preserve Turkish letters and distinguish separate particles from attached suffixes.
+
+- Use the letters `ç, ğ, ı, ö, ş, ü`. Turkish case pairs include `i/İ` and `ı/I`.
+  For example, the word for “communication” changes from `iletişim` to `İletişim`
+  when capitalized.
+- Write the additive particle `de/da` separately, as in `Önbellek de temizlendi.`
+  (“The cache was also cleared.”). Attach the locative suffix, as in
+  `Veri önbellekte.` (“The data is in the cache.”). Write the question particle
+  separately and attach any following person suffix to it, as in `Kaydettin mi?`
+  (“Did you save it?”) and `Kaydeder misin?` (“Would you save it?”). The conjunction
+  `ki` is usually separate, as in `Anlaşılıyor ki` (“It appears that”), while the
+  suffix `-ki` is attached, as in `dosyadaki` (“the one in the file”). Fixed forms
+  such as `sanki` (“as if”) are exceptions. [TDK guidance on words and suffixes](https://yazim.tdk.gov.tr/content/03-bazi-kelime-ve-eklerin-yazilisi.html).
+- Apply apostrophes according to the kind of name. Examples include `Ankara'da`
+  (“in Ankara”), `TDK'nin` (“of TDK”), `Türk Dil Kurumunun` (“of the Turkish Language
+  Association”), and `Türkçede` (“in Turkish”). Choose an abbreviation's suffix
+  according to its pronunciation. [TDK guidance on apostrophes](https://tdk.gov.tr/icerik/yazim-kurallari/kesme-isareti/).
+
+### Review the result
+
+Read a standalone note from the perspective of a Turkish reader who has not seen
+the conversation.
+
+- Is it clear who did what, which words the suffixes modify, and what each pronoun refers to?
+- Does the wording read naturally in Turkish, with clear actions and manageable modifiers?
+- Did simplification preserve technical meaning, conditions, negation, and uncertainty?
+
+### Earlier research
+
+This guide adapts language and translation principles from the Oku project to
+note writing. Its basis for natural Turkish, technical accuracy, and consistent
+terminology comes from the [shared language rules](https://github.com/saadettinBerber/just_read/blob/60e5dfe8a448eb919abe58155fc3c22b011e9974/just_read/docs/language-style.md)
+and [translation style rules](https://github.com/saadettinBerber/just_read/blob/60e5dfe8a448eb919abe58155fc3c22b011e9974/just_read/docs/translation-style.md).
+
+## Write the document
+
+---
+
+**Give readers enough context to act without the conversation.**
+
+1. Identify the reader, the question to answer and the evidence available. Keep gaps visible.
+2. Draft the answer or decision first. Group reasons, examples and next steps under descriptive headings. Explain unfamiliar terms at first use.
+3. Apply the page formatting rules to the draft. Keep quotations, interpretations and recommendations distinguishable.
+4. Read the complete draft for missing context and accidental changes of meaning. Complete any requested reviews before delivery.
+5. Return the Markdown directly or save the requested `.md` file and link to it. Report any checks you could not complete.

@@ -28,7 +28,7 @@ const DEVELOPMENT_LAYERS: &[&str] = &[
     REFACTOR_TEMPLATE,
 ];
 
-const SKILLS: [SkillSpec; 23] = [
+const SKILLS: [SkillSpec; 32] = [
     SkillSpec {
         core: "skills/codebase-research/SKILL.md",
         layers: &[],
@@ -166,6 +166,60 @@ const SKILLS: [SkillSpec; 23] = [
         layers: &[],
         template: "skills/templates/skill-crafting.template.md",
         output: "skills/skill-crafting/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/simple/SKILL.md",
+        layers: &[],
+        template: "skills/templates/readable.template.md",
+        output: "skills/readable/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/readable/SKILL.md",
+        layers: &[],
+        template: "skills/templates/basic-make-notes.template.md",
+        output: "skills/basic-make-notes/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/simple/SKILL.md",
+        layers: &[],
+        template: "skills/templates/turkish-writing.template.md",
+        output: "skills/turkish-writing/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/simple/SKILL.md",
+        layers: &[],
+        template: "skills/templates/markdown-page.template.md",
+        output: "skills/markdown-page/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/markdown-page/SKILL.md",
+        layers: &["skills/templates/turkish-writing.template.md"],
+        template: "skills/templates/generate-markdown.template.md",
+        output: "skills/generate-markdown/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/generate-markdown/SKILL.md",
+        layers: &[],
+        template: "skills/templates/generate-markdown-with-review.template.md",
+        output: "skills/generate-markdown-with-review/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/simple/SKILL.md",
+        layers: &[],
+        template: "skills/templates/visual-verification.template.md",
+        output: "skills/visual-verification/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/generate-markdown-with-review/SKILL.md",
+        layers: &[],
+        template: "skills/templates/verified-notes.template.md",
+        output: "skills/verified-notes/SKILL.md",
+    },
+    SkillSpec {
+        core: "skills/simple/SKILL.md",
+        layers: &[],
+        template: "skills/templates/verified-notes-reviewer.template.md",
+        output: "skills/verified-notes-reviewer/SKILL.md",
     },
 ];
 
@@ -402,6 +456,10 @@ mod tests {
         (JAVA_NEXT_STEP.template, JAVA_NEXT_STEP_TEMPLATE_TEXT),
         (CRAFTING.core, DESIGN_CORE_TEXT),
         (CRAFTING.template, CRAFTING_TEMPLATE_TEXT),
+        (
+            "skills/simple/SKILL.md",
+            "---\nname: simple\n---\n\nWrite clearly.\n",
+        ),
     ];
 
     const DEVELOPMENT: &[&SkillSpec] = &[
@@ -423,6 +481,11 @@ mod tests {
         let root = directory.path();
         for (relative, content) in FIXTURE_SOURCES {
             write(root, relative, content);
+        }
+        for skill in &SKILLS[23..] {
+            let name = skill.output.split('/').nth(1).unwrap();
+            let template = format!("---\nname: {name}\n---\n\n{MARKER}\n\nApply {name}.\n");
+            write(root, skill.template, &template);
         }
         for (java, rust) in SKILLS[8..15].iter().zip(&SKILLS[15..22]) {
             let text = fs::read_to_string(root.join(java.template)).unwrap();
@@ -931,6 +994,22 @@ mod tests {
         assert_fragment_owners("refactor-checklist", &owners(&[production]));
         assert_fragment_owners("test-refactor-checklist", &owners(&[tests]));
         assert_fragment_owners("first", &owners(&["clean-code-tests", tests]));
+    }
+
+    #[test]
+    fn review_steps_only_reach_the_requested_markdown_workflows() {
+        assert_fragment_owners(
+            "markdown-review",
+            &[
+                "visual-verification",
+                "generate-markdown-with-review",
+                "verified-notes",
+            ],
+        );
+        assert_fragment_owners(
+            "notes-review",
+            &["verified-notes", "verified-notes-reviewer"],
+        );
     }
 
     #[test]

@@ -1,6 +1,6 @@
 # Skill incelemesi ve görev sınırları
 
-[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 25 skill’in çıktısını ve nerede duracağını gösteriyor.
+[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 35 skill’in çıktısını ve nerede duracağını gösteriyor.
 
 ## Java ve Rust
 
@@ -15,6 +15,23 @@ Her satır iki dil için de geçerli. Örneğin `developer` satırı hem `java-d
 | [refactoring](../skills/partials/refactoring.md) | Kapsamdaki kod ve testler için davranışı koruyan iyileştirmeler | Yeni davranışı ayrı bir Red adımına bırakır. Kod değişmese de değerlendirmeyi bildirir. |
 | [orchestrator](../skills/cores/orchestrator.md) | Doğrulanmış birleşik değişiklik ve işlerin güncel durumu | Çatışmayı izin verilen kapsamda çözer. Ürün kararı gereken noktada ilgili birleştirmeyi bekletir. |
 | [next-step](../skills/cores/next-step.md) | Mevcut kanıt ve sıradaki adım | Öneriyi sunduktan sonra durur. Ajan açmaz ve komut çalıştırarak işe başlamaz. |
+
+## Markdown ve yazım
+
+Bu on skill standart Markdown kullanır. Belgeyi doğrudan `.md` olarak okuyabilir ve paylaşabilirsin.
+
+| Skill | Ne zaman kullanılır? |
+|---|---|
+| [simple](../skills/simple/SKILL.md) | Açıklamayı, yanıtı veya durum bilgisini anlamını koruyarak kısaltır. |
+| [readable](../skills/readable/SKILL.md) | Talimatları gruplar. Koşulları ilgili adımla birlikte tutar ve işlem sırasını korur. |
+| [basic-make-notes](../skills/basic-make-notes/SKILL.md) | Sohbeti görmeyen okurun da anlayacağı kısa bir not hazırlar. |
+| [turkish-writing](../skills/turkish-writing/SKILL.md) | Türkçe anlatımı, terimleri ve yazımı düzenler. Komutları olduğu gibi korur. |
+| [markdown-page](../skills/markdown-page/SKILL.md) | Verilen metni veya mevcut sayfayı içeriğini koruyarak Markdown’a dönüştürür. |
+| [generate-markdown](../skills/generate-markdown/SKILL.md) | İstek ve kaynaklardan yola çıkarak okura uygun yeni bir belge yazar. |
+| [generate-markdown-with-review](../skills/generate-markdown-with-review/SKILL.md) | Belgeyi yazar, düzenini denetler ve teslimden önce hataları düzeltir. |
+| [visual-verification](../skills/visual-verification/SKILL.md) | Mevcut belgenin düzenini inceler. Önizlemede hangi görünümleri kontrol edebildiğini bildirir. İstenirse düzeltir. |
+| [verified-notes](../skills/verified-notes/SKILL.md) | Birincil kaynaklardan not çıkarır, ayrı bir inceleme yapılıp yapılmadığını belirtir ve bulguları doğrulayıp metni düzeltir. |
+| [verified-notes-reviewer](../skills/verified-notes-reviewer/SKILL.md) | Mevcut notu birincil kaynaklarla karşılaştırır. Dosyayı değiştirmeden bulguları ve doğrulayamadığı noktaları bildirir. |
 
 ## Ortak skill’ler
 

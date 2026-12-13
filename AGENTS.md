@@ -5,6 +5,15 @@ Explain why the name describes the task and how the Decorator extends its core.
 
 Maintain shared rules and added behavior in these sources:
 
+- `skills/simple/SKILL.md` is the plain Markdown writing core. Each role below adds its
+  `skills/templates/<name>.template.md` and produces `skills/<name>/SKILL.md`.
+  - `simple` → `readable` → `basic-make-notes`.
+  - `simple` → `turkish-writing` and `simple` → `markdown-page`.
+  - `markdown-page` + the Turkish writing template → `generate-markdown`.
+  - `generate-markdown` + `skills/partials/markdown-review.md` → `generate-markdown-with-review`.
+  - `simple` + `skills/partials/markdown-review.md` → `visual-verification`.
+  - `generate-markdown-with-review` + `skills/partials/notes-review.md` → `verified-notes`.
+  - `simple` + `skills/partials/notes-review.md` → `verified-notes-reviewer`.
 - `skills/cores/skill-design.md` + `skills/templates/skill-crafting.template.md`
   + `skills/partials/skill-verification.md` → `skills/skill-crafting/SKILL.md`.
 - `skills/codebase-research/SKILL.md` + `skills/templates/thinking-before-coding.template.md`

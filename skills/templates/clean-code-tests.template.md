@@ -1,6 +1,6 @@
 ---
 name: clean-code-tests
-description: Write or review behavior tests using FIRST, choose test boundaries and evaluate reliability and defect detection.
+description: Write or review behavior tests using FIRST, choose test boundaries and evaluate portability, reliability and defect detection.
 ---
 
 {{core}}
@@ -29,6 +29,7 @@ When checking a collection, assert the expected contents. A count alone cannot s
 
 ### Boundaries and reliability
 
+- Before choosing a fixture, identify which environment inputs belong to the contract. For example, run a date export under two different host time zones. If the format promises UTC, assert the same exact UTC value in both runs.
 - Verify a reachable violation at the enforcing boundary. Check the rejection and any state or side effects that must remain unchanged. Include an allowed case so a blanket rejection cannot pass.
 - For a compiler, module or static guarantee, exercise the prohibited use with the project's existing checks when needed. Verify the intended diagnostic and a valid use. A broken import proves nothing about the constraint. Test raw input at conversion rather than constructing an impossible value.
 - If simultaneous operations can violate the rule, test the shared boundary under controlled contention and check the final state.

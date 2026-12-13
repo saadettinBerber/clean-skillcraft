@@ -83,19 +83,18 @@ Paseo(SeniorDeveloper(Core))
 
 Bu gösterim, katmanların birbirini nasıl kapsadığını anlatır. Ayrıntılı katman adları yukarıdaki güncel tasarım tablosundadır.
 
-## Notion reposundaki örnek
+## Markdown skill’leri
 
-`notion-styles-page` reposunda üç kaynak skill ortak içerik sağlar. **notion-page** dönüşümü, **simple** sade anlatımı, **turkish-writing** Türkçe yazımını tanımlar.
+[Notion Styles deposundaki on görevi](https://github.com/saadettinBerber/notion-styles-page/tree/f9f2958/skill) standart Markdown’a uyarladık. `simple` anlaşılır ve kısa anlatımı tanımlar. `readable` aynı ilkeleri koruyup talimatları koşullarına ve sırasına göre gruplar. Örneğin “Hata geçiciyse en fazla iki kez dene” kuralı kısalırken hem koşul hem de sayı korunur.
 
-Rust üreticisi her çıktıyı bu ortak kaynaklardan ve kendisine özel iş akışından oluşturur.
+| Kaynaktaki ad | Bu paketteki ad | Görev |
+|---|---|---|
+| `readable-instructions` | `readable` | Talimatları düzenler. |
+| `notion-page` | `markdown-page` | Mevcut içeriği Markdown’a dönüştürür. |
+| `generate-notion-styles` | `generate-markdown` | Yeni bir Markdown belgesi yazar. |
+| `generate-notion-styles-with-verificate` | `generate-markdown-with-review` | Yeni belgeyi yazar ve düzenini doğrular. |
 
-| Türetilmiş skill | Ortak kurallara eklenen akış |
-|---|---|
-| `generate-notion-styles` | Sayfayı oluştur ve teslim et. |
-| `generate-notion-styles-with-verificate` | Sayfayı oluştur, açık ve koyu temada ve telefon genişliğinde görsel olarak doğrula. |
-| `verified-notes` | Kaynakları araştır, notları yaz, bağımsız inceleme bulgularını doğrulayıp düzelt, ardından sayfaya dönüştür. |
-
-Üç çıktı da aynı kaynakları kullanır. Hangi kaynağın ve ek davranışın hangi çıktıya gireceği `cli/skills.rs` içindeki tanımlarla seçilir. [Notion styles page reposu](https://github.com/saadettinBerber/notion-styles-page)
+Diğer altı skill adını korur. [Düzen denetimi](../skills/partials/markdown-review.md) dosyayı doğrudan inceler. Önizleme varsa dar ekranı, açık ve koyu temaları da kontrol eder. [Kaynak incelemesi](../skills/partials/notes-review.md) ayrı bir sorumluluktur. `verified-notes-reviewer` bulgularını iletince durur. `verified-notes` bulguları doğrular ve metni düzeltir.
 
 ## clean-skillcraft’ta üretim ve bakım
 
@@ -115,10 +114,19 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 25 skill’in ikisi doğrudan kaynak olarak tutulur. Üretici kalan 23 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Formatlama, kendisinden türeyen skill’lerden önce üretilir. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 35 skill’in üçü doğrudan kaynak olarak tutulur. Üretici kalan 32 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Formatlama, kendisinden türeyen skill’lerden önce üretilir. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
+| `simple` | `readable.template.md` | `readable` |
+| `readable` | `basic-make-notes.template.md` | `basic-make-notes` |
+| `simple` | `turkish-writing.template.md` | `turkish-writing` |
+| `simple` | `markdown-page.template.md` | `markdown-page` |
+| `markdown-page` + Türkçe yazım katmanı | `generate-markdown.template.md` | `generate-markdown` |
+| `generate-markdown` + `markdown-review.md` | `generate-markdown-with-review.template.md` | `generate-markdown-with-review` |
+| `simple` + `markdown-review.md` | `visual-verification.template.md` | `visual-verification` |
+| `generate-markdown-with-review` + `notes-review.md` | `verified-notes.template.md` | `verified-notes` |
+| `simple` + `notes-review.md` | `verified-notes-reviewer.template.md` | `verified-notes-reviewer` |
 | `skills/cores/skill-design.md` + `skills/partials/skill-verification.md` | `skills/templates/skill-crafting.template.md` | `skill-crafting` |
 | `skills/codebase-research/SKILL.md` | `skills/templates/thinking-before-coding.template.md` | `thinking-before-coding` |
 | `skills/clean-code-principles/SKILL.md` | `skills/templates/clean-code-formatting.template.md` | `clean-code-formatting` |
@@ -144,7 +152,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 23 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 32 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 

@@ -12,7 +12,7 @@ pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 #[command(
     name = "clean-skillcraft",
     version,
-    about = "Generate, install, and update standalone Clean Code skills."
+    about = "Generate, install, and update standalone development and Markdown writing skills."
 )]
 struct Cli {
     #[command(subcommand)]

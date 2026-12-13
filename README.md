@@ -1,6 +1,6 @@
 # clean-skillcraft
 
-Composable Clean Code and language-family development skills with a generator and local installer CLI.
+Composable Clean Code, language-family development and Markdown writing skills with a generator and local installer CLI.
 
 ## Skill Families
 
@@ -10,8 +10,17 @@ Composable Clean Code and language-family development skills with a generator an
 - **Refactoring** — `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring`
 - **Java family:** `java-thinking-before-coding`, `java-planner`, `java-plan-review`, `java-developer`, `java-refactoring`, `java-orchestrator`, `java-next-step`
 - **Rust family:** `rust-thinking-before-coding`, `rust-planner`, `rust-plan-review`, `rust-developer`, `rust-refactoring`, `rust-orchestrator`, `rust-next-step`
+- **Writing** — `simple`, `readable`, `basic-make-notes`, `turkish-writing`
+- **Markdown documents** — `markdown-page`, `generate-markdown`, `generate-markdown-with-review`, `visual-verification`
+- **Source verification** — `verified-notes`, `verified-notes-reviewer`
 
-The [skill review](docs/skill-review.md) maps all 25 skills to their responsibilities and handoffs.
+The [skill review](docs/skill-review.md) maps all 35 skills to their responsibilities and handoffs.
+
+## Writing in plain Markdown
+
+Use [`/simple`](skills/simple/SKILL.md) to shorten an explanation while preserving meaning. [`/readable`](skills/readable/SKILL.md) adds grouping and ordering for instructions. For example, “Explain why the export failed” calls for `simple`. “Turn the recovery steps into a checklist” calls for `readable`.
+
+The [ten writing skills](docs/skill-review.md#markdown-ve-yazım) adapt the [Notion Styles workflows](https://github.com/saadettinBerber/notion-styles-page/tree/f9f2958/skill) to ordinary Markdown. The document is ready to use as a `.md` file. A preview is optional for layout checks. Source review belongs to the two verification skills.
 
 ## Writing skills for this repository
 
@@ -22,6 +31,8 @@ The [skill design core](skills/cores/skill-design.md) defines naming and respons
 ## Test writing and refactoring
 
 [Writing behavior tests](skills/clean-code-tests/SKILL.md) and [refactoring tests](skills/clean-code-test-refactoring/SKILL.md) share [FIRST](skills/partials/first.md). The [independent readability review](skills/clean-code-test-readability/SKILL.md) stays separate.
+
+Test the same behavior across supported environments. Control machine-specific inputs such as home directories and time zones. Where the contract varies by platform, state the expected difference and report which cases actually ran.
 
 Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) to simplify code with the tests fixed. Use [test refactoring](skills/clean-code-test-refactoring/SKILL.md) to improve existing tests with production code fixed. [Combined refactoring](skills/clean-code-refactoring/SKILL.md) covers both at one planned point with one baseline and one report.
 
@@ -58,4 +69,10 @@ cargo run --locked -- install [--skills-dir <dir>] [--force]
 
 # Update the CLI binary, refresh installed skills, and retire removed skills
 cargo run --locked -- update [--pull] [--root <dir>] [--skills-dir <dir>]
+```
+
+If another package supplies skills with the same names, back up those directories outside the skill search path before replacing them. Use an explicit target to keep updates scoped to one installation.
+
+```bash
+cargo run --locked -- update --skills-dir "$HOME/.agents/skills"
 ```
