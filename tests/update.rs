@@ -22,7 +22,6 @@ use support::{configure_homes, sha256_hex as hash, success};
 const SOURCE: &str = "saadettinBerber/clean-skillcraft";
 const RECEIPT: &str = ".clean-skillcraft-source.json";
 const OBSOLETE: &str = "extra/obsolete.md";
-const INSTALL: &str = "install --locked --path";
 const FAST_FORWARD: &str = "pull --ff-only";
 const EDIT: &[u8] = b"Concurrent edit";
 const LEGACY: &[u8] = b"---\nname: old-clean-skill\n---\nOld version";
@@ -291,10 +290,16 @@ impl Fixture {
         assert_eq!(phases.collect::<Vec<_>>(), expected, "{log}");
     }
 
+    fn assert_no_install(&self) {
+        let log = self.commands();
+        let mut phases = log.lines().filter_map(command_name);
+        assert!(!phases.any(|phase| phase == "install"), "{log}");
+    }
+
     fn assert_current_without_installing(&self, output: &str) {
         assert!(output.contains("CLI güncel:"));
         assert!(output.contains("Skill rust-developer: güncel"));
-        assert!(!self.commands().contains(INSTALL));
+        self.assert_no_install();
     }
 }
 
@@ -361,7 +366,7 @@ impl Fixture {
 
     fn assert_conflict_before_install(&self, output: Output) {
         self.assert_failed_command(output, ("generate", "güncelleme sırasında değişti"));
-        assert!(!self.commands().contains(INSTALL));
+        self.assert_no_install();
     }
 
     fn assert_replacement_rolled_back(&self, output: Output) {

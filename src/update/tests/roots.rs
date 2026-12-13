@@ -82,3 +82,23 @@ fn absent_overrides_use_platform_home_subdirectories() {
     let expected = [".agents/skills", ".codex/skills", ".claude/skills"];
     assert_eq!(roots, expected.map(|part| home.path().join(part)));
 }
+
+#[test]
+fn configured_codex_home_replaces_the_default_codex_directory() {
+    let home = tempdir().unwrap();
+    let configured = home.path().join("custom codex");
+
+    let roots = discover_with_codex(home.path(), &configured);
+
+    assert_eq!(roots, custom_codex_roots(home.path()));
+}
+
+fn discover_with_codex(home: &Path, configured: &Path) -> Vec<PathBuf> {
+    let lookup = |key: &str| (key == "CODEX_HOME").then(|| configured.to_owned());
+    crate::update::discovery_roots(home, lookup).unwrap()
+}
+
+fn custom_codex_roots(home: &Path) -> [PathBuf; 3] {
+    let expected = [".agents/skills", "custom codex/skills", ".claude/skills"];
+    expected.map(|part| home.join(part))
+}

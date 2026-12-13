@@ -196,3 +196,35 @@ impl Fixture {
         assert!(self.path("relative-skills/simple/SKILL.md").is_file());
     }
 }
+
+#[test]
+fn configured_codex_home_updates_only_the_selected_codex_installation() {
+    let fixture = Fixture::with_two_codex_installations();
+
+    let mut update = fixture.update_base();
+    run(update.env("CODEX_HOME", fixture.path("custom codex")));
+
+    fixture.assert_only_custom_codex_updated();
+}
+
+impl Fixture {
+    fn with_two_codex_installations() -> Self {
+        let fixture = Self::new();
+        fixture.copy_entry("custom codex/skills", "rust-developer");
+        fixture.copy_entry("home/.codex/skills", "rust-developer");
+        fixture
+    }
+
+    fn assert_custom_codex_managed(&self) {
+        let selected = self.path("custom codex/skills/rust-developer");
+        self.assert_java_skill("custom codex/skills");
+        assert!(selected.join(super::RECEIPT).is_file());
+    }
+
+    fn assert_only_custom_codex_updated(&self) {
+        let default = self.path("home/.codex/skills");
+        self.assert_custom_codex_managed();
+        self.assert_alternate_skill_untouched(&default.join("rust-developer"));
+        assert!(!default.join("java-developer").exists());
+    }
+}
