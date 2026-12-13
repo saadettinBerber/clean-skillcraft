@@ -59,22 +59,16 @@ fn replace_during_publication(locked: &LockedRoot, skills: &Path) -> Result<()> 
 }
 
 fn verify_identical_cli(cli: &Binary<'_>) -> Result<()> {
-    let path = cli.installed();
-    write_matching_cli(&path);
+    let path = write_matching_cli(cli.installed());
     let result = cli.apply(&Status::Current(COMPLETE.to_vec()), &path);
-    assert_preserved(&path, result)
-}
-
-fn write_matching_cli(path: &Path) {
-    fs::create_dir(path.parent().unwrap()).unwrap();
-    fs::write(path, COMPLETE).unwrap();
-    #[cfg(unix)]
-    super::permissions::set_mode(path, 0o755);
-}
-
-fn assert_preserved(path: &Path, result: Result<()>) -> Result<()> {
     assert_eq!(fs::read(path).unwrap(), COMPLETE);
     result
+}
+
+fn write_matching_cli(path: std::path::PathBuf) -> std::path::PathBuf {
+    fs::create_dir(path.parent().unwrap()).unwrap();
+    publish_executable(&path).unwrap();
+    path
 }
 
 fn assert_root_conflict(result: Result<()>, path: &Path) {
@@ -105,4 +99,48 @@ fn link_original_root(path: &Path) {
     let moved = path.with_file_name("moved");
     fs::rename(path, &moved).unwrap();
     std::os::unix::fs::symlink(moved, path).unwrap();
+}
+
+#[test]
+fn returning_the_same_bin_under_a_different_root_cannot_confirm_installation() {
+    let temp = tempdir().unwrap();
+    let locked = lock_cargo_root(temp.path());
+
+    let result = install_into_changed_root(locked.path(), Ok(()));
+
+    assert_root_conflict(result, locked.path());
+}
+
+#[test]
+fn failed_install_never_removes_the_binary_from_a_different_root() {
+    let temp = tempdir().unwrap();
+    let locked = lock_cargo_root(temp.path());
+
+    assert_failed_install_preserved(locked.path());
+}
+
+fn assert_failed_install_preserved(root: &Path) {
+    let failure = install_into_changed_root(root, Err("install failed".into())).unwrap_err();
+    assert!(failure.to_string().contains("install failed"), "{failure}");
+    assert!(failure.to_string().contains(&root.display().to_string()));
+    assert_eq!(fs::read(root.join("bin/tool")).unwrap(), COMPLETE);
+}
+
+fn install_into_changed_root(root: &Path, outcome: Result<()>) -> Result<()> {
+    let path = root.join("bin/tool");
+    super::replace_cli(&path, COMPLETE, || return_bin(root).and(outcome))
+}
+
+fn return_bin(root: &Path) -> Result<()> {
+    replace_root(root);
+    let moved = root.with_file_name("original");
+    fs::rename(moved.join("bin"), root.join("bin"))?;
+    publish_executable(&root.join("bin/tool"))
+}
+
+fn publish_executable(path: &Path) -> Result<()> {
+    fs::write(path, COMPLETE)?;
+    #[cfg(unix)]
+    super::permissions::set_mode(path, 0o755);
+    Ok(())
 }
