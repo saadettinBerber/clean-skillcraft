@@ -25,7 +25,7 @@ fn replacing_the_built_cli_during_generate_stops_before_install_and_preserves_pe
 impl Fixture {
     fn assert_replaced_installation_preserved(&self, output: Output) {
         let previous = binary(&self.path("previous/bin"), "clean-skillcraft");
-        self.assert_conflict_at(output, &self.path("installation"));
+        self.assert_conflict_at(output, &self.path("installation").canonicalize().unwrap());
         assert_binary(&previous, b"old cli binary");
         assert_binary(&self.installed_cli(), b"another installation");
     }
@@ -54,6 +54,5 @@ fn assert_changed_path(output: &Output, path: &Path) {
 }
 
 fn changed_message(path: &Path) -> String {
-    let path = path.canonicalize().unwrap();
     format!("{}: dosya güncelleme sırasında değişti", path.display())
 }
