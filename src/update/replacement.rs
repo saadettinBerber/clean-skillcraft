@@ -116,16 +116,16 @@ impl Replacement<'_> {
 
     fn should_restore(&self, current: Option<&[u8]>, saved: Option<&Path>) -> Result<bool> {
         if current == saved.map(fs::read).transpose()?.as_deref() {
-            return self.repaired_permissions(current, saved);
+            return self.permissions_changed(current, saved);
         }
         self.verify(current).map(|()| true)
     }
 
-    fn repaired_permissions(&self, current: Option<&[u8]>, saved: Option<&Path>) -> Result<bool> {
+    fn permissions_changed(&self, current: Option<&[u8]>, saved: Option<&Path>) -> Result<bool> {
         let Some(original) = saved else {
             return Ok(false);
         };
-        Ok(current == Some(self.expected) && !executable(original)? && executable(self.path)?)
+        Ok(current == Some(self.expected) && different_permissions(original, self.path)?)
     }
 
     fn persist(&self, saved: NamedTempFile) -> Result<()> {
@@ -146,6 +146,11 @@ impl Replacement<'_> {
         }
         Ok(())
     }
+}
+
+fn different_permissions(original: &Path, installed: &Path) -> Result<bool> {
+    let previous = fs::metadata(original)?.permissions();
+    Ok(previous != fs::metadata(installed)?.permissions())
 }
 
 fn keep_backup(file: NamedTempFile, cause: Failure) -> Failure {

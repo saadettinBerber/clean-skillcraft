@@ -114,9 +114,8 @@ fn empty_claude_config_dir_cannot_adopt_working_directory_skills() {
 
 fn assert_rejected_discovery(key: &str) {
     let fixture = Fixture::working_directory_with_matching_entry();
-    let mut update = fixture.discovery_in_working_directory();
 
-    let output = update.env(key, "").output().unwrap();
+    let output = fixture.discover_with_empty_home(key);
 
     fixture.assert_discovery_aborted(key, output);
     assert!(fixture.commands().is_empty());
@@ -135,10 +134,10 @@ impl Fixture {
         super::write(self.path(relative), content);
     }
 
-    fn discovery_in_working_directory(&self) -> Command {
+    fn discover_with_empty_home(&self, key: &str) -> std::process::Output {
         let mut update = self.update_base();
         update.current_dir(self.0.path()).arg("--pull");
-        update
+        update.env(key, "").output().unwrap()
     }
 
     fn assert_discovery_aborted(&self, key: &str, output: std::process::Output) {
