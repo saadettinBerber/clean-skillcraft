@@ -1,26 +1,29 @@
 use super::{Installed, Plan, skill_text};
 use crate::ownership::{Conflict, RECEIPT};
-use std::{fs, path::Path};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 #[test]
 fn retirement_stops_when_a_retained_receipt_changes_owner() {
     let fixture = Installed::original();
-    let beta = fixture.beta_with_local_edit();
-    let receipt = beta.join(RECEIPT);
-    let pending = fixture.update();
+    let (beta, pending) = fixture.retire_edited_skill();
 
-    let foreign = change_owner(&receipt);
-    assert_changed(pending, &receipt);
+    let foreign = change_owner(&beta.join(RECEIPT));
 
-    assert_eq!(fs::read(&receipt).unwrap(), foreign);
-    assert_eq!(fs::read(beta.join("guide.md")).unwrap(), b"local");
-    assert_original_entry(&beta);
+    assert_preserved(&beta, pending, &foreign);
 }
 
 impl Installed {
-    fn beta_with_local_edit(&self) -> std::path::PathBuf {
+    fn retire_edited_skill(&self) -> (PathBuf, Plan) {
         fs::write(self.skill("beta/guide.md"), b"package").unwrap();
         self.plan(&self.roots()).apply().unwrap();
+        let beta = self.edit_guide();
+        (beta, self.update())
+    }
+
+    fn edit_guide(&self) -> PathBuf {
         let beta = self.roots()[0].join("beta").canonicalize().unwrap();
         fs::write(beta.join("guide.md"), b"local").unwrap();
         beta
@@ -28,35 +31,74 @@ impl Installed {
 }
 
 fn change_owner(receipt: &Path) -> Vec<u8> {
-    let bytes = fs::read(receipt).unwrap();
-    let mut data: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-    data["source"] = "different/package".into();
-    let foreign = serde_json::to_vec(&data).unwrap();
+    let foreign = foreign_receipt(&fs::read(receipt).unwrap());
     fs::write(receipt, &foreign).unwrap();
     foreign
 }
 
+fn foreign_receipt(bytes: &[u8]) -> Vec<u8> {
+    let mut data: serde_json::Value = serde_json::from_slice(bytes).unwrap();
+    data["source"] = "different/package".into();
+    serde_json::to_vec(&data).unwrap()
+}
+
+fn assert_preserved(beta: &Path, pending: Plan, foreign: &[u8]) {
+    assert_changed(pending, &beta.join(RECEIPT));
+    assert_eq!(fs::read(beta.join(RECEIPT)).unwrap(), foreign);
+    assert_eq!(fs::read(beta.join("guide.md")).unwrap(), b"local");
+    assert_original_entry(beta);
+}
+
 #[cfg(unix)]
-#[test]
-fn retirement_keeps_a_skill_link_when_an_intermediate_link_changes() {
+mod links {
+    use super::*;
     use std::os::unix::fs::symlink;
 
-    let fixture = Installed::original();
-    let [first, second] = fixture.roots();
-    let link = first.canonicalize().unwrap().join("beta");
-    let redirect = fixture.0.path().join("redirect");
-    fs::remove_dir_all(&link).unwrap();
-    symlink(second.join("beta"), &redirect).unwrap();
-    symlink(&redirect, &link).unwrap();
-    fs::remove_dir_all(fixture.skill("beta")).unwrap();
-    let pending = fixture.plan(&[first]);
+    #[test]
+    fn retirement_keeps_a_skill_link_when_an_intermediate_link_changes() {
+        let fixture = Installed::original();
+        let (link, pending) = fixture.retire_link();
 
-    fs::remove_file(&redirect).unwrap();
-    symlink(second.join("alpha"), &redirect).unwrap();
-    assert_changed(pending, &link);
+        fixture.redirect_to_alpha();
 
-    assert_eq!(fs::read_link(link).unwrap(), redirect);
-    assert_original_entry(&second.join("beta"));
+        fixture.assert_link_preserved(&link, pending);
+    }
+
+    impl Installed {
+        fn redirect(&self) -> PathBuf {
+            self.0.path().join("redirect")
+        }
+
+        fn retire_link(&self) -> (PathBuf, Plan) {
+            let [first, second] = self.roots();
+            let link = self.link_beta(&first, &second);
+            fs::remove_dir_all(self.skill("beta")).unwrap();
+            (link, self.plan(&[first]))
+        }
+
+        fn link_beta(&self, first: &Path, second: &Path) -> PathBuf {
+            let link = first.canonicalize().unwrap().join("beta");
+            fs::remove_dir_all(&link).unwrap();
+            self.link_via_redirect(&link, &second.join("beta"));
+            link
+        }
+
+        fn link_via_redirect(&self, link: &Path, target: &Path) {
+            symlink(target, self.redirect()).unwrap();
+            symlink(self.redirect(), link).unwrap();
+        }
+
+        fn redirect_to_alpha(&self) {
+            fs::remove_file(self.redirect()).unwrap();
+            symlink(self.roots()[1].join("alpha"), self.redirect()).unwrap();
+        }
+
+        fn assert_link_preserved(&self, link: &Path, pending: Plan) {
+            assert_changed(pending, link);
+            assert_eq!(fs::read_link(link).unwrap(), self.redirect());
+            assert_original_entry(&self.roots()[1].join("beta"));
+        }
+    }
 }
 
 fn assert_changed(pending: Plan, path: &Path) {

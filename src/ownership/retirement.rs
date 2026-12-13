@@ -1,6 +1,6 @@
 use super::{
-    Cleanup, ENTRY, Files, RECEIPT, Removal, Retired, SkillId, matches_recorded_entry,
-    obsolete_files, read_destination_file, receipt,
+    Cleanup, ENTRY, FileHash, Files, RECEIPT, Removal, Retired, SkillId, matches_recorded_entry,
+    obsolete_files, read_destination_file, receipt, unchanged,
 };
 use crate::Result;
 use std::{
@@ -23,8 +23,43 @@ struct Candidate<'a> {
 }
 
 struct OwnedFiles {
+    directory: PathBuf,
     files: Files,
+    evidence: Evidence,
+}
+
+pub(super) struct Evidence {
     receipt: Option<Vec<u8>>,
+    entry: Option<FileHash>,
+}
+
+const LINK_LIMIT: u8 = 40;
+
+pub(super) struct RetiredLink {
+    direct: PathBuf,
+    resolved: PathBuf,
+}
+
+impl RetiredLink {
+    pub(super) fn check(&self, path: &Path) -> Result<()> {
+        unchanged(path, &fs::read_link(path)?, &self.direct)?;
+        unchanged(path, &resolve_link(path, LINK_LIMIT)?, &self.resolved)
+    }
+}
+
+impl Evidence {
+    pub(super) fn check(&self, directory: &Path) -> Result<()> {
+        unchanged(directory, fs::canonicalize(directory)?.as_path(), directory)?;
+        let receipt = read_destination_file(directory, Path::new(RECEIPT))?;
+        unchanged(&directory.join(RECEIPT), &receipt, &self.receipt)?;
+        self.check_entry(directory)
+    }
+
+    fn check_entry(&self, directory: &Path) -> Result<()> {
+        let entry = read_destination_file(directory, Path::new(ENTRY))?;
+        let hash = entry.as_deref().map(FileHash::of);
+        unchanged(&directory.join(ENTRY), hash.as_ref(), self.entry.as_ref())
+    }
 }
 
 impl Cleanup {
@@ -86,33 +121,39 @@ impl Candidate<'_> {
         let Some(owned) = self.owned_files(&self.path)? else {
             return Ok(false);
         };
-        owned.schedule_removal(&self.path, cleanup).map(|()| true)
+        owned.schedule_removal(cleanup).map(|()| true)
     }
 
-    fn retire_link(&self, cleanup: &mut Cleanup, link: PathBuf) -> Result<bool> {
-        let owned = self.link_is_owned()?;
+    fn retire_link(&self, cleanup: &mut Cleanup, direct: PathBuf) -> Result<bool> {
+        let Ok(resolved) = resolve_link(&self.path, LINK_LIMIT) else {
+            return Ok(false);
+        };
+        self.schedule_link(cleanup, RetiredLink { direct, resolved })
+    }
+
+    fn schedule_link(&self, cleanup: &mut Cleanup, link: RetiredLink) -> Result<bool> {
+        let owned = self.owns_target(&link.resolved, cleanup)?;
         let removal = owned.then(|| (self.path.clone(), link));
         cleanup.links.extend(removal);
         Ok(owned)
     }
 
-    fn link_is_owned(&self) -> Result<bool> {
-        match resolve_link(&self.path, 40) {
-            Ok(target) => self.owns_target(&target),
-            Err(_) => Ok(false),
-        }
+    fn owns_target(&self, path: &Path, cleanup: &mut Cleanup) -> Result<bool> {
+        let retired = self.registry.source.join("skills").join(&self.name);
+        Ok(path == retired || (path.is_dir() && self.record_owner(path, cleanup)?))
     }
 
-    fn owns_target(&self, path: &Path) -> Result<bool> {
-        let retired_path = self.registry.source.join("skills").join(&self.name);
-        Ok(path == retired_path || (path.is_dir() && self.owned_files(path)?.is_some()))
+    fn record_owner(&self, path: &Path, cleanup: &mut Cleanup) -> Result<bool> {
+        let record = self.owned_files(path)?.map(OwnedFiles::into_evidence);
+        let managed = record.is_some();
+        cleanup.evidence.extend(record);
+        Ok(managed)
     }
 
     fn owned_files(&self, path: &Path) -> Result<Option<OwnedFiles>> {
         let receipt = read_destination_file(path, Path::new(RECEIPT))?;
         let files = self.previous(path, receipt.as_deref())?;
-        let owned = files.map(|files| OwnedFiles { files, receipt });
-        owned.map_or(Ok(None), |owned| owned.verified(path))
+        files.map_or(Ok(None), |files| OwnedFiles::verified(path, files, receipt))
     }
 
     fn previous(&self, path: &Path, bytes: Option<&[u8]>) -> Result<Option<Files>> {
@@ -124,29 +165,46 @@ impl Candidate<'_> {
 }
 
 impl OwnedFiles {
-    fn verified(self, path: &Path) -> Result<Option<Self>> {
+    fn verified(path: &Path, files: Files, receipt: Option<Vec<u8>>) -> Result<Option<Self>> {
         let entry = read_destination_file(path, Path::new(ENTRY))?;
-        Ok(self.matches(entry.as_deref()).then_some(self))
+        let evidence = Evidence { receipt, entry: entry.as_deref().map(FileHash::of) };
+        let owned = Self { directory: path.to_owned(), files, evidence };
+        Ok(owned.matches(entry.as_deref()).then_some(owned))
     }
 
     fn matches(&self, entry: Option<&[u8]>) -> bool {
         match entry {
             Some(data) => matches_recorded_entry(&self.files, data),
-            None => self.receipt.is_some(),
+            None => self.evidence.receipt.is_some(),
         }
     }
 
-    fn schedule_removal(self, path: &Path, cleanup: &mut Cleanup) -> Result<()> {
-        let obsolete = obsolete_files(path, &self.files, &Files::new())?;
+    fn schedule_removal(self, cleanup: &mut Cleanup) -> Result<()> {
+        let obsolete = obsolete_files(&self.directory, &self.files, &Files::new())?;
         let retained = cleanup.prune(obsolete);
-        schedule_receipt_removal(cleanup, path, self.receipt.filter(|_| retained.is_empty()));
+        self.finish_retirement(cleanup, retained);
         Ok(())
     }
-}
 
-fn schedule_receipt_removal(cleanup: &mut Cleanup, path: &Path, data: Option<Vec<u8>>) {
-    if let Some(previous) = data {
-        cleanup.remove(Removal { directory: path.to_owned(), relative: RECEIPT.into(), previous });
+    fn finish_retirement(self, cleanup: &mut Cleanup, retained: Files) {
+        if let Some(file) = self.receipt_removal(&retained) {
+            cleanup.remove(file);
+        }
+        cleanup.evidence.insert(self.directory, self.evidence);
+    }
+
+    fn into_evidence(self) -> (PathBuf, Evidence) {
+        (self.directory, self.evidence)
+    }
+
+    fn receipt_removal(&self, retained: &Files) -> Option<Removal> {
+        let receipt = self.evidence.receipt.as_ref()?;
+        retained.is_empty().then(|| self.remove_receipt(receipt))
+    }
+
+    fn remove_receipt(&self, data: &[u8]) -> Removal {
+        let directory = self.directory.clone();
+        Removal { directory, relative: RECEIPT.into(), previous: data.to_vec() }
     }
 }
 

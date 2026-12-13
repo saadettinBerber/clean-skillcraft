@@ -75,7 +75,8 @@ fn missing(error: std::io::Error) -> Result<bool> {
 #[derive(Default)]
 pub(crate) struct Cleanup {
     files: BTreeMap<PathBuf, Removal>,
-    links: BTreeMap<PathBuf, PathBuf>,
+    links: BTreeMap<PathBuf, retirement::RetiredLink>,
+    evidence: BTreeMap<PathBuf, retirement::Evidence>,
     directories: BTreeSet<PathBuf>,
     protected: BTreeSet<PathBuf>,
 }
@@ -105,9 +106,14 @@ impl Cleanup {
 
     pub(crate) fn check(&self) -> Result<()> {
         self.files.values().try_for_each(Removal::check)?;
-        self.links
-            .iter()
-            .try_for_each(|(path, target)| check_link(path, target))
+        let mut links = self.links.iter();
+        links.try_for_each(|(path, link)| link.check(path))?;
+        self.check_ownership()
+    }
+
+    fn check_ownership(&self) -> Result<()> {
+        let mut proofs = self.evidence.iter();
+        proofs.try_for_each(|(path, proof)| proof.check(path))
     }
 
     fn remove(&mut self, file: Removal) {
@@ -135,10 +141,6 @@ impl Removal {
     fn path(&self) -> PathBuf {
         self.directory.join(&self.relative)
     }
-}
-
-fn check_link(path: &Path, target: &Path) -> Result<()> {
-    unchanged(path, fs::read_link(path)?.as_path(), target)
 }
 
 pub(crate) fn unchanged<T: PartialEq>(path: &Path, actual: T, expected: T) -> Result<()> {
