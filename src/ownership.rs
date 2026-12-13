@@ -13,7 +13,8 @@ use thiserror::Error;
 
 pub(crate) use cleanup::obsolete_files;
 pub(crate) use receipt::{
-    FileHash, Files, RECEIPT, Retired, SkillId, receipt, receipt_bytes, retired,
+    ENTRY, FileHash, Files, RECEIPT, Retired, SkillId, matches_recorded_entry, receipt,
+    receipt_bytes, retired,
 };
 pub(crate) use retirement::Registry;
 

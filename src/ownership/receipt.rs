@@ -9,6 +9,7 @@ use std::{
 };
 use thiserror::Error;
 
+pub(crate) const ENTRY: &str = "SKILL.md";
 pub(crate) const RECEIPT: &str = ".clean-skillcraft-source.json";
 const SOURCE_ID: &str = "saadettinBerber/clean-skillcraft";
 
@@ -104,7 +105,7 @@ struct Receipt {
 #[derive(Debug, Error)]
 #[error("{}: geçersiz sahiplik kaydı: {source}", path.display())]
 pub(crate) struct InvalidReceipt {
-    pub(crate) path: PathBuf,
+    pub(super) path: PathBuf,
     source: ReceiptError,
 }
 
@@ -173,8 +174,13 @@ pub(crate) fn receipt_bytes(name: &SkillId, files: &Files) -> Result<Vec<u8>> {
     Ok(serde_json::to_vec_pretty(&record)?)
 }
 
+pub(crate) fn matches_recorded_entry(files: &Files, data: &[u8]) -> bool {
+    let known = files.get(ENTRY);
+    known.is_some_and(|digests| digests.contains(&FileHash::of(data)))
+}
+
 fn validate_files(files: &Files) -> Validation<()> {
-    if !files.contains_key("SKILL.md") {
+    if !files.contains_key(ENTRY) {
         return Err(ReceiptError::MissingEntry);
     }
     files.iter().try_for_each(validate_file)

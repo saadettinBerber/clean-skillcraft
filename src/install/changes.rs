@@ -5,7 +5,7 @@ use super::{
 use crate::{
     Result,
     ownership::{
-        Cleanup, Conflict, FileHash, Files, RECEIPT, Registry, obsolete_files,
+        Cleanup, Conflict, ENTRY, FileHash, Files, RECEIPT, Registry, obsolete_files,
         read_destination_file, receipt, receipt_bytes,
     },
 };
@@ -41,7 +41,7 @@ impl Changes<'_> {
         self.previous = self.load(registry)?;
         self.collect()?;
         self.prune(cleanup)?;
-        self.write_receipt()
+        self.plan_receipt()
     }
 
     fn load(&self, registry: &Registry) -> Result<Files> {
@@ -86,15 +86,14 @@ impl Changes<'_> {
     fn add_file(&mut self, path: &Path, file: &SourceFile) -> Result<()> {
         let key = filename(path)?;
         let update = FileUpdate::read(&self.skill.destination, path, file)?;
-        self.authorize(&key, &update)?;
-        self.include(key, update)
+        let approved = self.authorize(&key, &update);
+        approved.map(|()| self.include(key, update))
     }
 
-    fn include(&mut self, key: String, update: FileUpdate) -> Result<()> {
+    fn include(&mut self, key: String, update: FileUpdate) {
         let digest = FileHash::of(&update.contents);
         self.current.insert(key, BTreeSet::from([digest]));
         self.record(update);
-        Ok(())
     }
 
     fn authorize(&self, key: &str, update: &FileUpdate) -> Result<()> {
@@ -106,7 +105,7 @@ impl Changes<'_> {
 
     fn recognizes_current(&self, key: &str, update: &FileUpdate) -> bool {
         let recorded = self.receipt.is_some() && self.previous.contains_key(key);
-        let migrating_entry = self.receipt.is_none() && key == "SKILL.md";
+        let migrating_entry = self.receipt.is_none() && key == ENTRY;
         update.matches_source() && (recorded || migrating_entry)
     }
 
@@ -137,17 +136,16 @@ impl Changes<'_> {
         Ok(())
     }
 
-    fn write_receipt(&mut self) -> Result<()> {
+    fn plan_receipt(&mut self) -> Result<()> {
         let permissions = self.source.entry()?.permissions.clone();
         let bytes = receipt_bytes(&self.skill.name, &self.current)?;
-        let file = SourceFile { bytes, permissions };
-        self.record_receipt(file)
+        self.record_receipt(SourceFile { bytes, permissions });
+        Ok(())
     }
 
-    fn record_receipt(&mut self, file: SourceFile) -> Result<()> {
+    fn record_receipt(&mut self, file: SourceFile) {
         let previous = self.receipt.take();
         self.record(FileUpdate::new(RECEIPT.into(), &file, previous));
-        Ok(())
     }
 }
 

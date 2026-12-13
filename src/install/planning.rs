@@ -5,7 +5,10 @@ use super::{
 };
 use crate::{
     Result,
-    ownership::{Cleanup, Conflict, FileHash, RECEIPT, Registry, read_destination_file, receipt},
+    ownership::{
+        Cleanup, Conflict, ENTRY, FileHash, RECEIPT, Registry, matches_recorded_entry,
+        read_destination_file, receipt,
+    },
 };
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -37,7 +40,7 @@ impl<'a> Planner<'a> {
     }
 
     fn add_root(&mut self, root: &Path) -> Result<()> {
-        if !self.select(root)? {
+        if !self.select_for_install(root)? {
             return Ok(());
         }
         self.add_skills(root)
@@ -49,8 +52,9 @@ impl<'a> Planner<'a> {
         skills.try_for_each(|skill| self.add_target(root, skill))
     }
 
-    fn select(&mut self, root: &Path) -> Result<bool> {
-        let retired = self.cleanup.retired_root(root, &self.catalog.registry)?;
+    fn select_for_install(&mut self, root: &Path) -> Result<bool> {
+        let registry = &self.catalog.registry;
+        let retired = self.cleanup.plan_retirements(root, registry)?;
         Ok(retired || self.mode != Mode::Discover || self.catalog.has_installation(root)?)
     }
 
@@ -67,18 +71,18 @@ impl<'a> Planner<'a> {
         self.insert(target, skill)
     }
 
-    fn insert(&mut self, mut target: SkillUpdate, skill: &SourceSkill) -> Result<()> {
+    fn insert(&mut self, target: SkillUpdate, skill: &SourceSkill) -> Result<()> {
         target.authorize(&self.catalog.registry)?;
-        self.prepare(&mut target, skill)?;
+        let target = self.prepare(target, skill)?;
         self.skills.insert(target.destination.clone(), target);
         Ok(())
     }
 
-    fn prepare(&mut self, target: &mut SkillUpdate, skill: &SourceSkill) -> Result<()> {
+    fn prepare(&mut self, mut target: SkillUpdate, skill: &SourceSkill) -> Result<SkillUpdate> {
         if target.is_linked() {
-            return target.watch_linked_files(skill);
+            return Ok(target.with_linked_files(skill));
         }
-        self.prepare_files(target, skill)
+        self.prepare_files(&mut target, skill).map(|()| target)
     }
 
     fn prepare_files(&mut self, target: &mut SkillUpdate, skill: &SourceSkill) -> Result<()> {
@@ -118,7 +122,7 @@ impl SourceSkill {
     }
 
     pub(super) fn matches_entry(&self, directory: &Path, registry: &Registry) -> Result<bool> {
-        let Some(data) = read_destination_file(directory, Path::new("SKILL.md"))? else {
+        let Some(data) = read_destination_file(directory, Path::new(ENTRY))? else {
             return Ok(false);
         };
         Ok(data == self.entry()?.bytes || self.matches_legacy(&data, registry))
@@ -126,8 +130,7 @@ impl SourceSkill {
 
     fn matches_legacy(&self, data: &[u8], registry: &Registry) -> bool {
         let files = registry.legacy.get(&self.name);
-        let known = files.and_then(|files| files.get("SKILL.md"));
-        known.is_some_and(|digests| digests.contains(&FileHash::of(data)))
+        files.is_some_and(|files| matches_recorded_entry(files, data))
     }
 }
 
@@ -139,11 +142,11 @@ impl SkillUpdate {
         Ok(Self { name, destination, installations, state, files: vec![], unchanged })
     }
 
-    fn watch_linked_files(&mut self, skill: &SourceSkill) -> Result<()> {
+    fn with_linked_files(mut self, skill: &SourceSkill) -> Self {
         let files = skill.files.iter();
         let hashes = files.map(|(path, file)| (path.clone(), FileHash::of(&file.bytes)));
         self.unchanged.extend(hashes);
-        Ok(())
+        self
     }
 
     fn authorize(&self, registry: &Registry) -> Result<()> {
@@ -162,14 +165,15 @@ impl SkillUpdate {
     }
 
     fn add_alias(&mut self, skill: Self) -> Result<()> {
-        if self.name != skill.name {
-            return Err(self.error("birden fazla kurulum yolu aynı hedefe gidiyor"));
-        }
-        self.register(skill.installations)
+        self.require_same_skill(&skill)?;
+        self.installations.extend(skill.installations);
+        Ok(())
     }
 
-    fn register(&mut self, paths: BTreeSet<PathBuf>) -> Result<()> {
-        self.installations.extend(paths);
+    fn require_same_skill(&self, other: &Self) -> Result<()> {
+        if self.name != other.name {
+            return Err(self.error("birden fazla kurulum yolu aynı hedefe gidiyor"));
+        }
         Ok(())
     }
 }

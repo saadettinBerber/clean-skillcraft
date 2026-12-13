@@ -35,45 +35,47 @@ impl<'a> Journal<'a> {
     pub(super) fn install(&mut self, staging: TempDir, skill: &'a SkillUpdate) -> Result<()> {
         fs::rename(staging.path(), &skill.destination)?;
         let root = &skill.destination;
-        let track = |file| self.track_new_file(root, file);
-        skill.files.iter().try_for_each(track)
+        self.track_installation(root, &skill.files);
+        Ok(())
     }
 
-    fn track_new_file(&mut self, root: &'a Path, file: &'a FileUpdate) -> Result<()> {
-        self.record(move || prune_parents(root, &file.relative))?;
-        self.record(move || file.remove_created(root))
+    fn track_installation(&mut self, root: &'a Path, files: &'a [FileUpdate]) {
+        for file in files {
+            self.record(move || prune_parents(root, &file.relative));
+            self.record(move || file.remove_created(root));
+        }
     }
 
     pub(super) fn write(&mut self, skill: &'a SkillUpdate, file: &'a FileUpdate) -> Result<()> {
         let root = &skill.destination;
         self.ensure_dir(parent(&root.join(&file.relative))?)?;
-        let backup = file.replace(root)?;
-        self.record(move || file.restore(root, backup))
+        let record_backup = |backup| self.record(move || file.restore(root, backup));
+        file.replace(root).map(record_backup)
     }
 
-    fn record(&mut self, restore: impl FnOnce() -> Result<()> + 'a) -> Result<()> {
+    fn record(&mut self, restore: impl FnOnce() -> Result<()> + 'a) {
         self.0.push(Box::new(restore));
-        Ok(())
     }
 
     fn ensure_dir(&mut self, dir: &Path) -> Result<()> {
         if !dir.try_exists()? {
-            self.create_dir(dir)?;
+            self.create_dir(dir.to_owned())?;
         }
         root::verify(dir)
     }
 
-    fn create_dir(&mut self, dir: &Path) -> Result<()> {
-        self.ensure_dir(parent(dir)?)?;
-        fs::create_dir(dir)?;
-        let path = dir.to_owned();
-        self.record(move || remove_created_dir(&path))
+    fn create_dir(&mut self, path: PathBuf) -> Result<()> {
+        self.ensure_dir(parent(&path)?)?;
+        fs::create_dir(&path)?;
+        self.record(move || remove_created_dir(&path));
+        Ok(())
     }
 
     pub(super) fn retire(&mut self, path: &Path, base: &Path) -> Result<()> {
         let backup = Backup::new(path, base)?;
         fs::rename(path, backup.saved())?;
-        self.record(move || backup.recover())
+        self.record(move || backup.recover());
+        Ok(())
     }
 
     pub(super) fn prune(&mut self, path: &Path) -> Result<()> {
@@ -89,7 +91,7 @@ impl<'a> Journal<'a> {
         restore: impl FnOnce() -> Result<()> + 'a,
     ) -> Result<()> {
         if remove_empty(path)? {
-            return self.record(restore);
+            self.record(restore);
         }
         Ok(())
     }

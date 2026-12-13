@@ -1,6 +1,6 @@
 use crate::{
     Result,
-    ownership::{self, RECEIPT, Registry, SkillId},
+    ownership::{self, ENTRY, RECEIPT, Registry, SkillId},
     source::SourceRepository,
 };
 use std::{
@@ -79,7 +79,7 @@ impl SourceSkill {
     }
 
     fn load(entry: fs::DirEntry) -> Result<Option<Self>> {
-        if !entry.file_type()?.is_dir() || !entry.path().join("SKILL.md").is_file() {
+        if !entry.file_type()?.is_dir() || !entry.path().join(ENTRY).is_file() {
             return Ok(None);
         }
         Self::read(entry).map(Some)
@@ -125,7 +125,7 @@ impl SourceSkill {
 
     pub(super) fn entry(&self) -> Result<&SourceFile> {
         self.files
-            .get(Path::new("SKILL.md"))
+            .get(Path::new(ENTRY))
             .ok_or_else(|| format!("{}: SKILL.md eksik", self.directory.display()).into())
     }
 }
