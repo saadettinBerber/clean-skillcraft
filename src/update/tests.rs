@@ -193,3 +193,6 @@ mod roots;
 
 #[cfg(unix)]
 mod permissions;
+
+#[cfg(unix)]
+mod redirect;
