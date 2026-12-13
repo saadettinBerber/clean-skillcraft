@@ -133,7 +133,7 @@ fn cargo_root_can_also_be_the_skill_root() {
 
     install_with_shared_root(&root);
 
-    assert_installed_skill(&root);
+    assert_shared_installation(&root);
 }
 
 fn install_with_shared_root(root: &Path) {
@@ -153,7 +153,13 @@ fn shared_root_plan(root: &Path) -> crate::install::Plan {
 fn verify_publication(root: &Path) -> Result<()> {
     assert_installed_skill(root);
     assert!(lock_roots(&[root.to_owned()]).is_err());
+    fs::write(create_bin(root).join("tool"), COMPLETE)?;
     Ok(())
+}
+
+fn assert_shared_installation(root: &Path) {
+    assert_eq!(fs::read(root.join("bin/tool")).unwrap(), COMPLETE);
+    assert_installed_skill(root);
 }
 
 fn assert_installed_skill(root: &Path) {

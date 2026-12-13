@@ -281,7 +281,14 @@ impl Fixture {
         assert!(output.contains("CLI güncellendi:"));
         self.assert_built_cli_at(&self.installed_cli());
         assert_eq!(fs::read(note).unwrap(), b"Keep this note");
-        assert!(self.commands().contains(INSTALL));
+        self.assert_update_sequence();
+    }
+
+    fn assert_update_sequence(&self) {
+        let log = self.commands();
+        let phases = log.lines().filter_map(command_name);
+        let expected = ["metadata", "build", "generate", "install"];
+        assert_eq!(phases.collect::<Vec<_>>(), expected, "{log}");
     }
 
     fn assert_current_without_installing(&self, output: &str) {
@@ -388,7 +395,11 @@ fn assert_failure_at(output: Output, commands: &str, (phase, reason): ExpectedFa
 }
 
 fn last_phase(commands: &str) -> Option<&str> {
-    commands.lines().last()?.split_whitespace().next()
+    commands.lines().last().and_then(command_name)
+}
+
+fn command_name(line: &str) -> Option<&str> {
+    line.split_whitespace().next()
 }
 
 fn assert_retirement_report(output: &str) {
