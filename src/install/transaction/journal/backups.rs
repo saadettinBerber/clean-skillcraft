@@ -153,3 +153,6 @@ impl Drop for Backup {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
