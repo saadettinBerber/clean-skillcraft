@@ -25,6 +25,7 @@ struct Backup {
     path: PathBuf,
     storage: TempDir,
     identity: Handle,
+    kind: fs::FileType,
 }
 
 impl<'a> Journal<'a> {
@@ -121,9 +122,9 @@ fn combine_errors(cause: Failure, failure: Failure) -> Failure {
 impl Backup {
     fn new(path: &Path, base: &Path) -> Result<Self> {
         let storage = tempdir_in(base)?;
-        let path = path.to_owned();
+        let kind = fs::symlink_metadata(path)?.file_type();
         let identity = Handle::from_path(storage.path())?;
-        Ok(Self { path, storage, identity })
+        Ok(Self { path: path.into(), storage, identity, kind })
     }
 
     fn saved(&self) -> PathBuf {
@@ -143,7 +144,7 @@ impl Backup {
 
     fn restore_file(&self) -> Result<()> {
         root::verify(parent(&self.path)?)?;
-        self.verify_storage()?;
+        self.verify_saved()?;
         Ok(fs::rename(self.saved(), &self.path)?)
     }
 
@@ -156,7 +157,22 @@ impl Backup {
     fn verify_saved(&self) -> Result<()> {
         self.verify_storage()?;
         let original = self.saved();
+        self.check_kind(fs::symlink_metadata(&original)?)?;
         verify_readable(&original)
+    }
+
+    fn check_kind(&self, metadata: fs::Metadata) -> Result<()> {
+        if metadata.file_type() != self.kind {
+            return Err(crate::ownership::Conflict::InvalidFile(self.saved()).into());
+        }
+        Ok(())
+    }
+
+    fn safe_cleanup(&self) -> Result<()> {
+        self.verify_storage()?;
+        let metadata = fs::symlink_metadata(self.saved());
+        let present = metadata.map_or_else(missing_original, |m| Ok(Some(m)))?;
+        present.map_or(Ok(()), |m| self.check_kind(m))
     }
 
     fn keep(mut self, error: Failure) -> Failure {
@@ -175,9 +191,16 @@ impl Backup {
 
 impl Drop for Backup {
     fn drop(&mut self) {
-        if self.verify_storage().is_err() {
+        if self.safe_cleanup().is_err() {
             self.storage.disable_cleanup(true);
         }
+    }
+}
+
+fn missing_original(error: std::io::Error) -> Result<Option<fs::Metadata>> {
+    match error.kind() {
+        ErrorKind::NotFound => Ok(None),
+        _ => Err(error.into()),
     }
 }
 
