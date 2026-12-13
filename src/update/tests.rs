@@ -264,6 +264,7 @@ fn assert_saved_original(error: &str) {
     assert_eq!(fs::read(backup).unwrap(), b"previous");
 }
 
+mod artifact;
 mod bin_identity;
 mod current;
 mod launch;
