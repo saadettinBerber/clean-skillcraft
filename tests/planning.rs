@@ -69,3 +69,16 @@ fn assert_only_in_refactor(rule: &str, journeys: &str, criteria: &str) {
     assert_eq!(criteria.matches(rule).count(), 1, "{rule}");
     assert!(!journeys.contains(rule), "{rule}");
 }
+
+#[test]
+fn both_languages_use_the_same_decision_fields_and_journey_choices() {
+    let summary = |text| template(text, "## Geliştirme standartları");
+    assert_eq!(summary(JAVA), summary(RUST));
+    [JAVA, RUST].into_iter().for_each(check_standards);
+}
+
+fn check_standards(skill: &str) {
+    for choice in ["**Tam**", "**Kısa**", "**Az**"] {
+        assert_eq!(skill.matches(choice).count(), 1, "{choice}");
+    }
+}

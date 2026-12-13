@@ -137,3 +137,12 @@ fn routing_and_verification_have_independent_scopes() {
 fn lifecycle_risks_reach_every_clean_code_role_once() {
     assert_fragment_owners("lifecycle", DESIGN);
 }
+
+const PLANNERS: &[&str] = &["java-planner", "rust-planner"];
+
+#[test]
+fn decision_formats_and_standards_have_one_source_each() {
+    assert_fragment_owners("decision-format", PLANNERS);
+    assert_fragment_owners("development-standards", PLANNERS);
+    assert_fragment_owners("planner", PLANNERS);
+}
