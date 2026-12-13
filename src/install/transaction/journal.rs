@@ -165,7 +165,7 @@ impl FileUpdate {
     fn backup(&self, root: &Path, path: &Path) -> Result<Option<Backup>> {
         self.check(root)?;
         let original = self.previous.as_ref();
-        let backup = original.map(|_| copy_original(path)).transpose()?;
+        let backup = original.map(|_| copy_original(root, path)).transpose()?;
         self.check(root).map(|()| backup)
     }
 
@@ -200,8 +200,8 @@ fn restore_file(path: &Path, backup: Option<Backup>, check: Result<()>) -> Resul
     }
 }
 
-fn copy_original(path: &Path) -> Result<Backup> {
-    let backup = Backup::new(path, parent(path)?)?;
+fn copy_original(skill: &Path, path: &Path) -> Result<Backup> {
+    let backup = Backup::new(path, parent(skill)?)?;
     fs::copy(path, backup.saved())?;
     Ok(backup)
 }
