@@ -98,3 +98,6 @@ pub(super) fn with_cleanup(cause: Failure, cleanup: Result<()>) -> Failure {
         Err(err) => format!("{cause}. Temizlik başarısız: {err}").into(),
     }
 }
+
+#[cfg(test)]
+mod tests;
