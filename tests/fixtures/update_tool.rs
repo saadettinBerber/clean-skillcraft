@@ -55,7 +55,21 @@ fn check_catalog(root: &Path, args: &[String]) {
     let executable = env::current_exe().unwrap().canonicalize().unwrap();
     assert_eq!(executable, built_cli(root).canonicalize().unwrap());
     check_source_args(root, args);
+    finish_catalog_check(root);
+}
+
+fn finish_catalog_check(root: &Path) {
     reject_stale_output(root);
+    if env::var_os("UPDATE_REPLACE_BUILD").is_some() {
+        replace_build(root);
+    }
+}
+
+fn replace_build(root: &Path) {
+    let replacement = root.join("tools/replacement");
+    fs::copy(built_cli(root), &replacement).unwrap();
+    fs::write(&replacement, "different build").unwrap();
+    fs::rename(replacement, built_cli(root)).unwrap();
 }
 
 fn check_source_args(root: &Path, args: &[String]) {
@@ -129,8 +143,27 @@ fn build(root: &Path) {
 }
 
 fn simulate_edits(root: &Path) {
-    let skill = root.join("installed skills/rust-developer");
+    simulate_file_edits(root);
+    if env::var_os("UPDATE_REPLACE_INSTALLATION").is_some() {
+        replace_installation(root);
+    }
+}
+
+fn replace_installation(root: &Path) {
+    fs::rename(root.join("installation"), root.join("previous")).unwrap();
+    let bin = root.join("installation/bin");
+    fs::create_dir_all(&bin).unwrap();
+    write_other_cli(&bin);
+}
+
+fn write_other_cli(bin: &Path) {
+    let executable = format!("clean-skillcraft{}", env::consts::EXE_SUFFIX);
+    fs::write(bin.join(executable), "another installation").unwrap();
+}
+
+fn simulate_file_edits(root: &Path) {
     simulate_source_edit(root);
+    let skill = root.join("installed skills/rust-developer");
     edit_if("UPDATE_CHANGE_SKILL", skill.join("SKILL.md"));
     edit_if("UPDATE_CHANGE_OBSOLETE", skill.join("extra/obsolete.md"));
 }

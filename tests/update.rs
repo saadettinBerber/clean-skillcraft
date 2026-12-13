@@ -4,6 +4,8 @@ mod catalog;
 mod checkout;
 #[path = "update/publication.rs"]
 mod publication;
+#[path = "update/replacements.rs"]
+mod replacements;
 #[path = "update/roots.rs"]
 mod roots;
 #[path = "fixtures/support.rs"]
