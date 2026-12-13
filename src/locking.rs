@@ -28,10 +28,7 @@ impl LockedRoot {
     }
 
     pub(crate) fn verify(&self) -> Result<()> {
-        let current = fs::symlink_metadata(&self.path)?;
-        let same = current.is_dir() && Handle::from_path(&self.path)? == self.directory;
-        let changed = || Conflict::Changed(self.path.clone());
-        Ok(same.then_some(()).ok_or_else(changed)?)
+        verify_directory(&self.path, &self.directory)
     }
 
     #[cfg(unix)]
@@ -45,6 +42,13 @@ impl LockedRoot {
         let directory = Handle::from_path(&path)?;
         Ok(Self { path, directory, _guard: file })
     }
+}
+
+pub(crate) fn verify_directory(path: &Path, expected: &Handle) -> Result<()> {
+    let current = fs::symlink_metadata(path)?;
+    let same = current.is_dir() && Handle::from_path(path)? == *expected;
+    let changed = || Conflict::Changed(path.to_owned());
+    Ok(same.then_some(()).ok_or_else(changed)?)
 }
 
 pub(crate) fn lock_roots(roots: &[PathBuf]) -> Result<Vec<LockedRoot>> {

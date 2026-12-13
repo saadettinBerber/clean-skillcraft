@@ -110,8 +110,7 @@ pub(super) fn replace_cli(
 ) -> Result<()> {
     let backup = backup_cli(path)?;
     let replacement = Replacement::prepare(path, expected)?;
-    let verified = install().and_then(|()| replacement.verify_installation());
-    verified.or_else(|cause| replacement.rollback(backup, cause))
+    replacement.finish(backup, install())
 }
 
 fn backup_cli(path: &Path) -> Result<Option<NamedTempFile>> {
@@ -128,12 +127,31 @@ struct Replacement<'a> {
     path: &'a Path,
     expected: &'a [u8],
     bin: Bin<'a>,
+    root: Handle,
 }
 
 impl<'a> Replacement<'a> {
     fn prepare(path: &'a Path, expected: &'a [u8]) -> Result<Self> {
+        let root = Handle::from_path(installation_root(path)?)?;
         let bin = Bin::prepare(bin_directory(path)?)?;
-        Ok(Self { path, expected, bin })
+        Ok(Self { path, expected, bin, root })
+    }
+
+    fn finish(&self, backup: Option<NamedTempFile>, installed: Result<()>) -> Result<()> {
+        match self.verify_root() {
+            Ok(()) => self.confirm(backup, installed),
+            Err(change) => Err(detached_root(backup, installed, change)),
+        }
+    }
+
+    fn verify_root(&self) -> Result<()> {
+        let root = installation_root(self.path)?;
+        crate::locking::verify_directory(root, &self.root)
+    }
+
+    fn confirm(&self, backup: Option<NamedTempFile>, installed: Result<()>) -> Result<()> {
+        let verified = installed.and_then(|()| self.verify_installation());
+        verified.or_else(|cause| self.rollback(backup, cause))
     }
 
     fn verify_installation(&self) -> Result<()> {
@@ -220,4 +238,24 @@ fn keep_backup(file: NamedTempFile, cause: Failure) -> Failure {
         Ok(path) => format!("{cause}. Yedek: {}", path.display()).into(),
         Err(error) => format!("{cause}. Yedek saklanamadı: {error}").into(),
     }
+}
+
+fn detached_root(backup: Option<NamedTempFile>, installed: Result<()>, change: Failure) -> Failure {
+    let failure = |error| -> Failure { format!("{error}. {change}").into() };
+    let reason = installed.err().map(failure).unwrap_or(change);
+    retain_backup(backup, reason)
+}
+
+fn retain_backup(backup: Option<NamedTempFile>, reason: Failure) -> Failure {
+    match backup {
+        Some(file) => retain_old_file(file, reason),
+        None => reason,
+    }
+}
+
+fn retain_old_file(mut file: NamedTempFile, reason: Failure) -> Failure {
+    file.disable_cleanup(true);
+    let name = file.path().file_name().unwrap_or_default();
+    let name = name.to_string_lossy();
+    format!("{reason}. Önceki kurulum kökündeki yedek: {name}").into()
 }
