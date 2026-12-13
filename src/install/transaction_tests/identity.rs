@@ -23,7 +23,7 @@ fn rollback_preserves_a_swapped_subdirectory_of_a_new_skill() {
 }
 
 #[test]
-fn rollback_preserves_a_replacement_directory_of_an_updated_skill() {
+fn rollback_preserves_the_replacement_and_reports_the_original_skill_backup() {
     let fixture = Installed::original();
     let alpha = fixture.roots()[0].join("alpha");
 
@@ -40,6 +40,16 @@ fn rollback_leaves_a_replacement_of_a_newly_created_root() {
     let error = swap_new_root(&fixture, &root);
 
     assert_replacement_root(&root, &error);
+}
+
+#[test]
+fn rollback_leaves_a_replacement_of_a_retired_skill_empty() {
+    let fixture = Installed::original();
+    let beta = fixture.roots()[0].join("beta");
+
+    let error = abort_after_replacement(fixture.update(), &beta);
+
+    assert_retired_backup(&beta, &error);
 }
 
 fn with_support(fixture: &Installed) -> Plan {
@@ -94,6 +104,7 @@ fn assert_alpha_intact(path: &Path, error: &str) {
     let entry = fs::read_to_string(path.join("SKILL.md")).unwrap();
     assert_eq!(entry, skill_text("alpha", "new"));
     assert_conflict(path, error);
+    assert_original_backup("alpha", error);
 }
 
 fn assert_guide_intact(path: &Path, error: &str) {
@@ -112,36 +123,9 @@ fn assert_conflict(path: &Path, error: &str) {
     assert!(error.contains(&expected), "{error}");
 }
 
-#[test]
-fn rollback_reports_a_readable_backup_when_an_updated_skill_moves() {
-    let fixture = Installed::original();
-    let alpha = fixture.roots()[0].join("alpha");
-
-    let error = abort_after_swap(fixture.update(), &alpha, seed_alpha);
-
-    assert_original_backed_up(&alpha, &error);
-}
-
-fn assert_original_backed_up(alpha: &Path, error: &str) {
-    assert_alpha_intact(alpha, error);
-    let original = skill_text("alpha", "original");
-    let mut backups = error.split("yedek: ").skip(1).map(read_backup);
-    assert!(backups.any(|data| data == original), "{error}");
-}
-
 fn read_backup(report: &str) -> String {
     let path = report.split("; geri alma hatası: ").next().unwrap();
     fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"))
-}
-
-#[test]
-fn rollback_leaves_a_replacement_of_a_retired_skill_empty() {
-    let fixture = Installed::original();
-    let beta = fixture.roots()[0].join("beta");
-
-    let error = abort_after_replacement(fixture.update(), &beta);
-
-    assert_retired_backup(&beta, &error);
 }
 
 fn abort_after_replacement(plan: Plan, path: &Path) -> String {
@@ -158,11 +142,11 @@ fn replace_retired_skill(path: &Path) -> Result<()> {
 fn assert_retired_backup(path: &Path, error: &str) {
     assert_eq!(fs::read_dir(path).unwrap().count(), 0, "{error}");
     assert_conflict(path, error);
-    assert_beta_backup(error);
+    assert_original_backup("beta", error);
 }
 
-fn assert_beta_backup(error: &str) {
-    let original = skill_text("beta", "original");
+fn assert_original_backup(skill: &str, error: &str) {
+    let original = skill_text(skill, "original");
     let mut backups = error.split("yedek: ").skip(1).map(read_backup);
     assert!(backups.any(|data| data == original), "{error}");
 }
