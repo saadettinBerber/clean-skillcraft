@@ -1,198 +1,247 @@
-use serde_json::Value;
+#[path = "fixtures/support.rs"]
+mod support;
+
+use serde_json::{Value, json};
 use std::{
+    collections::{BTreeMap, BTreeSet},
     fs,
-    path::Path,
+    path::{Path, PathBuf},
     process::{Command, Output},
 };
+use support::{sha256_hex, success};
+use tempfile::{TempDir, tempdir};
 
-fn run_bin(directory: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_clean-skillcraft"))
-        .current_dir(directory)
-        .env_clear()
-        .args(args)
-        .output()
-        .unwrap()
+const RECEIPT: &str = ".clean-skillcraft-source.json";
+const INVALID: &[&[&str]] = &[
+    &[],
+    &["generate", "--unknown"],
+    &["install", "--unknown"],
+    &["update", "--unknown"],
+    &["unknown"],
+];
+
+fn checkout() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn cli(directory: &Path) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_clean-skillcraft"));
+    command.current_dir(directory).env_clear();
+    command
+}
+
+fn run(directory: &Path, args: &[&str]) -> Output {
+    cli(directory).args(args).output().unwrap()
 }
 
 #[test]
-fn help_and_version_work_outside_repository() {
-    let temp = tempfile::tempdir().unwrap();
-    let help = run_bin(temp.path(), &["--help"]);
-    assert!(help.status.success());
-    let help_out = String::from_utf8_lossy(&help.stdout);
-    assert!(help_out.contains("generate"));
-    assert!(help_out.contains("install"));
-    assert!(help_out.contains("update"));
-
-    let version = run_bin(temp.path(), &["--version"]);
-    assert!(version.status.success());
-    assert!(String::from_utf8_lossy(&version.stdout).contains(env!("CARGO_PKG_VERSION")));
+fn help_lists_every_command_outside_repository() {
+    let temp = tempdir().unwrap();
+    let help = success(run(temp.path(), &["--help"]));
+    ["generate", "install", "update"]
+        .iter()
+        .for_each(|name| assert!(help.contains(name)));
 }
 
 #[test]
-fn generate_check_succeeds_and_invalid_arguments_fail_without_writing() {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let check = run_bin(manifest_dir, &["generate", "--check"]);
-    assert!(
-        check.status.success(),
-        "{}",
-        String::from_utf8_lossy(&check.stderr)
-    );
+fn version_matches_package_outside_repository() {
+    let temp = tempdir().unwrap();
+    let version = success(run(temp.path(), &["--version"]));
+    assert!(version.contains(env!("CARGO_PKG_VERSION")));
+}
 
-    let temp = tempfile::tempdir().unwrap();
-    for args in [
-        vec![],
-        vec!["generate", "--unknown"],
-        vec!["install", "--unknown"],
-        vec!["update", "--unknown"],
-        vec!["unknown"],
-    ] {
-        assert!(
-            !run_bin(temp.path(), &args).status.success(),
-            "unexpected success: {args:?}"
-        );
+#[test]
+fn generated_skills_are_current() {
+    success(run(checkout(), &["generate", "--check"]));
+}
+
+#[test]
+fn invalid_arguments_fail_without_writing() {
+    let temp = tempdir().unwrap();
+    for args in INVALID {
+        assert_usage_error(temp.path(), args);
     }
-    assert_eq!(fs::read_dir(temp.path()).unwrap().count(), 0);
 }
 
-fn assert_installed_skills(skills_dir: &Path) {
-    assert_eq!(fs::read_dir(skills_dir).unwrap().count(), 35);
+fn assert_usage_error(root: &Path, args: &[&str]) {
+    let result = run(root, args);
+    assert_eq!(result.status.code(), Some(2), "{args:?}");
+    assert_eq!(fs::read_dir(root).unwrap().count(), 0);
+}
+
+struct Installation(TempDir);
+
+impl Installation {
+    fn new() -> Self {
+        Self(tempdir().unwrap())
+    }
+
+    fn root(&self) -> PathBuf {
+        self.0.path().join("skills")
+    }
+
+    fn install(&self, args: &[&str]) -> Output {
+        let mut cmd = cli(checkout());
+        cmd.args(["install", "--skills-dir"]).arg(self.root());
+        cmd.args(args).output().unwrap()
+    }
+
+    fn seed(&self, bytes: &[u8]) -> PathBuf {
+        let existing = self.root().join("rust-developer");
+        fs::create_dir_all(&existing).unwrap();
+        fs::write(existing.join("SKILL.md"), bytes).unwrap();
+        existing
+    }
+
+    fn assert_complete(&self) {
+        let names = source_skills();
+        assert_eq!(names.len(), 35);
+        assert_eq!(entries(&self.root()).collect::<BTreeSet<_>>(), names);
+        names.iter().for_each(|name| self.assert_skill(name));
+    }
+
+    fn assert_skill(&self, name: &str) {
+        let target = self.root().join(name);
+        let source = checkout().join("skills").join(name);
+        assert_skill_name(&target, name);
+        assert_files_and_receipt(name, &source, &target);
+    }
+}
+
+fn entries(root: &Path) -> impl Iterator<Item = String> {
+    let entries = fs::read_dir(root).unwrap();
+    entries.map(|entry| entry.unwrap().file_name().into_string().unwrap())
+}
+
+fn source_skills() -> BTreeSet<String> {
+    let root = checkout().join("skills");
+    let skill = |name: &String| root.join(name).join("SKILL.md").is_file();
+    entries(&root).filter(skill).collect()
+}
+
+fn assert_skill_name(directory: &Path, name: &str) {
+    let skill = fs::read_to_string(directory.join("SKILL.md")).unwrap();
+    let declaration = format!("name: {name}");
+    assert!(skill.lines().any(|line| line == declaration), "{name}");
+}
+
+type Files = BTreeMap<String, Vec<u8>>;
+
+fn files(root: &Path) -> Files {
+    let mut result = Files::new();
+    collect_files(root, Path::new(""), &mut result);
+    result
+}
+
+fn collect_files(root: &Path, dir: &Path, result: &mut Files) {
+    for name in entries(&root.join(dir)) {
+        collect_entry(root, &dir.join(name), result);
+    }
+}
+
+fn collect_entry(root: &Path, path: &Path, result: &mut Files) {
+    if root.join(path).is_dir() {
+        return collect_files(root, path, result);
+    }
+    result.insert(portable(path), fs::read(root.join(path)).unwrap());
+}
+
+fn portable(path: &Path) -> String {
+    path.to_str()
+        .unwrap()
+        .replace(std::path::MAIN_SEPARATOR, "/")
+}
+
+fn assert_files_and_receipt(name: &str, source: &Path, target: &Path) {
+    let mut installed = files(target);
+    let receipt = installed.remove(RECEIPT).unwrap();
+    assert_eq!(installed, files(source), "{name}");
+    assert_receipt(&receipt, name, &installed);
+}
+
+fn assert_receipt(bytes: &[u8], name: &str, files: &Files) {
+    let receipt: Value = serde_json::from_slice(bytes).unwrap();
+    assert_eq!(receipt["source"], "saadettinBerber/clean-skillcraft");
+    assert_eq!(receipt["skill"], name);
+    assert_eq!(receipt["files"], hashes(files), "{name}");
+}
+
+fn hashes(files: &Files) -> Value {
+    let hashes = files.iter().map(|(name, data)| (name, [sha256_hex(data)]));
+    let digests = hashes.collect::<BTreeMap<_, _>>();
+    json!(digests)
+}
+
+#[test]
+fn install_copies_every_package_file_with_a_matching_receipt() {
+    let installation = Installation::new();
+    success(installation.install(&[]));
+    installation.assert_complete();
+    assert_agent_configs(&installation.root());
+}
+
+fn assert_agent_configs(root: &Path) {
     for language in ["java", "rust"] {
         let agent = format!("{language}-next-step/agents/openai.yaml");
-        assert!(skills_dir.join(agent).is_file());
-    }
-    for name in [
-        "rust-developer",
-        "clean-code-principles",
-        "clean-code-production-refactoring",
-        "clean-code-test-refactoring",
-        "skill-crafting",
-        "simple",
-        "readable",
-        "basic-make-notes",
-        "turkish-writing",
-        "markdown-page",
-        "generate-markdown",
-        "generate-markdown-with-review",
-        "visual-verification",
-        "verified-notes",
-        "verified-notes-reviewer",
-    ] {
-        let directory = skills_dir.join(name);
-        let installed = fs::read_to_string(directory.join("SKILL.md")).unwrap();
-        assert!(
-            installed
-                .lines()
-                .any(|line| line == format!("name: {name}"))
-        );
-        let source = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("skills")
-            .join(name);
-        assert_eq!(
-            installed,
-            fs::read_to_string(source.join("SKILL.md")).unwrap()
-        );
-        let receipt_path = directory.join(".clean-skillcraft-source.json");
-        let receipt: Value = serde_json::from_slice(&fs::read(receipt_path).unwrap()).unwrap();
-        assert_eq!(receipt["source"], "saadettinBerber/clean-skillcraft");
-        assert_eq!(receipt["skill"], name);
+        assert!(root.join(agent).is_file());
     }
 }
 
 #[test]
-fn install_creates_all_skills_with_receipts_and_is_idempotent() {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let target_root = tempfile::tempdir().unwrap();
-    let skills_dir = target_root.path().join("skills");
+fn reinstall_keeps_every_file_and_reports_all_skills_current() {
+    let installation = Installation::new();
+    success(installation.install(&[]));
+    assert_idempotent(&installation);
+}
 
-    let first = run_bin(
-        manifest_dir,
-        &["install", "--skills-dir", skills_dir.to_str().unwrap()],
-    );
-    assert!(
-        first.status.success(),
-        "{}",
-        String::from_utf8_lossy(&first.stderr)
-    );
+fn assert_idempotent(installation: &Installation) {
+    let before = files(&installation.root());
+    let report = success(installation.install(&[]));
+    assert_eq!(before, files(&installation.root()));
+    assert_all_current(&report);
+}
 
-    assert_installed_skills(&skills_dir);
-
-    let second = run_bin(
-        manifest_dir,
-        &["install", "--skills-dir", skills_dir.to_str().unwrap()],
-    );
-    assert!(second.status.success());
-    let out = String::from_utf8_lossy(&second.stdout);
-    assert!(out.contains("Skill rust-developer: güncel"));
+fn assert_all_current(report: &str) {
+    for name in source_skills() {
+        assert!(report.contains(&format!("Skill {name}: güncel")), "{name}");
+    }
 }
 
 #[test]
 fn install_force_adopts_existing_directory_while_preserving_local_files() {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let temp = tempfile::tempdir().unwrap();
-    let skills_dir = temp.path().join("skills");
-    let existing_dir = skills_dir.join("rust-developer");
-    fs::create_dir_all(&existing_dir).unwrap();
+    let installation = Installation::new();
+    let existing = installation.seed(b"---\nname: rust-developer\n---\nOld version\n");
+    fs::write(existing.join("local-note.md"), b"User local note").unwrap();
+    assert_force_required(&installation, &existing);
+}
 
-    fs::write(
-        existing_dir.join("SKILL.md"),
-        b"---\nname: rust-developer\n---\nOld version\n",
-    )
-    .unwrap();
-    fs::write(existing_dir.join("local-note.md"), b"User local note").unwrap();
+fn assert_force_required(installation: &Installation, existing: &Path) {
+    assert!(!installation.install(&[]).status.success());
+    success(installation.install(&["--force"]));
+    assert!(existing.join(RECEIPT).is_file());
+    assert_adopted(existing);
+}
 
-    let without_force = run_bin(
-        manifest_dir,
-        &["install", "--skills-dir", skills_dir.to_str().unwrap()],
-    );
-    assert!(!without_force.status.success());
-
-    let output = run_bin(
-        manifest_dir,
-        &[
-            "install",
-            "--skills-dir",
-            skills_dir.to_str().unwrap(),
-            "--force",
-        ],
-    );
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    assert!(existing_dir.join(".clean-skillcraft-source.json").is_file());
+fn assert_adopted(existing: &Path) {
+    let source = checkout().join("skills/rust-developer/SKILL.md");
+    let note = fs::read(existing.join("local-note.md")).unwrap();
+    assert_eq!(note, b"User local note");
     assert_eq!(
-        fs::read(existing_dir.join("local-note.md")).unwrap(),
-        b"User local note"
-    );
-    assert_eq!(
-        fs::read(existing_dir.join("SKILL.md")).unwrap(),
-        fs::read(manifest_dir.join("skills/rust-developer/SKILL.md")).unwrap()
+        fs::read(existing.join("SKILL.md")).unwrap(),
+        fs::read(source).unwrap()
     );
 }
 
 #[test]
 fn refuses_to_overwrite_unverified_existing_skill_directory() {
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let temp = tempfile::tempdir().unwrap();
-    let skills_dir = temp.path().join("skills");
-    let existing_dir = skills_dir.join("rust-developer");
-    fs::create_dir_all(&existing_dir).unwrap();
-    fs::write(
-        existing_dir.join("SKILL.md"),
-        b"Unrelated third-party skill",
-    )
-    .unwrap();
+    let installation = Installation::new();
+    let existing = installation.seed(b"Unrelated third-party skill");
+    assert!(!installation.install(&[]).status.success());
+    assert_unmanaged(&existing);
+}
 
-    let output = run_bin(
-        manifest_dir,
-        &["install", "--skills-dir", skills_dir.to_str().unwrap()],
-    );
-    assert!(!output.status.success());
-    assert_eq!(
-        fs::read(existing_dir.join("SKILL.md")).unwrap(),
-        b"Unrelated third-party skill"
-    );
-    assert!(!existing_dir.join(".clean-skillcraft-source.json").exists());
+fn assert_unmanaged(existing: &Path) {
+    let contents = fs::read(existing.join("SKILL.md")).unwrap();
+    assert_eq!(contents, b"Unrelated third-party skill");
+    assert!(!existing.join(RECEIPT).exists());
 }
