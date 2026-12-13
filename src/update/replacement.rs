@@ -16,7 +16,28 @@ struct RecoveryError {
     source: Failure,
 }
 
-pub(super) fn read_cli(path: &Path) -> Result<Option<Vec<u8>>> {
+#[derive(Debug, Error)]
+#[error("CLI kurulumu doğrulanamadı: {}", .0.display())]
+struct InvalidInstallation(std::path::PathBuf);
+
+pub(super) fn is_current(path: &Path, expected: &[u8]) -> Result<bool> {
+    let actual = read_cli(path)?;
+    Ok(actual.as_deref() == Some(expected) && executable(path)?)
+}
+
+#[cfg(unix)]
+fn executable(path: &Path) -> Result<bool> {
+    use std::os::unix::fs::PermissionsExt;
+    const EXECUTE_BITS: u32 = 0o111;
+    Ok(fs::metadata(path)?.permissions().mode() & EXECUTE_BITS != 0)
+}
+
+#[cfg(not(unix))]
+fn executable(path: &Path) -> Result<bool> {
+    Ok(fs::metadata(path)?.is_file())
+}
+
+fn read_cli(path: &Path) -> Result<Option<Vec<u8>>> {
     let root = installation_root(path)?;
     read_destination_file(root, path.strip_prefix(root)?)
 }
@@ -34,7 +55,8 @@ pub(super) fn replace_cli(
 ) -> Result<()> {
     let backup = backup_cli(path)?;
     let replacement = Replacement { path, expected };
-    install().or_else(|cause| replacement.rollback(backup, cause))
+    let verified = install().and_then(|()| replacement.verify_installation());
+    verified.or_else(|cause| replacement.rollback(backup, cause))
 }
 
 fn backup_cli(path: &Path) -> Result<Option<NamedTempFile>> {
@@ -53,6 +75,13 @@ struct Replacement<'a> {
 }
 
 impl Replacement<'_> {
+    fn verify_installation(&self) -> Result<()> {
+        if !is_current(self.path, self.expected)? {
+            return Err(InvalidInstallation(self.path.into()).into());
+        }
+        Ok(())
+    }
+
     fn rollback(&self, backup: Option<NamedTempFile>, cause: Failure) -> Result<()> {
         match self.restore(backup) {
             Ok(()) => Err(cause),

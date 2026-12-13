@@ -137,13 +137,8 @@ impl Status {
         Self::classify(installed, fs::read(built)?)
     }
 
-    fn is_current(path: &Path, expected: &[u8]) -> Result<bool> {
-        let actual = replacement::read_cli(path)?;
-        Ok(actual.as_deref() == Some(expected) && executable(path)?)
-    }
-
     fn classify(path: &Path, expected: Vec<u8>) -> Result<Self> {
-        if Self::is_current(path, &expected)? {
+        if replacement::is_current(path, &expected)? {
             return Ok(Self::Current);
         }
         Ok(Self::Updated(expected))
@@ -162,18 +157,6 @@ impl Status {
             Self::Updated(_) => "güncellendi",
         }
     }
-}
-
-#[cfg(unix)]
-fn executable(path: &Path) -> Result<bool> {
-    use std::os::unix::fs::PermissionsExt;
-    const EXECUTE_BITS: u32 = 0o111;
-    Ok(fs::metadata(path)?.permissions().mode() & EXECUTE_BITS != 0)
-}
-
-#[cfg(not(unix))]
-fn executable(path: &Path) -> Result<bool> {
-    Ok(fs::metadata(path)?.is_file())
 }
 
 fn installation_root(explicit: Option<&Path>) -> Result<PathBuf> {
