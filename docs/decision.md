@@ -4,7 +4,7 @@
 
 **Geliştirme dili** Rust
 
-**14 Aralık 2026** · Kararlar incelemeye hazır. CLI geliştirmesi durduruldu. Bu kayıt işleri kendiliğinden başlatmaz.
+**14 Aralık 2026** · D1, D2 ve D5 tamamlandı. D3, D4 ve D6 açık. Yeni geliştirme duraklatıldı.
 
 ## Kaynaklar
 
@@ -49,21 +49,23 @@ Bu tablodaki D1–D6, `4ba9c78` incelemesinin bulgularıdır. Durumlar `main` da
 
 | İş | Kabul koşulu | Durum |
 |---|---|---|
-| D1 — CLI yedeği | İçeriği değişmiş yedek veya yerine konan başka bir dosya geri yüklenmez ve silinmez. Kurulum hatası korunur. | Açık |
-| D2 — Geçici dizin | Aynı yere gelen başka dizin ve ilgisiz dosyalar korunur. Değişmiş çalışma alanıyla doğrulama başarılı sayılmaz. | Açık |
+| D1 — CLI yedeği | İçeriği değişmiş yedek veya yerine konan başka bir dosya geri yüklenmez ve silinmez. Kurulum hatası korunur. | Tamamlandı |
+| D2 — Geçici dizin | Aynı yere gelen başka dizin ve ilgisiz dosyalar korunur. Değişmiş çalışma alanıyla doğrulama başarılı sayılmaz. | Tamamlandı |
 | D3 — Bağlantı hedefi | Planlama sonrası hedefe yalnızca son eğik çizgi eklense bile işlem durur ve düzenlenen bağlantı korunur. | Açık |
 | D4 — Açık dosya sınırı | 64 açık dosya sınırında 100 ayrı dizine dosya kurulabilir ve bu dosyalar kalıntı bırakmadan kaldırılabilir. | Açık |
-| D5 — Yedek dizini testi | Dosya adı ve içerik aynı kaldığında dizin kimliği denetimini kaldırmak testi bozar. | Açık |
+| D5 — Yedek dizini testi | Dosya adı ve içerik aynı kaldığında dizin kimliği denetimini kaldırmak testi bozar. | Tamamlandı |
 | [D6 — Çalışan CLI](plans/D6.md) | Aynı içerikle geçici kopya çalıştığında E2E geçer, doğrudan Cargo çıktısı çalıştığında dosya kimliği nedeniyle başarısız olur. | Açık |
 
 ## Çalışma sırası
 
-Geliştirme yeniden başlatılırsa önce D1 ve D2 birlikte ele alınır. Bağımsız inceleme sonrasında D3–D6 grubu değerlendirilir. İkinci grubun incelemesi ve uyarı denetimleri tamamlandıktan sonra E2E çalışır.
+D3 ve D4 için `decisions-red` dalındaki testler hataları yeniden üretiyor. Çalışmaya dönüldüğünde önce bu iki düzeltme doğrulanır. Ardından D6 için çalışan dosyanın kimliği sınanır. Bağımsız inceleme ve uyarı denetimlerinden sonra E2E çalışır.
 
 ## Birleştirme kuralları
 
 Orkestratör ortak tabanı ve Red kanıtını kaydeder, birleştirme çakışmalarını çözer ve birleşik sonucu denetler. Aynı dosyaları değiştiren işler sırayla birleşir. Yeni bir işe geçerken önceki işin doğrulama kaydı korunur.
 
 ## Karar geçmişi
+
+D1 ve D2 kapsamında [CLI kopyasının](../src/update/cli_copy.rs) kimliği, içeriği ve izinleri doğrulanır. [Geçici dizin](../src/update/snapshot.rs) yalnızca boşsa ve kimliği korunmuşsa kaldırılır. D5 için geçici proje kopyasında dizin kimliği karşılaştırması etkisizleştirildi. [Geri alma ve temizleme testlerinin](../src/install/transaction_tests/identity.rs) ikisi de aynı adlı ve aynı içerikli yedeğin yanlış dizinden kullanıldığını yakaladı.
 
 [CLI güncellemesinde hangi dosyanın çalıştırılacağı](plans/D6.md) ilk olarak bu dosyada kaydedildi. İncelemenin dayandığı sürüm ve test senaryoları bu bağlantıda korunuyor.
