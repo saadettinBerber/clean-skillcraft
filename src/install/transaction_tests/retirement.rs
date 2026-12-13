@@ -82,8 +82,8 @@ mod links {
     }
 
     fn saved_link(fixture: &Installed) -> PathBuf {
-        let children = fs::read_dir(&fixture.roots()[0]).unwrap();
-        let mut paths = children.map(|entry| entry.unwrap().path().join("original"));
+        let [root, _] = fixture.roots();
+        let mut paths = super::super::identity::backup_files(&root);
         paths.find(|path| path.is_symlink()).unwrap()
     }
 

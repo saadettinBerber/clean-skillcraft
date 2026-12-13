@@ -193,19 +193,22 @@ fn abort_with_swapped_backup(plan: Plan, root: &Path) -> (PathBuf, String) {
 }
 
 fn replace_backup(root: &Path, backup: &mut PathBuf) -> Result<()> {
-    *backup = backup_for(root, "alpha");
+    *backup = backup_for(root, "alpha").parent().unwrap().to_owned();
     replace_directory(backup, seed_original)
 }
 
 fn backup_for(root: &Path, skill: &str) -> PathBuf {
-    let entries = fs::read_dir(root).unwrap();
-    let mut paths = entries.map(|entry| entry.unwrap().path());
     let original = skill_text(skill, "original");
-    paths.find(|p| read_original(p) == original).unwrap()
+    let mut files = backup_files(root);
+    let matches = |p: &PathBuf| fs::read_to_string(p).ok().as_ref() == Some(&original);
+    files.find(matches).unwrap()
 }
 
-fn read_original(directory: &Path) -> String {
-    fs::read_to_string(directory.join("original")).unwrap_or_default()
+pub(super) fn backup_files(root: &Path) -> impl Iterator<Item = PathBuf> {
+    let entries = fs::read_dir(root).unwrap();
+    let directories = entries.map(|e| e.unwrap().path()).filter(|p| p.is_dir());
+    let files = directories.flat_map(|dir| fs::read_dir(dir).unwrap());
+    files.map(|entry| entry.unwrap().path())
 }
 
 fn seed_original(directory: &Path) -> Result<()> {
@@ -253,7 +256,7 @@ fn a_directory_cannot_replace_the_backup_of_a_retired_entry() {
 }
 
 fn abort_with_invalid_original(plan: Plan, root: &Path) -> String {
-    let swap = || replace_original(&backup_for(root, "beta").join("original"));
+    let swap = || replace_original(&backup_for(root, "beta"));
     plan.commit(swap).unwrap_err().to_string()
 }
 
@@ -312,7 +315,7 @@ fn edit_saved_entry(plan: Plan, root: &Path, finish: fn() -> Result<()>) -> (Pat
 }
 
 fn edit_original(root: &Path, saved: &mut PathBuf) -> Result<()> {
-    *saved = backup_for(root, "beta").join("original");
+    *saved = backup_for(root, "beta");
     fs::write(saved, b"changed")?;
     Ok(())
 }
