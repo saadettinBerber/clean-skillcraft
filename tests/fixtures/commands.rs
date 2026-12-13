@@ -31,7 +31,8 @@ fn verify_action(source: &Path, args: &[String]) {
     match args[0].as_str() {
         "metadata" => verify_metadata(args),
         "build" => verify_build(args),
-        _ => verify_install(source, args),
+        "install" => verify_install(source, args),
+        other => panic!("unexpected Cargo command {other}"),
     }
 }
 
@@ -47,10 +48,16 @@ fn verify_build(args: &[String]) {
 }
 
 fn verify_install(source: &Path, args: &[String]) {
-    assert_eq!(args[0], "install");
+    verify_root(source.parent().unwrap(), args);
     assert_eq!(Path::new(value(args, "--path")), source);
     assert_eq!(value(args, "--bin"), "clean-skillcraft");
     require_flag(args, "--force");
+}
+
+fn verify_root(fixture: &Path, args: &[String]) {
+    let root = Path::new(value(args, "--root"));
+    assert!(root.is_absolute(), "{root:?}");
+    assert!(root.canonicalize().unwrap().starts_with(fixture), "{root:?}");
 }
 
 fn require_flag(args: &[String], flag: &str) {
