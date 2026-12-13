@@ -48,3 +48,42 @@ fn assert_conflict(result: crate::Result<()>, gamma: &Path) {
     assert!(failure.contains("CLI install failed"), "{failure}");
     assert!(failure.contains(&expected), "{failure}");
 }
+
+#[test]
+fn rollback_keeps_retired_files_in_backup_when_their_parent_is_redirected() {
+    let fixture = Installed::original();
+    let other = tempfile::tempdir().unwrap();
+
+    let failure = fail_after_retirement(&fixture, other.path());
+
+    assert_retired_backup(&failure, other.path());
+}
+
+fn fail_after_retirement(fixture: &Installed, other: &Path) -> String {
+    let beta = fixture.roots()[0].join("beta");
+    let result = fixture.update().commit(|| redirect_retired(&beta, other));
+    result.unwrap_err().to_string()
+}
+
+fn redirect_retired(beta: &Path, other: &Path) -> crate::Result<()> {
+    assert!(!beta.exists());
+    symlink(other, beta)?;
+    Err("CLI install failed".into())
+}
+
+fn assert_retired_backup(failure: &str, other: &Path) {
+    assert!(contents(other).is_empty());
+    assert!(failure.contains("CLI install failed"), "{failure}");
+    assert!(original_saved(failure), "{failure}");
+}
+
+fn original_saved(failure: &str) -> bool {
+    let backups = failure.split("yedek: ").skip(1);
+    let expected = skill_text("beta", "original");
+    backups.filter_map(backup_contents).any(|s| s == expected)
+}
+
+fn backup_contents(report: &str) -> Option<String> {
+    let path = report.split("; geri alma hatası: ").next()?;
+    fs::read_to_string(path).ok()
+}

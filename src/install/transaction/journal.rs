@@ -1,8 +1,5 @@
 use super::{FileUpdate, Result, SkillUpdate, ensure_missing, parent};
-use crate::{
-    install::root,
-    ownership::{Conflict, read_destination_file},
-};
+use crate::{install::root, ownership::read_destination_file};
 use std::{
     error::Error,
     fs,
@@ -124,9 +121,14 @@ impl Backup {
     }
 
     fn restore(self, check: Result<()>) -> Result<()> {
-        let replace = || Ok(fs::rename(self.saved(), &self.path)?);
-        let result = check.and_then(|()| replace());
+        let result = check.and_then(|()| self.restore_file());
         result.map_err(|err| self.keep(err))
+    }
+
+    fn restore_file(&self) -> Result<()> {
+        root::verify(parent(&self.path)?)?;
+        root::verify(self.storage.path())?;
+        Ok(fs::rename(self.saved(), &self.path)?)
     }
 
     fn keep(self, error: Failure) -> Failure {
@@ -159,10 +161,10 @@ impl FileUpdate {
     }
 
     fn unchanged(&self, root: &Path) -> Result<()> {
+        root::verify(root)?;
         let current = read_destination_file(root, &self.relative)?;
-        let changed = || Conflict::Changed(root.join(&self.relative)).into();
-        let unchanged = current.as_ref() == Some(&self.contents);
-        unchanged.then_some(()).ok_or_else(changed)
+        let path = root.join(&self.relative);
+        crate::ownership::unchanged(&path, current.as_ref(), Some(&self.contents))
     }
 
     fn remove_created(&self, root: &Path) -> Result<()> {
@@ -179,7 +181,7 @@ fn copy_original(path: &Path) -> Result<Backup> {
 
 fn prune_parents(root: &Path, relative: &Path) -> Result<()> {
     let mut dirs = parent(relative)?.ancestors();
-    dirs.try_for_each(|dir| remove_empty(&root.join(dir)).map(drop))
+    dirs.try_for_each(|dir| remove_created_dir(&root.join(dir)))
 }
 
 fn remove_created_dir(path: &Path) -> Result<()> {
@@ -199,6 +201,7 @@ fn if_occupied(err: std::io::Error) -> Result<bool> {
 }
 
 fn recreate(path: PathBuf, permissions: fs::Permissions) -> Result<()> {
+    root::verify(parent(&path)?)?;
     fs::create_dir(&path)?;
     Ok(fs::set_permissions(path, permissions)?)
 }
