@@ -1,7 +1,5 @@
-#[path = "../../../tests/fixtures/checkout.rs"]
-mod checkout;
-
 use super::{Conflict, ENTRY, Mode, RECEIPT, Result, SKILL, install};
+use crate::checkout;
 use crate::source::SourceRepository;
 use std::{
     fs,

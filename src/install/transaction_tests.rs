@@ -1,4 +1,5 @@
-use super::{Mode, Plan, plan, source_tests::copy_checkout};
+use super::{Mode, Plan, plan};
+use crate::checkout::copy_checkout;
 use crate::source::SourceRepository;
 use std::{
     collections::BTreeMap,

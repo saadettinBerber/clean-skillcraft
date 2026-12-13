@@ -25,6 +25,13 @@ pub(super) struct SourceFile {
     pub(super) permissions: fs::Permissions,
 }
 
+const NEXT_STEP_SKILLS: [&str; 2] = ["java-next-step", "rust-next-step"];
+const AGENT_CONFIG: &str = "agents/openai.yaml";
+
+#[derive(Debug, thiserror::Error)]
+#[error("{}: gerekli ajan yapılandırması eksik veya boş", .0.display())]
+struct InvalidAgentConfig(PathBuf);
+
 impl Catalog {
     pub(super) fn load(source: &SourceRepository) -> Result<Self> {
         let skills = collect_skills(&source.path().join("skills"))?;
@@ -43,14 +50,27 @@ fn collect_skills(directory: &Path) -> Result<BTreeMap<SkillId, SourceSkill>> {
     let entries = fs::read_dir(directory)?;
     let skills = entries.map(|entry| SourceSkill::load(entry?));
     let files = skills.filter_map(Result::transpose);
-    index(files.collect::<Result<_>>()?)
+    index(directory, files.collect::<Result<_>>()?)
 }
 
-fn index(skills: Vec<SourceSkill>) -> Result<BTreeMap<SkillId, SourceSkill>> {
-    if skills.is_empty() {
-        return Err("Kaynak repoda kurulacak skill bulunamadı.".into());
+fn index(directory: &Path, skills: Vec<SourceSkill>) -> Result<BTreeMap<SkillId, SourceSkill>> {
+    let indexed = skills.into_iter().map(SourceSkill::named).collect();
+    validate_agent_configs(directory, &indexed)?;
+    Ok(indexed)
+}
+
+fn validate_agent_configs(root: &Path, skills: &BTreeMap<SkillId, SourceSkill>) -> Result<()> {
+    for name in NEXT_STEP_SKILLS {
+        require_agent_config(&root.join(name), skills.get(name))?;
     }
-    Ok(skills.into_iter().map(SourceSkill::named).collect())
+    Ok(())
+}
+
+fn require_agent_config(directory: &Path, skill: Option<&SourceSkill>) -> Result<()> {
+    let config = skill.and_then(|skill| skill.files.get(Path::new(AGENT_CONFIG)));
+    let valid = config.is_some_and(SourceFile::has_text);
+    let invalid = || InvalidAgentConfig(directory.join(AGENT_CONFIG)).into();
+    valid.then_some(()).ok_or_else(invalid)
 }
 
 impl SourceSkill {
@@ -122,6 +142,10 @@ fn invalid_source(path: &Path) -> Box<dyn std::error::Error> {
 }
 
 impl SourceFile {
+    fn has_text(&self) -> bool {
+        std::str::from_utf8(&self.bytes).is_ok_and(|text| !text.trim().is_empty())
+    }
+
     fn read(path: &Path) -> Result<Self> {
         Ok(Self { bytes: fs::read(path)?, permissions: fs::metadata(path)?.permissions() })
     }

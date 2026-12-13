@@ -1,7 +1,5 @@
-#[path = "../../tests/fixtures/checkout.rs"]
-mod checkout;
 use super::{InstallArgs, run_install};
-pub(super) use checkout::copy_checkout;
+use crate::checkout::copy_checkout;
 use std::{
     fs,
     path::{Path, PathBuf},

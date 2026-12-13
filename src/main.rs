@@ -1,3 +1,7 @@
+#[cfg(test)]
+#[path = "../tests/fixtures/checkout.rs"]
+mod checkout;
+
 mod generate;
 mod install;
 mod locking;
