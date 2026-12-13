@@ -2,6 +2,8 @@
 mod catalog;
 #[path = "fixtures/checkout.rs"]
 mod checkout;
+#[path = "update/publication.rs"]
+mod publication;
 #[path = "update/roots.rs"]
 mod roots;
 #[path = "fixtures/support.rs"]
