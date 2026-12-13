@@ -82,3 +82,22 @@ fn check_standards(skill: &str) {
         assert_eq!(skill.matches(choice).count(), 1, "{choice}");
     }
 }
+
+fn standalone(name: &str) -> String {
+    let root = env!("CARGO_MANIFEST_DIR");
+    std::fs::read_to_string(format!("{root}/skills/{name}/SKILL.md")).unwrap()
+}
+
+#[test]
+fn standalone_decisions_share_the_planner_summary_and_preserve_history() {
+    let decision = standalone("decision");
+    let section = "## Geliştirme standartları";
+    assert_eq!(template(&decision, section), template(JAVA, section));
+    check_decision_operations(&decision);
+}
+
+fn check_decision_operations(decision: &str) {
+    for rule in ["Create", "Update", "Validate", "read-only", "history"] {
+        assert!(decision.contains(rule), "{rule}");
+    }
+}

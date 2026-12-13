@@ -153,3 +153,11 @@ fn behavior_tests_cover_new_regression_paths_and_target_mutations() {
     assert!(tests.contains("rollback"));
     assert!(tests.contains("killed, survived or went untested"));
 }
+
+#[test]
+fn decision_adds_the_project_format_to_decision_management() {
+    let skill = spec("skills/decision/SKILL.md");
+    assert_eq!(skill.core, "skills/cores/decision-management.md");
+    let text = rules(skill.output);
+    assert!(!text.contains("## Test sınırı"));
+}
