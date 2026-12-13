@@ -52,10 +52,15 @@ fn built_cli(root: &Path) -> PathBuf {
 }
 
 fn check_catalog(root: &Path, args: &[String]) {
-    let executable = env::current_exe().unwrap().canonicalize().unwrap();
-    assert_eq!(executable, built_cli(root).canonicalize().unwrap());
+    assert_compiled_cli(root);
     check_source_args(root, args);
     finish_catalog_check(root);
+}
+
+fn assert_compiled_cli(root: &Path) {
+    let executing = fs::read(env::current_exe().unwrap()).unwrap();
+    let expected = fs::read(built_cli(root)).unwrap();
+    assert!(executing == expected, "generate must use the compiled CLI");
 }
 
 fn finish_catalog_check(root: &Path) {
