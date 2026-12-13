@@ -1,71 +1,87 @@
-// Cargo and Git stand-ins: updater tests never change a real installation or use the network.
-use std::{env, fs, io::Write, path::PathBuf};
+// Cargo and Git stand-ins never change a real installation or access the network.
+mod cargo_messages;
+
+use std::{
+    env, fs,
+    io::{self, Write},
+    path::{Path, PathBuf},
+    process,
+};
 
 fn main() {
     let args: Vec<_> = env::args().skip(1).collect();
     let root = PathBuf::from(env::var_os("UPDATE_FIXTURE").unwrap());
-    let mut log = fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(root.join("commands"))
-        .unwrap();
+    log(&root, &args);
+    dispatch(&root, &args);
+}
+
+fn log(root: &Path, args: &[String]) {
+    let mut options = fs::OpenOptions::new();
+    let path = root.join("commands");
+    let mut log = options.create(true).append(true).open(path).unwrap();
     writeln!(log, "{}", args.join(" ")).unwrap();
+}
+
+fn dispatch(root: &Path, args: &[String]) {
     match args[0].as_str() {
-        "metadata" => println!(
-            "{{\"packages\":[{{\"name\":\"clean-skillcraft\",\"manifest_path\":{:?}}}]}}",
-            env::current_dir()
-                .unwrap()
-                .canonicalize()
-                .unwrap()
-                .join("Cargo.toml")
-                .to_str()
-                .unwrap()
-        ),
-        "build" => {
-            if env::var_os("UPDATE_FAIL_BUILD").is_some() {
-                std::process::exit(1);
-            }
-            if env::var_os("UPDATE_CHANGE_SKILL").is_some() {
-                fs::write(
-                    root.join("installed skills/rust-developer/SKILL.md"),
-                    "Concurrent edit",
-                )
-                .unwrap();
-            }
-            if env::var_os("UPDATE_CHANGE_OBSOLETE").is_some() {
-                fs::write(
-                    root.join("installed skills/rust-developer/extra/obsolete.md"),
-                    "Concurrent edit",
-                )
-                .unwrap();
-            }
-            println!(
-                "{{\"reason\":\"compiler-artifact\",\"target\":{{\"name\":\"clean-skillcraft\"}},\"executable\":{:?}}}",
-                root.join("built-cli").to_str().unwrap()
-            );
-        }
-        "install" => {
-            if env::var_os("UPDATE_FAIL_INSTALL").is_some() {
-                std::process::exit(1);
-            }
-            let destination =
-                PathBuf::from(&args[args.iter().position(|arg| arg == "--root").unwrap() + 1]);
-            assert!(destination.is_absolute());
-            fs::create_dir_all(destination.join("bin")).unwrap();
-            fs::copy(
-                root.join("built-cli"),
-                destination
-                    .join("bin")
-                    .join(format!("clean-skillcraft{}", env::consts::EXE_SUFFIX)),
-            )
-            .unwrap();
-        }
-        "pull" => {
-            assert_eq!(&args[1..], ["--ff-only"]);
-            if env::var_os("UPDATE_FAIL_PULL").is_some() {
-                std::process::exit(1);
-            }
-        }
-        other => panic!("unexpected command {other}"),
+        "pull" => pull(&args[1..]),
+        name => cargo(root, name, args),
     }
+}
+
+fn cargo(root: &Path, name: &str, args: &[String]) {
+    match name {
+        "metadata" => metadata(),
+        "build" => build(root),
+        other => install(root, other, args),
+    }
+}
+
+fn pull(args: &[String]) {
+    assert_eq!(args, ["--ff-only"]);
+    fail_if("UPDATE_FAIL_PULL");
+}
+
+fn fail_if(key: &str) {
+    if env::var_os(key).is_some() {
+        process::exit(1);
+    }
+}
+
+fn metadata() {
+    let source = env::current_dir().unwrap().canonicalize().unwrap();
+    let message = cargo_messages::metadata(&source.join("Cargo.toml"));
+    writeln!(io::stdout().lock(), "{message}").unwrap();
+}
+
+fn build(root: &Path) {
+    fail_if("UPDATE_FAIL_BUILD");
+    simulate_edits(&root.join("installed skills/rust-developer"));
+    let message = cargo_messages::artifact(&root.join("built-cli"));
+    writeln!(io::stdout().lock(), "{message}").unwrap();
+}
+
+fn simulate_edits(skill: &Path) {
+    edit_if("UPDATE_CHANGE_SKILL", skill.join("SKILL.md"));
+    edit_if("UPDATE_CHANGE_OBSOLETE", skill.join("extra/obsolete.md"));
+}
+
+fn edit_if(key: &str, path: PathBuf) {
+    if env::var_os(key).is_some() {
+        fs::write(path, "Concurrent edit").unwrap();
+    }
+}
+
+fn install(root: &Path, action: &str, args: &[String]) {
+    assert_eq!(action, "install");
+    fail_if("UPDATE_FAIL_INSTALL");
+    let executable = format!("clean-skillcraft{}", env::consts::EXE_SUFFIX);
+    fs::copy(root.join("built-cli"), bin_dir(args).join(executable)).unwrap();
+}
+
+fn bin_dir(args: &[String]) -> PathBuf {
+    let index = args.iter().position(|arg| arg == "--root").unwrap();
+    let bin = Path::new(&args[index + 1]).join("bin");
+    assert!(bin.is_absolute());
+    fs::create_dir_all(&bin).map(|()| bin).unwrap()
 }

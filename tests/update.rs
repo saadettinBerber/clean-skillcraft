@@ -1,17 +1,102 @@
-use serde_json::json;
-use sha2::{Digest, Sha256};
+#[path = "fixtures/checkout.rs"]
+mod checkout;
+#[path = "fixtures/support.rs"]
+mod support;
+
+use serde_json::{Value, json};
 use std::{
     env, fs,
     path::{Path, PathBuf},
     process::{Command, Output},
 };
+use support::{sha256_hex as hash, success};
 
-struct Fixture {
-    directory: tempfile::TempDir,
-    source: PathBuf,
-    skills: PathBuf,
-    installation: PathBuf,
-    home: PathBuf,
+const SOURCE: &str = "saadettinBerber/clean-skillcraft";
+const RECEIPT: &str = ".clean-skillcraft-source.json";
+const OBSOLETE: &str = "extra/obsolete.md";
+const INSTALL: &str = "install --locked --path";
+const EDIT: &[u8] = b"Concurrent edit";
+const LEGACY: &[u8] = b"---\nname: old-clean-skill\n---\nOld version";
+const OTHER: &[u8] = b"---\nname: other-tool-skill\n---\nThird-party instructions";
+const RETIRED: [&str; 3] = ["temp-unmodified", "temp-with-extra", "temp-modified"];
+
+#[test]
+fn updates_cli_and_preserves_extra_skill_files() {
+    let fixture = Fixture::installed();
+    let note = fixture.developer().join("local-note.md");
+    write(&note, "Keep this note");
+    fixture.assert_upgraded_with_note(&note);
+}
+
+#[test]
+fn skips_reinstall_when_current() {
+    let fixture = Fixture::installed();
+    fixture.update();
+    fixture.assert_current_without_installing();
+}
+
+#[test]
+fn pull_failure_preserves_cli_and_skills() {
+    let fixture = Fixture::pending();
+    let mut command = fixture.update_command();
+    command.arg("--pull").env("UPDATE_FAIL_PULL", "1");
+    fixture.assert_failure(&mut command, ("pull", "git başarısız"));
+}
+
+#[test]
+fn build_failure_preserves_cli_and_skills() {
+    let fixture = Fixture::pending();
+    let mut command = fixture.update_command();
+    command.env("UPDATE_FAIL_BUILD", "1");
+    fixture.assert_failure(&mut command, ("build", "CLI derlenemedi"));
+}
+
+#[test]
+fn install_failure_preserves_cli_and_skills() {
+    let fixture = Fixture::pending();
+    let mut command = fixture.update_command();
+    command.env("UPDATE_FAIL_INSTALL", "1");
+    fixture.assert_failure(&mut command, ("install", "cargo başarısız"));
+}
+
+#[test]
+fn concurrent_skill_edit_during_build_aborts_before_replacement() {
+    let fixture = Fixture::pending();
+    let [_, obsolete, receipt] = fixture.pending_files();
+    let expected = [EDIT.to_vec(), obsolete, receipt];
+    fixture.assert_edit_preserved("UPDATE_CHANGE_SKILL", expected);
+}
+
+#[test]
+fn concurrent_obsolete_edit_during_build_aborts_before_removal() {
+    let fixture = Fixture::pending();
+    let [skill, _, receipt] = fixture.pending_files();
+    let expected = [skill, EDIT.to_vec(), receipt];
+    fixture.assert_edit_preserved("UPDATE_CHANGE_OBSOLETE", expected);
+}
+
+#[test]
+fn retires_removed_managed_skills_and_preserves_extra_and_modified_files() {
+    let fixture = Fixture::retired();
+    assert_retirement_report(&fixture.update());
+    fixture.assert_managed_files_removed();
+    fixture.assert_local_files_preserved();
+}
+
+#[test]
+fn legacy_json_retires_unreceipted_skills_and_leaves_unrelated_skills_untouched() {
+    let fixture = Fixture::legacy();
+    fixture.update();
+    fixture.assert_old_skills_retired();
+    fixture.assert_third_party_files_preserved();
+}
+
+#[test]
+fn discovers_global_and_project_local_roots_and_migrates_retired_only_root() {
+    let fixture = Fixture::with_discoverable_roots();
+    fixture.update_discovered_roots();
+    fixture.assert_discovered_roots_updated();
+    assert!(!fixture.path("codex/skills/java-developer").exists());
 }
 
 fn write(path: impl AsRef<Path>, contents: impl AsRef<[u8]>) {
@@ -20,457 +105,379 @@ fn write(path: impl AsRef<Path>, contents: impl AsRef<[u8]>) {
     fs::write(path, contents).unwrap();
 }
 
-fn copy_dir_all(source: &Path, destination: &Path) {
-    fs::create_dir_all(destination).unwrap();
-    for entry in fs::read_dir(source).unwrap() {
-        let entry = entry.unwrap();
-        let path = entry.path();
-        let target = destination.join(entry.file_name());
-        if entry.file_type().unwrap().is_dir() {
-            copy_dir_all(&path, &target);
-        } else {
-            fs::copy(&path, &target).unwrap();
-        }
-    }
+fn receipt(skill: &str, files: Value) -> String {
+    json!({"source": SOURCE, "skill": skill, "files":files}).to_string()
 }
 
-fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
+fn run(command: &mut Command) -> String {
+    success(command.output().unwrap())
 }
 
-fn success(output: Output) -> String {
-    assert!(
-        output.status.success(),
-        "stdout={}\nstderr={}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    String::from_utf8(output.stdout).unwrap()
+fn binary(parent: &Path, name: &str) -> PathBuf {
+    parent.join(format!("{name}{}", env::consts::EXE_SUFFIX))
 }
 
 fn install_test_tools(directory: &Path) {
     fs::create_dir_all(directory).unwrap();
-    let cargo = directory.join(format!("cargo{}", env::consts::EXE_SUFFIX));
-    success(
-        Command::new("rustc")
-            .args(["--edition=2024", "-Dwarnings"])
-            .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/update_tool.rs"))
-            .arg("-o")
-            .arg(&cargo)
-            .output()
-            .unwrap(),
-    );
-    fs::copy(
-        &cargo,
-        directory.join(format!("git{}", env::consts::EXE_SUFFIX)),
-    )
-    .unwrap();
+    let cargo = binary(directory, "cargo");
+    compile_test_tool(&cargo);
+    fs::copy(cargo, binary(directory, "git")).unwrap();
 }
+
+fn compile_test_tool(destination: &Path) {
+    let mut compiler = Command::new("rustc");
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/update_tool.rs");
+    compiler.args(["--edition=2024", "-Dwarnings"]);
+    run(compiler.arg(source).arg("-o").arg(destination));
+}
+
+struct Fixture(tempfile::TempDir);
 
 impl Fixture {
     fn new() -> Self {
-        let directory = tempfile::tempdir().unwrap();
-        let root = directory.path();
-        let source = root.join("source checkout");
-        let skills = root.join("installed skills");
-        let installation = root.join("installation");
-        let home = root.join("home");
+        let fixture = Self(tempfile::tempdir().unwrap());
+        checkout::copy_checkout(&fixture.source());
+        fixture.prepare_environment();
+        fixture
+    }
 
-        let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-        fs::create_dir_all(&source).unwrap();
-        fs::copy(manifest_dir.join("Cargo.toml"), source.join("Cargo.toml")).unwrap();
-        copy_dir_all(&manifest_dir.join("skills"), &source.join("skills"));
-        fs::create_dir_all(&skills).unwrap();
-        fs::create_dir_all(&home).unwrap();
-        install_test_tools(&root.join("tools"));
-        write(root.join("built-cli"), "new cli binary");
+    fn prepare_environment(&self) {
+        fs::create_dir_all(self.path("home")).unwrap();
+        fs::create_dir_all(self.skills()).unwrap();
+        install_test_tools(&self.path("tools"));
+        write(self.path("built-cli"), "new cli binary");
+    }
 
-        Self {
-            directory,
-            source,
-            skills,
-            installation,
-            home,
-        }
+    fn path(&self, name: &str) -> PathBuf {
+        self.0.path().join(name)
+    }
+
+    fn source(&self) -> PathBuf {
+        self.path("source checkout")
+    }
+
+    fn skills(&self) -> PathBuf {
+        self.path("installed skills")
+    }
+
+    fn developer(&self) -> PathBuf {
+        self.skills().join("rust-developer")
+    }
+
+    fn installed_cli(&self) -> PathBuf {
+        binary(&self.path("installation/bin"), "clean-skillcraft")
     }
 
     fn command(&self, action: &str) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_clean-skillcraft"));
+        self.isolate(&mut command);
+        command.arg(action).arg("--source").arg(self.source());
         command
-            .current_dir(&self.source)
-            .env_clear()
-            .env("PATH", self.directory.path().join("tools"))
-            .env("HOME", &self.home)
-            .env("USERPROFILE", &self.home)
-            .env("UPDATE_FIXTURE", self.directory.path())
-            .arg(action)
-            .arg("--source")
-            .arg(&self.source);
-        #[cfg(windows)]
-        for key in ["SystemRoot", "WINDIR", "PATHEXT"] {
-            if let Some(value) = env::var_os(key) {
-                command.env(key, value);
-            }
-        }
+    }
+
+    fn isolate(&self, command: &mut Command) {
+        command.current_dir(self.source()).env_clear();
+        command.env("PATH", self.path("tools"));
+        command.env("UPDATE_FIXTURE", self.0.path());
+        self.private_home(command);
+    }
+
+    fn private_home(&self, command: &mut Command) {
+        let home = self.path("home");
+        command.env("HOME", &home).env("USERPROFILE", &home);
+        command.env("TEMP", &home).env("TMP", &home);
+        preserve_platform_environment(command);
+    }
+
+    fn update_base(&self) -> Command {
+        write(self.path("commands"), "");
+        let mut command = self.command("update");
+        command.arg("--root").arg(self.path("installation"));
         command
     }
 
     fn update_command(&self) -> Command {
-        write(self.directory.path().join("commands"), "");
-        let mut command = self.command("update");
-        command.arg("--root").arg(&self.installation);
+        let mut command = self.update_base();
+        command.arg("--skills-dir").arg(self.skills());
         command
     }
 
-    fn update_with_skills_dir(&self, extra: &[&str], env_vars: &[(&str, &str)]) -> Output {
-        self.update_command()
-            .arg("--skills-dir")
-            .arg(&self.skills)
-            .args(extra)
-            .envs(env_vars.iter().copied())
-            .output()
-            .unwrap()
-    }
-
-    fn install_skills(&self) {
-        success(
-            self.command("install")
-                .arg("--skills-dir")
-                .arg(&self.skills)
-                .output()
-                .unwrap(),
-        );
-    }
-
-    fn with_pending_update() -> Self {
-        let fixture = Self::new();
-        fixture.install_skills();
-        write(fixture.installed_cli(), "old cli binary");
-        let old_skill = b"---\nname: rust-developer\n---\nOld version";
-        let obsolete = b"Obsolete managed file";
-        write(fixture.skills.join("rust-developer/SKILL.md"), old_skill);
-        write(
-            fixture.skills.join("rust-developer/extra/obsolete.md"),
-            obsolete,
-        );
-        write(
-            fixture
-                .skills
-                .join("rust-developer/.clean-skillcraft-source.json"),
-            serde_json::to_vec_pretty(&json!({
-                "source": "saadettinBerber/clean-skillcraft",
-                "skill": "rust-developer",
-                "files": {
-                    "SKILL.md": [sha256_hex(old_skill)],
-                    "extra/obsolete.md": [sha256_hex(obsolete)]
-                }
-            }))
-            .unwrap(),
-        );
-        fixture
-    }
-
-    fn assert_failure_at(&self, output: Output, phase: &str, reason: &str) {
-        let error = String::from_utf8_lossy(&output.stderr);
-        assert!(!output.status.success(), "unexpected success at {phase}");
-        let commands = self.commands();
-        assert_eq!(
-            commands
-                .lines()
-                .last()
-                .and_then(|line| line.split_whitespace().next()),
-            Some(phase),
-            "commands={commands}, error={error}"
-        );
-        assert!(error.contains(reason), "expected {reason}, got {error}");
-        assert_eq!(fs::read(self.installed_cli()).unwrap(), b"old cli binary");
-    }
-
-    fn pending_files(&self) -> [Vec<u8>; 3] {
-        [
-            "SKILL.md",
-            "extra/obsolete.md",
-            ".clean-skillcraft-source.json",
-        ]
-        .map(|name| fs::read(self.skills.join("rust-developer").join(name)).unwrap())
-    }
-
-    fn installed_cli(&self) -> PathBuf {
-        self.installation
-            .join("bin")
-            .join(format!("clean-skillcraft{}", env::consts::EXE_SUFFIX))
+    fn update(&self) -> String {
+        run(&mut self.update_command())
     }
 
     fn commands(&self) -> String {
-        fs::read_to_string(self.directory.path().join("commands")).unwrap()
+        fs::read_to_string(self.path("commands")).unwrap()
+    }
+
+    fn installed() -> Self {
+        let fixture = Self::new();
+        fixture.install_skills();
+        fixture
+    }
+
+    fn install_skills(&self) {
+        let mut command = self.command("install");
+        run(command.arg("--skills-dir").arg(self.skills()));
+    }
+
+    fn assert_upgraded_with_note(&self, note: &Path) {
+        assert!(self.update().contains("CLI güncellendi:"));
+        assert_eq!(fs::read(self.installed_cli()).unwrap(), b"new cli binary");
+        assert_eq!(fs::read(note).unwrap(), b"Keep this note");
+        assert!(self.commands().contains(INSTALL));
+    }
+
+    fn assert_current_without_installing(&self) {
+        let output = self.update();
+        assert!(output.contains("CLI güncel:"));
+        assert!(output.contains("Skill rust-developer: güncel"));
+        assert!(!self.commands().contains(INSTALL));
     }
 }
 
-#[test]
-fn updates_cli_and_skills_and_skips_reinstall_when_current() {
-    let f = Fixture::new();
-    f.install_skills();
-    write(
-        f.skills.join("rust-developer/local-note.md"),
-        "Keep this note",
-    );
-
-    let first = success(f.update_with_skills_dir(&[], &[]));
-    assert!(first.contains("CLI güncellendi:"));
-    assert_eq!(fs::read(f.installed_cli()).unwrap(), b"new cli binary");
-    assert_eq!(
-        fs::read(f.skills.join("rust-developer/local-note.md")).unwrap(),
-        b"Keep this note"
-    );
-    assert!(f.commands().contains("install --locked --path"));
-
-    let second = success(f.update_with_skills_dir(&[], &[]));
-    assert!(second.contains("CLI güncel:"));
-    assert!(second.contains("Skill rust-developer: güncel"));
-    assert!(!f.commands().contains("install --locked --path"));
+fn preserve_platform_environment(command: &mut Command) {
+    let keys = ["SystemRoot", "WINDIR", "PATHEXT"];
+    let available = |key| env::var_os(key).map(|value| (key, value));
+    command.envs(keys.into_iter().filter_map(available));
 }
 
-#[test]
-fn pull_failure_preserves_cli_and_skills() {
-    let fixture = Fixture::with_pending_update();
-    let before = fixture.pending_files();
+type PendingFiles = [Vec<u8>; 3];
+type ExpectedFailure = (&'static str, &'static str);
 
-    let output = fixture.update_with_skills_dir(&["--pull"], &[("UPDATE_FAIL_PULL", "1")]);
-
-    fixture.assert_failure_at(output, "pull", "git başarısız");
-    assert_eq!(fixture.pending_files(), before);
-}
-
-#[test]
-fn build_failure_preserves_cli_and_skills() {
-    let fixture = Fixture::with_pending_update();
-    let before = fixture.pending_files();
-
-    let output = fixture.update_with_skills_dir(&[], &[("UPDATE_FAIL_BUILD", "1")]);
-
-    fixture.assert_failure_at(output, "build", "CLI derlenemedi");
-    assert_eq!(fixture.pending_files(), before);
-}
-
-#[test]
-fn install_failure_preserves_cli_and_skills() {
-    let fixture = Fixture::with_pending_update();
-    let before = fixture.pending_files();
-
-    let output = fixture.update_with_skills_dir(&[], &[("UPDATE_FAIL_INSTALL", "1")]);
-
-    fixture.assert_failure_at(output, "install", "cargo başarısız");
-    assert_eq!(fixture.pending_files(), before);
-}
-
-#[test]
-fn concurrent_skill_edit_during_build_aborts_before_replacement() {
-    let fixture = Fixture::with_pending_update();
-    let [_, obsolete, receipt] = fixture.pending_files();
-
-    let output = fixture.update_with_skills_dir(&[], &[("UPDATE_CHANGE_SKILL", "1")]);
-
-    fixture.assert_failure_at(output, "build", "güncelleme sırasında değişti");
-    assert!(!fixture.commands().contains("install --locked --path"));
-    assert_eq!(
-        fixture.pending_files(),
-        [b"Concurrent edit".to_vec(), obsolete, receipt]
-    );
-}
-
-#[test]
-fn concurrent_obsolete_edit_during_build_aborts_before_removal() {
-    let fixture = Fixture::with_pending_update();
-    let [skill, _, receipt] = fixture.pending_files();
-
-    let output = fixture.update_with_skills_dir(&[], &[("UPDATE_CHANGE_OBSOLETE", "1")]);
-
-    fixture.assert_failure_at(output, "build", "güncelleme sırasında değişti");
-    assert!(!fixture.commands().contains("install --locked --path"));
-    assert_eq!(
-        fixture.pending_files(),
-        [skill, b"Concurrent edit".to_vec(), receipt]
-    );
-}
-
-#[test]
-fn retires_removed_managed_skills_and_preserves_extra_and_modified_files() {
-    let f = Fixture::new();
-    write(
-        f.source.join("skills/temp-unmodified/SKILL.md"),
-        "---\nname: temp-unmodified\n---\nUnmodified retired",
-    );
-    write(
-        f.source.join("skills/temp-with-extra/SKILL.md"),
-        "---\nname: temp-with-extra\n---\nExtra retired",
-    );
-    write(
-        f.source.join("skills/temp-modified/SKILL.md"),
-        "---\nname: temp-modified\n---\nOriginal retired",
-    );
-    write(
-        f.source.join("skills/temp-modified/guide.md"),
-        "Support guide",
-    );
-    f.install_skills();
-
-    write(
-        f.skills.join("temp-with-extra/my-notes.md"),
-        "User personal notes",
-    );
-    write(
-        f.skills.join("temp-modified/SKILL.md"),
-        "User customized entrypoint",
-    );
-
-    for name in ["temp-unmodified", "temp-with-extra", "temp-modified"] {
-        fs::remove_dir_all(f.source.join("skills").join(name)).unwrap();
+impl Fixture {
+    fn pending() -> Self {
+        let fixture = Self::installed();
+        write(fixture.installed_cli(), "old cli binary");
+        fixture.install_old_version();
+        fixture
     }
 
-    let output = success(f.update_with_skills_dir(&[], &[]));
+    fn install_old_version(&self) {
+        let entry = b"---\nname: rust-developer\n---\nOld version";
+        let obsolete = b"Obsolete managed file";
+        self.write_developer(entry, obsolete);
+    }
+
+    fn write_developer(&self, entry: &[u8], obsolete: &[u8]) {
+        let dir = self.developer();
+        write(dir.join("SKILL.md"), entry);
+        write(dir.join(OBSOLETE), obsolete);
+        write(dir.join(RECEIPT), developer_receipt(entry, obsolete));
+    }
+
+    fn pending_files(&self) -> PendingFiles {
+        let names = ["SKILL.md", OBSOLETE, RECEIPT];
+        names.map(|name| fs::read(self.developer().join(name)).unwrap())
+    }
+
+    fn assert_failure(&self, command: &mut Command, error: ExpectedFailure) {
+        let before = self.pending_files();
+        self.assert_failed_command(command, error);
+        assert_eq!(self.pending_files(), before);
+    }
+
+    fn assert_edit_preserved(&self, key: &str, expected: PendingFiles) {
+        let error = ("build", "güncelleme sırasında değişti");
+        self.assert_failed_command(self.update_command().env(key, "1"), error);
+        assert_eq!(self.pending_files(), expected);
+        assert!(!self.commands().contains(INSTALL));
+    }
+
+    fn assert_failed_command(&self, command: &mut Command, error: ExpectedFailure) {
+        let output = command.output().unwrap();
+        assert_failure_at(output, &self.commands(), error);
+        assert_eq!(fs::read(self.installed_cli()).unwrap(), b"old cli binary");
+    }
+}
+
+fn assert_failure_at(output: Output, commands: &str, (phase, reason): ExpectedFailure) {
+    let error = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success(), "unexpected success at {phase}");
+    assert_eq!(last_phase(commands), Some(phase), "{commands}: {error}");
+    assert!(error.contains(reason), "expected {reason}, got {error}");
+}
+
+fn last_phase(commands: &str) -> Option<&str> {
+    commands.lines().last()?.split_whitespace().next()
+}
+
+fn assert_retirement_report(output: &str) {
     assert!(output.contains("Eski skill dosyası kaldırıldı:"));
-    assert!(output.contains("Değiştirilmiş veya sahipliği doğrulanamayan dosya korundu:"));
-
-    assert!(!f.skills.join("temp-unmodified").exists());
-    assert!(!f.skills.join("temp-with-extra/SKILL.md").exists());
-    assert!(
-        !f.skills
-            .join("temp-with-extra/.clean-skillcraft-source.json")
-            .exists()
-    );
-    assert_eq!(
-        fs::read(f.skills.join("temp-with-extra/my-notes.md")).unwrap(),
-        b"User personal notes"
-    );
-    assert_eq!(
-        fs::read(f.skills.join("temp-modified/SKILL.md")).unwrap(),
-        b"User customized entrypoint"
-    );
-    assert_eq!(
-        fs::read(f.skills.join("temp-modified/guide.md")).unwrap(),
-        b"Support guide"
-    );
+    let protected = "Değiştirilmiş veya sahipliği doğrulanamayan dosya korundu:";
+    assert!(output.contains(protected));
 }
 
-#[test]
-fn legacy_json_retires_unreceipted_skills_and_leaves_unrelated_skills_untouched() {
-    let f = Fixture::new();
-    let old_skill = b"---\nname: old-clean-skill\n---\nOld version";
-    write(f.skills.join("old-clean-skill/SKILL.md"), old_skill);
-    write(
-        f.source.join("skills/legacy.json"),
-        serde_json::to_vec_pretty(&json!({
-            "source": "saadettinBerber/clean-skillcraft",
-            "skills": {
-                "old-clean-skill": {
-                    "SKILL.md": [sha256_hex(old_skill)]
-                }
-            }
-        }))
-        .unwrap(),
-    );
-
-    let other_skill = b"---\nname: other-tool-skill\n---\nThird-party instructions";
-    write(f.skills.join("other-tool-skill/SKILL.md"), other_skill);
-    write(
-        f.skills.join("other-tool-skill/.other-source.json"),
-        serde_json::to_vec_pretty(&json!({
-            "source": "example/other-tool",
-            "skill": "other-tool-skill",
-            "files": { "SKILL.md": [sha256_hex(other_skill)] }
-        }))
-        .unwrap(),
-    );
-    write(f.skills.join("unrelated/SKILL.md"), "Another package");
-
-    #[cfg(unix)]
-    {
-        let symlink_target = f.source.join("skills/retired-link");
-        std::os::unix::fs::symlink(&symlink_target, f.skills.join("retired-link")).unwrap();
-        write(
-            f.source.join("skills/legacy.json"),
-            serde_json::to_vec_pretty(&json!({
-                "source": "saadettinBerber/clean-skillcraft",
-                "skills": {
-                    "old-clean-skill": { "SKILL.md": [sha256_hex(old_skill)] },
-                    "retired-link": { "SKILL.md": [sha256_hex(b"unused")] }
-                }
-            }))
-            .unwrap(),
-        );
+impl Fixture {
+    fn retired() -> Self {
+        let fixture = Self::new();
+        fixture.install_retired_skills();
+        fixture.retire_skills_with_user_edits();
+        fixture
     }
 
-    success(f.update_with_skills_dir(&[], &[]));
-    assert!(!f.skills.join("old-clean-skill").exists());
-    #[cfg(unix)]
-    assert!(fs::symlink_metadata(f.skills.join("retired-link")).is_err());
+    fn install_retired_skills(&self) {
+        let skills = self.source().join("skills");
+        RETIRED.iter().for_each(|name| add_skill(&skills, name));
+        write(skills.join("temp-modified/guide.md"), "Support guide");
+        self.install_skills();
+    }
 
-    assert_eq!(
-        fs::read(f.skills.join("other-tool-skill/SKILL.md")).unwrap(),
-        other_skill
-    );
-    assert!(
-        f.skills
-            .join("other-tool-skill/.other-source.json")
-            .is_file()
-    );
-    assert_eq!(
-        fs::read(f.skills.join("unrelated/SKILL.md")).unwrap(),
-        b"Another package"
-    );
+    fn retire_skills_with_user_edits(&self) {
+        let note = self.skills().join("temp-with-extra/my-notes.md");
+        write(note, "User personal notes");
+        self.customize_entry();
+        self.remove_sources();
+    }
+
+    fn customize_entry(&self) {
+        let entry = self.skills().join("temp-modified/SKILL.md");
+        write(entry, "User customized entrypoint");
+    }
+
+    fn remove_sources(&self) {
+        let source = self.source().join("skills");
+        for name in RETIRED {
+            fs::remove_dir_all(source.join(name)).unwrap();
+        }
+    }
+
+    fn assert_managed_files_removed(&self) {
+        let extra = self.skills().join("temp-with-extra");
+        assert!(!self.skills().join("temp-unmodified").exists());
+        assert!(!extra.join("SKILL.md").exists());
+        assert!(!extra.join(RECEIPT).exists());
+    }
+
+    fn assert_local_files_preserved(&self) {
+        self.assert_content("temp-with-extra/my-notes.md", b"User personal notes");
+        self.assert_content("temp-modified/SKILL.md", b"User customized entrypoint");
+        self.assert_content("temp-modified/guide.md", b"Support guide");
+    }
+
+    fn assert_content(&self, name: &str, expected: &[u8]) {
+        let path = self.skills().join(name);
+        assert_eq!(fs::read(path).unwrap(), expected, "{name}");
+    }
 }
 
-#[test]
-fn discovers_global_and_project_local_roots_and_migrates_retired_only_root() {
-    let f = Fixture::new();
-    let codex_home = f.directory.path().join("codex");
-    let claude_dir = f.directory.path().join("claude");
-    let global_agents = f.home.join(".agents/skills");
-    let project_dir = f.directory.path().join("my-project");
-    let project_skills = project_dir.join(".agents/skills");
-    let retired_only_root = claude_dir.join("skills");
+fn add_skill(root: &Path, name: &str) {
+    let document = format!("---\nname: {name}\n---\nOriginal retired");
+    write(root.join(name).join("SKILL.md"), document);
+}
 
-    // Global ~/.agents/skills has an active skill
-    write(
-        global_agents.join("rust-developer/SKILL.md"),
-        fs::read(f.source.join("skills/rust-developer/SKILL.md")).unwrap(),
-    );
-    // Project-local .agents/skills has an active skill
-    write(
-        project_skills.join("codebase-research/SKILL.md"),
-        fs::read(f.source.join("skills/codebase-research/SKILL.md")).unwrap(),
-    );
-    // ~/.claude/skills has ONLY a retired clean-skillcraft skill
-    let retired_skill = b"Retired skill only";
-    write(
-        retired_only_root.join("retired-only/SKILL.md"),
-        retired_skill,
-    );
-    write(
-        retired_only_root.join("retired-only/.clean-skillcraft-source.json"),
-        serde_json::to_vec_pretty(&json!({
-            "source": "saadettinBerber/clean-skillcraft",
-            "skill": "retired-only",
-            "files": { "SKILL.md": [sha256_hex(retired_skill)] }
-        }))
-        .unwrap(),
-    );
-    // Empty codex root must remain untouched
-    fs::create_dir_all(codex_home.join("skills")).unwrap();
+impl Fixture {
+    fn legacy() -> Self {
+        let fixture = Self::new();
+        fixture.install_legacy_skills();
+        fixture.install_third_party_skills();
+        fixture
+    }
 
-    let mut command = f.update_command();
-    command
-        .current_dir(&project_dir)
-        .env("CODEX_HOME", &codex_home)
-        .env("CLAUDE_CONFIG_DIR", &claude_dir);
-    success(command.output().unwrap());
+    fn install_legacy_skills(&self) {
+        write(self.skills().join("old-clean-skill/SKILL.md"), LEGACY);
+        self.write_legacy_manifest();
+        #[cfg(unix)]
+        self.link_retired_skill();
+    }
 
-    assert!(global_agents.join("java-developer/SKILL.md").is_file());
-    assert!(project_skills.join("java-developer/SKILL.md").is_file());
-    assert!(!retired_only_root.join("retired-only").exists());
-    assert!(retired_only_root.join("java-developer/SKILL.md").is_file());
-    assert!(!codex_home.join("skills/java-developer").exists());
+    fn write_legacy_manifest(&self) {
+        let skills = legacy_skills(LEGACY);
+        let legacy = json!({"source":SOURCE,"skills":skills});
+        write(self.source().join("skills/legacy.json"), legacy.to_string());
+    }
+
+    #[cfg(unix)]
+    fn link_retired_skill(&self) {
+        let source = self.source().join("skills/retired-link");
+        let link = self.skills().join("retired-link");
+        std::os::unix::fs::symlink(source, link).unwrap();
+    }
+
+    fn install_third_party_skills(&self) {
+        let external = self.skills().join("other-tool-skill");
+        write(external.join("SKILL.md"), OTHER);
+        write(external.join(".other-source.json"), other_receipt());
+        write(self.skills().join("unrelated/SKILL.md"), "Another package");
+    }
+
+    fn assert_old_skills_retired(&self) {
+        assert!(!self.skills().join("old-clean-skill").exists());
+        #[cfg(unix)]
+        assert!(fs::symlink_metadata(self.skills().join("retired-link")).is_err());
+    }
+
+    fn assert_third_party_files_preserved(&self) {
+        self.assert_content("other-tool-skill/SKILL.md", OTHER);
+        let receipt = "other-tool-skill/.other-source.json";
+        self.assert_content(receipt, other_receipt().as_bytes());
+        self.assert_content("unrelated/SKILL.md", b"Another package");
+    }
+}
+
+fn legacy_skills(old: &[u8]) -> Value {
+    let old_skill = json!({"SKILL.md":[hash(old)]});
+    let link = json!({"SKILL.md":[hash(b"unused")]});
+    json!({"old-clean-skill":old_skill,"retired-link":link})
+}
+
+fn other_receipt() -> String {
+    let files = json!({"SKILL.md":[hash(OTHER)]});
+    let source = "example/other-tool";
+    json!({"source":source,"skill":"other-tool-skill","files":files}).to_string()
+}
+
+impl Fixture {
+    fn with_discoverable_roots() -> Self {
+        let fixture = Self::new();
+        fixture.install_active_roots();
+        fixture.install_retired_root();
+        fixture
+    }
+
+    fn install_active_roots(&self) {
+        self.copy_entry("home/.agents/skills", "rust-developer");
+        self.copy_entry("my-project/.agents/skills", "codebase-research");
+        fs::create_dir_all(self.path("codex/skills")).unwrap();
+    }
+
+    fn copy_entry(&self, root: &str, skill: &str) {
+        let entry = Path::new(skill).join("SKILL.md");
+        let source = self.source().join("skills").join(&entry);
+        write(self.path(root).join(entry), fs::read(source).unwrap());
+    }
+
+    fn install_retired_root(&self) {
+        let target = self.path("claude/skills/retired-only");
+        let entry = b"Retired skill only";
+        write(target.join("SKILL.md"), entry);
+        write(target.join(RECEIPT), retired_receipt(entry));
+    }
+
+    fn update_discovered_roots(&self) {
+        let mut command = self.update_base();
+        command.current_dir(self.path("my-project"));
+        command.env("CODEX_HOME", self.path("codex"));
+        run(command.env("CLAUDE_CONFIG_DIR", self.path("claude")));
+    }
+
+    fn assert_discovered_roots_updated(&self) {
+        self.assert_java_skill("home/.agents/skills");
+        self.assert_java_skill("my-project/.agents/skills");
+        self.assert_java_skill("claude/skills");
+        assert!(!self.path("claude/skills/retired-only").exists());
+    }
+
+    fn assert_java_skill(&self, root: &str) {
+        assert!(self.path(root).join("java-developer/SKILL.md").is_file());
+    }
+}
+
+fn retired_receipt(entry: &[u8]) -> String {
+    receipt("retired-only", json!({"SKILL.md":[hash(entry)]}))
+}
+
+fn developer_receipt(entry: &[u8], obsolete: &[u8]) -> String {
+    let files = json!({"SKILL.md":[hash(entry)], (OBSOLETE):[hash(obsolete)]});
+    receipt("rust-developer", files)
 }
