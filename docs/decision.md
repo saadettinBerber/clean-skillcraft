@@ -1,57 +1,69 @@
-# CLI güncellemesinde doğrulanacak dosyanın seçimi
+# clean-skillcraft geliştirme kararları
 
-**14 Aralık 2026 · `main` · Rust · `4ba9c78` incelemesi**
+**Hedef dal** `main`
 
-## Karar
+**Geliştirme dili** Rust
 
-`update`, `generate --check` komutunu Cargo çıktısından aldığı bağımsız bir
-geçici kopya üzerinde çalıştırır. Kurulum sonunda CLI’ın içeriğini bu kopyayı
-oluştururken okuduğu baytlarla karşılaştırır.
-
-Başka bir derleme, kontrol sürerken Cargo çıktısını A sürümünden B’ye
-değiştirip tekrar A’ya döndürebilir. Başta ve sonda A’yı okumak, arada hangi
-sürümün çalıştığını göstermez. Geçici kopya sayesinde kontrol A üzerinde sürer.
-Kontrol bittiğinde Cargo çıktısı hâlâ B ise güncelleme kuruluma geçmeden durur.
-
-## D6 — Testin kaçırdığı hata
-
-**Durum açık.** Mevcut [güncelleme kodu](../src/update.rs#L107) geçici
-kopyayı çalıştırıyor. Ancak [birim testi](../src/update/tests/artifact.rs)
-kendi kontrol işlevini kullanıyor. [E2E test aracı](../tests/fixtures/update_tool.rs#L60)
-ise çalışan dosya ile Cargo çıktısının yalnızca baytlarını karşılaştırıyor.
-İçerikleri aynı olduğunda bu karşılaştırma hangi dosyanın çalıştığını ayırt edemiyor.
-
-İnceleme sırasında geçici bir proje kopyasında `build_verified` içindeki
-kontrol işlevini, kendisine verilen yolu yok sayıp doğrudan `built` dosyasını
-çalıştıracak şekilde değiştirdik. İlgili testler yine geçti. Mutasyon
-testinde bu sonuca *surviving mutant* denir.
-
-| Senaryo | Testin doğrulaması gereken sonuç |
-|---|---|
-| Geçici kopya A, Cargo çıktısı A | Çalışan dosyanın içeriği A ve dosya kimliği Cargo çıktısından farklıdır. |
-| Doğrudan Cargo çıktısı A çalıştırılır | İçerik eşleşse bile test aynı dosyanın çalıştırıldığını saptayıp başarısız olur. |
-| Cargo çıktısı kontrol sırasında A → B → A olur | Kontrolün okuduğu geçici kopya A olarak kalır. |
-| Cargo çıktısı kontrol sonunda B olarak kalır | Kurulum başlamaz. Kurulu CLI ve bekleyen skill dosyaları korunur. |
-
-## Geliştirme standartları
-
-| Karar | Seçim |
-|---|---|
-| Dosya kimliği | E2E testinde çalışan dosyanın ve Cargo çıktısının dosya sistemi kimliklerini karşılaştır. İki farklı yol aynı dosyayı gösterebilir. |
-| İçerik | Mevcut bayt karşılaştırmasını koru. Farklı bir dosyanın çalışması tek başına doğru sürümü kanıtlamaz. |
-| Mutasyon testi | Geçici proje kopyasında yalnızca çalıştırılan dosyayı değiştir. Testin dosya kimliği nedeniyle başarısız olduğunu doğrula. |
-| Test sırası | Birim testlerini önce, E2E senaryolarını en son çalıştır. |
-
-## Yapılacak işler
-
-| İş | Kabul koşulu | Durum |
-|---|---|---|
-| D6 — Çalışan dosyanın kimliğini sınama | Aynı E2E testi geçici kopyayla geçer, doğrudan Cargo çıktısıyla beklenen nedenle başarısız olur. | Açık |
+**14 Aralık 2026** · Kararlar incelemeye hazır. CLI geliştirmesi durduruldu. Bu kayıt işleri kendiliğinden başlatmaz.
 
 ## Kaynaklar
 
 | Kaynak | Erişim | Konum |
 |---|---|---|
-| Yazılım kaygıları | Markdown | [Yerel kurulumların korunması](../README.md#protecting-local-installations) |
-| Test ilkeleri | Markdown | [FIRST ve testlerin hataları yakalama gücü](../skills/clean-code-refactoring/SKILL.md#first-for-behavior-tests) |
-| Güncelleme senaryoları | Rust | [Derleme değiştiğinde kurulumun durması](../tests/update/replacements.rs) |
+| Proje kuralları | Markdown | [AGENTS.md](../AGENTS.md) |
+| Kodlama ilkeleri | Markdown | [Clean Code](../skills/clean-code-principles/SKILL.md) ve [testler](../skills/clean-code-tests/SKILL.md) |
+| Yazılım kaygıları | Markdown | [Dosyaların korunması](concerns/integrity.md) ve [doğrulama](concerns/testing.md) |
+| Çalışma ortamı | Markdown | [Kaynak sınırları](#kaynak-sınırlarına-göre-çalışma) ve [Codex bağlamı](concerns/context.md) |
+
+## Geliştirme standartları
+
+| Karar | Seçim |
+|---|---|
+| Geliştirme modeli | Red ve Green ayrı worktree’lerde çalışır. Green, doğrulanmış Red üzerine kurulur. |
+| Çalışma düzeni | Disk sınırlıysa aynı iki worktree’yi sırayla kullan. Yeni işten önce çıktılar için de yer ayır. |
+| Ajan kullanımı | Kota daraldığında işleri sırala. İstek hızı elverirse Red sonraki bağımsız testi hazırlarken Green doğrulanmış önceki adımı uygular. Bağımsız inceleme için kapasite ayır. |
+| Bağlam sınırı | Her ajan için kullanılabilir bağlamın %50’sinde otomatik sıkıştırmayı hedefle. Desteği ve etkin ayarı doğrula. Görünmüyorsa doğrulanmış adımda devir kaydı bırak. |
+| Refactoring | Her grubun ardından bağımsız ajan üretim kodunu ve testleri birlikte inceler. Orkestratör doğruladığı bulguları kapatır. |
+| Green denetimi | İlgili testler, `cargo check --locked --all-targets` ve `rust-check --strict --class --since <Red öncesi commit>` |
+| Refactor denetimi | Kapsamdaki tüm testler ve grubun başlangıcından itibaren aynı sıkı denetim |
+| Başarı ölçütü | Uyarı kalmaz. Derleyici ve Clippy uyarıları hata sayılır. Üretilen skill’ler güncel olur. |
+| Belgesiz okuma | Son refactor sonrasında bağımsız ajanlar davranışı kod ve testlerden çıkarır. |
+| Mutation testing | Riskli davranışlarda geliştirici seçilen hatayı geçici kopyada dener. E2E gerektiren denemeler finalde yapılır. |
+| Final | Orkestratör biçimi, tüm Rust hedeflerini, üretilen belgeleri, birim ve plan testlerini denetler. Geçici kurulum ve E2E en son çalışır. |
+
+## Kaynak sınırlarına göre çalışma
+
+| Durum | Önerilen düzen |
+|---|---|
+| Disk daralıyor | Worktree, derleme çıktıları ve geçici kopyaların toplamını ölç. İki çalışma alanını sırayla kullan. Yalnız izin verilen, kullanılmayan çıktıları ve tamamen birleştirilmiş temiz worktree’leri kaldır. |
+| Tek geliştirici ajanına yer var | Aynı ajan ayrı dizinlerde önce Red sonra Green çalışır. Bağımsız refactor için geliştirici durduğunda farklı bir ajan devralır. |
+| İstek veya token hızı sınırlı | Ajanların toplam hızını dikkate al. Başlangıçları kaydır. İki ajan olsa bile gerekirse tek seferde yalnız biri istek göndersin. |
+| Beş saatlik kota azalıyor | Kalan kullanım ve yenilenme zamanını sağlayıcıdan kontrol et. Final denetimlerine pay ayır. Sonraki adım sığmıyorsa doğrulanmış commit ve kalan işle birlikte devir kaydı bırak. |
+| Kota bilgisi yok | Bilinmeyen bir kapasiteye güvenme. Önce sıralı çalış, ölçüm geldikçe yeniden değerlendir. |
+
+Sıralı çalışma istek yoğunluğunu azaltabilir. Toplam kotayı artırmaz. Birden çok sınır varsa hepsini karşılayan düzeni seç.
+
+## Yapılacak işler
+
+Bu tablodaki D1–D6, `4ba9c78` incelemesinin bulgularıdır. Durumlar `main` dalını gösterir. Ayrı worktree’lerdeki denemeler kabul kanıtı sayılmaz.
+
+| İş | Kabul koşulu | Durum |
+|---|---|---|
+| D1 — CLI yedeği | İçeriği değişmiş yedek veya yerine konan başka bir dosya geri yüklenmez ve silinmez. Kurulum hatası korunur. | Açık |
+| D2 — Geçici dizin | Aynı yere gelen başka dizin ve ilgisiz dosyalar korunur. Değişmiş çalışma alanıyla doğrulama başarılı sayılmaz. | Açık |
+| D3 — Bağlantı hedefi | Planlama sonrası hedefe yalnızca son eğik çizgi eklense bile işlem durur ve düzenlenen bağlantı korunur. | Açık |
+| D4 — Açık dosya sınırı | 64 açık dosya sınırında 100 ayrı dizine dosya kurulabilir ve bu dosyalar kalıntı bırakmadan kaldırılabilir. | Açık |
+| D5 — Yedek dizini testi | Dosya adı ve içerik aynı kaldığında dizin kimliği denetimini kaldırmak testi bozar. | Açık |
+| [D6 — Çalışan CLI](plans/D6.md) | Aynı içerikle geçici kopya çalıştığında E2E geçer, doğrudan Cargo çıktısı çalıştığında dosya kimliği nedeniyle başarısız olur. | Açık |
+
+## Çalışma sırası
+
+Geliştirme yeniden başlatılırsa önce D1 ve D2 birlikte ele alınır. Bağımsız inceleme sonrasında D3–D6 grubu değerlendirilir. İkinci grubun incelemesi ve uyarı denetimleri tamamlandıktan sonra E2E çalışır.
+
+## Birleştirme kuralları
+
+Orkestratör ortak tabanı ve Red kanıtını kaydeder, birleştirme çakışmalarını çözer ve birleşik sonucu denetler. Aynı dosyaları değiştiren işler sırayla birleşir. Yeni bir işe geçerken önceki işin doğrulama kaydı korunur.
+
+## Karar geçmişi
+
+[CLI güncellemesinde hangi dosyanın çalıştırılacağı](plans/D6.md) ilk olarak bu dosyada kaydedildi. İncelemenin dayandığı sürüm ve test senaryoları bu bağlantıda korunuyor.
