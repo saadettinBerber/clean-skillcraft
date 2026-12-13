@@ -213,8 +213,12 @@ fn discover(catalog: &install::Catalog) -> Result<install::Plan> {
 
 fn global_roots() -> Result<Vec<PathBuf>> {
     let home = install::user_home()?;
-    let codex = env_path("CODEX_HOME").unwrap_or_else(|| home.join(".codex"));
-    let claude = env_path("CLAUDE_CONFIG_DIR").unwrap_or_else(|| home.join(".claude"));
+    discovery_roots(&home, env_path)
+}
+
+fn discovery_roots(home: &Path, lookup: impl Fn(&str) -> Option<PathBuf>) -> Result<Vec<PathBuf>> {
+    let codex = lookup("CODEX_HOME").unwrap_or_else(|| home.join(".codex"));
+    let claude = lookup("CLAUDE_CONFIG_DIR").unwrap_or_else(|| home.join(".claude"));
     Ok(skill_dirs([home.join(".agents"), codex, claude]))
 }
 
