@@ -1,4 +1,7 @@
-use crate::{Result, install};
+use crate::{
+    Result,
+    install::{self, Mode},
+};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
@@ -17,28 +20,18 @@ const OLD_VERSION: &[u8] = b"---\nname: rust-next-step\n---\nOlder version\n";
 fn new_package_file_cannot_claim_an_unmanaged_file() {
     let installed = Installation::previous_version();
     installed.write(SUPPORT, b"personal agent configuration");
-    let original_receipt = installed.read(RECEIPT);
 
-    let result = installed.install();
-
-    assert_conflict(result, "openai.yaml");
-    assert_eq!(installed.read(SUPPORT), b"personal agent configuration");
+    installed.assert_blocked(SUPPORT);
     assert_eq!(installed.read(ENTRY), OLD_VERSION);
-    assert_eq!(installed.read(RECEIPT), original_receipt);
 }
 
 #[test]
 fn local_edits_to_a_managed_file_block_replacement() {
     let installed = Installation::previous_version();
     installed.write(ENTRY, b"customized instructions");
-    let original_receipt = installed.read(RECEIPT);
 
-    let result = installed.install();
-
-    assert_conflict(result, ENTRY);
-    assert_eq!(installed.read(ENTRY), b"customized instructions");
+    installed.assert_blocked(ENTRY);
     assert!(!installed.path(SUPPORT).exists());
-    assert_eq!(installed.read(RECEIPT), original_receipt);
 }
 
 #[test]
@@ -54,69 +47,72 @@ fn unchanged_managed_file_upgrades_and_new_file_is_recorded() {
 #[test]
 fn force_replaces_conflicting_files_but_leaves_unrelated_notes_unmanaged() {
     let installed = Installation::previous_version();
-    installed.write(ENTRY, b"customized instructions");
-    installed.write(SUPPORT, b"personal agent configuration");
-    installed.write("notes.md", b"personal notes");
+    installed.customize();
 
     installed.force_install().unwrap();
 
-    installed.assert_current(ENTRY);
-    installed.assert_current(SUPPORT);
-    assert_eq!(installed.read("notes.md"), b"personal notes");
-    assert!(installed.receipt()["files"].get("notes.md").is_none());
+    installed.assert_forced();
 }
 
 #[test]
 fn removing_obsolete_support_files_preserves_user_changes() {
     let installed = Installation::previous_version();
-    installed.add_managed_file("old.md", b"old guide");
-    installed.add_managed_file("local.md", b"old guide");
-    installed.write("local.md", b"local changes");
+    installed.add_obsolete_files();
 
     installed.install().unwrap();
 
-    assert!(!installed.path("old.md").exists());
-    assert_eq!(installed.read("local.md"), b"local changes");
-    let files = &installed.receipt()["files"];
-    assert!(files.get("old.md").is_none());
-    assert_eq!(files["local.md"], json!([digest(b"old guide")]));
+    installed.assert_cleanup();
+}
+
+#[test]
+fn discovery_skips_unmanaged_namesakes_without_blocking_owned_roots() {
+    let owned = Installation::previous_version();
+    let unrelated = Installation::unmanaged();
+    owned.discover_with(&unrelated).unwrap();
+    owned.assert_only_owned_root_updated(&unrelated);
+}
+
+#[test]
+fn discovery_rejects_conflicts_inside_an_owned_root() {
+    let owned = Installation::previous_version();
+    owned.write(ENTRY, b"customized instructions");
+    assert_conflict(owned.discover_with(&Installation::unmanaged()), ENTRY);
+    assert_eq!(owned.read(ENTRY), b"customized instructions");
 }
 
 #[test]
 fn editing_a_previously_current_file_invalidates_the_plan() {
-    let installed = Installation::previous_version();
-    installed.install().unwrap();
-    let plan = installed.plan(false).unwrap();
+    let (installed, plan) = Installation::current();
 
     installed.write(ENTRY, b"concurrent edit");
 
-    assert_conflict(plan.check(), ENTRY);
-    assert_conflict(plan.apply(false), ENTRY);
+    assert_invalid(plan, ENTRY);
     assert_eq!(installed.read(ENTRY), b"concurrent edit");
 }
 
 #[test]
 fn deleting_a_previously_current_file_invalidates_the_plan() {
-    let installed = Installation::previous_version();
-    installed.install().unwrap();
-    let plan = installed.plan(false).unwrap();
+    let (installed, plan) = Installation::current();
 
     fs::remove_file(installed.path(SUPPORT)).unwrap();
 
-    assert_conflict(plan.check(), "openai.yaml");
+    assert_invalid(plan, "openai.yaml");
     assert!(!installed.path(SUPPORT).exists());
 }
 
 #[test]
 fn changing_an_unchanged_receipt_invalidates_the_plan() {
-    let installed = Installation::previous_version();
-    installed.install().unwrap();
-    let plan = installed.plan(false).unwrap();
+    let (installed, plan) = Installation::current();
 
     installed.write(RECEIPT, b"updated concurrently");
 
-    assert_conflict(plan.check(), RECEIPT);
+    assert_invalid(plan, RECEIPT);
     assert_eq!(installed.read(RECEIPT), b"updated concurrently");
+}
+
+fn assert_invalid(plan: install::Plan, filename: &str) {
+    assert_conflict(plan.check(), filename);
+    assert_conflict(plan.apply(), filename);
 }
 
 fn assert_conflict(result: Result<()>, filename: &str) {
@@ -136,27 +132,100 @@ struct Installation(TempDir);
 impl Installation {
     fn previous_version() -> Self {
         let installed = Self(tempfile::tempdir().unwrap());
-        let receipt = json!({
-            "source": "saadettinBerber/clean-skillcraft",
-            "skill": SKILL,
-            "files": { ENTRY: [digest(OLD_VERSION)] }
-        });
         installed.write(ENTRY, OLD_VERSION);
-        installed.write(RECEIPT, &serde_json::to_vec(&receipt).unwrap());
+        installed.write(RECEIPT, &Self::initial_receipt());
         installed
     }
 
-    fn plan(&self, force: bool) -> Result<install::Plan> {
+    fn initial_receipt() -> Vec<u8> {
+        let source = "saadettinBerber/clean-skillcraft";
+        let files = json!({ ENTRY: [digest(OLD_VERSION)] });
+        serde_json::to_vec(&json!({"source": source, "skill": SKILL, "files": files})).unwrap()
+    }
+
+    fn current() -> (Self, install::Plan) {
+        let installed = Self::previous_version();
+        installed.install().unwrap();
+        let plan = installed.plan(Mode::Install).unwrap();
+        (installed, plan)
+    }
+
+    fn assert_blocked(&self, path: &str) {
+        let before = (self.read(path), self.read(RECEIPT));
+        let filename = Path::new(path).file_name().unwrap().to_str().unwrap();
+        assert_conflict(self.install(), filename);
+        assert_eq!((self.read(path), self.read(RECEIPT)), before);
+    }
+
+    fn customize(&self) {
+        self.write(ENTRY, b"customized instructions");
+        self.write(SUPPORT, b"personal agent configuration");
+        self.write("notes.md", b"personal notes");
+    }
+
+    fn assert_forced(&self) {
+        self.assert_current(ENTRY);
+        self.assert_current(SUPPORT);
+        assert_eq!(self.read("notes.md"), b"personal notes");
+        assert!(self.receipt()["files"].get("notes.md").is_none());
+    }
+
+    fn add_obsolete_files(&self) {
+        self.add_managed_file("old.md", b"old guide");
+        self.add_managed_file("local.md", b"old guide");
+        self.write("local.md", b"local changes");
+    }
+
+    fn assert_cleanup(&self) {
+        assert!(!self.path("old.md").exists());
+        assert_eq!(self.read("local.md"), b"local changes");
+        self.assert_retained();
+    }
+
+    fn assert_retained(&self) {
+        let files = &self.receipt()["files"];
+        assert!(files.get("old.md").is_none());
+        assert_eq!(files["local.md"], json!([digest(b"old guide")]));
+    }
+
+    fn unmanaged() -> Self {
+        let installation = Self(tempfile::tempdir().unwrap());
+        installation.write(ENTRY, b"another package");
+        installation
+    }
+
+    fn discover_with(&self, other: &Self) -> Result<()> {
+        let roots = [other.root(), self.root()];
+        Self::plan_roots(&roots, Mode::Discover)?.apply()
+    }
+
+    fn assert_only_owned_root_updated(&self, other: &Self) {
+        self.assert_current(ENTRY);
+        assert_eq!(other.read(ENTRY), b"another package");
+        assert!(!other.path(RECEIPT).exists());
+        assert!(!other.root().join("simple").exists());
+    }
+
+    fn root(&self) -> PathBuf {
+        self.0.path().to_owned()
+    }
+
+    fn plan(&self, mode: Mode) -> Result<install::Plan> {
+        Self::plan_roots(&[self.root()], mode)
+    }
+
+    fn plan_roots(roots: &[PathBuf], mode: Mode) -> Result<install::Plan> {
         let source = Path::new(env!("CARGO_MANIFEST_DIR"));
-        install::plan(source, &[self.0.path().to_owned()], false, force)
+        let source = crate::source::SourceRepository::open(Some(source))?;
+        install::plan(&source, roots, mode)
     }
 
     fn install(&self) -> Result<()> {
-        self.plan(false)?.apply(false)
+        self.plan(Mode::Install)?.apply()
     }
 
     fn force_install(&self) -> Result<()> {
-        self.plan(true)?.apply(false)
+        self.plan(Mode::Force)?.apply()
     }
 
     fn add_managed_file(&self, relative: &str, contents: &[u8]) {
@@ -167,17 +236,14 @@ impl Installation {
     }
 
     fn assert_current(&self, relative: &str) {
-        let source = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("skills")
-            .join(SKILL)
-            .join(relative);
-        let expected = fs::read(source).unwrap();
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("skills");
+        let expected = fs::read(source.join(SKILL).join(relative)).unwrap();
         assert_eq!(self.read(relative), expected, "{relative}");
-        assert_eq!(
-            self.receipt()["files"][relative],
-            json!([digest(&expected)]),
-            "{relative}"
-        );
+        self.assert_recorded(relative, &expected);
+    }
+
+    fn assert_recorded(&self, relative: &str, bytes: &[u8]) {
+        assert_eq!(self.receipt()["files"][relative], json!([digest(bytes)]));
     }
 
     fn receipt(&self) -> Value {
