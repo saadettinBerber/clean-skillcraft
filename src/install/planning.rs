@@ -112,7 +112,7 @@ impl SourceSkill {
 
     fn belongs_to_package(&self, destination: &Path, registry: &Registry) -> Result<bool> {
         if let Some(bytes) = read_destination_file(destination, Path::new(RECEIPT))? {
-            return Ok(receipt(&bytes, &self.name).is_ok());
+            return Ok(receipt(&bytes, &self.name, destination)?.is_managed());
         }
         self.matches_entry(destination, registry)
     }

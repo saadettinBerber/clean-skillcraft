@@ -23,8 +23,14 @@ pub(crate) enum ReceiptError {
     InvalidHash,
     #[error("Geçersiz sahiplik kaydı: {0}")]
     InvalidPath(String),
-    #[error("Sahiplik kaydı başka bir paket veya skill için oluşturulmuş: {0}")]
-    Foreign(SkillId),
+    #[error("Kayıt başka bir skill için oluşturulmuş: {0}")]
+    WrongSkill(SkillId),
+    #[error("Kaynak paket adı boş")]
+    MissingSource,
+    #[error("SKILL.md kaydı eksik")]
+    MissingEntry,
+    #[error("JSON okunamadı: {0}")]
+    Json(#[from] serde_json::Error),
     #[error("Geçersiz eski skill listesi: {}", .0.display())]
     InvalidLegacy(PathBuf),
 }
@@ -95,18 +101,69 @@ struct Receipt {
     files: Files,
 }
 
-pub(crate) fn receipt(bytes: &[u8], name: &SkillId) -> Result<Files> {
-    let receipt: Receipt = serde_json::from_slice(bytes)?;
-    receipt.verify(name)?;
-    Ok(receipt.files)
+#[derive(Debug, Error)]
+#[error("{}: geçersiz sahiplik kaydı: {source}", path.display())]
+pub(crate) struct InvalidReceipt {
+    pub(crate) path: PathBuf,
+    source: ReceiptError,
+}
+
+pub(crate) enum Ownership {
+    Managed(Files),
+    Foreign,
+}
+
+impl Ownership {
+    pub(crate) fn is_managed(&self) -> bool {
+        matches!(self, Self::Managed(_))
+    }
+
+    pub(crate) fn managed_files(self) -> Option<Files> {
+        match self {
+            Self::Managed(files) => Some(files),
+            Self::Foreign => None,
+        }
+    }
+}
+
+type Validation<T> = std::result::Result<T, ReceiptError>;
+
+pub(crate) fn receipt(
+    data: &[u8],
+    name: &SkillId,
+    directory: &Path,
+) -> std::result::Result<Ownership, InvalidReceipt> {
+    let path = directory.join(RECEIPT);
+    let invalid = |source| InvalidReceipt { path, source };
+    Receipt::classify(data, name).map_err(invalid)
 }
 
 impl Receipt {
-    fn verify(&self, name: &SkillId) -> Result<()> {
-        if self.source != SOURCE_ID || &self.skill != name {
-            return Err(ReceiptError::Foreign(name.clone()).into());
+    fn classify(data: &[u8], name: &SkillId) -> Validation<Ownership> {
+        let receipt: Self = serde_json::from_slice(data)?;
+        receipt.validate()?;
+        receipt.owner(name)
+    }
+
+    fn validate(&self) -> Validation<()> {
+        if self.source.trim().is_empty() {
+            return Err(ReceiptError::MissingSource);
         }
         validate_files(&self.files)
+    }
+
+    fn owner(self, name: &SkillId) -> Validation<Ownership> {
+        match self.source.as_str() {
+            SOURCE_ID => self.managed(name),
+            _ => Ok(Ownership::Foreign),
+        }
+    }
+
+    fn managed(self, name: &SkillId) -> Validation<Ownership> {
+        if &self.skill != name {
+            return Err(ReceiptError::WrongSkill(self.skill));
+        }
+        Ok(Ownership::Managed(self.files))
     }
 }
 
@@ -116,15 +173,16 @@ pub(crate) fn receipt_bytes(name: &SkillId, files: &Files) -> Result<Vec<u8>> {
     Ok(serde_json::to_vec_pretty(&record)?)
 }
 
-fn validate_files(files: &Files) -> Result<()> {
-    files
-        .iter()
-        .try_for_each(|(path, hashes)| validate_file(path, hashes))
+fn validate_files(files: &Files) -> Validation<()> {
+    if !files.contains_key("SKILL.md") {
+        return Err(ReceiptError::MissingEntry);
+    }
+    files.iter().try_for_each(validate_file)
 }
 
-fn validate_file(path: &str, hashes: &BTreeSet<FileHash>) -> Result<()> {
+fn validate_file((path, hashes): (&String, &BTreeSet<FileHash>)) -> Validation<()> {
     if hashes.is_empty() || !valid_relative(path) {
-        return Err(ReceiptError::InvalidPath(path.to_owned()).into());
+        return Err(ReceiptError::InvalidPath(path.to_owned()));
     }
     Ok(())
 }
@@ -162,15 +220,9 @@ fn parse_legacy(bytes: &[u8], path: &Path) -> Result<Retired> {
 
 impl Legacy {
     fn verify(&self, path: &Path) -> Result<()> {
-        if self.source != SOURCE_ID || !self.has_entries() {
+        if self.source != SOURCE_ID {
             return Err(ReceiptError::InvalidLegacy(path.to_owned()).into());
         }
-        self.skills.values().try_for_each(validate_files)
-    }
-
-    fn has_entries(&self) -> bool {
-        self.skills
-            .values()
-            .all(|files| files.contains_key("SKILL.md"))
+        Ok(self.skills.values().try_for_each(validate_files)?)
     }
 }

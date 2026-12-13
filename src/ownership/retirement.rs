@@ -121,27 +121,23 @@ impl Candidate<'_> {
 
     fn owned_files(&self, path: &Path) -> Result<Option<OwnedFiles>> {
         let receipt = read_destination_file(path, Path::new(RECEIPT))?;
-        let files = self.previous(receipt.as_deref())?;
-        let entry = read_destination_file(path, Path::new("SKILL.md"))?;
-        Ok(OwnedFiles::verified(files, receipt, entry.as_deref()))
+        let files = self.previous(path, receipt.as_deref())?;
+        let owned = files.map(|files| OwnedFiles { files, receipt });
+        owned.map_or(Ok(None), |owned| owned.verified(path))
     }
 
-    fn previous(&self, bytes: Option<&[u8]>) -> Result<Option<Files>> {
+    fn previous(&self, path: &Path, bytes: Option<&[u8]>) -> Result<Option<Files>> {
         match bytes {
-            Some(data) => Ok(Some(receipt(data, &self.name)?)),
+            Some(data) => Ok(receipt(data, &self.name, path)?.managed_files()),
             None => Ok(self.registry.legacy.get(&self.name).cloned()),
         }
     }
 }
 
 impl OwnedFiles {
-    fn verified(
-        files: Option<Files>,
-        receipt: Option<Vec<u8>>,
-        entry: Option<&[u8]>,
-    ) -> Option<Self> {
-        let owned = Self { files: files?, receipt };
-        owned.matches(entry).then_some(owned)
+    fn verified(self, path: &Path) -> Result<Option<Self>> {
+        let entry = read_destination_file(path, Path::new("SKILL.md"))?;
+        Ok(self.matches(entry.as_deref()).then_some(self))
     }
 
     fn matches(&self, entry: Option<&[u8]>) -> bool {

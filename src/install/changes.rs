@@ -46,9 +46,15 @@ impl Changes<'_> {
 
     fn load(&self, registry: &Registry) -> Result<Files> {
         match &self.receipt {
-            Some(bytes) => receipt(bytes, &self.source.name),
+            Some(bytes) => self.recorded_files(bytes),
             None => self.unrecorded(registry),
         }
+    }
+
+    fn recorded_files(&self, bytes: &[u8]) -> Result<Files> {
+        let root = &self.skill.destination;
+        let owned = receipt(bytes, &self.source.name, root)?.managed_files();
+        owned.ok_or_else(|| Conflict::UnknownOwner(root.clone()).into())
     }
 
     fn unrecorded(&self, registry: &Registry) -> Result<Files> {
