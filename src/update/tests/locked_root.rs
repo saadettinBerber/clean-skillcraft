@@ -144,3 +144,39 @@ fn publish_executable(path: &Path) -> Result<()> {
     super::permissions::set_mode(path, 0o755);
     Ok(())
 }
+
+#[test]
+fn displaced_backup_survives_and_its_name_in_the_new_root_is_untouched() {
+    let temp = tempdir().unwrap();
+    let locked = lock_cargo_root(temp.path());
+    let path = write_matching_cli(locked.path().join("bin/tool"));
+
+    check_displaced_backup(locked.path(), &path);
+}
+
+fn check_displaced_backup(root: &Path, path: &Path) {
+    let install = || replace_backup_location(root);
+    let failure = super::replace_cli(path, COMPLETE, install).unwrap_err();
+    let name = backup_name(&root.with_file_name("original"));
+    assert_both_files(root, &name, &failure.to_string());
+}
+
+fn replace_backup_location(root: &Path) -> Result<()> {
+    return_bin(root)?;
+    let name = backup_name(&root.with_file_name("original"));
+    Ok(fs::write(root.join(name), b"unrelated")?)
+}
+
+fn backup_name(dir: &Path) -> std::ffi::OsString {
+    let mut files = fs::read_dir(dir).unwrap();
+    let name = files.next().unwrap().unwrap().file_name();
+    assert!(files.next().is_none());
+    name
+}
+
+fn assert_both_files(root: &Path, name: &std::ffi::OsStr, message: &str) {
+    let old = root.with_file_name("original").join(name);
+    assert_eq!(fs::read(old).unwrap(), COMPLETE);
+    assert_eq!(fs::read(root.join(name)).unwrap(), b"unrelated");
+    assert!(message.contains(name.to_str().unwrap()), "{message}");
+}
