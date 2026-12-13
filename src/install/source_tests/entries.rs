@@ -25,7 +25,7 @@ fn forced_case_only_rename_keeps_the_guide_and_updates_its_receipt() {
     checkout.rename_guide("Guide.md");
     run_install(checkout.forced()).unwrap();
 
-    checkout.assert_managed_guide("Guide.md");
+    checkout.assert_single_guide_after_case_change();
 }
 
 #[test]
@@ -96,6 +96,13 @@ impl Checkout {
         fs::rename(skill.join("staging"), skill.join(name)).unwrap();
     }
 
+    fn assert_single_guide_after_case_change(&self) {
+        self.assert_managed_guide("Guide.md");
+        let entries = fs::read_dir(self.installed().join(SKILL)).unwrap();
+        let guides: Vec<_> = entries.filter_map(guide_name).collect();
+        assert_eq!(guides.len(), 1, "{guides:?}");
+    }
+
     fn assert_replaced_guide(&self) {
         self.assert_managed_guide("manual.md");
         let obsolete = self.installed().join(SKILL).join("guide.md");
@@ -115,4 +122,9 @@ impl Checkout {
         assert_eq!(receipt["files"][name], serde_json::json!([GUIDE_SHA256]));
         assert!(receipt["files"].get("guide.md").is_none(), "{receipt}");
     }
+}
+
+fn guide_name(entry: std::io::Result<fs::DirEntry>) -> Option<std::ffi::OsString> {
+    let name = entry.unwrap().file_name();
+    (name == "guide.md" || name == "Guide.md").then_some(name)
 }

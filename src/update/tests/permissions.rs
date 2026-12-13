@@ -9,8 +9,28 @@ fn identical_bytes_without_execute_permission_require_an_update() {
 
 #[test]
 fn identical_executable_is_current() {
-    let status = compare_with_installed_mode(0o755);
-    assert!(matches!(status, Status::Current(bytes) if bytes == b"binary"));
+    assert_current_mode(0o755);
+}
+
+#[test]
+fn owner_execute_alone_is_enough_for_an_identical_cli() {
+    assert_current_mode(0o744);
+}
+
+#[test]
+fn group_execute_alone_is_enough_for_an_identical_cli() {
+    assert_current_mode(0o654);
+}
+
+#[test]
+fn other_execute_alone_is_enough_for_an_identical_cli() {
+    assert_current_mode(0o645);
+}
+
+fn assert_current_mode(mode: u32) {
+    let status = compare_with_installed_mode(mode);
+    let current = matches!(status, Status::Current(bytes) if bytes == b"binary");
+    assert!(current, "expected current CLI for mode {mode:04o}");
 }
 
 fn compare_with_installed_mode(mode: u32) -> Status {
