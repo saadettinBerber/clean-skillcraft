@@ -6,6 +6,44 @@ use std::{
 };
 use tempfile::tempdir;
 
+#[cfg(unix)]
+#[test]
+fn a_dangling_cli_link_is_preserved_without_running_install() {
+    let dir = tempdir().unwrap();
+    let target = dir.path().join("missing");
+
+    assert_link_rejected(&dir.path().join("tool"), &target);
+
+    assert!(!target.try_exists().unwrap());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_live_cli_link_is_preserved_without_running_install() {
+    let dir = tempdir().unwrap();
+    let target = dir.path().join("another-tool");
+    fs::write(&target, b"another binary").unwrap();
+
+    assert_link_rejected(&dir.path().join("tool"), &target);
+
+    assert_eq!(fs::read(&target).unwrap(), b"another binary");
+}
+
+#[cfg(unix)]
+fn assert_link_rejected(cli: &Path, target: &Path) {
+    std::os::unix::fs::symlink(target, cli).unwrap();
+    let mut invoked = false;
+
+    let result = replace_cli(cli, || {
+        invoked = true;
+        Err("failed install".into())
+    });
+
+    assert!(result.is_err());
+    assert_eq!(fs::read_link(cli).ok().as_deref(), Some(target));
+    assert!(!invoked, "installer ran on {cli:?}");
+}
+
 #[test]
 fn failed_replacement_restores_cli_even_after_partial_write() {
     let dir = tempdir().unwrap();
