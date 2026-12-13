@@ -152,9 +152,19 @@ fn write_if(key: &str, path: PathBuf, text: &str) {
 
 fn install(root: &Path, args: &[String]) {
     fail_if("UPDATE_FAIL_INSTALL");
-    if env::var_os("UPDATE_SKIP_WRITE").is_none() {
-        replace_cli(root, &bin_dir(args));
+    simulate_install(root, args);
+}
+
+fn simulate_install(root: &Path, args: &[String]) {
+    if env::var_os("UPDATE_SKIP_WRITE").is_some() {
+        return snapshot_skill(root);
     }
+    replace_cli(root, &bin_dir(args));
+}
+
+fn snapshot_skill(root: &Path) {
+    let skill = root.join("installed skills/rust-developer/SKILL.md");
+    fs::copy(skill, root.join("skill-at-install")).unwrap();
 }
 
 fn replace_cli(root: &Path, bin: &Path) {
@@ -166,6 +176,7 @@ fn replace_cli(root: &Path, bin: &Path) {
 
 fn fail_after_replacement(root: &Path, installed: &Path) {
     if env::var_os("UPDATE_FAIL_AFTER_REPLACE").is_some() {
+        snapshot_skill(root);
         fs::copy(installed, root.join("cli-at-failure")).unwrap();
         process::exit(1);
     }
