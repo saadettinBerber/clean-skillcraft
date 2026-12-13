@@ -1,3 +1,4 @@
+use super::cli_copy::CliCopy;
 use crate::{
     Result,
     locking::LockedRoot,
@@ -116,17 +117,18 @@ impl Target<'_> {
         install: impl FnOnce() -> Result<()>,
     ) -> Result<()> {
         let backup = self.backup()?;
-        let replacement = Replacement::prepare(self, expected)?;
+        let prepare = Replacement::prepare(self, expected);
+        let replacement = prepare.inspect_err(|_| discard(backup.as_ref()))?;
         replacement.finish(backup, install())
     }
 
-    fn backup(&self) -> Result<Option<NamedTempFile>> {
+    fn backup(&self) -> Result<Option<CliCopy>> {
         self.root.verify()?;
         let saved = backup_cli(self.path)?;
         self.check_backup(saved)
     }
 
-    fn check_backup(&self, saved: Option<NamedTempFile>) -> Result<Option<NamedTempFile>> {
+    fn check_backup(&self, saved: Option<CliCopy>) -> Result<Option<CliCopy>> {
         match self.root.verify() {
             Ok(()) => Ok(saved),
             Err(change) => Err(retain_backup(saved, change)),
@@ -134,14 +136,21 @@ impl Target<'_> {
     }
 }
 
-fn backup_cli(path: &Path) -> Result<Option<NamedTempFile>> {
-    read_cli(path)?.map(|_| copy_cli(path)).transpose()
+fn backup_cli(path: &Path) -> Result<Option<CliCopy>> {
+    let save = |bytes: Vec<u8>| copy_cli(path, &bytes);
+    read_cli(path)?.map(save).transpose()
 }
 
-fn copy_cli(path: &Path) -> Result<NamedTempFile> {
-    let saved = NamedTempFile::new_in(installation_root(path)?)?;
-    fs::copy(path, saved.path())?;
-    Ok(saved)
+fn copy_cli(path: &Path, bytes: &[u8]) -> Result<CliCopy> {
+    let permissions = fs::metadata(path)?.permissions();
+    let saved = NamedTempFile::new_in(installation_root(path)?)?.keep()?;
+    CliCopy::write(saved, bytes, permissions)
+}
+
+fn discard(backup: Option<&CliCopy>) {
+    if let Some(saved) = backup {
+        drop(saved.remove());
+    }
 }
 
 struct Replacement<'a> {
@@ -158,16 +167,19 @@ impl<'a> Replacement<'a> {
         Ok(Self { path, expected, bin, root })
     }
 
-    fn finish(&self, backup: Option<NamedTempFile>, installed: Result<()>) -> Result<()> {
+    fn finish(&self, backup: Option<CliCopy>, installed: Result<()>) -> Result<()> {
         match self.root.verify() {
             Ok(()) => self.confirm(backup, installed),
             Err(change) => Err(detached_root(backup, installed, change)),
         }
     }
 
-    fn confirm(&self, backup: Option<NamedTempFile>, installed: Result<()>) -> Result<()> {
+    fn confirm(&self, backup: Option<CliCopy>, installed: Result<()>) -> Result<()> {
         let verified = installed.and_then(|()| self.verify_installation());
-        verified.or_else(|cause| self.rollback(backup, cause))
+        match verified {
+            Ok(()) => Ok(discard(backup.as_ref())),
+            Err(cause) => self.rollback(backup, cause),
+        }
     }
 
     fn verify_installation(&self) -> Result<()> {
@@ -177,56 +189,46 @@ impl<'a> Replacement<'a> {
         self.bin.verify()
     }
 
-    fn rollback(&self, backup: Option<NamedTempFile>, cause: Failure) -> Result<()> {
+    fn rollback(&self, backup: Option<CliCopy>, cause: Failure) -> Result<()> {
         match self.restore(backup) {
             Ok(()) => Err(cause),
             Err(source) => Err(RecoveryError { path: self.path.into(), cause, source }.into()),
         }
     }
 
-    fn restore(&self, backup: Option<NamedTempFile>) -> Result<()> {
+    fn restore(&self, backup: Option<CliCopy>) -> Result<()> {
         match backup {
             Some(saved) => self.restore_previous(saved),
             None => self.remove_created(),
         }
     }
 
-    fn restore_previous(&self, saved: NamedTempFile) -> Result<()> {
-        let needed = self.needs_restore(Some(saved.path()));
-        let saved = Self::checked_backup(saved, needed)?;
-        saved.map_or(Ok(()), |file| self.persist(file))
-    }
-
-    fn checked_backup(saved: NamedTempFile, needed: Result<bool>) -> Result<Option<NamedTempFile>> {
-        match needed {
-            Ok(restore) => Ok(restore.then_some(saved)),
+    fn restore_previous(&self, saved: CliCopy) -> Result<()> {
+        match self.needs_restore(Some(&saved)) {
+            Ok(true) => saved.restore(self.path),
+            Ok(false) => saved.remove(),
             Err(error) => Err(keep_backup(saved, error)),
         }
     }
 
-    fn needs_restore(&self, saved: Option<&Path>) -> Result<bool> {
+    fn needs_restore(&self, saved: Option<&CliCopy>) -> Result<bool> {
         let current = read_cli(self.path)?;
         self.bin.verify()?;
         self.should_restore(current.as_deref(), saved)
     }
 
-    fn should_restore(&self, current: Option<&[u8]>, saved: Option<&Path>) -> Result<bool> {
-        if current == saved.map(fs::read).transpose()?.as_deref() {
-            return self.permissions_changed(current, saved);
+    fn should_restore(&self, current: Option<&[u8]>, saved: Option<&CliCopy>) -> Result<bool> {
+        match (current, saved) {
+            (None, None) => Ok(false),
+            (Some(bytes), Some(copy)) if copy.matches(bytes) => {
+                self.repair_permissions(bytes, copy)
+            }
+            _ => self.verify(current).map(|()| true),
         }
-        self.verify(current).map(|()| true)
     }
 
-    fn permissions_changed(&self, current: Option<&[u8]>, saved: Option<&Path>) -> Result<bool> {
-        let Some(original) = saved else {
-            return Ok(false);
-        };
-        Ok(current == Some(self.expected) && different_permissions(original, self.path)?)
-    }
-
-    fn persist(&self, saved: NamedTempFile) -> Result<()> {
-        let keep = |err: tempfile::PersistError| keep_backup(err.file, err.error.into());
-        saved.persist(self.path).map(drop).map_err(keep)
+    fn repair_permissions(&self, bytes: &[u8], saved: &CliCopy) -> Result<bool> {
+        Ok(bytes == self.expected && saved.permissions_changed(self.path)?)
     }
 
     fn remove_created(&self) -> Result<()> {
@@ -244,33 +246,27 @@ impl<'a> Replacement<'a> {
     }
 }
 
-fn different_permissions(original: &Path, installed: &Path) -> Result<bool> {
-    let previous = fs::metadata(original)?.permissions();
-    Ok(previous != fs::metadata(installed)?.permissions())
-}
-
-fn keep_backup(file: NamedTempFile, cause: Failure) -> Failure {
-    match file.into_temp_path().keep() {
-        Ok(path) => format!("{cause}. Yedek: {}", path.display()).into(),
-        Err(error) => format!("{cause}. Yedek saklanamadı: {error}").into(),
+fn keep_backup(file: CliCopy, cause: Failure) -> Failure {
+    match file.verify() {
+        Ok(()) => format!("{cause}. Yedek: {}", file.path().display()).into(),
+        Err(error) => format!("{cause}. Yedek doğrulanamadı: {error}").into(),
     }
 }
 
-fn detached_root(backup: Option<NamedTempFile>, installed: Result<()>, change: Failure) -> Failure {
+fn detached_root(backup: Option<CliCopy>, installed: Result<()>, change: Failure) -> Failure {
     let failure = |error| -> Failure { format!("{error}. {change}").into() };
     let reason = installed.err().map(failure).unwrap_or(change);
     retain_backup(backup, reason)
 }
 
-fn retain_backup(backup: Option<NamedTempFile>, reason: Failure) -> Failure {
+fn retain_backup(backup: Option<CliCopy>, reason: Failure) -> Failure {
     match backup {
         Some(file) => retain_old_file(file, reason),
         None => reason,
     }
 }
 
-fn retain_old_file(mut file: NamedTempFile, reason: Failure) -> Failure {
-    file.disable_cleanup(true);
+fn retain_old_file(file: CliCopy, reason: Failure) -> Failure {
     let name = file.path().file_name().unwrap_or_default();
     let name = name.to_string_lossy();
     format!("{reason}. Önceki kurulum kökündeki yedek: {name}").into()
