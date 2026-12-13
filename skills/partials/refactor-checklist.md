@@ -59,6 +59,7 @@
 - [ ] **Expected behavior:** Preserve existing observable behavior. Report a suspected omission separately.
 - [ ] **Dependencies:** A module that relies on another's rule asks its owner. Check that moving code preserved dependency direction and kept vendor details behind the intended boundary.
 - [ ] **Precision:** Preserve money, time and rounding rules and the meaning of missing and null values. For concurrent paths, check that extraction preserved the atomic operation and lock order.
+- [ ] **Lifecycle** — For relevant risks, compare the old and new transaction boundaries, recovery paths, resource limits and disposal order. Check early returns and ownership transfers against the same evidence.
 - [ ] **Agreement:** Code, tests and the documented concern say the same thing; a difference is fixed in scope or reported.
 
 ### Logging

@@ -19,7 +19,7 @@ Maintain shared rules and added behavior in these sources:
 - `skills/codebase-research/SKILL.md` + `skills/templates/thinking-before-coding.template.md`
   → `skills/thinking-before-coding/SKILL.md`.
 - `skills/cores/clean-code-principles.md` + `skills/templates/clean-code-principles.template.md`
-  + the `solid`, `design-principles` and `dependency-boundaries` partials
+  + the `solid`, `design-principles`, `dependency-boundaries` and `lifecycle` partials
   → `skills/clean-code-principles/SKILL.md`.
 - `skills/clean-code-principles/SKILL.md` + `skills/templates/clean-code-formatting.template.md`
   → `skills/clean-code-formatting/SKILL.md`.

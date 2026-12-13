@@ -10,3 +10,5 @@ description: Apply clean code principles when writing or reviewing code so anoth
 {{include:skills/partials/design-principles.md}}
 
 {{include:skills/partials/dependency-boundaries.md}}
+
+{{include:skills/partials/lifecycle.md}}

@@ -32,7 +32,7 @@ The [skill design core](skills/cores/skill-design.md) defines naming and respons
 
 ## Design and implementation
 
-[Clean Code principles](skills/clean-code-principles/SKILL.md) combine the [core](skills/cores/clean-code-principles.md) with [SOLID](skills/partials/solid.md), [design simplicity](skills/partials/design-principles.md) and [dependency boundaries](skills/partials/dependency-boundaries.md). Generate this skill before formatting and its descendants.
+[Clean Code principles](skills/clean-code-principles/SKILL.md) combine the [core](skills/cores/clean-code-principles.md) with [SOLID](skills/partials/solid.md), [design simplicity](skills/partials/design-principles.md), [dependency boundaries](skills/partials/dependency-boundaries.md) and [lifecycle risks](skills/partials/lifecycle.md). Generate this skill before formatting and its descendants.
 
 For example, consider two customers trying to book the last seat.
 
