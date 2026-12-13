@@ -3,7 +3,7 @@ use crate::{Result, ownership::Conflict};
 use std::{fs, path::Path};
 
 #[test]
-fn rollback_preserves_a_replacement_directory_with_matching_files() {
+fn rollback_preserves_a_replacement_directory_with_a_matching_entry() {
     let fixture = Installed::original();
     let gamma = fixture.roots()[0].join("gamma");
 

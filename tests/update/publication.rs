@@ -1,4 +1,4 @@
-use super::{Fixture, RECEIPT, run};
+use super::{Fixture, PendingFiles, RECEIPT, run};
 use std::fs;
 
 #[test]
@@ -8,7 +8,16 @@ fn a_successful_installer_that_keeps_the_old_binary_rolls_back_skills() {
     let output = fixture.attempt_update(&[], "UPDATE_SKIP_WRITE");
 
     fixture.assert_failed_command(output, ("install", "CLI kurulumu doğrulanamadı"));
-    assert_eq!(fixture.pending_files(), before);
+    fixture.assert_skills_rolled_back(before);
+}
+
+impl Fixture {
+    fn assert_skills_rolled_back(&self, before: PendingFiles) {
+        let during = fs::read(self.path("skill-at-install")).unwrap();
+        let expected = self.source().join("skills/rust-developer/SKILL.md");
+        assert_eq!(during, fs::read(expected).unwrap());
+        assert_eq!(self.pending_files(), before);
+    }
 }
 
 #[test]
@@ -45,7 +54,7 @@ mod permissions {
         let output = fixture.attempt_update(&[], "UPDATE_FAIL_AFTER_REPLACE");
 
         assert_repair_reverted(&fixture, output);
-        assert_eq!(fixture.pending_files(), before);
+        fixture.assert_skills_rolled_back(before);
     }
 
     fn pending_repair() -> (Fixture, super::super::PendingFiles) {
