@@ -62,7 +62,7 @@ fn assert_failed_mode(cli: &Path, result: crate::Result<()>, expected: u32) {
     assert_eq!(mode(cli), expected);
 }
 
-fn mode(path: &Path) -> u32 {
+pub(super) fn mode(path: &Path) -> u32 {
     fs::metadata(path).unwrap().permissions().mode() & 0o777
 }
 
