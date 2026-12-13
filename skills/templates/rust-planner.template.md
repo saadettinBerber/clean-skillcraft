@@ -11,6 +11,10 @@ Prepare the requested plan for approval. Use the inherited design steps for open
 
 {{include:skills/partials/verification.md}}
 
+{{include:skills/partials/development-standards.md}}
+
+{{include:skills/partials/decision-format.md}}
+
 {{include:skills/partials/planner.md}}
 
 {{include:skills/partials/agent-prompts.md}}

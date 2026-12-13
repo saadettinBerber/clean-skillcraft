@@ -48,6 +48,10 @@ Maintain shared rules and added behavior in these sources:
   → `skills/java-<name>/SKILL.md`.
 - Each `rust-<name>` skill has the same sources as its `java-<name>` twin, with `skills/templates/rust-<name>.template.md`.
 
+Both planners share `skills/partials/decision-format.md` for IDs, paths and the summary,
+`skills/partials/development-standards.md` for workflow choices and journey formats and
+`skills/partials/planner.md` for item plans and briefs.
+
 Language families share neutral text in `skills/partials/` and `skills/cores/`, written with role names;
 a template pulls a fragment in with `{{include:skills/partials/<name>.md}}`.
 Each language adds only its family table (`skills/partials/<language>-family.md`), references and tool additions.
