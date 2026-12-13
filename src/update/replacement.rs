@@ -17,9 +17,14 @@ struct RecoveryError {
 }
 
 pub(super) fn read_cli(path: &Path) -> Result<Option<Vec<u8>>> {
-    let bin = path.parent().ok_or("CLI üst dizini bulunamadı")?;
-    let root = bin.parent().ok_or("CLI kurulum kökü bulunamadı")?;
+    let root = installation_root(path)?;
     read_destination_file(root, path.strip_prefix(root)?)
+}
+
+fn installation_root(path: &Path) -> Result<&Path> {
+    let bin = path.parent().ok_or("CLI üst dizini bulunamadı")?;
+    bin.parent()
+        .ok_or_else(|| "CLI kurulum kökü bulunamadı".into())
 }
 
 pub(super) fn replace_cli(
@@ -37,8 +42,7 @@ fn backup_cli(path: &Path) -> Result<Option<NamedTempFile>> {
 }
 
 fn copy_cli(path: &Path) -> Result<NamedTempFile> {
-    let bin = path.parent().ok_or("CLI üst dizini bulunamadı")?;
-    let saved = NamedTempFile::new_in(bin)?;
+    let saved = NamedTempFile::new_in(installation_root(path)?)?;
     fs::copy(path, saved.path())?;
     Ok(saved)
 }
