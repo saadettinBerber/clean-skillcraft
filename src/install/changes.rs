@@ -92,10 +92,16 @@ impl Changes<'_> {
     }
 
     fn authorize(&self, key: &str, update: &FileUpdate) -> Result<()> {
-        if self.policy == Mode::Force || update.matches_source() {
+        if self.policy == Mode::Force || self.recognizes_current(key, update) {
             return Ok(());
         }
         self.verify_existing(key, update.previous.as_deref())
+    }
+
+    fn recognizes_current(&self, key: &str, update: &FileUpdate) -> bool {
+        let recorded = self.receipt.is_some() && self.previous.contains_key(key);
+        let migrating_entry = self.receipt.is_none() && key == "SKILL.md";
+        update.matches_source() && (recorded || migrating_entry)
     }
 
     fn verify_existing(&self, key: &str, data: Option<&[u8]>) -> Result<()> {
