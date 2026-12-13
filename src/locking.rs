@@ -1,5 +1,6 @@
-use crate::Result;
+use crate::{Result, ownership::Conflict};
 use fs2::FileExt;
+use same_file::Handle;
 use std::{
     collections::BTreeSet,
     fs::{self, File},
@@ -16,12 +17,33 @@ struct LockError {
 
 pub(crate) struct LockedRoot {
     path: PathBuf,
+    directory: Handle,
+    #[cfg(not(unix))]
     _guard: File,
 }
 
 impl LockedRoot {
     pub(crate) fn path(&self) -> &Path {
         &self.path
+    }
+
+    pub(crate) fn verify(&self) -> Result<()> {
+        let current = fs::symlink_metadata(&self.path)?;
+        let same = current.is_dir() && Handle::from_path(&self.path)? == self.directory;
+        let changed = || Conflict::Changed(self.path.clone());
+        Ok(same.then_some(()).ok_or_else(changed)?)
+    }
+
+    #[cfg(unix)]
+    fn new(path: PathBuf, file: File) -> Result<Self> {
+        let directory = Handle::from_file(file)?;
+        Ok(Self { path, directory })
+    }
+
+    #[cfg(not(unix))]
+    fn new(path: PathBuf, file: File) -> Result<Self> {
+        let directory = Handle::from_path(&path)?;
+        Ok(Self { path, directory, _guard: file })
     }
 }
 
@@ -35,7 +57,7 @@ pub(crate) fn lock(path: PathBuf) -> Result<LockedRoot> {
     let file = lock_handle(&path)?;
     let busy = |source| LockError { path: path.clone(), source };
     FileExt::try_lock_exclusive(&file).map_err(busy)?;
-    Ok(LockedRoot { path, _guard: file })
+    LockedRoot::new(path, file)
 }
 
 #[cfg(unix)]
