@@ -160,3 +160,27 @@ fn record(path: PathBuf, files: &mut Contents) {
 fn read_file(path: PathBuf) -> Option<Vec<u8>> {
     path.is_file().then(|| fs::read(path).unwrap())
 }
+
+#[test]
+fn rollback_of_new_skill_preserves_edits_but_removes_unchanged_files() {
+    let fixture = Installed::original();
+    let path = fixture.roots()[0].join("gamma");
+    fixture.abort_new_install(&path);
+    assert_new_edit_survived(&path);
+}
+
+impl Installed {
+    fn abort_new_install(&self, target: &Path) {
+        self.write_skill("gamma", "new");
+        fs::write(self.skill("gamma/guide.md"), "package file").unwrap();
+        let edit = || edit_before_failure(&target.join("SKILL.md"));
+        self.update().apply_update(edit).unwrap_err();
+    }
+}
+
+fn assert_new_edit_survived(target: &Path) {
+    let contents = fs::read(target.join("SKILL.md")).unwrap();
+    assert_eq!(contents, b"Concurrent edit");
+    assert!(!target.join("guide.md").exists());
+    assert!(!target.join(crate::ownership::RECEIPT).exists());
+}

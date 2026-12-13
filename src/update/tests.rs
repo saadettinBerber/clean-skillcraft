@@ -82,3 +82,25 @@ const OTHER_MESSAGES: &str = r#"
 fn cargo_success_without_a_binary_is_rejected() {
     assert!(executable(OTHER_MESSAGES.as_bytes()).is_err());
 }
+
+#[test]
+fn cargo_root_can_also_be_the_skill_root() {
+    let temp = tempdir().unwrap();
+    let source = crate::source::SourceRepository::open(None).unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    install_with_shared_root(&source, &root);
+}
+
+fn install_with_shared_root(source: &crate::source::SourceRepository, root: &Path) {
+    let cli = super::Binary { source: source.path(), root };
+    let roots = [root.to_owned()];
+    let plan = crate::install::plan(source, &roots, crate::install::Mode::Update).unwrap();
+    publish_current(cli, plan);
+}
+
+fn publish_current(cli: super::Binary<'_>, plan: crate::install::Plan) {
+    let _lock = crate::locking::lock(cli.root).unwrap();
+    fs::create_dir_all(cli.root.join("bin")).unwrap();
+    fs::write(cli.installed(), b"already current").unwrap();
+    cli.commit(plan, &cli.installed()).unwrap();
+}
