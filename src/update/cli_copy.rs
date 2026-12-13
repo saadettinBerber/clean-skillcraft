@@ -69,15 +69,20 @@ impl CliCopy {
 
     pub(super) fn verify(&self) -> Result<()> {
         let reader = self.read_handle()?;
-        let permissions = reader.as_file().metadata()?.permissions();
-        unchanged(&self.path, &permissions, &self.permissions)?;
         self.verify_contents(reader.as_file())
     }
 
     fn verify_contents(&self, mut file: &File) -> Result<()> {
         let mut bytes = Vec::new();
         file.read_to_end(&mut bytes)?;
-        unchanged(&self.path, self.matches(&bytes), true)
+        unchanged(&self.path, self.matches(&bytes), true)?;
+        self.verify_path()
+    }
+
+    fn verify_path(&self) -> Result<()> {
+        let current = self.read_handle()?;
+        let permissions = current.as_file().metadata()?.permissions();
+        unchanged(&self.path, &permissions, &self.permissions)
     }
 
     pub(super) fn remove(&self) -> Result<()> {
