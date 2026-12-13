@@ -52,7 +52,7 @@ impl CurrentCli {
     fn install(directory: &Path) -> Self {
         let root = directory.canonicalize().unwrap();
         let path = install_binary(&root);
-        let status = Status::compare(&path, &path).unwrap();
+        let status = Status::classify(&path, COMPLETE.to_vec()).unwrap();
         Self { root, path, status }
     }
 

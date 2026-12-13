@@ -55,7 +55,7 @@ fn identical_cli_link_cannot_be_reported_current() {
 fn compare_link(cli: &Path, target: &Path) {
     std::os::unix::fs::symlink(target, cli).unwrap();
 
-    let status = super::Status::compare(target, cli);
+    let status = super::Status::classify(cli, b"current".to_vec());
 
     assert_invalid_link(cli, status.map(drop));
 }
@@ -264,6 +264,7 @@ fn assert_saved_original(error: &str) {
     assert_eq!(fs::read(backup).unwrap(), b"previous");
 }
 
+mod artifact;
 mod bin_identity;
 mod current;
 mod launch;
