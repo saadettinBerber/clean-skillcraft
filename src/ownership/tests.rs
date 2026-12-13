@@ -321,3 +321,5 @@ impl Installation {
 
 #[cfg(unix)]
 mod links;
+
+mod receipts;
