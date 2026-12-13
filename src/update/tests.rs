@@ -267,6 +267,7 @@ fn assert_saved_original(error: &str) {
 mod bin_identity;
 mod current;
 mod launch;
+mod locked_root;
 #[cfg(unix)]
 mod permissions;
 mod preflight;
