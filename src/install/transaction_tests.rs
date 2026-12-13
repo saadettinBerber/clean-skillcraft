@@ -202,3 +202,6 @@ mod identity;
 
 #[cfg(unix)]
 mod permissions;
+
+#[cfg(unix)]
+mod limits;

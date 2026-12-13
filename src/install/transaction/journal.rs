@@ -1,16 +1,17 @@
+mod backups;
 mod directories;
 
 use super::{FileUpdate, Result, SkillUpdate, ensure_missing, parent};
 use crate::{install::root, ownership::read_destination_file};
+use backups::{Backup, Backups};
 use directories::Directories;
-use same_file::Handle;
 use std::{
     error::Error,
     fs,
     io::ErrorKind,
     path::{Path, PathBuf},
 };
-use tempfile::{TempDir, tempdir_in};
+use tempfile::TempDir;
 
 type Undo<'a> = Box<dyn FnOnce(&mut Directories) -> Result<()> + 'a>;
 type Failure = Box<dyn Error>;
@@ -19,13 +20,7 @@ type Failure = Box<dyn Error>;
 pub(super) struct Journal<'a> {
     undo: Vec<Undo<'a>>,
     directories: Directories,
-}
-
-struct Backup {
-    path: PathBuf,
-    storage: TempDir,
-    identity: Handle,
-    kind: fs::FileType,
+    backups: Backups,
 }
 
 impl<'a> Journal<'a> {
@@ -57,16 +52,17 @@ impl<'a> Journal<'a> {
     }
 
     pub(super) fn write(&mut self, skill: &'a SkillUpdate, file: &'a FileUpdate) -> Result<()> {
-        let root = &skill.destination;
-        self.prepare_file(root, file)?;
-        let record = |published| self.record(file.undo(root, published));
-        file.replace(root).map(record)
+        let root = self.prepare_file(skill, file)?;
+        let published = file.replace(root, &mut self.backups)?;
+        self.record(file.undo(root, published));
+        Ok(())
     }
 
-    fn prepare_file(&mut self, root: &Path, file: &FileUpdate) -> Result<()> {
-        let path = root.join(&file.relative);
+    fn prepare_file(&mut self, skill: &'a SkillUpdate, file: &FileUpdate) -> Result<&'a Path> {
+        let path = skill.destination.join(&file.relative);
         self.ensure_dir(parent(&path)?)?;
-        self.directories.watch(parent(&path)?)
+        self.directories.watch(parent(&path)?)?;
+        Ok(&skill.destination)
     }
 
     fn record(&mut self, restore: impl FnOnce(&mut Directories) -> Result<()> + 'a) {
@@ -89,7 +85,7 @@ impl<'a> Journal<'a> {
 
     pub(super) fn retire(&mut self, path: &Path, base: &Path) -> Result<()> {
         self.directories.watch(parent(path)?)?;
-        let backup = move_original(path, base)?;
+        let backup = self.backups.retire(path, base)?;
         self.record(move |dirs| backup.recover(dirs));
         Ok(())
     }
@@ -119,104 +115,17 @@ fn combine_errors(cause: Failure, failure: Failure) -> Failure {
     format!("{cause}; geri alma hatası: {failure}").into()
 }
 
-impl Backup {
-    fn new(path: &Path, base: &Path) -> Result<Self> {
-        let storage = tempdir_in(base)?;
-        let kind = fs::symlink_metadata(path)?.file_type();
-        let identity = Handle::from_path(storage.path())?;
-        Ok(Self { path: path.into(), storage, identity, kind })
-    }
-
-    fn saved(&self) -> PathBuf {
-        self.storage.path().join("original")
-    }
-
-    fn recover(self, dirs: &Directories) -> Result<()> {
-        let check = parent(&self.path).and_then(|dir| dirs.verify(dir));
-        let available = check.and_then(|()| ensure_missing(&self.path));
-        self.restore(available)
-    }
-
-    fn restore(self, check: Result<()>) -> Result<()> {
-        let result = check.and_then(|()| self.restore_file());
-        result.map_err(|err| self.keep(err))
-    }
-
-    fn restore_file(&self) -> Result<()> {
-        root::verify(parent(&self.path)?)?;
-        self.verify_saved()?;
-        Ok(fs::rename(self.saved(), &self.path)?)
-    }
-
-    fn verify_storage(&self) -> Result<()> {
-        let path = self.storage.path();
-        root::verify(path)?;
-        directories::compare(path, &self.identity, &Handle::from_path(path)?)
-    }
-
-    fn verify_saved(&self) -> Result<()> {
-        self.verify_storage()?;
-        let original = self.saved();
-        self.check_kind(fs::symlink_metadata(&original)?)?;
-        verify_readable(&original)
-    }
-
-    fn check_kind(&self, metadata: fs::Metadata) -> Result<()> {
-        if metadata.file_type() != self.kind {
-            return Err(crate::ownership::Conflict::InvalidFile(self.saved()).into());
-        }
-        Ok(())
-    }
-
-    fn safe_cleanup(&self) -> Result<()> {
-        self.verify_storage()?;
-        let metadata = fs::symlink_metadata(self.saved());
-        let present = metadata.map_or_else(missing_original, |m| Ok(Some(m)))?;
-        present.map_or(Ok(()), |m| self.check_kind(m))
-    }
-
-    fn keep(mut self, error: Failure) -> Failure {
-        self.storage.disable_cleanup(true);
-        let recovery = self.recovery_message();
-        format!("{}: {error}, {recovery}", self.path.display()).into()
-    }
-
-    fn recovery_message(&self) -> String {
-        match self.verify_saved() {
-            Ok(()) => format!("yedek: {}", self.saved().display()),
-            Err(cause) => format!("yedek doğrulanamadı ({cause})"),
-        }
-    }
-}
-
-impl Drop for Backup {
-    fn drop(&mut self) {
-        if self.safe_cleanup().is_err() {
-            self.storage.disable_cleanup(true);
-        }
-    }
-}
-
-fn missing_original(error: std::io::Error) -> Result<Option<fs::Metadata>> {
-    match error.kind() {
-        ErrorKind::NotFound => Ok(None),
-        _ => Err(error.into()),
-    }
-}
-
-fn verify_readable(path: &Path) -> Result<()> {
-    if fs::symlink_metadata(path)?.is_symlink() {
-        return Ok(fs::read_link(path).map(drop)?);
-    }
-    Ok(fs::File::open(path).map(drop)?)
-}
-
 struct Published {
     backup: Option<Backup>,
     permissions: fs::Permissions,
 }
 
 impl Published {
+    fn snapshot(file: &tempfile::NamedTempFile, backup: Option<Backup>) -> Result<Self> {
+        let permissions = file.as_file().metadata()?.permissions();
+        Ok(Self { backup, permissions })
+    }
+
     fn verify_permissions(&self, path: &Path) -> Result<()> {
         if fs::metadata(path)?.permissions() != self.permissions {
             return Err(crate::ownership::Conflict::Changed(path.to_owned()).into());
@@ -231,23 +140,17 @@ impl Published {
 }
 
 impl FileUpdate {
-    fn replace(&self, root: &Path) -> Result<Published> {
+    fn replace(&self, root: &Path, backups: &mut Backups) -> Result<Published> {
         let path = root.join(&self.relative);
         let temporary = self.prepare(&path)?;
-        let state = self.snapshot(root, &temporary)?;
-        self.publish(temporary, &path).map(|()| state)
+        let snapshot = Published::snapshot(&temporary, self.backup(root, backups)?)?;
+        self.publish(temporary, &path).map(|()| snapshot)
     }
 
-    fn snapshot(&self, root: &Path, temporary: &tempfile::NamedTempFile) -> Result<Published> {
-        let permissions = temporary.as_file().metadata()?.permissions();
-        let backup = self.backup(root, &root.join(&self.relative))?;
-        Ok(Published { backup, permissions })
-    }
-
-    fn backup(&self, root: &Path, path: &Path) -> Result<Option<Backup>> {
+    fn backup(&self, root: &Path, backups: &mut Backups) -> Result<Option<Backup>> {
         self.check(root)?;
-        let original = self.previous.as_ref();
-        let backup = original.map(|_| copy_original(root, path)).transpose()?;
+        let copy = |_| backups.copy(&root.join(&self.relative), parent(root)?);
+        let backup = self.previous.as_ref().map(copy).transpose()?;
         self.check(root).map(|()| backup)
     }
 
@@ -285,18 +188,6 @@ fn restore_file(path: &Path, backup: Option<Backup>, check: Result<()>) -> Resul
         Some(original) => original.restore(check),
         None => check.and_then(|()| Ok(fs::remove_file(path)?)),
     }
-}
-
-fn move_original(path: &Path, base: &Path) -> Result<Backup> {
-    let backup = Backup::new(path, base)?;
-    fs::rename(path, backup.saved())?;
-    Ok(backup)
-}
-
-fn copy_original(skill: &Path, path: &Path) -> Result<Backup> {
-    let backup = Backup::new(path, parent(skill)?)?;
-    fs::copy(path, backup.saved())?;
-    Ok(backup)
 }
 
 fn remove_empty(path: &Path) -> Result<bool> {

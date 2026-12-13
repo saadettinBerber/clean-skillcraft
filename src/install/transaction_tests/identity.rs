@@ -193,19 +193,22 @@ fn abort_with_swapped_backup(plan: Plan, root: &Path) -> (PathBuf, String) {
 }
 
 fn replace_backup(root: &Path, backup: &mut PathBuf) -> Result<()> {
-    *backup = backup_for(root, "alpha");
+    *backup = backup_for(root, "alpha").parent().unwrap().to_owned();
     replace_directory(backup, seed_original)
 }
 
 fn backup_for(root: &Path, skill: &str) -> PathBuf {
-    let entries = fs::read_dir(root).unwrap();
-    let mut paths = entries.map(|entry| entry.unwrap().path());
     let original = skill_text(skill, "original");
-    paths.find(|p| read_original(p) == original).unwrap()
+    let mut files = backup_files(root);
+    let matches = |p: &PathBuf| fs::read_to_string(p).ok().as_ref() == Some(&original);
+    files.find(matches).unwrap()
 }
 
-fn read_original(directory: &Path) -> String {
-    fs::read_to_string(directory.join("original")).unwrap_or_default()
+pub(super) fn backup_files(root: &Path) -> impl Iterator<Item = PathBuf> {
+    let entries = fs::read_dir(root).unwrap();
+    let directories = entries.map(|e| e.unwrap().path()).filter(|p| p.is_dir());
+    let files = directories.flat_map(|dir| fs::read_dir(dir).unwrap());
+    files.map(|entry| entry.unwrap().path())
 }
 
 fn seed_original(directory: &Path) -> Result<()> {
@@ -253,7 +256,7 @@ fn a_directory_cannot_replace_the_backup_of_a_retired_entry() {
 }
 
 fn abort_with_invalid_original(plan: Plan, root: &Path) -> String {
-    let swap = || replace_original(&backup_for(root, "beta").join("original"));
+    let swap = || replace_original(&backup_for(root, "beta"));
     plan.commit(swap).unwrap_err().to_string()
 }
 
@@ -267,4 +270,52 @@ fn assert_rejected_original(root: &Path, error: &str) {
     assert!(!root.join("beta/SKILL.md").try_exists().unwrap());
     assert!(error.contains("yedek doğrulanamadı"), "{error}");
     assert!(!error.contains("yedek: "), "{error}");
+}
+
+#[test]
+fn a_changed_backup_is_neither_restored_nor_reported_as_recoverable() {
+    let fixture = Installed::original();
+    let root = fixture.roots()[0].clone();
+
+    let (saved, result) = edit_saved_entry(fixture.update(), &root, fail_install);
+
+    assert_changed_backup(&root, &saved, result.unwrap_err().to_string());
+}
+
+fn fail_install() -> Result<()> {
+    Err("CLI install failed".into())
+}
+
+fn assert_changed_backup(root: &Path, saved: &Path, error: String) {
+    assert_rejected_original(root, &error);
+    assert!(error.contains("CLI install failed"), "{error}");
+    assert_eq!(fs::read(saved).unwrap(), b"changed");
+}
+
+#[test]
+fn successful_install_preserves_a_changed_backup_file() {
+    let fixture = Installed::original();
+    let root = fixture.roots()[0].clone();
+
+    let (saved, result) = edit_saved_entry(fixture.update(), &root, || Ok(()));
+
+    assert_saved_edit(saved, result);
+}
+
+fn assert_saved_edit(saved: PathBuf, result: Result<()>) {
+    result.unwrap();
+    assert_eq!(fs::read(&saved).unwrap(), b"changed", "{saved:?}");
+}
+
+fn edit_saved_entry(plan: Plan, root: &Path, finish: fn() -> Result<()>) -> (PathBuf, Result<()>) {
+    let mut saved = PathBuf::new();
+    let edit = || edit_original(root, &mut saved).and_then(|()| finish());
+    let result = plan.commit(edit);
+    (saved, result)
+}
+
+fn edit_original(root: &Path, saved: &mut PathBuf) -> Result<()> {
+    *saved = backup_for(root, "beta");
+    fs::write(saved, b"changed")?;
+    Ok(())
 }
