@@ -45,7 +45,17 @@ fn matching_bytes_without_execute_permission_restore_the_previous_cli() {
     let result = replace_cli(&cli, EXPECTED, || non_executable(&cli));
 
     verification_failure(&cli, result);
+    assert_previous_executable(&cli);
+}
+
+#[cfg(unix)]
+fn assert_previous_executable(cli: &Path) {
+    use std::os::unix::fs::PermissionsExt;
     assert_eq!(fs::read(cli).unwrap(), b"previous");
+    assert_eq!(
+        fs::metadata(cli).unwrap().permissions().mode() & 0o777,
+        0o755
+    );
 }
 
 #[cfg(unix)]

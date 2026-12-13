@@ -119,6 +119,7 @@ fn assert_rejected_discovery(key: &str) {
     let output = update.env(key, "").output().unwrap();
 
     fixture.assert_discovery_aborted(key, output);
+    assert!(fixture.commands().is_empty());
 }
 
 impl Fixture {
@@ -136,7 +137,7 @@ impl Fixture {
 
     fn discovery_in_working_directory(&self) -> Command {
         let mut update = self.update_base();
-        update.current_dir(self.0.path());
+        update.current_dir(self.0.path()).arg("--pull");
         update
     }
 
