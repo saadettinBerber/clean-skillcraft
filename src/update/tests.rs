@@ -38,7 +38,7 @@ fn assert_link_rejected(cli: &Path, target: &Path) {
     std::os::unix::fs::symlink(target, cli).unwrap();
     let result = replace_cli(cli, b"partial", || panic!("installer ran on {cli:?}"));
 
-    assert!(result.is_err());
+    assert_invalid_link(cli, result);
     assert_eq!(fs::read_link(cli).ok().as_deref(), Some(target));
 }
 
@@ -57,7 +57,14 @@ fn compare_link(cli: &Path, target: &Path) {
 
     let status = super::Status::compare(target, cli);
 
-    assert!(status.is_err());
+    assert_invalid_link(cli, status.map(drop));
+}
+
+#[cfg(unix)]
+fn assert_invalid_link(cli: &Path, result: Result<()>) {
+    let error = result.unwrap_err();
+    let expected = crate::ownership::Conflict::InvalidFile(cli.to_owned());
+    assert_eq!(error.downcast_ref(), Some(&expected), "{error}");
 }
 
 #[test]
