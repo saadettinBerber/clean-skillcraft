@@ -18,6 +18,8 @@ Maintain shared rules and added behavior in these sources:
   + `skills/partials/skill-verification.md` → `skills/skill-crafting/SKILL.md`.
 - `skills/cores/decision-management.md` + `skills/templates/decision.template.md`
   → `skills/decision/SKILL.md`. Share the decision format and development standards with the planners.
+- `skills/codebase-research/SKILL.md` + `skills/templates/development-setup.template.md`
+  → `skills/development-setup/SKILL.md`. Include development standards without the decision format.
 - `skills/codebase-research/SKILL.md` + `skills/templates/thinking-before-coding.template.md`
   → `skills/thinking-before-coding/SKILL.md`.
 - `skills/cores/clean-code-principles.md` + `skills/templates/clean-code-principles.template.md`
