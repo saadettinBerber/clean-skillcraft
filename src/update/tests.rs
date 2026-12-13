@@ -181,3 +181,5 @@ fn assert_preserved(cli: &Path, error: &str) {
     let (_, backup) = error.split_once("Yedek: ").unwrap();
     assert_eq!(fs::read(backup).unwrap(), b"previous");
 }
+
+mod preflight;
