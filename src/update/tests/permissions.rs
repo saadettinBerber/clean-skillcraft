@@ -15,9 +15,8 @@ fn identical_executable_is_current() {
 
 fn compare_with_installed_mode(mode: u32) -> Status {
     let root = tempfile::tempdir().unwrap();
-    let built = binary(&root.path().join("built"), 0o755);
     let installed = binary(&root.path().join("installed"), mode);
-    Status::compare(&built, &installed).unwrap()
+    Status::classify(&installed, b"binary".to_vec()).unwrap()
 }
 
 fn binary(path: &Path, mode: u32) -> std::path::PathBuf {

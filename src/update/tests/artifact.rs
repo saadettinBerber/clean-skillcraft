@@ -17,7 +17,7 @@ fn a_rebuild_during_the_generation_check_blocks_publication() {
     let root = tempdir().unwrap();
     let built = artifact(root.path());
 
-    let error = verify_build(built.clone(), rebuild).unwrap_err();
+    let error = verify_build(&built, rebuild).unwrap_err();
 
     assert_conflict(built, error.as_ref());
 }
@@ -51,8 +51,8 @@ fn a_later_rebuild_cannot_replace_the_verified_bytes_in_the_install_plan() {
 }
 
 fn classify_after_rebuild(path: &Path) -> Status {
-    let verified = verify_build(path.to_owned(), |_| Ok(())).unwrap();
+    let verified = verify_build(path, |_| Ok(())).unwrap();
     rebuild(path).unwrap();
     let cli = super::create_bin(path.parent().unwrap()).join("tool");
-    Status::compare(&verified, &cli).unwrap()
+    Status::classify(&cli, verified).unwrap()
 }

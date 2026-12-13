@@ -76,7 +76,7 @@ fn update_cli(
     let catalog = install::Catalog::load(source)?;
     let plan = targets.plan(&catalog)?;
     let built = build_verified(source, &catalog)?;
-    publish(Binary { source: source.path(), root }, plan, &built)
+    publish(Binary { source: source.path(), root }, plan, built)
 }
 
 impl SkillTargets<'_> {
@@ -104,16 +104,30 @@ enum Status {
     Updated(Vec<u8>),
 }
 
-fn build_verified(source: &SourceRepository, catalog: &install::Catalog) -> Result<PathBuf> {
+fn build_verified(source: &SourceRepository, catalog: &install::Catalog) -> Result<Vec<u8>> {
     let built = cargo::build(source.path())?;
     let check = |path: &Path| check_generated(path, source.path());
-    let verified = verify_build(built, check)?;
+    let verified = verify_build(&built, check)?;
     catalog.verify_snapshot(source).map(|()| verified)
 }
 
-fn verify_build(built: PathBuf, check: impl FnOnce(&Path) -> Result<()>) -> Result<PathBuf> {
-    check(&built)?;
-    Ok(built)
+fn verify_build(built: &Path, check: impl FnOnce(&Path) -> Result<()>) -> Result<Vec<u8>> {
+    let expected = read_build(built)?;
+    check(built)?;
+    crate::ownership::unchanged(built, &read_build(built)?, &expected)?;
+    Ok(expected)
+}
+
+#[derive(Debug, thiserror::Error)]
+#[error("{} generate denetimi için okunamadı: {source}", path.display())]
+struct BuildReadError {
+    path: PathBuf,
+    source: io::Error,
+}
+
+fn read_build(built: &Path) -> Result<Vec<u8>> {
+    let failed = |source| BuildReadError { path: built.to_owned(), source };
+    Ok(fs::read(built).map_err(failed)?)
 }
 
 fn generation_command(built: &Path) -> Result<Command> {
@@ -130,8 +144,8 @@ fn check_generated(built: &Path, source: &Path) -> Result<()> {
     checked(command.current_dir(source))
 }
 
-fn publish(cli: Binary<'_>, plan: install::Plan, built: &Path) -> Result<()> {
-    let (applied, status) = cli.commit(plan, built)?;
+fn publish(cli: Binary<'_>, plan: install::Plan, verified: Vec<u8>) -> Result<()> {
+    let (applied, status) = cli.commit(plan, verified)?;
     status.report(&cli.installed(), applied)
 }
 
@@ -147,9 +161,9 @@ impl Binary<'_> {
         self.root.path().join("bin").join(filename)
     }
 
-    fn commit(&self, plan: install::Plan, built: &Path) -> Result<(install::Applied, Status)> {
+    fn commit(&self, plan: install::Plan, verified: Vec<u8>) -> Result<(install::Applied, Status)> {
         let target = self.installed();
-        let status = Status::compare(built, &target)?;
+        let status = Status::classify(&target, verified)?;
         let applied = plan.apply_update(self.root, || self.apply(&status, &target))?;
         Ok((applied, status))
     }
@@ -170,10 +184,6 @@ fn verify_current(path: &Path, expected: &[u8]) -> Result<()> {
 }
 
 impl Status {
-    fn compare(built: &Path, installed: &Path) -> Result<Self> {
-        Self::classify(installed, fs::read(built)?)
-    }
-
     fn classify(path: &Path, expected: Vec<u8>) -> Result<Self> {
         if replacement::is_current(path, &expected)? {
             return Ok(Self::Current(expected));
