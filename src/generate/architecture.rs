@@ -150,8 +150,14 @@ fn assert_unique_layers(skill: &SkillSpec) {
 fn behavior_tests_cover_new_regression_paths_and_target_mutations() {
     let tests = rules("skills/clean-code-tests/SKILL.md");
     assert!(tests.contains("new entry point"));
-    assert!(tests.contains("rollback"));
-    assert!(tests.contains("killed, survived or went untested"));
+    let (_, evidence) = tests.split_once("### Test effectiveness").unwrap();
+    assert_targeted_mutations(evidence);
+}
+
+fn assert_targeted_mutations(evidence: &str) {
+    assert!(evidence.contains("only when requested or due under the project policy"));
+    assert!(evidence.contains("target a credible defect in changed behavior"));
+    assert!(evidence.contains("killed, survived or went untested"));
 }
 
 #[test]
