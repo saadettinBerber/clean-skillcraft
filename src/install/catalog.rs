@@ -9,17 +9,20 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub(super) struct Catalog {
+#[derive(PartialEq)]
+pub(crate) struct Catalog {
     pub(super) registry: Registry,
     pub(super) skills: BTreeMap<SkillId, SourceSkill>,
 }
 
+#[derive(PartialEq)]
 pub(super) struct SourceSkill {
     pub(super) name: SkillId,
     pub(super) directory: PathBuf,
     pub(super) files: BTreeMap<PathBuf, SourceFile>,
 }
 
+#[derive(PartialEq)]
 pub(super) struct SourceFile {
     pub(super) bytes: Vec<u8>,
     pub(super) permissions: fs::Permissions,
@@ -33,7 +36,14 @@ const AGENT_CONFIG: &str = "agents/openai.yaml";
 struct InvalidAgentConfig(PathBuf);
 
 impl Catalog {
-    pub(super) fn load(source: &SourceRepository) -> Result<Self> {
+    pub(crate) fn verify_snapshot(&self, source: &SourceRepository) -> Result<()> {
+        if &Self::load(source)? != self {
+            return Err("Derleme sırasında kaynak skill dosyaları değişti.".into());
+        }
+        Ok(())
+    }
+
+    pub(crate) fn load(source: &SourceRepository) -> Result<Self> {
         let skills = collect_skills(&source.path().join("skills"))?;
         let registry = registry(source.path().to_owned(), &skills)?;
         Ok(Self { registry, skills })

@@ -1,3 +1,5 @@
+#[path = "update/catalog.rs"]
+mod catalog;
 #[path = "fixtures/checkout.rs"]
 mod checkout;
 #[path = "fixtures/support.rs"]
@@ -164,7 +166,10 @@ impl Fixture {
         fs::create_dir_all(self.path("tmp")).unwrap();
         fs::create_dir_all(self.skills()).unwrap();
         tools::install(&self.path("tools"));
-        write(self.path("built-cli"), "new cli binary");
+    }
+
+    fn built_cli(&self) -> Vec<u8> {
+        fs::read(binary(&self.path("tools"), "built-cli")).unwrap()
     }
 
     fn path(&self, name: &str) -> PathBuf {
@@ -248,7 +253,7 @@ impl Fixture {
 
     fn assert_upgraded_with_note(&self, output: &str, note: &Path) {
         assert!(output.contains("CLI güncellendi:"));
-        assert_eq!(fs::read(self.installed_cli()).unwrap(), b"new cli binary");
+        assert_eq!(fs::read(self.installed_cli()).unwrap(), self.built_cli());
         assert_eq!(fs::read(note).unwrap(), b"Keep this note");
         assert!(self.commands().contains(INSTALL));
     }
@@ -303,13 +308,13 @@ impl Fixture {
     }
 
     fn assert_conflict_before_install(&self, output: Output) {
-        self.assert_failed_command(output, ("build", "güncelleme sırasında değişti"));
+        self.assert_failed_command(output, ("generate", "güncelleme sırasında değişti"));
         assert!(!self.commands().contains(INSTALL));
     }
 
     fn assert_replacement_rolled_back(&self, output: Output) {
         let replaced = fs::read(self.path("cli-at-failure")).unwrap();
-        assert_eq!(replaced, b"new cli binary");
+        assert_eq!(replaced, self.built_cli());
         self.assert_failed_command(output, ("install", "cargo başarısız"));
     }
 

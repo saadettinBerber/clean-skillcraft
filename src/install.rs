@@ -5,6 +5,8 @@ mod report;
 mod root;
 mod transaction;
 
+pub(crate) use catalog::Catalog;
+
 use crate::{
     Result,
     ownership::{Cleanup, Conflict, FileHash, SkillId, read_destination_file, unchanged},
@@ -104,8 +106,13 @@ fn parse_home(key: &str, value: Option<std::ffi::OsString>) -> Result<PathBuf> {
 }
 
 pub(crate) fn plan(source: &SourceRepository, roots: &[PathBuf], mode: Mode) -> Result<Plan> {
-    let catalog = catalog::Catalog::load(source)?;
-    planning::Planner::new(&catalog, mode).build(roots)
+    Catalog::load(source)?.plan(roots, mode)
+}
+
+impl Catalog {
+    pub(crate) fn plan(&self, roots: &[PathBuf], mode: Mode) -> Result<Plan> {
+        planning::Planner::new(self, mode).build(roots)
+    }
 }
 
 impl Plan {

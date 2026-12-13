@@ -23,6 +23,13 @@ fn log(root: &Path, args: &[String]) {
 }
 
 fn dispatch(root: &Path, args: &[String]) {
+    if args[0] == "generate" {
+        return check_catalog(root, &args[1..]);
+    }
+    dispatch_tool(root, args)
+}
+
+fn dispatch_tool(root: &Path, args: &[String]) {
     match args[0].as_str() {
         "pull" => pull(&args[1..]),
         name => cargo(root, name, args),
@@ -35,6 +42,43 @@ fn cargo(root: &Path, name: &str, args: &[String]) {
         "build" => build(root),
         other => install(root, other, args),
     }
+}
+
+fn built_cli(root: &Path) -> PathBuf {
+    let name = format!("built-cli{}", env::consts::EXE_SUFFIX);
+    root.join("tools").join(name)
+}
+
+fn check_catalog(root: &Path, args: &[String]) {
+    let executable = env::current_exe().unwrap().canonicalize().unwrap();
+    assert_eq!(executable, built_cli(root).canonicalize().unwrap());
+    check_source_args(root, args);
+    reject_stale_output(root);
+}
+
+fn check_source_args(root: &Path, args: &[String]) {
+    let source = root.join("source checkout").canonicalize().unwrap();
+    assert_eq!(args.len(), 3);
+    assert_eq!(&args[..2], ["--check", "--source"]);
+    assert_eq!(Path::new(&args[2]), source);
+}
+
+fn reject_stale_output(root: &Path) {
+    if env::var_os("UPDATE_STALE_OUTPUT").is_some() {
+        reject_new_review(root);
+    }
+}
+
+fn reject_new_review(root: &Path) {
+    let entry = root.join("source checkout/skills/new-review/SKILL.md");
+    assert!(entry.is_file());
+    report_stale();
+    process::exit(1);
+}
+
+fn report_stale() {
+    let mut error = io::stderr().lock();
+    writeln!(error, "new-review/SKILL.md is missing or stale").unwrap();
 }
 
 fn pull(args: &[String]) {
@@ -56,14 +100,21 @@ fn metadata() {
 
 fn build(root: &Path) {
     fail_if("UPDATE_FAIL_BUILD");
-    simulate_edits(&root.join("installed skills/rust-developer"));
-    let message = cargo_messages::artifact(&root.join("built-cli"));
+    simulate_edits(root);
+    let message = cargo_messages::artifact(&built_cli(root));
     writeln!(io::stdout().lock(), "{message}").unwrap();
 }
 
-fn simulate_edits(skill: &Path) {
+fn simulate_edits(root: &Path) {
+    let skill = root.join("installed skills/rust-developer");
+    simulate_source_edit(root);
     edit_if("UPDATE_CHANGE_SKILL", skill.join("SKILL.md"));
     edit_if("UPDATE_CHANGE_OBSOLETE", skill.join("extra/obsolete.md"));
+}
+
+fn simulate_source_edit(root: &Path) {
+    let source = root.join("source checkout/skills/simple/notes.md");
+    edit_if("UPDATE_CHANGE_SOURCE", source);
 }
 
 fn edit_if(key: &str, path: PathBuf) {
@@ -81,7 +132,7 @@ fn install(root: &Path, action: &str, args: &[String]) {
 fn replace_cli(root: &Path, bin: &Path) {
     let executable = format!("clean-skillcraft{}", env::consts::EXE_SUFFIX);
     let installed = bin.join(executable);
-    fs::copy(root.join("built-cli"), &installed).unwrap();
+    fs::copy(built_cli(root), &installed).unwrap();
     fail_after_replacement(root, &installed);
 }
 

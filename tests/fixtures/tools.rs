@@ -6,8 +6,8 @@ static STAND_IN: OnceLock<StandIn> = OnceLock::new();
 pub(super) fn install(directory: &Path) {
     fs::create_dir_all(directory).unwrap();
     let tool = STAND_IN.get_or_init(StandIn::compile);
-    tool.write(&binary(directory, "cargo"));
-    tool.write(&binary(directory, "git"));
+    let copy = |name| tool.write(&binary(directory, name));
+    ["cargo", "git", "built-cli"].into_iter().for_each(copy);
 }
 
 struct StandIn {

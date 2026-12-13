@@ -10,6 +10,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[derive(PartialEq)]
 pub(crate) struct Registry {
     pub(crate) source: PathBuf,
     pub(crate) active: BTreeSet<SkillId>,

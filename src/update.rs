@@ -41,7 +41,7 @@ pub fn run(args: UpdateArgs) -> Result<()> {
 }
 
 fn open_source(explicit: Option<&Path>) -> Result<SourceRepository> {
-    SourceRepository::open(explicit)
+    SourceRepository::open_for_update(explicit)
 }
 
 impl UpdateArgs {
@@ -49,7 +49,7 @@ impl UpdateArgs {
         writeln!(io::stdout().lock(), "Kaynak: {}", source.path().display())?;
         let source = self.pull_if_requested(source)?;
         cargo::validate_package(source.path())?;
-        publish(&source, root, self.plan(&source)?)
+        self.update_cli(&source, root)
     }
 
     fn pull_if_requested(&self, source: SourceRepository) -> Result<SourceRepository> {
@@ -59,11 +59,18 @@ impl UpdateArgs {
         pull(source.path())
     }
 
-    fn plan(&self, source: &SourceRepository) -> Result<install::Plan> {
+    fn update_cli(&self, source: &SourceRepository, root: &LockedRoot) -> Result<()> {
+        let catalog = install::Catalog::load(source)?;
+        let plan = self.plan(&catalog, source.path())?;
+        let built = build_verified(source, &catalog)?;
+        publish(Binary { source: source.path(), root }, plan, &built)
+    }
+
+    fn plan(&self, catalog: &install::Catalog, source: &Path) -> Result<install::Plan> {
         if self.skills_dirs.is_empty() {
-            return discover(source);
+            return discover(catalog, source);
         }
-        install::plan(source, &self.skills_dirs, install::Mode::Install)
+        catalog.plan(&self.skills_dirs, install::Mode::Install)
     }
 }
 
@@ -83,10 +90,22 @@ enum Status {
     Updated(Vec<u8>),
 }
 
-fn publish(source: &SourceRepository, root: &LockedRoot, plan: install::Plan) -> Result<()> {
-    let cli = Binary { source: source.path(), root };
-    let built = cargo::build(cli.source)?;
-    let (applied, status) = cli.commit(plan, &built)?;
+fn build_verified(source: &SourceRepository, catalog: &install::Catalog) -> Result<PathBuf> {
+    let built = cargo::build(source.path())?;
+    check_generated(&built, source.path())?;
+    catalog.verify_snapshot(source)?;
+    Ok(built)
+}
+
+fn check_generated(built: &Path, source: &Path) -> Result<()> {
+    let mut command = Command::new(built.canonicalize()?);
+    command.args(["generate", "--check", "--source"]);
+    command.arg(source).stdout(std::process::Stdio::null());
+    checked(command.current_dir(source))
+}
+
+fn publish(cli: Binary<'_>, plan: install::Plan, built: &Path) -> Result<()> {
+    let (applied, status) = cli.commit(plan, built)?;
     status.report(&cli.installed(), applied)
 }
 
@@ -174,11 +193,11 @@ fn executable_root(exe: &Path) -> Option<PathBuf> {
     tracked.then(|| root.to_owned())
 }
 
-fn discover(source: &SourceRepository) -> Result<install::Plan> {
+fn discover(catalog: &install::Catalog, source: &Path) -> Result<install::Plan> {
     let mut roots = global_roots()?;
     roots.extend(project_roots(&env::current_dir()?));
-    roots.extend(project_roots(source.path()));
-    install::plan(source, &roots, install::Mode::Discover)
+    roots.extend(project_roots(source));
+    catalog.plan(&roots, install::Mode::Discover)
 }
 
 fn global_roots() -> Result<Vec<PathBuf>> {
