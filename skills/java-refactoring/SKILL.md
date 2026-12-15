@@ -297,13 +297,14 @@ Keep the two kinds of edits separate. Verify the first pass before starting the 
 
 - **Markdown or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
 - **Knowledge bank** — For a selected `kb` source, use its documented search and read operations. Verify the actual rule and cite the bank and node ID.
+  - When a project provides tiered references, start with concise principle banks for day-to-day coding and review rules, consult the software concerns bank and project concerns document for enduring boundaries, and open full books or specifications only when deeper rationale is needed.
   - Use the designated software concerns bank as the source of enduring constraints and their rationale. Check dependents and freshness where supported, and verify the rule against current code and tests. For these concerns, `decision.md` may point to the bank under `Kaynaklar`. Keep rule text, enforcement choices and evidence out of the decision summary.
 
 ## Project verification
 
 Use the approved checks from the conversation, applicable `AGENTS.md` or an existing decision file. Confirm their invocation, coverage and success criteria against the project's scripts, CI or tool documentation. A scoped agent uses only the verified instructions in its brief.
 
-- **Change check** — Identify the project's way to check the affected code. Include committed and uncommitted work since the relevant base. If the tool cannot select that range, use a verified broader check or report the coverage gap.
+- **Change check** — Identify the project's way to check the affected code. Include committed and uncommitted work since the relevant base. If the tool cannot select that range, use a verified broader check or report the coverage gap. On structural move/rename branches (`git mv`), whole-file or `--no-renames` diff checks treat moved legacy code as newly written; verify changed lines and newly authored files on the move branch, and anchor whole-file refactors or mutation audits on a post-move base or the newly changed logic.
 - **Final and mutation testing** — Respect existing requirements and the selected owner, trigger and scope for each. `Karar verilmedi` adds no schedule and cancels no requirement. If a combined command includes mutation testing, account for it before scheduling either. Clarify incompatible schedules before running it.
 - **Evidence** — Record the check, base, tested tree, configuration, actual scope, result and warnings. Reuse results only for identical inputs and proven coverage. A suite already covered by a combined check needs no second run. A changed tree needs fresh evidence.
 - **Gaps** — An empty comparison, missing tool, skipped check or failed invocation cannot establish success. Use an approved equivalent when available. Otherwise report the missing coverage and ask for the necessary choice before declaring a required check complete.
@@ -312,6 +313,7 @@ Use the approved checks from the conversation, applicable `AGENTS.md` or an exis
 
 - For a scheduled point use its assigned brief or the relevant step in `Çalışma sırası`. Match every full work ID and retain the recorded base, including earlier committed Green changes. A standalone request needs only its agreed scope and a pre-change baseline.
 - A scoped refactor brief is self-contained. Open no plan, decision file or external source. Report evidence for each criterion without ticking shared boxes. Commit scoped edits as `refactor(<scope>): ...` under the applicable commit policy.
+- In read-only audit mode for a wide group refactor (5+ files), inspect the scoped code and tests without editing files and return ranked, behavior-preserving findings with exact paths, line ranges, concrete smells and proposed fixes for the orchestrator to filter and partition.
 - Apply the language additions to their matching criteria. Include FIRST and preservation of defect detection in the test assessment. Verify affected tests and the project's check for whole changed units, including tests, across the recorded range. Fix warnings or justify a narrow, approved exception.
 - Record the tested revision and scope. Report pending behavior changes for a separate Red step. Leave completion and integration to the assigned owner.
 

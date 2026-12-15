@@ -175,4 +175,45 @@ fn onboarding_investigation_is_read_only() {
     let setup = standalone("development-setup");
     let scope = rule(&setup, "Help a new contributor");
     assert!(scope.contains("investigation read-only"));
+    assert!(setup.contains("workspace/core separation"));
+    assert!(setup.contains("without modifying machine settings automatically"));
+}
+
+#[test]
+fn subagent_brief_rules_require_english_and_zero_plan_references() {
+    let java_orch = standalone("java-orchestrator");
+    let rust_orch = standalone("rust-orchestrator");
+    for skill in [JAVA, RUST, &java_orch, &rust_orch] {
+        assert_eq!(skill.matches("- **Language:**").count(), 1);
+        assert!(skill.contains("Write sub-agent prompts, follow-ups and handoffs in English"));
+        assert!(
+            skill.contains("Never mention or reference external plan, decision or research paths")
+        );
+        assert!(skill.contains("free of usernames by default"));
+        assert!(skill.contains("5+ files"));
+    }
+}
+
+#[test]
+fn orchestrators_support_two_scale_refactors_and_separate_branch_final() {
+    for name in ["java-orchestrator", "rust-orchestrator"] {
+        let skill = standalone(name);
+        assert!(skill.contains("disjoint file groups"));
+        assert!(skill.contains("branch a dedicated worktree from the verified target tip"));
+    }
+}
+
+#[test]
+fn rust_workspace_and_test_support_rules_stay_in_rust_family_only() {
+    for name in ["rust-refactoring", "rust-developer"] {
+        let skill = standalone(name);
+        assert!(skill.contains("Crate boundary · Test support"));
+        assert!(skill.contains("Workspace · Core isolation"));
+        assert!(skill.contains("default-members"));
+    }
+    for name in ["java-refactoring", "java-developer"] {
+        let skill = standalone(name);
+        assert!(!skill.contains("Crate boundary · Test support"));
+        assert!(!skill.contains("Workspace · Core isolation"));
+    }
 }

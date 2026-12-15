@@ -12,7 +12,7 @@ Help a new contributor answer how to work here and which choices still need agre
 ## Establish what already works
 
 1. Locate repository instructions, existing decisions, target branch, languages, build manifests and CI. Trace a representative entry point to its owning module and tests. Cite the files that establish conventions and prerequisites. Distinguish observed practice from required policy.
-2. Identify the normal local test, change check, integration suite and release checks. Verify commands, tooling, scope, baseline and warning rules against scripts or CI. Check whether a command also runs end-to-end or mutation tests. Mark unrun checks and missing dependencies explicitly. Do not install tools or run a suite for onboarding.
+2. Identify the normal local test, change check, integration suite and release checks. Verify commands, tooling, scope, baseline and warning rules against scripts or CI. Check whether a command also runs end-to-end or mutation tests. Note whether heavy UI or framework dependencies slow local tests or mutation runs and, when observed, propose workspace/core separation or local build-cache/linker options without modifying machine settings automatically. Mark unrun checks and missing dependencies explicitly. Do not install tools or run a suite for onboarding.
 3. Identify the contributor's goals, available disk, agent capacity and relevant usage limits where observable. Check whether the work shares files, state or fixtures. Ask only about unresolved constraints that could change a recommendation.
 
 {{include:skills/partials/sources.md}}

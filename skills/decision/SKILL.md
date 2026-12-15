@@ -36,6 +36,7 @@ After a write, reread the result, review the diff against the request and repeat
 
 - **Markdown or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
 - **Knowledge bank** — For a selected `kb` source, use its documented search and read operations. Verify the actual rule and cite the bank and node ID.
+  - When a project provides tiered references, start with concise principle banks for day-to-day coding and review rules, consult the software concerns bank and project concerns document for enduring boundaries, and open full books or specifications only when deeper rationale is needed.
   - Use the designated software concerns bank as the source of enduring constraints and their rationale. Check dependents and freshness where supported, and verify the rule against current code and tests. For these concerns, `decision.md` may point to the bank under `Kaynaklar`. Keep rule text, enforcement choices and evidence out of the decision summary.
 
 ## Write for the reader
@@ -59,10 +60,10 @@ Preserve the existing language and layout when updating a record unless the user
 Reuse the project's current choices. For each unresolved choice that affects the work, explain how the alternatives change the handoff, verification cost or risk. Recommend a feasible option and distinguish it from an approved decision.
 
 - Prefer sequential items for shared state or dependencies. For independent work in parallel worktrees, agree on the base, ownership, order of integration, conflict policy and combined verification.
-- Choose the development model separately from worktree scheduling. For sequential Red and Green record agent reuse and any context threshold. For parallel Red and Green record both roles, isolated worktrees, the common base and the verified Red handoff in the brief.
+- Choose the development model separately from worktree scheduling. Parallel worktrees may combine built-in agents and external coding runners while reserving independent high-reasoning reviewers for plan review, wide refactors and blind reading. For sequential Red and Green record agent reuse and any context threshold or observable handoff point. For parallel Red and Green record both roles, isolated worktrees, the common base and the verified Red handoff in the brief.
 - Name the verified checks for Green and refactor with their respective scopes. Flag refactor-only change checks for review. For each additional check record the selected trigger, owner, scope and any included tests.
-- Set a mandatory production and test refactor after each journey, item or group, or name the exact steps and covered range. Include the final partial group. Place the selected independent reading after the covering refactor, whether per journey, item, group or once at the end. Ask about incompatible timing.
-- Record unresolved Final or mutation scheduling as `Karar verilmedi`. This sets no new schedule and leaves existing checks in force.
+- Set a mandatory production and test refactor after each journey, item or group, or name the exact steps and covered range. Include the final partial group. For 5+ files prefer two-stage refactoring (read-only audit, orchestrator filtering into disjoint file groups, then parallel application). Place the selected independent reading after the covering refactor, whether per journey, item, group or once at the end. Ask about incompatible timing.
+- Record unresolved Final or mutation scheduling as `Karar verilmedi`. This sets no new schedule and leaves existing checks in force. When Final or mutation testing runs long, recommend running it on a separate branch and worktree cut from the verified target branch so the user can test the target branch immediately while any resulting fixes return via a separate verified merge.
 
 **Journey formats** — Offer existing choices first. The user can change these formats or add one. Keep the selected name in the summary and apply its details in the item plan.
 

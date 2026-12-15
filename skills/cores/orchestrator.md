@@ -22,7 +22,7 @@ description: Language-neutral orchestration rules; a language template adds its 
 
 - Match Red's failure to the planned reason. Check the `test` commit precedes `feat` or `fix` on the integrated history. For a boundary that already passes or a hook that forbids a failing commit, require the developer's recorded evidence for that exception.
 - Confirm tests and the change check passed together inside Green on the submitted code. Match each affected constraint to its enforcement point and reported evidence. Verify the commands, revision, diff, warnings and criteria. Re-run missing, stale or inconsistent checks. Return gaps to the responsible agent. Record only verified rows. Commit them when tracking progress in plan files. For a slice use its acceptance sentence and brief.
-- At the planned trigger give the assigned developer the refactor brief and the **refactoring skill**. Reuse the current agent when allowed. Record production and test findings together with the tested range, evidence of preserved defect detection and resulting revision. Arrange any reading due after that point.
+- At the planned trigger give the assigned developer the refactor brief and the **refactoring skill**. Reuse the current agent when allowed for narrow scope (1–3 files); for wide group refactors (5+ files), run a read-only high-reasoning audit first, filter findings into disjoint file groups and dispatch parallel workers to apply before combined verification. Record production and test findings together with the tested range, evidence of preserved defect detection and resulting revision. Arrange any reading due after that point.
 - Check each branch from its starting commit before integration. For a cross-branch refactor, integrate verified Green work into the designated integration branch, then verify the refactored result before promotion. Keep all covered items open until then.
 - A changed acceptance criterion or new requirement goes back to the **planner** for approval. Continue unaffected work.
 
@@ -41,7 +41,7 @@ description: Language-neutral orchestration rules; a language template adds its 
 
 ## Finish
 
-- Verify that the full suite passes on the target revision. Include checks due at this point and retain pre-merge evidence for the recorded integration base. Route gaps to the responsible developer, including meaningful surviving mutations.
+- Verify that the full suite passes on the target revision. Include checks due at this point and retain pre-merge evidence for the recorded integration base. When Final or mutation testing is configured to run separately so the target branch stays immediately testable, branch a dedicated worktree from the verified target tip, run the checks there and integrate any resulting test or code fixes through a separate verified merge. Route gaps to the responsible developer, including meaningful surviving mutations.
 - Complete any final independent reading. If fixes change the tested code, repeat affected verification and reading before closure.
 - Apply the closure rules below and commit authorized record changes. Update remaining prerequisites. Remove only clean task-created worktrees after their last use. Delete only merged task branches with `git branch -d`. Push only as authorized.
 - Report each item, branch, refactor evidence, reading, test and check results, conflict decisions, merge commit and pending work.

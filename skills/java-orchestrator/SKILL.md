@@ -58,13 +58,14 @@ Use the current request, applicable project instructions, approved inline or fil
 
 - **Markdown or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
 - **Knowledge bank** — For a selected `kb` source, use its documented search and read operations. Verify the actual rule and cite the bank and node ID.
+  - When a project provides tiered references, start with concise principle banks for day-to-day coding and review rules, consult the software concerns bank and project concerns document for enduring boundaries, and open full books or specifications only when deeper rationale is needed.
   - Use the designated software concerns bank as the source of enduring constraints and their rationale. Check dependents and freshness where supported, and verify the rule against current code and tests. For these concerns, `decision.md` may point to the bank under `Kaynaklar`. Keep rule text, enforcement choices and evidence out of the decision summary.
 
 ## Project verification
 
 Use the approved checks from the conversation, applicable `AGENTS.md` or an existing decision file. Confirm their invocation, coverage and success criteria against the project's scripts, CI or tool documentation. A scoped agent uses only the verified instructions in its brief.
 
-- **Change check** — Identify the project's way to check the affected code. Include committed and uncommitted work since the relevant base. If the tool cannot select that range, use a verified broader check or report the coverage gap.
+- **Change check** — Identify the project's way to check the affected code. Include committed and uncommitted work since the relevant base. If the tool cannot select that range, use a verified broader check or report the coverage gap. On structural move/rename branches (`git mv`), whole-file or `--no-renames` diff checks treat moved legacy code as newly written; verify changed lines and newly authored files on the move branch, and anchor whole-file refactors or mutation audits on a post-move base or the newly changed logic.
 - **Final and mutation testing** — Respect existing requirements and the selected owner, trigger and scope for each. `Karar verilmedi` adds no schedule and cancels no requirement. If a combined command includes mutation testing, account for it before scheduling either. Clarify incompatible schedules before running it.
 - **Evidence** — Record the check, base, tested tree, configuration, actual scope, result and warnings. Reuse results only for identical inputs and proven coverage. A suite already covered by a combined check needs no second run. A changed tree needs fresh evidence.
 - **Gaps** — An empty comparison, missing tool, skipped check or failed invocation cannot establish success. Use an approved equivalent when available. Otherwise report the missing coverage and ask for the necessary choice before declaring a required check complete.
@@ -80,7 +81,7 @@ Use the approved checks from the conversation, applicable `AGENTS.md` or an exis
 
 **Keep work items distinct.**
 
-- Match the entire `D<n>-<git-username>` ID exactly across the plan, dependencies, work order, refactor coverage, briefs, reports and handoffs. Keep it stable when the assignee changes. Include the full ID in new item-specific branch and worktree names.
+- Match the entire `D<n>-<git-username>` ID exactly across the plan, dependencies, work order, refactor coverage, briefs, reports and handoffs. Keep it stable when the assignee changes. Keep branch names short, descriptive and free of usernames by default (for example, `feat/d12-error-model`), adding a username only when the project explicitly requires it.
 - Treat the username as part of the ID even when it contains hyphens. An unqualified number is ambiguous when several people have used it. Resolve the full ID before acting. Preserve older IDs as recorded.
 
 **Worktrees and integration**
@@ -93,8 +94,9 @@ Use the approved checks from the conversation, applicable `AGENTS.md` or an exis
 **Development and handoff**
 
 - For `Ardışık Red ve Green` the same agent performs both steps. Follow `Ajan kullanımı` for subsequent journeys.
+  - Parallel worktrees may mix built-in agents and external coding runners under the selected standard; developers run Red/Green, tests, change checks and commits while the orchestrator owns final verification and integration.
   - Use one agent per item or per journey when selected.
-  - For context-based reuse, continue until the chosen `Bağlam sınırı`. If usage is unavailable, agree on an observable handoff point.
+  - For context-based reuse, keep one developer session across consecutive journeys or items up to the chosen `Bağlam sınırı` (or an observable handoff point such as 1–2 items or 3–4 journeys) without relying on forced compaction. Separate parallel worktrees, independent plan reviews, refactors and blind readings still use distinct agents.
   - Give the next agent a fresh brief with the branch, base, last verified commit, test and check evidence, open warnings, pending refactors and next step.
 - For `Paralel Red ve Green`, assign two agents in separate worktrees at the same journey base. They can overlap or stagger their starts within available capacity. Record the role, full ID, base, worktree, ownership and handoff in each brief.
   1. Red writes tests and proves the expected failure against unchanged production code. Green may draft production code concurrently in isolation.
@@ -109,7 +111,7 @@ For a pipeline across independent items, keep each handoff tied to its own base.
 
 - Map every journey or slice to a refactor point during planning. Use journey, item or group ends, or exact `R<n>` steps in `Çalışma sırası`. A point can fall within an item or span items.
 - Record its trigger, covered range, pre-change base, worktree and checklist evidence. For a cross-branch range integrate all covered changes first and use their common pre-change base.
-- Pause the affected sequence at each point. Apply the full production and test checklists at that point, run covered tests and check whole affected units from the recorded base. Record the result even when no edit was needed. Never close work with an uncovered or pending refactor.
+- Pause the affected sequence at each point. Apply the full production and test checklists at that point, run covered tests and check whole affected units from the recorded base. For 1–3 files a single refactor agent may audit and apply directly; for wide group refactors (5+ files) have a high-reasoning auditor report read-only findings first, let the orchestrator filter and partition them into disjoint file groups, and dispatch parallel workers to apply before combined verification. Record the result even when no edit was needed. Never close work with an uncovered or pending refactor.
 
 ## Choose a workflow within resource limits
 
@@ -145,7 +147,7 @@ Apply the tightest constraint. Preserve the verified Red handoff, separate workt
 
 - Match Red's failure to the planned reason. Check the `test` commit precedes `feat` or `fix` on the integrated history. For a boundary that already passes or a hook that forbids a failing commit, require the developer's recorded evidence for that exception.
 - Confirm tests and the change check passed together inside Green on the submitted code. Match each affected constraint to its enforcement point and reported evidence. Verify the commands, revision, diff, warnings and criteria. Re-run missing, stale or inconsistent checks. Return gaps to the responsible agent. Record only verified rows. Commit them when tracking progress in plan files. For a slice use its acceptance sentence and brief.
-- At the planned trigger give the assigned developer the refactor brief and the **refactoring skill**. Reuse the current agent when allowed. Record production and test findings together with the tested range, evidence of preserved defect detection and resulting revision. Arrange any reading due after that point.
+- At the planned trigger give the assigned developer the refactor brief and the **refactoring skill**. Reuse the current agent when allowed for narrow scope (1–3 files); for wide group refactors (5+ files), run a read-only high-reasoning audit first, filter findings into disjoint file groups and dispatch parallel workers to apply before combined verification. Record production and test findings together with the tested range, evidence of preserved defect detection and resulting revision. Arrange any reading due after that point.
 - Check each branch from its starting commit before integration. For a cross-branch refactor, integrate verified Green work into the designated integration branch, then verify the refactored result before promotion. Keep all covered items open until then.
 - A changed acceptance criterion or new requirement goes back to the **planner** for approval. Continue unaffected work.
 
@@ -164,7 +166,7 @@ Apply the tightest constraint. Preserve the verified Red handoff, separate workt
 
 ## Finish
 
-- Verify that the full suite passes on the target revision. Include checks due at this point and retain pre-merge evidence for the recorded integration base. Route gaps to the responsible developer, including meaningful surviving mutations.
+- Verify that the full suite passes on the target revision. Include checks due at this point and retain pre-merge evidence for the recorded integration base. When Final or mutation testing is configured to run separately so the target branch stays immediately testable, branch a dedicated worktree from the verified target tip, run the checks there and integrate any resulting test or code fixes through a separate verified merge. Route gaps to the responsible developer, including meaningful surviving mutations.
 - Complete any final independent reading. If fixes change the tested code, repeat affected verification and reading before closure.
 - Apply the closure rules below and commit authorized record changes. Update remaining prerequisites. Remove only clean task-created worktrees after their last use. Delete only merged task branches with `git branch -d`. Push only as authorized.
 - Report each item, branch, refactor evidence, reading, test and check results, conflict decisions, merge commit and pending work.
@@ -202,9 +204,10 @@ Only the independent item owner or the orchestrator updates shared records. Keep
 **A brief carries the whole task; the agent never reads a skill or a plan file to learn it.**
 
 - **Standard:** Use the defaults below unless the user or project supplied role-specific instructions. Keep the details in the assigned brief.
+- **Language:** Write sub-agent prompts, follow-ups and handoffs in English. Keep user communication and project documents in the project's language.
 - **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work IDs, branch, base, ownership, handoff, verified project checks and success criteria.
 - **Constraints:** Supply the applicable rule and verified source reference inline. Give Red the prohibited action and expected result, Green the approved enforcement point and refactor the guarantees to preserve. A scoped agent needs no bank access. Keep the independent reader blind to the plan.
-- **Reads:** Only what the work itself reads: the files in its scope. The plan goes only to an agent whose work is the plan.
+- **Reads:** Only what the work itself reads: the files in its scope. Never mention or reference external plan, decision or research paths inside a scoped developer, refactor or blind-reader brief; the plan goes only to an agent whose work is the plan.
 - **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path. For test writing or test refactoring include the assigned skill’s FIRST section once when supplying those sections inline.
 
 | Ajan | İstem ne taşır | Ajan neyi okur | Rapor |
