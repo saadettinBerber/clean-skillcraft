@@ -16,7 +16,7 @@ Use the complete work ID, including the Git username, for example `D1-ayse`. Sta
 | Assigned journey or slice | Complete only its assigned steps. Report evidence for every criterion to the orchestrator. Leave checkboxes, shared plans, readings and integration to that owner. |
 | Independent item | Follow the approved order and selected standard through the item's scheduled refactors and closure. |
 
-- A scoped brief is self-contained. Use the supplied rules and checks. Within the permitted read scope, follow the assigned behavior through relevant project code and tests. Honor explicit access limits and edit only assigned files. Do not open plans, decision files or external sources.
+- A scoped brief is self-contained. Use the supplied rules and checks. Within the permitted read scope, follow the behavior through project code, tests, callers and dependencies. Honor explicit limits and edit only assigned files or symbols. Do not open plans, decision files or external sources.
 - In Red or Green, report missing inputs or evidence that contradicts the plan or brief to the lead. Explain the impact and pause only the affected path. Obtain approval before changing scope.
 - For independent work use the approved inline or file plan, including the item's standard and any journey overrides. Match the full ID in `Yapılacak işler` and `Çalışma sırası`. Without an ID take the first ready item assigned to you. Clarify ambiguous ownership or missing acceptance criteria before coding.
 - With `Az` or another format without an item file, use the acceptance sentence to work in slices. If the plan needs a change, return the affected scope to the planner for approval and refresh its briefs before proceeding.
@@ -30,7 +30,7 @@ Trace the behavior from the caller. Check the planned example against the contra
 
 Use FIRST and run the test on the recorded pre-change base. For a new constraint, demonstrate the path that currently permits the prohibited action. A negative compilation test should fail while the prohibited use still compiles. Confirm the planned failure and correct unrelated failures before proceeding.
 
-Where a type already excludes the invalid case, use the existing evidence and target any remaining reachable behavior. An immediate pass is valid only for a planned boundary test. In that case verify the tests and change check before the test-only commit, skip implementation and retain refactor coverage. For any other unexpected pass, investigate why the expected failure is absent.
+Where a type already excludes the invalid case, use the existing evidence and target any remaining reachable behavior. An immediate pass is valid only for a planned boundary test. In that case verify the tests and change check before the test-only commit, skip implementation and retain refactor coverage. For any other unexpected pass, investigate the result and revisit the plan before Green.
 
 ## Green
 
@@ -358,8 +358,8 @@ Use the relevant checklist for a review, a standalone refactor or a scheduled re
 These five steps guide one refactor. They require no extra roles or commits.
 
 1. **Discover** — Confirm the scope, expected behavior and affected tests. Trace values from producers through conversions to consumers. Locate the rule's owner and its observable effects. Establish a passing baseline before edits. Report missing evidence or failures and resolve the baseline separately.
-2. **Challenge** — Even when tests pass, question the design and its assumptions. Why does this boundary own the rule? Could another caller bypass it? Which plausible defect would leave the tests green?
-3. **Evaluate** — Apply the checklist across the recorded range. Compare a simpler design with the current one. Identify the concrete benefit, the guarantees at risk and the evidence that protects them. Report behavior changes, contract changes and missing tests for a separate Red step.
+2. **Challenge** — Even when tests pass, question the design and its assumptions. Is this operation needed? Does a consumer reconstruct a decision the producer already made? Could another caller bypass the rule? Which plausible defect would leave the tests green?
+3. **Evaluate** — Apply the checklist across the recorded range. Compare a simpler design with the current one. Identify the concrete benefit, the guarantees at risk and the evidence that protects them. Report behavior or contract changes separately for Red. Flag missing coverage of existing behavior for a planned boundary test.
 4. **Refactor** — Edit only when the evidence supports a concrete improvement within scope. Make one cohesive, behavior-preserving change at a time. Run the affected tests after each change. Fix or undo any regression from that change before continuing.
 5. **Verify** — Compare observable results and defect detection with the baseline. Cite the code paths, test cases and results behind each finding. Explain exclusions and remaining risks. Even when no edit is warranted, show which assumption you checked and why the current design holds.
 
@@ -517,8 +517,8 @@ Keep the two kinds of edits separate. Verify the first pass before starting the 
 ## Planned refactor scope
 
 - For a scheduled point use its assigned brief or the relevant step in `Çalışma sırası`. Match every full work ID and retain the recorded base, including earlier committed Green changes. A standalone request needs only its agreed scope and a pre-change baseline.
-- **Read scope** — Follow the affected behavior through related project code and tests, including callers and dependencies outside the assigned files. Respect explicit read limits. A scoped refactor brief is self-contained. Open no plan, decision file or external source.
-- **Write scope** — Edit only assigned files. Report blocked checks, missing evidence or needed changes outside the assignment to the owner. Leave shared boxes untouched. Commit scoped edits as `refactor(<scope>): ...` under the applicable commit policy.
+- **Read scope** — Follow the affected behavior through related project code and tests, including callers and dependencies outside the write scope. Respect explicit read limits. When working from a scoped brief, use its supplied rules and evidence without opening plans, decision files or external sources.
+- **Write scope** — In a scoped assignment edit only assigned files or symbols. Report blocked checks, missing evidence or needed changes outside the assignment to the owner. Leave shared boxes untouched. Commit scoped edits as `refactor(<scope>): ...` under the applicable commit policy.
 - In read-only audit mode for a wide group refactor (5+ files), inspect the scoped code and tests without editing files and return ranked, behavior-preserving findings with exact paths, line ranges, concrete smells and proposed fixes for the orchestrator to filter and partition.
 - Apply the language additions to their matching criteria. Include FIRST and preservation of defect detection in the test assessment. Verify affected tests and the project's check for whole changed units, including tests, across the recorded range. Fix warnings or justify a narrow, approved exception.
 - Record the tested revision, scope and evidence for each criterion. Leave completion and integration to the assigned owner.

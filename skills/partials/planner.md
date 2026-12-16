@@ -134,9 +134,9 @@ Use one self-contained brief per assignment. Fill the common fields below from t
 | Journey | `/<developer> D<n>-<git-username> · Y<m> — <behavior>`. Copy the test boundary, affected types, assigned steps and criteria. |
 | Slice | `/<developer> D<n>-<git-username> · dilim <k> — <behavior>`. Use the approved acceptance sentence, known facts, earlier changes and exclusions. Prepare it just before dispatch. |
 | Parallel Red and Green | Use separate `-red.md` and `-green.md` suffixes before dispatch. Retain the full journey or slice ID. Red stops after failure evidence. Green receives the verified test commit or, if a hook blocked it, the patch and failure evidence on the same base. |
-| Refactor | `/<refactoring skill> R<n>` or `/<refactoring skill> <item or group ID> · Refactor`. Include the trigger, all full item IDs, common base, covered tests, relevant concerns and complete checklist. Omit Red and Green instructions. |
+| Refactor | Use the shared **Refactor brief** below in place of the development template. Include all covered IDs, relevant concerns and the complete checklist. Omit Red and Green instructions. |
 
-Use actual skill names and project commands. The orchestrator commits saved briefs before dispatch. Leave any missing authorization unset. A brief cannot grant permission to push on its own.
+Use actual skill names and project commands. Write the assigned brief in English, translating the following project-language prompts. The orchestrator commits saved briefs before dispatch. Leave any missing authorization unset. A brief cannot grant permission to push on its own.
 
 ````markdown
 /<atanan skill> <iş ve adım kimliği> — <davranış>

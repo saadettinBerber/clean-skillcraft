@@ -147,7 +147,8 @@ Apply the tightest constraint. Preserve the verified Red handoff, separate workt
 
 - Match Red's failure to the planned reason. Check the `test` commit precedes `feat` or `fix` on the integrated history. For a boundary that already passes or a hook that forbids a failing commit, require the developer's recorded evidence for that exception.
 - Confirm tests and the change check passed together inside Green on the submitted code. Match each affected constraint to its enforcement point and reported evidence. Verify the commands, revision, diff, warnings and criteria. Re-run missing, stale or inconsistent checks. Return gaps to the responsible agent. Record only verified rows. Commit them when tracking progress in plan files. For a slice use its acceptance sentence and brief.
-- At the planned trigger give the assigned developer the refactor brief and the **refactoring skill**. Reuse the current agent when allowed for narrow scope (1–3 files); for wide group refactors (5+ files), run a read-only high-reasoning audit first, filter findings into disjoint file groups and dispatch parallel workers to apply before combined verification. Record production and test findings together with the tested range, evidence of preserved defect detection and resulting revision. Arrange any reading due after that point.
+- At the planned trigger refresh the **Refactor brief** against the verified code. Include callers introduced during integration and note any assumptions the tests leave open. Give the assignee that context and the **refactoring skill**.
+- Reuse the current agent when allowed for narrow scope (1–3 files). For wide group refactors (5+ files), run a read-only high-reasoning audit first. Filter safe changes into disjoint file groups and dispatch parallel workers to apply them before combined verification. Record production and test findings together with the tested range, evidence of preserved defect detection and resulting revision. Arrange any reading due after that point.
 - Check each branch from its starting commit before integration. For a cross-branch refactor, integrate verified Green work into the designated integration branch, then verify the refactored result before promotion. Keep all covered items open until then.
 - When evidence challenges the plan, trace the disputed path and decide which work it affects. Supply missing context or narrow the assignment when access is limited. Keep behavior-preserving changes in refactor. Route a confirmed behavior gap to a separate Red step and a missing check for existing behavior to a boundary test. Keep affected criteria open until verified.
 - A changed acceptance criterion or new requirement goes back to the **planner** for approval. Continue unaffected work.
@@ -202,12 +203,12 @@ Only the independent item owner or the orchestrator updates shared records. Keep
 
 ---
 
-**A brief carries the whole task; the agent never reads a skill or a plan file to learn it.**
+**A brief supplies the task and its limits. The skill supplies the method.**
 
 - **Standard:** Use the defaults below unless the user or project supplied role-specific instructions. Keep the details in the assigned brief.
 - **Language:** Write sub-agent prompts, follow-ups and handoffs in English. Keep user communication and project documents in the project's language.
 - **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work IDs, branch, base, ownership, handoff, verified project checks and success criteria.
-- **Constraints:** Supply the applicable rule and verified source reference inline. Give Red the prohibited action and expected result, Green the approved enforcement point and refactor the guarantees to preserve. A scoped agent needs no bank access. Keep the independent reader blind to the plan.
+- **Constraints:** Supply the applicable rule and its verified basis inline. Give Red the observable outcome and a case that distinguishes it, Green the approved owner and the guarantee to preserve. A scoped agent needs no bank access. Keep the independent reader blind to the plan.
 - **Read scope** — Allow developers and refactorers to follow the affected behavior through relevant project code and tests, including callers and dependencies. Honor explicit limits. Blind readers receive only tests and the code they reach. Never mention or reference external plan, decision or research paths inside a scoped developer, refactor or blind-reader brief.
 - **Write scope** — Name the files or symbols the assignee may change. Reading a dependency grants no edit rights. Give read-only reviewers no write assignment.
 - **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path. For test writing or test refactoring include the assigned skill’s FIRST section once when supplying those sections inline.
@@ -217,5 +218,22 @@ Only the independent item owner or the orchestrator updates shared records. Keep
 | Geliştirici | Yolculuğun tamamı, test sınırı, dokunulan türler, ek kurallar; plansız işte dilimin kabul cümlesi, bilinenler, kapsam dışı | İzin verilen kapsamda davranışın geçtiği kod ve testler | Her ölçüt satırı ya da kabul kanıtıyla, commit'ler, kalanlar |
 | Paralel Red | Test sınırı, ortak taban, kabul koşulu | Ayrı worktree’de testler ve başlangıç kodu | Beklenen kırılma, taban ve test commit’i veya doğrulanmış yama |
 | Paralel Green | Tasarım, yazılacak kod, Red devri ve denetim döngüsü | Ayrı worktree’de üretim kodu, devirde doğrulanan testler | Birleşik test ve denetim kanıtı, Green commit’i |
-| Refactor | Refactoring skill’i, ortak taban, üretim kodu ve test ölçütleri, ek kurallar | Kapsamdaki kod ve testleri | Her ölçüt satırı kanıtıyla, commit'ler, kalan uyarılar |
+| Refactor | Korunacak davranış, ortak taban, bilinen akış, varsayımlar, üretim ve test ölçütleri | Davranışla ilgili proje kodu ve testleri | Her ölçütün kanıtı, yapılan değişiklikler, ayrı ele alınacak bulgular ve kalan riskler |
 | Belgesiz okuma | Görev ve test okunurluğu kontrol listesi | Testler ve ulaştıkları kod; `docs/decision.md` ve `docs/plans/` yok | Okuduğu davranış |
+
+### Refactor brief
+
+Use this outline for a scoped refactor, including an inline assignment. Keep it proportional to the change. Separate confirmed constraints from design assumptions. Give the agent starting points and room to find a better design. For an implementation pass after an audit, include only the accepted findings assigned to that worker and the guarantees shared across workers.
+
+````markdown
+/<refactoring skill> <point> — <covered work IDs and behavior>
+
+- **Assignment** — <trigger, audit or edit mode, branch, worktree, common base and verified tip>
+- **Behavior to preserve** — <observable outcome, rule owner, constraints and state that must survive failure or cancellation>
+- **Trace** — <entry points, known producers, transformations, consumers and relevant tests>. Verify the actual path, including alternate callers where relevant.
+- **Assumptions to check** — <uncertain design choices, gaps in the evidence or differences between a fake and its real dependency>. Question the current approach even if it matches the proposed design.
+- **Read scope** — <related project code and tests, explicit limits>. Identify any blocked link in the trace.
+- **Write scope** — <only assigned files or symbols, or none for an audit>
+- **Evidence** — <passing baseline, what the tests prove and leave open, production and test checklists, verified commands, scope and warning policy>
+- **Handoff** — Report evidence per criterion, changes or reasons to keep the design, remaining risks and the tested revision. Separate safe edits from findings that require new behavior, coverage or a wider assignment.
+````
