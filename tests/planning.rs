@@ -2,10 +2,20 @@ const JAVA: &str = include_str!("../skills/java-planner/SKILL.md");
 const RUST: &str = include_str!("../skills/rust-planner/SKILL.md");
 const DECISION_EXAMPLE: &str = include_str!("../docs/decision-example.md");
 
-fn template<'a>(planner: &'a str, section: &str) -> &'a str {
-    let blocks = planner.split("````markdown").skip(1);
-    let mut documents = blocks.map(|block| block.split_once("````").unwrap().0);
-    documents.find(|doc| doc.contains(section)).expect(section)
+#[track_caller]
+fn split_at_marker<'a>(text: &'a str, marker: &str) -> (&'a str, &'a str) {
+    text.split_once(marker)
+        .unwrap_or_else(|| panic!("missing skill marker {marker:?}"))
+}
+
+#[track_caller]
+fn template<'a>(skill: &'a str, section: &str) -> &'a str {
+    skill
+        .split("````markdown")
+        .skip(1)
+        .map(|block| split_at_marker(block, "````").0)
+        .find(|doc| doc.contains(section))
+        .unwrap_or_else(|| panic!("no template contains {section:?}"))
 }
 
 fn constraint_field(line: &str) -> bool {
@@ -59,8 +69,8 @@ fn the_planned_refactor_covers_production_and_test_quality_together() {
 }
 
 fn assert_refactor_criteria(item: &str) {
-    let (journeys, point) = item.split_once("## Refactor\n").expect("refactor section");
-    let (criteria, _) = point.split_once("## Bitiş").expect("## Bitiş");
+    let (journeys, point) = split_at_marker(item, "## Refactor\n");
+    let (criteria, _) = split_at_marker(point, "## Bitiş");
     let check = |rule| assert_only_in_refactor(rule, journeys, criteria);
     REFACTOR_RULES.into_iter().for_each(check);
 }
@@ -85,7 +95,8 @@ fn check_standards(skill: &str) {
 
 fn standalone(name: &str) -> String {
     let root = env!("CARGO_MANIFEST_DIR");
-    std::fs::read_to_string(format!("{root}/skills/{name}/SKILL.md")).unwrap()
+    std::fs::read_to_string(format!("{root}/skills/{name}/SKILL.md"))
+        .unwrap_or_else(|error| panic!("cannot read {name}: {error}"))
 }
 
 #[test]
@@ -104,8 +115,9 @@ fn check_decision_operations(decision: &str) {
 }
 
 fn rule<'a>(text: &'a str, prefix: &str) -> &'a str {
-    let mut lines = text.lines();
-    lines.find(|line| line.starts_with(prefix)).expect(prefix)
+    text.lines()
+        .find(|line| line.starts_with(prefix))
+        .unwrap_or_else(|| panic!("missing rule starting with {prefix:?}"))
 }
 
 #[test]
@@ -128,7 +140,7 @@ fn setup_recommends_a_workflow_and_hands_off_approved_choices() {
 fn setup_limits_compaction_configuration_to_explicit_requests() {
     let setup = standalone("development-setup");
     let heading = "## Configure only on explicit request";
-    let (_, mode) = setup.split_once(heading).expect(heading);
+    let (_, mode) = split_at_marker(&setup, heading);
     check_compaction(mode);
 }
 
@@ -158,7 +170,7 @@ fn planners_and_orchestrators_allow_staggered_work_with_verified_red() {
 }
 
 fn check_handoff(skill: &str) {
-    let (_, rules) = skill.split_once(RESOURCE_HEADING).expect(RESOURCE_HEADING);
+    let (_, rules) = split_at_marker(skill, RESOURCE_HEADING);
     assert!(skill.contains("stagger their starts"));
     assert!(rule(skill, "  2. Before combining").contains("verified Red handoff"));
     check_signals(rules);
@@ -222,9 +234,9 @@ fn rust_workspace_and_test_support_rules_stay_in_rust_family_only() {
 fn developers_question_the_test_in_red_and_the_design_in_green() {
     for language in ["java", "rust"] {
         let skill = standalone(&format!("{language}-developer"));
-        let (_, steps) = skill.split_once("## Red\n").unwrap();
-        let (red, rest) = steps.split_once("## Green\n").unwrap();
-        let (green, _) = rest.split_once("## Commit and report").unwrap();
+        let (_, steps) = split_at_marker(&skill, "## Red\n");
+        let (red, rest) = split_at_marker(steps, "## Green\n");
+        let (green, _) = split_at_marker(rest, "## Commit and report");
 
         assert_eq!(red.matches("**Counterexample**").count(), 1, "{language}");
         assert_eq!(green.matches("**Design check**").count(), 1, "{language}");
@@ -261,10 +273,7 @@ fn check_investigation(name: &str) {
     let mut remaining = method;
     for step in ["Discover", "Challenge", "Evaluate", "Refactor", "Verify"] {
         let label = format!("**{step}**");
-        let Some((_, next)) = remaining.split_once(&label) else {
-            panic!("{name} missing or misplaced step {step}");
-        };
-        remaining = next;
+        remaining = split_at_marker(remaining, &label).1;
     }
 }
 
@@ -289,9 +298,9 @@ fn scoped_briefs_distinguish_read_access_from_edit_ownership() {
 fn planners_carry_the_distinguishing_case_and_guarantee_into_each_journey() {
     for planner in [JAVA, RUST] {
         let item = template(planner, "## Test sınırı");
-        let (_, steps) = item.split_once("**Red** `<test>`").unwrap();
-        let (red, rest) = steps.split_once("**Green**").unwrap();
-        let (green, _) = rest.split_once("**Refactor**").unwrap();
+        let (_, steps) = split_at_marker(item, "**Red** `<test>`");
+        let (red, rest) = split_at_marker(steps, "**Green**");
+        let (green, _) = split_at_marker(rest, "**Refactor**");
 
         assert!(red.contains("**Ayırt edici örnek**"));
         assert!(green.contains("**Korunacak güvence**"));
@@ -300,19 +309,9 @@ fn planners_carry_the_distinguishing_case_and_guarantee_into_each_journey() {
 
 #[test]
 fn planners_and_leads_send_the_same_refactor_context_in_both_languages() {
-    let marker = "/<refactoring skill> <point>";
-    let brief = template(JAVA, marker);
-    for field in [
-        "Behavior to preserve",
-        "Trace",
-        "Assumptions to check",
-        "Read scope",
-        "Write scope",
-        "Evidence",
-        "Handoff",
-    ] {
-        assert_eq!(brief.matches(&format!("**{field}**")).count(), 1, "{field}");
-    }
+    let brief = template(JAVA, "/<refactoring skill> <point>");
+    check_refactor_context(brief);
+
     for role in [
         "java-planner",
         "rust-planner",
@@ -325,13 +324,26 @@ fn planners_and_leads_send_the_same_refactor_context_in_both_languages() {
     }
 }
 
+fn check_refactor_context(brief: &str) {
+    for field in [
+        "Assignment",
+        "Behavior to preserve",
+        "Trace",
+        "Assumptions to check",
+        "Read scope",
+        "Write scope",
+        "Evidence",
+        "Handoff",
+    ] {
+        assert_eq!(brief.matches(&format!("**{field}**")).count(), 1, "{field}");
+    }
+}
+
 #[test]
 fn scoped_developers_can_trace_a_dependency_before_the_refactor_step() {
     for role in ["java-developer", "rust-developer"] {
         let skill = standalone(role);
-        let Some((assignment, _)) = skill.split_once("## Red\n") else {
-            panic!("missing Red in {role}");
-        };
+        let (assignment, _) = split_at_marker(&skill, "## Red\n");
 
         assert!(assignment.contains("callers and dependencies"), "{role}");
         assert!(assignment.contains("assigned files or symbols"), "{role}");
