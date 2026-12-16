@@ -217,3 +217,83 @@ fn rust_workspace_and_test_support_rules_stay_in_rust_family_only() {
         assert!(!skill.contains("Workspace · Core isolation"));
     }
 }
+
+#[test]
+fn developers_question_the_test_in_red_and_the_design_in_green() {
+    for language in ["java", "rust"] {
+        let skill = standalone(&format!("{language}-developer"));
+        let (_, steps) = skill.split_once("## Red\n").unwrap();
+        let (red, rest) = steps.split_once("## Green\n").unwrap();
+        let (green, _) = rest.split_once("## Commit and report").unwrap();
+
+        assert_eq!(red.matches("**Counterexample**").count(), 1, "{language}");
+        assert_eq!(green.matches("**Design check**").count(), 1, "{language}");
+    }
+}
+
+#[test]
+fn refactor_passes_share_one_investigation_before_any_edits() {
+    for name in [
+        "clean-code-production-refactoring",
+        "clean-code-test-refactoring",
+        "clean-code-refactoring",
+        "java-developer",
+        "java-refactoring",
+        "rust-developer",
+        "rust-refactoring",
+    ] {
+        check_investigation(name);
+    }
+    for name in [
+        "clean-code-tests",
+        "clean-code-test-readability",
+        "clean-code-coding",
+    ] {
+        assert!(!standalone(name).contains("## Refactor on green"), "{name}");
+    }
+}
+
+fn check_investigation(name: &str) {
+    let skill = standalone(name);
+    let method = include_str!("../skills/partials/refactor-common.md").trim();
+    assert_eq!(skill.matches(method).count(), 1, "{name}");
+
+    let mut remaining = method;
+    for step in ["Discover", "Challenge", "Evaluate", "Refactor", "Verify"] {
+        let label = format!("**{step}**");
+        let Some((_, next)) = remaining.split_once(&label) else {
+            panic!("{name} missing or misplaced step {step}");
+        };
+        remaining = next;
+    }
+}
+
+#[test]
+fn scoped_briefs_distinguish_read_access_from_edit_ownership() {
+    for planner in [JAVA, RUST] {
+        let brief = template(planner, "/<atanan skill>");
+        assert!(brief.contains("**Okuma kapsamı**"));
+        assert!(brief.contains("**Yazma kapsamı**"));
+    }
+    for language in ["java", "rust"] {
+        for role in ["developer", "refactoring", "orchestrator"] {
+            let name = format!("{language}-{role}");
+            let skill = standalone(&name);
+            assert!(skill.contains("**Read scope**"), "{name}");
+            assert!(skill.contains("**Write scope**"), "{name}");
+        }
+    }
+}
+
+#[test]
+fn planners_carry_the_distinguishing_case_and_guarantee_into_each_journey() {
+    for planner in [JAVA, RUST] {
+        let item = template(planner, "## Test sınırı");
+        let (_, steps) = item.split_once("**Red** `<test>`").unwrap();
+        let (red, rest) = steps.split_once("**Green**").unwrap();
+        let (green, _) = rest.split_once("**Refactor**").unwrap();
+
+        assert!(red.contains("**Ayırt edici örnek**"));
+        assert!(green.contains("**Korunacak güvence**"));
+    }
+}
