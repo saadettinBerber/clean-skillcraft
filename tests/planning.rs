@@ -297,3 +297,43 @@ fn planners_carry_the_distinguishing_case_and_guarantee_into_each_journey() {
         assert!(green.contains("**Korunacak güvence**"));
     }
 }
+
+#[test]
+fn planners_and_leads_send_the_same_refactor_context_in_both_languages() {
+    let marker = "/<refactoring skill> <point>";
+    let brief = template(JAVA, marker);
+    for field in [
+        "Behavior to preserve",
+        "Trace",
+        "Assumptions to check",
+        "Read scope",
+        "Write scope",
+        "Evidence",
+        "Handoff",
+    ] {
+        assert_eq!(brief.matches(&format!("**{field}**")).count(), 1, "{field}");
+    }
+    for role in [
+        "java-planner",
+        "rust-planner",
+        "java-orchestrator",
+        "rust-orchestrator",
+    ] {
+        let skill = standalone(role);
+        assert_eq!(skill.matches(brief).count(), 1, "{role}");
+        assert!(skill.contains("Blind readers receive only tests and the code they reach"));
+    }
+}
+
+#[test]
+fn scoped_developers_can_trace_a_dependency_before_the_refactor_step() {
+    for role in ["java-developer", "rust-developer"] {
+        let skill = standalone(role);
+        let Some((assignment, _)) = skill.split_once("## Red\n") else {
+            panic!("missing Red in {role}");
+        };
+
+        assert!(assignment.contains("callers and dependencies"), "{role}");
+        assert!(assignment.contains("assigned files or symbols"), "{role}");
+    }
+}
