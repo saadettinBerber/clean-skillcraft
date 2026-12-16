@@ -11,9 +11,9 @@ Her satır iki dil için de geçerli. Örneğin `developer` satırı hem `java-d
 | [thinking-before-coding](../skills/partials/research.md) | Kanıtlar, tasarım önerisi ve açık sorular | Doğrudan çağrıldığında tasarımda durur. Planlama sırasında eldeki güncel bulguları kullanır. |
 | [planner](../skills/partials/planner.md) | Dosyada veya sohbette karar özeti, iş sırası, refactor noktaları ve görevler | Plan incelemesinden sonra onay bekler. Geliştirmeyi başlatmaz. |
 | [plan-review](../skills/cores/plan-review.md) | Plandaki konumu, dayanağı ve etkisi belli bulgular | Dosyaları değiştirmez. Kabul edilen düzeltmeleri planlayıcıya bırakır. |
-| [developer](../skills/partials/developer.md) | Atanan davranış, test sonuçları, denetim kanıtı ve commit | Sınırlı görevde devir noktasında durur. Bir işi tek başına üstlendiğinde planlı refactor ve kapanışı da izler. |
-| [refactoring](../skills/partials/refactoring.md) | Kapsamdaki kod ve testler için davranışı koruyan iyileştirmeler | Yeni davranışı ayrı bir Red adımına bırakır. Kod değişmese de değerlendirmeyi bildirir. |
-| [orchestrator](../skills/cores/orchestrator.md) | Doğrulanmış birleşik değişiklik ve işlerin güncel durumu | Çatışmayı izin verilen kapsamda çözer. Ürün kararı gereken noktada ilgili birleştirmeyi bekletir. |
+| [developer](../skills/partials/developer.md) | Red’de yanlış çözümü ayırt eden örnek, Green’de korunan güvence, test sonuçları ve commit | Planla çelişen kanıtı şef ajana bildirir. Yalnızca etkilenen adımı bekletir. |
+| [refactoring](../skills/partials/refactoring.md) | Davranışı izleyerek sınadığı varsayımlar, güvenli iyileştirmeler ve açık riskler | Yalnızca izin verilen dosya veya sembolleri değiştirir. Davranış değişikliklerini ve eksik testleri ayrı bildirir. |
+| [orchestrator](../skills/cores/orchestrator.md) | Doğrulanmış birleşik değişiklik ve işlerin güncel durumu | Bulguları kanıtlarıyla değerlendirir. Yeni davranışı Red’e, mevcut davranışın eksik kanıtını sınır testine yönlendirir. |
 | [next-step](../skills/cores/next-step.md) | Mevcut kanıt ve sıradaki adım | Öneriyi sunduktan sonra durur. Ajan açmaz ve komut çalıştırarak işe başlamaz. |
 
 ## Markdown ve yazım
@@ -65,6 +65,14 @@ Kalıcı kural ve gerekçesi yazılım kaygıları bilgi bankasında tutulur. `d
 | Benzersiz stok kodu · `örnek-kaygılar/17` | Veritabanı stok koduna benzersizlik kısıtı uygular. | Y2 · İki kanaldan aynı kodla eş zamanlı kayıt denendiğinde biri başarılı olur, diğeri çakışma bildirir. Tek kayıt kalır. |
 
 İki kanal ayrı worktree’lerde geliştirildiyse orkestratör birleşik sürümde bu senaryoların sonuçlarını doğrular. [Şablon testleri](../tests/planning.rs) Java ve Rust planlayıcılarında kısıt tablosunun iş planında kalmasını ve görev metninin ilgili kısıt için yer ayırmasını denetler.
+
+## Refactor ajanına giden bağlam
+
+Java ve Rust planlayıcıları ile şef ajanları [aynı görev şablonunu](../skills/partials/agent-prompts.md#refactor-brief) kullanır. Şef ajan, görevi vermeden önce birleşik sürümdeki çağıranları ve güncel test kanıtlarını kontrol eder. İnceleme için okuma izni ile değişiklik yapma yetkisini ayrı tanımlar.
+
+Örneğin bir bildirim kartında kullanıcının doğru eylemi görebilmesi korunacak davranıştır. Hata türünün olay kanalından kayıpsız geçtiği ise incelenecek bir varsayımdır. Ajanın yazma yetkisi kartla sınırlı olsa bile izin verilen okuma kapsamında olayın üreticisini ve testlerde kullanılan örnekleri karşılaştırabilir. Kanalın sözleşmesini değiştirmek gerekirse bulguyu kanıtıyla şef ajana iletir.
+
+[Belgesiz okuma](../skills/partials/plan-free-reading.md) ayrı yürür. Okuyucuya refactor görevinin varsayımları, çözüm önerileri veya kabul koşulları verilmez.
 
 ## Dört yolculuk ve tek refactor
 

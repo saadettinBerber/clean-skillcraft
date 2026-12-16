@@ -50,6 +50,10 @@ Test the same behavior across supported environments. Control machine-specific i
 
 Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) to simplify code with the tests fixed. Use [test refactoring](skills/clean-code-test-refactoring/SKILL.md) to improve existing tests with production code fixed. [Combined refactoring](skills/clean-code-refactoring/SKILL.md) covers both at one planned point with one baseline and one report.
 
+For example, a local file named `HTTP 429.pdf` can fail to open. In [Red](skills/partials/developer.md#red), contrast this failure with an actual rate limit. In [Green](skills/partials/developer.md#green), preserve the error kind through the event that the UI receives. During [refactoring](skills/partials/refactor-common.md), trace both paths and check whether the UI can still distinguish them when the wording changes.
+
+The [development brief](skills/partials/planner.md#prepare-an-assigned-brief) covers a journey, a slice or the assigned Red or Green step. Planners and orchestrators share a [refactor brief](skills/partials/agent-prompts.md#refactor-brief) for Java and Rust. It separates the behavior to preserve from assumptions to investigate. A reviewer can follow a dependency beyond the files assigned for editing, subject to the stated read limits. [Independent reading](skills/partials/plan-free-reading.md) stays blind to the plan.
+
 ## Source Structure
 
 - `skills/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
