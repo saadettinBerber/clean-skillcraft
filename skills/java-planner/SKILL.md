@@ -399,8 +399,8 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 - **Test boundary:** The public interface the tests drive. What it catches, what it leaves to other tests and which existing test to copy.
 - **Small journey:** Group behavior according to the selected format. Link Red and Green to the required refactor point. Order journeys so each builds on the last.
 - **Format:** Adapt the full template below to the selected journey format. Omit unused fields and sections.
-- **Red:** State the test, setup, expected result, reason for failure and applicable principle. Choose a reachable violation. When the type system already excludes an invalid state, verify that guarantee and test the boundary that accepts raw input if relevant. For a planned passing boundary test, document the protected behavior and verify the test-only change.
-- **Green:** Describe the approved behavior and design, relevant source rules and the test/check loop. Keep the loop in every format.
+- **Red:** State the test, setup, expected result, reason for failure and applicable principle. Choose a reachable case that separates the intended behavior from a plausible mistake. Check that the producer can supply the decisive input. When the type system already excludes an invalid state, verify that guarantee and test the raw input boundary if relevant. For a planned passing boundary test, document the protected behavior and verify the test-only change.
+- **Green:** Describe the approved behavior and design, relevant source rules and the test/check loop. Identify the owner of each affected decision and what its callers must still be able to distinguish. Keep the loop in every format.
 - **Log:** When the behavior must leave a log, name the event, its level by the project's convention, its fields and the test that checks it. Otherwise write no log line.
 - **Refactor:** Link each journey to its planned point. With deferred refactoring keep Red and Green (including the check) in the journey. Write one checklist per point covering both production code and tests. Include applicable source locations and identify which defects the tests must still expose. For shared points link each item to that same checklist. Include the full checklist even if the journey format is brief.
 - **Criteria:** Record evidence and a checkbox for each criterion. Verify the expected Red failure, planned behavior, passing tests and error-free check within Green. Check rule consistency across production code, tests and documented concerns at refactor.
@@ -444,11 +444,13 @@ Her yolculukta Red ve Green uygulanır. Refactor, planda belirtilen noktada yap�
 - **Test adı:** <ailenin test biçiminde davranış cümlesi>
 - **Kurulum:** <FIRST ilkelerine göre gerekli test verisi ve izolasyon>
 - **Beklenen:** <...>
+- **Ayırt edici örnek** — <yanlış bir çözümün geçeceği durum ve onu ele veren gözlenebilir fark>
 - **Kırılma nedeni:** <bugün neden kırılır?>
 - **Kural** <ilke ve varsa kaynak konumu>
 
 **Green** <onaylanan davranış ve tasarım>
 
+- **Korunacak güvence** — <kararın sahibi, sonucu kullanan taraf ve arada korunması gereken bilgi>
 - <dile özgü ilkenin uygulanışı ve varsa kaynak konumu>
 - Testleri ve `<Red öncesi tabandan itibaren değişiklikleri denetleyen proje komutu>` komutunu çalıştır. Hataları giderip ikisini de tekrarla. Testler geçip denetim hatasız bitince Green commit’ini oluştur.
 - **Log:** <olay, seviye, alanlar ve testi; log gerekmiyorsa bu satır yazılmaz>
@@ -476,12 +478,12 @@ Kapsamdaki tüm yolculuklar için üretim kodunu ve testleri aynı noktada değe
 | Değişken adları amacı, birimleri ve kullanılan kavramı açıklıyor. | <ilke ve ilgili kod> | [ ] |
 | Fonksiyonlar tek iş yapıyor. Girdileri ve etkileri açık. | <ilke ve ilgili kod> | [ ] |
 | Her tür tek bir kaygıyı karşılıyor. | <sorumluluk tarifi ve alanları kullanan metotlar> | [ ] |
-| Bağımlılık yönü ve çağıranların güvendiği sözleşmeler korunuyor. | <etkilenen modül sınırı, çağıran ve doğrulama sonucu> | [ ] |
+| Bağımlılık yönü ve çağıranların güvendiği sözleşmeler korunuyor. | <üreticiden tüketiciye izlenen yol, sorgulanan varsayım ve kanıt> | [ ] |
 | Kod kokuları ve karmaşıklık, değişen davranış yolları üzerinden değerlendirildi. | <somut etki, varsa proje ölçümü ve değişiklik kararı> | [ ] |
 | İş kuralı tek yerde tanımlı. Değişen yollar ilgili kısıtları koruyor. | <koruma noktası ve doğrulama sonucu> | [ ] |
 | Loglar projenin seviye, içerik ve gizlilik kurallarına uyuyor. | <log testi veya kapsam dışı olma gerekçesi> | [ ] |
 | Testler FIRST ilkelerine uyuyor. Senaryo, veriler ve beklenen sonuç açık. | <kurulum, bağımlılıklar, kaynak temizliği ve çalıştırma sonuçları> | [ ] |
-| Testlerin hataları yakalama gücü korundu. | <önceki senaryoların, sınır durumlarının ve doğrulamaların yeni karşılıkları> | [ ] |
+| Testlerin hataları yakalama gücü korundu. | <önceki senaryo ve doğrulamaların karşılıkları, varsa testlerin kaçırdığı somut hata> | [ ] |
 | Kapsamdaki testler ve değişen birimlerin denetimi geçti. | <taban, komutlar, çıktılar ve uyarı kararları> | [ ] |
 
 Bir test kırılırsa değişikliği düzelt veya geri al ve yeniden doğrula. Yeni davranış için ayrı bir Red adımı planla.
@@ -518,16 +520,18 @@ Use actual skill names and project commands. The orchestrator commits saved brie
 
 **Görev** <yalnızca atanan rol, kapsam ve durulacak nokta>
 
-Plan ve karar dosyalarını veya dış kaynakları açma. Yalnızca belirtilen dosyaları ve doğrudan kullandıkları türleri incele.
+Plan ve karar dosyalarını veya dış kaynakları açma. Gerekli kanıt okuma sınırının dışındaysa hangi bağlantıyı doğrulayamadığını görev sahibine bildir.
 
-- **Çalışma alanı** <worktree, dal, taban commit’i, izin verilen dosyalar ve varsa push kararı>
+- **Çalışma alanı** <worktree, dal, taban commit’i ve varsa push kararı>
+- **Okuma kapsamı** <davranışı izlemek için ilgili proje kodu, çağıranlar, bağımlılıklar ve testler, varsa açık sınırlar>
+- **Yazma kapsamı** <yalnız atanmış dosyalar veya semboller, salt okunur incelemede hiçbir dosya>
 - **Kabul koşulu** <gözlenebilir sonuç, bilinenler ve kapsam dışı işler>
 - **Test sınırı** <arayüz, ilgili testler, değişen türler ve sorumlulukları>
 - **İlkeler** <uygulanacak kurallar, kaygılar ve doğrulanmış kaynaklar>
 - **Kısıt** <bu görevde önlenecek ihlal, koruma noktası ve beklenen kanıt>
 - **Doğrulama** <komutlar, kapsam, başarı ölçütü ve uyarı kuralı>
-- **Red** <test ve beklenen kırılma veya onaylı sınır testi istisnası>
-- **Green** <Red devri ve onaylı tasarım>. Hataları giderip testleri ve denetimi aynı kod üzerinde tekrarla. İkisi de geçince commit oluştur.
+- **Red** <ayırt edici örnek, beklenen kırılma veya onaylı sınır testi istisnası>
+- **Green** <Red devri, onaylı tasarım ve korunan güvence>. Hataları giderip testleri ve denetimi aynı kod üzerinde tekrarla. İkisi de geçince commit oluştur.
 - **Refactor** <atanmışsa tetikleyici, kapsam ve kontrol listesi, aksi hâlde bekleyen noktanın kimliği>
 - **Devir** <doğrulanacak ölçütler, beklenen çıktı ve sonraki sorumlu>
 
@@ -544,12 +548,13 @@ Her ölçütün sonucunu, kanıtını, doğrulanan sürümü, commit’leri ve a
 - **Language:** Write sub-agent prompts, follow-ups and handoffs in English. Keep user communication and project documents in the project's language.
 - **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work IDs, branch, base, ownership, handoff, verified project checks and success criteria.
 - **Constraints:** Supply the applicable rule and verified source reference inline. Give Red the prohibited action and expected result, Green the approved enforcement point and refactor the guarantees to preserve. A scoped agent needs no bank access. Keep the independent reader blind to the plan.
-- **Reads:** Only what the work itself reads: the files in its scope. Never mention or reference external plan, decision or research paths inside a scoped developer, refactor or blind-reader brief; the plan goes only to an agent whose work is the plan.
+- **Read scope** — Allow developers and refactorers to follow the affected behavior through relevant project code and tests, including callers and dependencies. Honor explicit limits. Blind readers receive only tests and the code they reach. Never mention or reference external plan, decision or research paths inside a scoped developer, refactor or blind-reader brief.
+- **Write scope** — Name the files or symbols the assignee may change. Reading a dependency grants no edit rights. Give read-only reviewers no write assignment.
 - **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path. For test writing or test refactoring include the assigned skill’s FIRST section once when supplying those sections inline.
 
 | Ajan | İstem ne taşır | Ajan neyi okur | Rapor |
 |---|---|---|---|
-| Geliştirici | Yolculuğun tamamı, test sınırı, dokunulan türler, ek kurallar; plansız işte dilimin kabul cümlesi, bilinenler, kapsam dışı | İstemdeki dosyalar ve onların doğrudan kullandığı türler | Her ölçüt satırı ya da kabul kanıtıyla, commit'ler, kalanlar |
+| Geliştirici | Yolculuğun tamamı, test sınırı, dokunulan türler, ek kurallar; plansız işte dilimin kabul cümlesi, bilinenler, kapsam dışı | İzin verilen kapsamda davranışın geçtiği kod ve testler | Her ölçüt satırı ya da kabul kanıtıyla, commit'ler, kalanlar |
 | Paralel Red | Test sınırı, ortak taban, kabul koşulu | Ayrı worktree’de testler ve başlangıç kodu | Beklenen kırılma, taban ve test commit’i veya doğrulanmış yama |
 | Paralel Green | Tasarım, yazılacak kod, Red devri ve denetim döngüsü | Ayrı worktree’de üretim kodu, devirde doğrulanan testler | Birleşik test ve denetim kanıtı, Green commit’i |
 | Refactor | Refactoring skill’i, ortak taban, üretim kodu ve test ölçütleri, ek kurallar | Kapsamdaki kod ve testleri | Her ölçüt satırı kanıtıyla, commit'ler, kalan uyarılar |

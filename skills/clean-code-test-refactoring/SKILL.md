@@ -81,12 +81,15 @@ For example, put the invoice summary operation first. Keep the item-counting and
 
 ## Refactor on green
 
-Use the relevant checklist for a requested review, a standalone refactor or a scheduled refactor point. During planned development wait for the agreed trigger. For a review, report findings and evidence without editing.
+Use the relevant checklist for a review, a standalone refactor or a scheduled refactor. During planned development wait for the agreed trigger. For a review, report findings and evidence without editing.
 
-1. Identify the agreed scope, expected behavior and affected tests. Establish a passing baseline before edits. Report missing evidence or failing tests and resolve the baseline separately.
-2. Inspect the applicable criteria across the recorded range. Explain findings with concrete examples. Identify criteria outside the scope and keep behavior changes separate.
-3. Make one cohesive change at a time. Run the affected tests after each change. Fix or undo any regression from that change before continuing.
-4. Report improvements, verification and remaining risks. If no edit was warranted, record what you checked and why the current design holds.
+These five steps guide one refactor. They require no extra roles or commits.
+
+1. **Discover** — Confirm the scope, expected behavior and affected tests. Trace values from producers through conversions to consumers. Locate the rule's owner and its observable effects. Establish a passing baseline before edits. Report missing evidence or failures and resolve the baseline separately.
+2. **Challenge** — Even when tests pass, question the design and its assumptions. Why does this boundary own the rule? Could another caller bypass it? Which plausible defect would leave the tests green?
+3. **Evaluate** — Apply the checklist across the recorded range. Compare a simpler design with the current one. Identify the concrete benefit, the guarantees at risk and the evidence that protects them. Report behavior changes, contract changes and missing tests for a separate Red step.
+4. **Refactor** — Edit only when the evidence supports a concrete improvement within scope. Make one cohesive, behavior-preserving change at a time. Run the affected tests after each change. Fix or undo any regression from that change before continuing.
+5. **Verify** — Compare observable results and defect detection with the baseline. Cite the code paths, test cases and results behind each finding. Explain exclusions and remaining risks. Even when no edit is warranted, show which assumption you checked and why the current design holds.
 
 ## FIRST for behavior tests
 
@@ -141,6 +144,12 @@ Keep production code fixed during this pass. Apply FIRST to the existing suite. 
 | Sensitive Equality | Compare the contractual values. Check exact text, ordering or representation when callers rely on it. |
 | Obscure Test or Fragile Test | Expose the decisive data, simplify nested helpers and exercise stable public behavior. Preserve checks for required side effects and their absence. |
 | Flaky Test | Reproduce the timing, order or state dependency and isolate its cause using FIRST. Verify the fix under the triggering conditions. A retry alone provides no evidence of repair. |
+
+### Look for defects the suite could miss
+
+- Trace a plausible fault to the assertion that would fail. If autosave must happen exactly once, would two saves still satisfy a check for a saved document?
+- Compare each relevant fake with the real dependency. A fake scheduler that keeps only the latest timer can hide a missing cancellation when the real scheduler queues both timers.
+- Report the input, faulty behavior and reason the test would still pass. Keep new coverage separate from preserving existing checks.
 
 ### Preserve defect detection
 

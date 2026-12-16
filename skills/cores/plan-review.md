@@ -9,9 +9,9 @@ Read the supplied plan, including inline decisions, available research, briefs a
 
 | Area | What to verify |
 |---|---|
-| Names and tests | Names express intent. The test boundary and behavior match the acceptance criterion and the language's test conventions. |
+| Names and tests | Names express intent. The test boundary and behavior match the acceptance criterion and the language's test conventions. Which credible mistake could pass the proposed example? Check that the decisive input can reach this boundary. |
 | Functions | Each operation has one responsibility, explicit inputs, clear effects and a failure path. |
-| Types and language | Each type serves one concern and follows the selected language guidance. Check whether construction, visibility, mutation and module boundaries exclude invalid use. Flag unnecessary wrappers. |
+| Types and language | Each type serves one concern and follows the selected language guidance. Check whether construction, visibility, mutation and module boundaries exclude invalid use. Trace any proposed conversion to the last caller that needs the distinction. Flag unnecessary wrappers. |
 | Logic and logging | Trace each rule to its owner. Check consistency across callers, alternate entry points and concurrent updates. Verify project logging conventions and protection of sensitive data. |
 | Plan consistency | Trace acceptance, verification, dependencies and integration across items. The main reviewer reconciles all findings. |
 

@@ -20,6 +20,12 @@ Keep production code fixed during this pass. Apply FIRST to the existing suite. 
 | Obscure Test or Fragile Test | Expose the decisive data, simplify nested helpers and exercise stable public behavior. Preserve checks for required side effects and their absence. |
 | Flaky Test | Reproduce the timing, order or state dependency and isolate its cause using FIRST. Verify the fix under the triggering conditions. A retry alone provides no evidence of repair. |
 
+### Look for defects the suite could miss
+
+- Trace a plausible fault to the assertion that would fail. If autosave must happen exactly once, would two saves still satisfy a check for a saved document?
+- Compare each relevant fake with the real dependency. A fake scheduler that keeps only the latest timer can hide a missing cancellation when the real scheduler queues both timers.
+- Report the input, faulty behavior and reason the test would still pass. Keep new coverage separate from preserving existing checks.
+
 ### Preserve defect detection
 
 Map each original scenario and assertion to its replacement. For example, with autosave at 2,000 ms, retain both the absence of a save at 1,999 ms and the save at 2,000 ms. A single eventual-success assertion would miss an early save.

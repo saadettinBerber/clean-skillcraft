@@ -81,12 +81,15 @@ For example, put the invoice summary operation first. Keep the item-counting and
 
 ## Refactor on green
 
-Use the relevant checklist for a requested review, a standalone refactor or a scheduled refactor point. During planned development wait for the agreed trigger. For a review, report findings and evidence without editing.
+Use the relevant checklist for a review, a standalone refactor or a scheduled refactor. During planned development wait for the agreed trigger. For a review, report findings and evidence without editing.
 
-1. Identify the agreed scope, expected behavior and affected tests. Establish a passing baseline before edits. Report missing evidence or failing tests and resolve the baseline separately.
-2. Inspect the applicable criteria across the recorded range. Explain findings with concrete examples. Identify criteria outside the scope and keep behavior changes separate.
-3. Make one cohesive change at a time. Run the affected tests after each change. Fix or undo any regression from that change before continuing.
-4. Report improvements, verification and remaining risks. If no edit was warranted, record what you checked and why the current design holds.
+These five steps guide one refactor. They require no extra roles or commits.
+
+1. **Discover** — Confirm the scope, expected behavior and affected tests. Trace values from producers through conversions to consumers. Locate the rule's owner and its observable effects. Establish a passing baseline before edits. Report missing evidence or failures and resolve the baseline separately.
+2. **Challenge** — Even when tests pass, question the design and its assumptions. Why does this boundary own the rule? Could another caller bypass it? Which plausible defect would leave the tests green?
+3. **Evaluate** — Apply the checklist across the recorded range. Compare a simpler design with the current one. Identify the concrete benefit, the guarantees at risk and the evidence that protects them. Report behavior changes, contract changes and missing tests for a separate Red step.
+4. **Refactor** — Edit only when the evidence supports a concrete improvement within scope. Make one cohesive, behavior-preserving change at a time. Run the affected tests after each change. Fix or undo any regression from that change before continuing.
+5. **Verify** — Compare observable results and defect detection with the baseline. Cite the code paths, test cases and results behind each finding. Explain exclusions and remaining risks. Even when no edit is warranted, show which assumption you checked and why the current design holds.
 
 ## Refactor production code
 
@@ -101,7 +104,7 @@ Keep tests and their expectations fixed during this pass. Trace affected callers
 - [ ] **Intent:** The name says why it exists and how it is used; no abbreviation, encoding or type prefix.
 - [ ] **Truth:** The name does not mislead and two names differ in meaning, not by number or noise word.
 - [ ] **Domain:** Business values use the problem's words; technical values use the solution's words.
-- [ ] **Values:** Preserve the type or validation that keeps invalid values out. Check conversions back to unrestricted values for lost guarantees.
+- [ ] **Values:** Preserve the type or validation that keeps invalid values out. Check which guarantees survive conversion to an unrestricted value. If 500 ms becomes zero whole seconds, does the consumer read zero as “never expire”?
 - [ ] **Scope:** Name length follows scope: short in a small block, long and searchable across a type.
 - [ ] **Constant:** Magic numbers and strings become named constants; a fixed set of values becomes an enum.
 - [ ] **Explanation:** A complex expression is split into variables whose names explain each step.
@@ -121,7 +124,7 @@ Keep tests and their expectations fixed during this pass. Trace affected callers
 - [ ] **Errors:** Use the language’s failure mechanism. Preserve the cause, cleanup and caller-visible distinction between failure, absence and a valid negative answer.
 - [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place.
 - [ ] **Type switches:** Consolidate repeated decisions about the same alternatives in their natural owner.
-- [ ] **Order:** Calls that require prior steps accept evidence of those steps or reject invalid order. Check whether another entry point can skip a prerequisite.
+- [ ] **Order:** Calls that require prior steps accept evidence of those steps or reject invalid order. Can an alternate path such as a payment retry skip authorization?
 - [ ] **Dead code:** Unused functions, branches and parameters are deleted.
 
 ### Type
@@ -134,7 +137,7 @@ Keep tests and their expectations fixed during this pass. Trace affected callers
 - [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
 - [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
 - [ ] **Order and access:** Follow the language’s declaration rules and keep visibility narrow.
-- [ ] **State:** Construction, restoration and updates preserve valid states. Check whether a setter or returned collection lets a caller bypass validation. Keep data immutable unless it must change.
+- [ ] **State:** Construction, restoration and updates preserve valid states. Can a setter or a returned collection bypass validation? For example, can a caller add an invalid line to an order without calling its validation method? Keep data immutable unless it must change.
 - [ ] **Dependencies:** Collaborators are visible and named for the need. Introduce an abstraction where real variation requires one.
 - [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives.
 - [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects.
@@ -148,7 +151,7 @@ Keep tests and their expectations fixed during this pass. Trace affected callers
 
 - [ ] **One decision:** All paths reach the rule's owner, including concurrent writes when relevant. Verify that moving or combining code preserved enforcement and its regression checks.
 - [ ] **Same way:** Similar cases are handled the same way and with the same words.
-- [ ] **Boundaries:** Every place that applies the rule treats its boundaries the same way.
+- [ ] **Boundaries:** Compare inputs just below, at and above the limit across entry points. Share a predicate only when import and edit enforce the same rule. Report any disagreement that would require changing accepted inputs.
 - [ ] **Location:** The rule sits where a reader looks for it.
 - [ ] **Expected behavior:** Preserve existing observable behavior. Report a suspected omission separately.
 - [ ] **Dependencies:** A module that relies on another's rule asks its owner. Check that moving code preserved dependency direction and kept vendor details behind the intended boundary.
@@ -253,6 +256,12 @@ Keep production code fixed during this pass. Apply FIRST to the existing suite. 
 | Obscure Test or Fragile Test | Expose the decisive data, simplify nested helpers and exercise stable public behavior. Preserve checks for required side effects and their absence. |
 | Flaky Test | Reproduce the timing, order or state dependency and isolate its cause using FIRST. Verify the fix under the triggering conditions. A retry alone provides no evidence of repair. |
 
+### Look for defects the suite could miss
+
+- Trace a plausible fault to the assertion that would fail. If autosave must happen exactly once, would two saves still satisfy a check for a saved document?
+- Compare each relevant fake with the real dependency. A fake scheduler that keeps only the latest timer can hide a missing cancellation when the real scheduler queues both timers.
+- Report the input, faulty behavior and reason the test would still pass. Keep new coverage separate from preserving existing checks.
+
 ### Preserve defect detection
 
 Map each original scenario and assertion to its replacement. For example, with autosave at 2,000 ms, retain both the absence of a save at 1,999 ms and the save at 2,000 ms. A single eventual-success assertion would miss an early save.
@@ -312,10 +321,11 @@ Use the approved checks from the conversation, applicable `AGENTS.md` or an exis
 ## Planned refactor scope
 
 - For a scheduled point use its assigned brief or the relevant step in `Çalışma sırası`. Match every full work ID and retain the recorded base, including earlier committed Green changes. A standalone request needs only its agreed scope and a pre-change baseline.
-- A scoped refactor brief is self-contained. Open no plan, decision file or external source. Report evidence for each criterion without ticking shared boxes. Commit scoped edits as `refactor(<scope>): ...` under the applicable commit policy.
+- **Read scope** — Follow the affected behavior through related project code and tests, including callers and dependencies outside the assigned files. Respect explicit read limits. A scoped refactor brief is self-contained. Open no plan, decision file or external source.
+- **Write scope** — Edit only assigned files. Report blocked checks, missing evidence or needed changes outside the assignment to the owner. Leave shared boxes untouched. Commit scoped edits as `refactor(<scope>): ...` under the applicable commit policy.
 - In read-only audit mode for a wide group refactor (5+ files), inspect the scoped code and tests without editing files and return ranked, behavior-preserving findings with exact paths, line ranges, concrete smells and proposed fixes for the orchestrator to filter and partition.
 - Apply the language additions to their matching criteria. Include FIRST and preservation of defect detection in the test assessment. Verify affected tests and the project's check for whole changed units, including tests, across the recorded range. Fix warnings or justify a narrow, approved exception.
-- Record the tested revision and scope. Report pending behavior changes for a separate Red step. Leave completion and integration to the assigned owner.
+- Record the tested revision, scope and evidence for each criterion. Leave completion and integration to the assigned owner.
 
 ## Rust additions
 

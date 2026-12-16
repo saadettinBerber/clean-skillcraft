@@ -7,7 +7,7 @@
 - [ ] **Intent:** The name says why it exists and how it is used; no abbreviation, encoding or type prefix.
 - [ ] **Truth:** The name does not mislead and two names differ in meaning, not by number or noise word.
 - [ ] **Domain:** Business values use the problem's words; technical values use the solution's words.
-- [ ] **Values:** Preserve the type or validation that keeps invalid values out. Check conversions back to unrestricted values for lost guarantees.
+- [ ] **Values:** Preserve the type or validation that keeps invalid values out. Check which guarantees survive conversion to an unrestricted value. If 500 ms becomes zero whole seconds, does the consumer read zero as “never expire”?
 - [ ] **Scope:** Name length follows scope: short in a small block, long and searchable across a type.
 - [ ] **Constant:** Magic numbers and strings become named constants; a fixed set of values becomes an enum.
 - [ ] **Explanation:** A complex expression is split into variables whose names explain each step.
@@ -27,7 +27,7 @@
 - [ ] **Errors:** Use the language’s failure mechanism. Preserve the cause, cleanup and caller-visible distinction between failure, absence and a valid negative answer.
 - [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place.
 - [ ] **Type switches:** Consolidate repeated decisions about the same alternatives in their natural owner.
-- [ ] **Order:** Calls that require prior steps accept evidence of those steps or reject invalid order. Check whether another entry point can skip a prerequisite.
+- [ ] **Order:** Calls that require prior steps accept evidence of those steps or reject invalid order. Can an alternate path such as a payment retry skip authorization?
 - [ ] **Dead code:** Unused functions, branches and parameters are deleted.
 
 ### Type
@@ -40,7 +40,7 @@
 - [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
 - [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
 - [ ] **Order and access:** Follow the language’s declaration rules and keep visibility narrow.
-- [ ] **State:** Construction, restoration and updates preserve valid states. Check whether a setter or returned collection lets a caller bypass validation. Keep data immutable unless it must change.
+- [ ] **State:** Construction, restoration and updates preserve valid states. Can a setter or a returned collection bypass validation? For example, can a caller add an invalid line to an order without calling its validation method? Keep data immutable unless it must change.
 - [ ] **Dependencies:** Collaborators are visible and named for the need. Introduce an abstraction where real variation requires one.
 - [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives.
 - [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects.
@@ -54,7 +54,7 @@
 
 - [ ] **One decision:** All paths reach the rule's owner, including concurrent writes when relevant. Verify that moving or combining code preserved enforcement and its regression checks.
 - [ ] **Same way:** Similar cases are handled the same way and with the same words.
-- [ ] **Boundaries:** Every place that applies the rule treats its boundaries the same way.
+- [ ] **Boundaries:** Compare inputs just below, at and above the limit across entry points. Share a predicate only when import and edit enforce the same rule. Report any disagreement that would require changing accepted inputs.
 - [ ] **Location:** The rule sits where a reader looks for it.
 - [ ] **Expected behavior:** Preserve existing observable behavior. Report a suspected omission separately.
 - [ ] **Dependencies:** A module that relies on another's rule asks its owner. Check that moving code preserved dependency direction and kept vendor details behind the intended boundary.
