@@ -68,11 +68,11 @@ Kalıcı kural ve gerekçesi yazılım kaygıları bilgi bankasında tutulur. `d
 
 ## Refactor ajanına giden bağlam
 
-Java ve Rust planlayıcıları ile şef ajanları [aynı görev şablonunu](../skills/partials/agent-prompts.md#refactor-brief) kullanır. Şef ajan, görevi vermeden önce birleşik sürümdeki çağıranları ve güncel test kanıtlarını kontrol eder. İnceleme için okuma izni ile değişiklik yapma yetkisini ayrı tanımlar.
+Java ve Rust planlayıcıları ile şef ajanları [aynı görev şablonunu](../skills/partials/agent-prompts.md#refactor-brief) kullanır. Şablon kısa ve önyargısızdır: değişikliğin domain amacını, `base..tip` aralığını, varsa değişmez kabul kısıtlarını, seçili salt okunur kaynakları (ör. kodlama ilkeleri veya yazılım kaygıları `kb` bankalarını), okuma/yazma kapsamını ve doğrulama komutlarını verir; kod akışını veya tasarım varsayımlarını önden dikte etmez.
 
-Örneğin bir bildirim kartında kullanıcının doğru eylemi görebilmesi korunacak davranıştır. Hata türünün olay kanalından kayıpsız geçtiği ise incelenecek bir varsayımdır. Ajanın yazma yetkisi kartla sınırlı olsa bile izin verilen okuma kapsamında olayın üreticisini ve testlerde kullanılan örnekleri karşılaştırabilir. Kanalın sözleşmesini değiştirmek gerekirse bulguyu kanıtıyla şef ajana iletir.
+Ajan, plan ve karar dosyalarını açmadan kodu ve `diff`’i ilk elden inceler. Yazma yetkisi atanmış dosya veya sembollerle sınırlı olsa bile izin verilen okuma kapsamında ilgili çağıranları, bağımlılıkları, testleri ve brief’te belirtilen salt okunur kaynakları inceleyebilir. Kapsam dışı bir sözleşme değişikliği gerekirse bulguyu kanıtıyla şef ajana iletir.
 
-[Belgesiz okuma](../skills/partials/plan-free-reading.md) ayrı yürür. Okuyucuya refactor görevinin varsayımları, çözüm önerileri veya kabul koşulları verilmez.
+[Belgesiz okuma](../skills/partials/plan-free-reading.md) ayrı yürür. Okuyucuya refactor görevinin amacı, kısıtları, kaynakları veya kabul koşulları verilmez; yalnızca testler ve ulaştıkları kod verilir.
 
 ## Dört yolculuk ve tek refactor
 

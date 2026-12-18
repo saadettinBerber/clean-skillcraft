@@ -322,20 +322,33 @@ fn planners_and_leads_send_the_same_refactor_context_in_both_languages() {
         assert_eq!(skill.matches(brief).count(), 1, "{role}");
         assert!(skill.contains("Blind readers receive only tests and the code they reach"));
     }
+
+    for role in ["java-refactoring", "rust-refactoring"] {
+        let skill = standalone(role);
+        assert!(
+            skill.contains("consult only its supplied rules and any read-only project sources or `kb` banks it lists"),
+            "{role}"
+        );
+        assert!(
+            skill.contains("without opening plans, decision files or unlisted external sources"),
+            "{role}"
+        );
+    }
 }
 
 fn check_refactor_context(brief: &str) {
     for field in [
-        "Assignment",
-        "Behavior to preserve",
-        "Trace",
-        "Assumptions to check",
-        "Read scope",
-        "Write scope",
-        "Evidence",
-        "Handoff",
+        "Intent",
+        "Changes",
+        "Constraints",
+        "Sources",
+        "Scope",
+        "Verification",
     ] {
         assert_eq!(brief.matches(&format!("**{field}**")).count(), 1, "{field}");
+    }
+    for preconceived in ["**Trace**", "**Assumptions to check**"] {
+        assert!(!brief.contains(preconceived), "{preconceived}");
     }
 }
 

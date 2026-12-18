@@ -52,7 +52,7 @@ Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) 
 
 For example, a local file named `HTTP 429.pdf` can fail to open. In [Red](skills/partials/developer.md#red), contrast this failure with an actual rate limit. In [Green](skills/partials/developer.md#green), preserve the error kind through the event that the UI receives. During [refactoring](skills/partials/refactor-common.md), trace both paths and check whether the UI can still distinguish them when the wording changes.
 
-The [development brief](skills/partials/planner.md#prepare-an-assigned-brief) covers a journey, a slice or the assigned Red or Green step. Planners and orchestrators share a [refactor brief](skills/partials/agent-prompts.md#refactor-brief) for Java and Rust. It separates the behavior to preserve from assumptions to investigate. A reviewer can follow a dependency beyond the files assigned for editing, subject to the stated read limits. [Independent reading](skills/partials/plan-free-reading.md) stays blind to the plan.
+The [development brief](skills/partials/planner.md#prepare-an-assigned-brief) covers a journey, a slice or the assigned Red or Green step. Planners and orchestrators share a [refactor brief](skills/partials/agent-prompts.md#refactor-brief) for Java and Rust. It stays concise and unbiased, giving the domain intent, change range, optional constraints and read-only project sources (such as `kb` banks) rather than preconceived traces or assumptions. A reviewer can follow a dependency beyond the files assigned for editing, subject to the stated read limits. [Independent reading](skills/partials/plan-free-reading.md) stays blind to the plan.
 
 ## Source Structure
 

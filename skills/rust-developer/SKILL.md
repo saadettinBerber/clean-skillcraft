@@ -81,7 +81,7 @@ Follow the project's commit conventions. If a hook rejects a failing Red commit,
 **Apply Clean Code principles in every project. Let the user and the project identify the sources.**
 
 - Use names that reveal intent, focused responsibilities and explicit boundaries. Keep related behavior together, dependencies visible and tests readable.
-- When a scoped development or refactor brief limits access, use the supplied rules and evidence alone. Otherwise resolve each topic independently from the current conversation, applicable `AGENTS.md` and any existing `decision.md` (including `docs/decision.md`). Respect explicit task choices and the scope of project rules. Ask about an unresolved conflict only if it affects the decision.
+- When a scoped development or refactor brief limits access, use only its supplied rules, evidence and any read-only sources it explicitly lists. Otherwise resolve each topic independently from the current conversation, applicable `AGENTS.md` and any existing `decision.md` (including `docs/decision.md`). Respect explicit task choices and the scope of project rules. Ask about an unresolved conflict only if it affects the decision.
 - A decision file, external reference and knowledge bank are all optional. Never create a file just to discover sources. With no specified source, use the code, tests and these principles. Distinguish observations from inferences and state any consequential gaps.
 - If a selected source is unavailable, report the gap. Continue independent work without inventing a replacement, citation or bank alias.
 
@@ -517,7 +517,7 @@ Keep the two kinds of edits separate. Verify the first pass before starting the 
 ## Planned refactor scope
 
 - For a scheduled point use its assigned brief or the relevant step in `Çalışma sırası`. Match every full work ID and retain the recorded base, including earlier committed Green changes. A standalone request needs only its agreed scope and a pre-change baseline.
-- **Read scope** — Follow the affected behavior through related project code and tests, including callers and dependencies outside the write scope. Respect explicit read limits. When working from a scoped brief, use its supplied rules and evidence without opening plans, decision files or external sources.
+- **Read scope** — Follow the affected behavior through related project code and tests, including callers and dependencies outside the write scope. Respect explicit read limits. When working from a scoped brief, consult only its supplied rules and any read-only project sources or `kb` banks it lists, without opening plans, decision files or unlisted external sources.
 - **Write scope** — In a scoped assignment edit only assigned files or symbols. Report blocked checks, missing evidence or needed changes outside the assignment to the owner. Leave shared boxes untouched. Commit scoped edits as `refactor(<scope>): ...` under the applicable commit policy.
 - In read-only audit mode for a wide group refactor (5+ files), inspect the scoped code and tests without editing files and return ranked, behavior-preserving findings with exact paths, line ranges, concrete smells and proposed fixes for the orchestrator to filter and partition.
 - Apply the language additions to their matching criteria. Include FIRST and preservation of defect detection in the test assessment. Verify affected tests and the project's check for whole changed units, including tests, across the recorded range. Fix warnings or justify a narrow, approved exception.

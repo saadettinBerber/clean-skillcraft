@@ -66,7 +66,7 @@ Use the traced path to answer the questions that affect the proposal.
 **Apply Clean Code principles in every project. Let the user and the project identify the sources.**
 
 - Use names that reveal intent, focused responsibilities and explicit boundaries. Keep related behavior together, dependencies visible and tests readable.
-- When a scoped development or refactor brief limits access, use the supplied rules and evidence alone. Otherwise resolve each topic independently from the current conversation, applicable `AGENTS.md` and any existing `decision.md` (including `docs/decision.md`). Respect explicit task choices and the scope of project rules. Ask about an unresolved conflict only if it affects the decision.
+- When a scoped development or refactor brief limits access, use only its supplied rules, evidence and any read-only sources it explicitly lists. Otherwise resolve each topic independently from the current conversation, applicable `AGENTS.md` and any existing `decision.md` (including `docs/decision.md`). Respect explicit task choices and the scope of project rules. Ask about an unresolved conflict only if it affects the decision.
 - A decision file, external reference and knowledge bank are all optional. Never create a file just to discover sources. With no specified source, use the code, tests and these principles. Distinguish observations from inferences and state any consequential gaps.
 - If a selected source is unavailable, report the gap. Continue independent work without inventing a replacement, citation or bank alias.
 
@@ -511,7 +511,7 @@ Use one self-contained brief per assignment. Fill the common fields below from t
 | Journey | `/<developer> D<n>-<git-username> · Y<m> — <behavior>`. Copy the test boundary, affected types, assigned steps and criteria. |
 | Slice | `/<developer> D<n>-<git-username> · dilim <k> — <behavior>`. Use the approved acceptance sentence, known facts, earlier changes and exclusions. Prepare it just before dispatch. |
 | Parallel Red and Green | Use separate `-red.md` and `-green.md` suffixes before dispatch. Retain the full journey or slice ID. Red stops after failure evidence. Green receives the verified test commit or, if a hook blocked it, the patch and failure evidence on the same base. |
-| Refactor | Use the shared **Refactor brief** below in place of the development template. Include all covered IDs, relevant concerns and the complete checklist. Omit Red and Green instructions. |
+| Refactor | Use the shared **Refactor brief** below in place of the development template. Include the covered IDs, domain intent, change range, any non-negotiable constraints and selected read-only sources. Omit Red, Green and preconceived design assumptions. |
 
 Use actual skill names and project commands. Write the assigned brief in English, translating the following project-language prompts. The orchestrator commits saved briefs before dispatch. Leave any missing authorization unset. A brief cannot grant permission to push on its own.
 
@@ -547,7 +547,7 @@ Her ölçütün sonucunu, kanıtını, doğrulanan sürümü, commit’leri ve a
 - **Standard:** Use the defaults below unless the user or project supplied role-specific instructions. Keep the details in the assigned brief.
 - **Language:** Write sub-agent prompts, follow-ups and handoffs in English. Keep user communication and project documents in the project's language.
 - **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work IDs, branch, base, ownership, handoff, verified project checks and success criteria.
-- **Constraints:** Supply the applicable rule and its verified basis inline. Give Red the observable outcome and a case that distinguishes it, Green the approved owner and the guarantee to preserve. A scoped agent needs no bank access. Keep the independent reader blind to the plan.
+- **Constraints:** Supply the applicable rule and its verified basis inline. Give Red the observable outcome and a case that distinguishes it, Green the approved owner and the guarantee to preserve. A scoped refactor agent may consult read-only project sources or `kb` banks listed in its brief, while remaining blind to plans and decision files. Other scoped agents need no bank access. Keep the independent reader blind to the plan.
 - **Read scope** — Allow developers and refactorers to follow the affected behavior through relevant project code and tests, including callers and dependencies. Honor explicit limits. Blind readers receive only tests and the code they reach. Never mention or reference external plan, decision or research paths inside a scoped developer, refactor or blind-reader brief.
 - **Write scope** — Name the files or symbols the assignee may change. Reading a dependency grants no edit rights. Give read-only reviewers no write assignment.
 - **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path. For test writing or test refactoring include the assigned skill’s FIRST section once when supplying those sections inline.
@@ -557,24 +557,22 @@ Her ölçütün sonucunu, kanıtını, doğrulanan sürümü, commit’leri ve a
 | Geliştirici | Yolculuğun tamamı, test sınırı, dokunulan türler, ek kurallar; plansız işte dilimin kabul cümlesi, bilinenler, kapsam dışı | İzin verilen kapsamda davranışın geçtiği kod ve testler | Her ölçüt satırı ya da kabul kanıtıyla, commit'ler, kalanlar |
 | Paralel Red | Test sınırı, ortak taban, kabul koşulu | Ayrı worktree’de testler ve başlangıç kodu | Beklenen kırılma, taban ve test commit’i veya doğrulanmış yama |
 | Paralel Green | Tasarım, yazılacak kod, Red devri ve denetim döngüsü | Ayrı worktree’de üretim kodu, devirde doğrulanan testler | Birleşik test ve denetim kanıtı, Green commit’i |
-| Refactor | Korunacak davranış, ortak taban, bilinen akış, varsayımlar, üretim ve test ölçütleri | Davranışla ilgili proje kodu ve testleri | Her ölçütün kanıtı, yapılan değişiklikler, ayrı ele alınacak bulgular ve kalan riskler |
+| Refactor | Domain amacı, değişiklik aralığı, varsa kabul kısıtları ve salt okunur kaynaklar, doğrulama | Davranışla ilgili proje kodu, testler ve brief’teki salt okunur kaynaklar | Her ölçütün kanıtı, yapılan değişiklikler, ayrı ele alınacak bulgular ve kalan riskler |
 | Belgesiz okuma | Görev ve test okunurluğu kontrol listesi | Testler ve ulaştıkları kod; `docs/decision.md` ve `docs/plans/` yok | Okuduğu davranış |
 
 ### Refactor brief
 
-Use this outline for a scoped refactor, including an inline assignment. Keep it proportional to the change. Separate confirmed constraints from design assumptions. Give the agent starting points and room to find a better design. For an implementation pass after an audit, include only the accepted findings assigned to that worker and the guarantees shared across workers.
+Use this short, unbiased outline for a scoped refactor, including an inline assignment. State the domain intent, the change range and any non-negotiable constraints without prescribing the code trace or design assumptions—let the refactoring skill discover the code paths, evaluate smells and report findings independently. Include read-only project sources (such as `kb` banks) when selected. Omit optional fields that do not apply. For an implementation pass after an audit, add only the accepted findings assigned to that worker.
 
 ````markdown
-/<refactoring skill> <point> — <covered work IDs and behavior>
+/<refactoring skill> <point> — <covered work IDs>
 
-- **Assignment** — <trigger, audit or edit mode, branch, worktree, common base and verified tip>
-- **Behavior to preserve** — <observable outcome, rule owner, constraints and state that must survive failure or cancellation>
-- **Trace** — <entry points, known producers, transformations, consumers and relevant tests>. Verify the actual path, including alternate callers where relevant.
-- **Assumptions to check** — <uncertain design choices, gaps in the evidence or differences between a fake and its real dependency>. Question the current approach even if it matches the proposed design.
-- **Read scope** — <related project code and tests, explicit limits>. Identify any blocked link in the trace.
-- **Write scope** — <only assigned files or symbols, or none for an audit>
-- **Evidence** — <passing baseline, what the tests prove and leave open, production and test checklists, verified commands, scope and warning policy>
-- **Handoff** — Report evidence per criterion, changes or reasons to keep the design, remaining risks and the tested revision. Separate safe edits from findings that require new behavior, coverage or a wider assignment.
+- **Intent** — <what this change is meant to accomplish in the domain>
+- **Changes** — <base..tip range and touched units, audit or edit mode, branch and worktree>
+- **Constraints** — <optional: non-negotiable acceptance criteria or invariants to preserve>
+- **Sources** — <optional: read-only project sources or `kb` banks, e.g. coding principles, language rules, software concerns>
+- **Scope** — <read scope (related code and tests); write scope (assigned files/symbols, or none for audit)>
+- **Verification** — <verified test and check commands, scope and warning policy>
 ````
 
 **Java evidence** — Check names, public contracts, construction, visibility, mutability and exception handling against the affected classes and their tests. Cite the project's selected Java guidance when available.
