@@ -29,8 +29,12 @@ Bu dosya, `clean-skillcraft` deposunun modüler monorepo sınırlarını, yerel 
 | Kaynak veya araç | Erişim / komut | Ne zaman kullanılır? |
 |---|---|---|
 | `clean-skillcraft` CLI | `cargo run --locked -- generate` · `generate --check` · `install` · `update` | Skill üretme, güncellik denetimi, yerel kurulum (`~/.agents/skills`) ve güncelleme |
-| `kb` *(opsiyonel)* | `kb <bank> top --json` · `search "<metin>" --json` · `list --json` · `show <id> --full --json` · `stale --json` · `dependents <id> --json` | Ortamda doğrulanmış ilke veya kaygı bankası kullanılacaksa (varsayılan salt okunur; banka adı uydurma, `KB_NO_UPDATE_CHECK=1`) |
+| `coding-principles` *(Kademe 1 — ilke bankası)* | `kb principles top --json` · `search "<metin>" --json` · `show <id> --full --json` · repo: https://github.com/saadettinBerber/coding-principles | Günlük Clean Code, SOLID, adlandırma, LoD, test ve refactoring ilkelerini doğrularken ve skill kurallarını gerekçelendirirken |
+| `clean-software-concerns` *(Kademe 2 — kaygı kataloğu, opsiyonel)* | `kb catalog list --json` · `show <id> --full --json` · repo: https://github.com/saadettinBerber/clean-software-concerns | Ortak yazılım kaygıları taksonomisi ve kurallarını kontrol ederken |
+| `clean-code-tr` *(Kademe 3 — birincil kitap)* | `gh` / https://github.com/saadettinBerber/clean-code-tr *(Java dil ekleri için:* https://github.com/saadettinBerber/effective-java-tr*)* | Clean Code skill ve parça kurallarında derin gerekçe, bölüm veya sayfa doğrulaması gerektiğinde |
 | `law-of-demeter` *(opsiyonel)* | `law-of-demeter --rust Cargo.toml --package clean-skillcraft` | Rust/Java kaynak değişikliğinde LoD/melez sınıf denetimi (`0` temiz, `1` ihlal, `2` araç/kullanım hatası, `3` eksik analiz — `3` geçiş sayılmaz; araç yoksa eksiklik olarak bildir) |
+
+- *`kb` notu:* Kayıtlı banka adını ortamda doğrula (ör. bu makinede `principles` ve `catalog`; banka adı uydurma). Bankalar varsayılan salt okunurdur; betik ve ajan çağrılarında `KB_NO_UPDATE_CHECK=1` kullan.
 
 ## Skill akışı
 
@@ -61,33 +65,35 @@ cargo test --locked --bin clean-skillcraft
 - *Ortam notu:* `retiring_one_hundred_support_files_works_with_64_open_files` testi `ulimit -n 64` kullanır; kabukta miras alınan açık dosya tanıtıcısı sayısı 64'ü aşıyorsa temiz FD'lerle çalıştır (ör. `python3 -c 'import subprocess, sys; sys.exit(subprocess.call(["cargo", "test", "--locked", "--bin", "clean-skillcraft"], close_fds=True))'`).
 - Yeni skill veya paketleme değişikliğinde ek olarak geçici dizine `cargo run --locked -- install --skills-dir <tmp>` ile kurulum ve `.clean-skillcraft-source.json` makbuzlarını doğrula.
 
-## Generated skills source map
+## Üretilen skill haritası
 
-Explain why each skill name describes the task and how its Decorator extends its core when creating, revising or reviewing skills.
+Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattığını ve Decorator katmanının çekirdeğe ne eklediğini açıkla. Doğrudan kaynak skill'ler `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md`'dir; kalan 40 skill aşağıdan üretilir (`java-*` ve simetrik `rust-*` ikizleri `<lang>` olarak gösterilir).
 
-- `skills/simple/SKILL.md` is the plain Markdown writing core (`skill-sources/templates/<ad>.template.md` → `skills/<ad>/SKILL.md`):
-  - `simple` → `readable` → `basic-make-notes`.
-  - `simple` → `turkish-writing` and `simple` → `markdown-page`.
-  - `markdown-page` + Turkish writing template → `generate-markdown`.
-  - `generate-markdown` + `skill-sources/partials/writing/markdown-review.md` → `generate-markdown-with-review`.
-  - `simple` + `skill-sources/partials/writing/markdown-review.md` → `visual-verification`.
-  - `generate-markdown-with-review` + `skill-sources/partials/writing/notes-review.md` → `verified-notes`.
-  - `simple` + `skill-sources/partials/writing/notes-review.md` → `verified-notes-reviewer`.
-- `skill-sources/cores/skill-design.md` + `skill-sources/templates/skill-crafting.template.md` + `skill-sources/partials/crafting/skill-verification.md` → `skills/skill-crafting/SKILL.md`.
-- `skill-sources/cores/decision-management.md` + `skill-sources/templates/decision.template.md` → `skills/decision/SKILL.md`.
-- `skills/codebase-research/SKILL.md` + `skill-sources/templates/development-setup.template.md` → `skills/development-setup/SKILL.md`.
-- `skills/codebase-research/SKILL.md` + `agents-md/templates/agents-md.template.md` + `agents-md/partials/agents-md-standard.md`, `agents-md/partials/local-cli-contract.md`, `skill-sources/partials/clean-code/law-of-demeter.md`, `skill-sources/partials/development/document-style.md` and `skill-sources/partials/development/sources.md` → `skills/agents-md/SKILL.md`.
-- `skills/codebase-research/SKILL.md` + `skill-sources/templates/thinking-before-coding.template.md` → `skills/thinking-before-coding/SKILL.md`.
-- `skill-sources/cores/clean-code-principles.md` + `clean-code-principles.template.md` + `solid`, `design-principles`, `dependency-boundaries`, `lifecycle` → `clean-code-principles` → `clean-code-formatting` → independent siblings (`clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`, `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring`).
-- Language families (`java-*` and symmetric `rust-*` twins):
-  - `thinking-before-coding` → `<lang>-thinking-before-coding` → `<lang>-planner`.
-  - `clean-code-refactoring` → `<lang>-refactoring`.
-  - `clean-code-formatting` + tests, coding, production refactoring, test refactoring and combined refactoring templates → `<lang>-developer`.
-  - `clean-code-tests` → `<lang>-developer-red`.
-  - `clean-code-coding` → `<lang>-developer-green`.
-  - `skill-sources/cores/<plan-review|orchestrator|next-step>.md` → `<lang>-<name>`.
-- Shared ownership highlights:
-  - `sub-agent-templates/partials/agent-prompts.md` — planners and orchestrators.
-  - `skill-sources/partials/development/` — `decision-format`, `development-standards`, `planner`, `resource-guidance`, `workflow`, `sources`, `verification`, `developer-{scope,red,green,sequential}`, `closure`, `progress`, `plan-free-reading`, `research`, `refactoring`, `document-style`.
-  - `skill-sources/partials/clean-code/` — `objects-and-data`, `null-safety`, `error-handling`, `concurrency` (coding); `design-tests` (test writing); `code-smells`, `complexity` (production refactoring); `first` (test writing & test refactoring); `refactor-common`, `refactor-checklist`, `test-refactor-checklist` (refactoring); `law-of-demeter` (`agents-md`, Green developers, sequential developers, `<lang>-refactoring`; excluded from Red-only).
-  - Skills refer to the project's decision file by role, defaulting to `docs/decision.md` only for new files when unspecified.
+| Çekirdek / Taban | Şablon / Ek katmanlar | Üretilen skill(ler) |
+|---|---|---|
+| `simple` | `readable.template.md` → `basic-make-notes.template.md` | `readable`, `basic-make-notes` |
+| `simple` | `turkish-writing.template.md`, `markdown-page.template.md` | `turkish-writing`, `markdown-page` |
+| `markdown-page` | + `turkish-writing.template.md` → `generate-markdown.template.md` | `generate-markdown` |
+| `generate-markdown` / `simple` | + `skill-sources/partials/writing/markdown-review.md` | `generate-markdown-with-review`, `visual-verification` |
+| `generate-markdown-with-review` / `simple` | + `skill-sources/partials/writing/notes-review.md` | `verified-notes`, `verified-notes-reviewer` |
+| `skill-sources/cores/skill-design.md` | `skill-crafting.template.md` + `crafting/skill-verification.md` | `skill-crafting` |
+| `skill-sources/cores/decision-management.md` | `decision.template.md` | `decision` |
+| `codebase-research` | `development-setup.template.md` / `thinking-before-coding.template.md` | `development-setup`, `thinking-before-coding` |
+| `codebase-research` | `agents-md/templates/agents-md.template.md` + `agents-md/partials/*`, `law-of-demeter`, `document-style`, `sources` | `agents-md` |
+| `skill-sources/cores/clean-code-principles.md` | `clean-code-principles.template.md` + `solid`, `design-principles`, `dependency-boundaries`, `lifecycle` → `clean-code-formatting.template.md` | `clean-code-principles` → `clean-code-formatting` |
+| `clean-code-formatting` | İlgili tekil şablonlar (`test-readability`, `tests`, `coding`, `production-refactoring`, `test-refactoring`, `refactoring`) | `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`, `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring` |
+| `thinking-before-coding` | `<lang>-thinking-before-coding.template.md` → `<lang>-planner.template.md` | `<lang>-thinking-before-coding`, `<lang>-planner` |
+| `clean-code-refactoring` | `<lang>-refactoring.template.md` | `<lang>-refactoring` |
+| `clean-code-formatting` | + `tests`, `coding`, `production-refactoring`, `test-refactoring`, `refactoring` şablonları | `<lang>-developer` |
+| `clean-code-tests` / `clean-code-coding` | `<lang>-developer-red.template.md` / `<lang>-developer-green.template.md` | `<lang>-developer-red`, `<lang>-developer-green` |
+| `skill-sources/cores/<rol>.md` | `<lang>-<rol>.template.md` | `<lang>-plan-review`, `<lang>-orchestrator`, `<lang>-next-step` |
+
+### Ortak parça sahipliği
+
+| Alan / Konum | Sorumluluk ve tüketiciler |
+|---|---|
+| `sub-agent-templates/partials/agent-prompts.md` | Planlayıcılar ve orkestratörler (`<lang>-planner`, `<lang>-orchestrator`) |
+| `agents-md/partials/` | `agents-md-standard.md`, `local-cli-contract.md` (`agents-md`) |
+| `skill-sources/partials/development/` | `decision-format`, `development-standards`, `planner`, `resource-guidance`, `workflow`, `sources`, `verification`, `developer-{scope,red,green,sequential}`, `closure`, `progress`, `plan-free-reading`, `research`, `refactoring`, `document-style` |
+| `skill-sources/partials/clean-code/` | `objects-and-data`, `null-safety`, `error-handling`, `concurrency` (kodlama); `design-tests` (test yazma); `code-smells`, `complexity` (üretim refactor); `first` (test yazma & test refactor); `refactor-common`, `refactor-checklist`, `test-refactor-checklist` (refactor); `law-of-demeter` (`agents-md`, Green geliştiricileri, sıralı geliştiriciler, `<lang>-refactoring`; Red-only hariç) |
+| Karar dosyası kuralı | Skill'ler projenin karar dosyasını rolüyle anar; yalnızca belirtilmeyen yeni dosyalar için `docs/decision.md` varsayılır |
