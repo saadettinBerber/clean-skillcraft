@@ -12,7 +12,7 @@ pub(super) fn assert_fragment_owners(fragment: &str, owners: &[impl AsRef<str>])
 }
 
 fn fragment_text(fragment: &str) -> String {
-    let path = Path::new(ROOT).join(format!("skills/partials/{fragment}.md"));
+    let path = Path::new(ROOT).join(fragment);
     read_text(&path).unwrap()
 }
 
@@ -37,15 +37,30 @@ fn assert_role_owners(fragment: &str, roles: &[&str]) {
 
 #[test]
 fn dispatch_and_closure_are_limited_to_their_owners() {
-    assert_role_owners("agent-prompts", &["orchestrator", "planner"]);
     assert_role_owners(
-        "developer-scope",
+        "sub-agent-templates/partials/agent-prompts.md",
+        &["orchestrator", "planner"],
+    );
+    assert_role_owners(
+        "skill-sources/partials/development/developer-scope.md",
         &["developer-red", "developer-green", "developer"],
     );
-    assert_role_owners("developer-red", &["developer-red", "developer"]);
-    assert_role_owners("developer-green", &["developer-green", "developer"]);
-    assert_role_owners("developer-sequential", &["developer"]);
-    assert_role_owners("closure", &["developer", "orchestrator"]);
+    assert_role_owners(
+        "skill-sources/partials/development/developer-red.md",
+        &["developer-red", "developer"],
+    );
+    assert_role_owners(
+        "skill-sources/partials/development/developer-green.md",
+        &["developer-green", "developer"],
+    );
+    assert_role_owners(
+        "skill-sources/partials/development/developer-sequential.md",
+        &["developer"],
+    );
+    assert_role_owners(
+        "skill-sources/partials/development/closure.md",
+        &["developer", "orchestrator"],
+    );
 }
 
 const DESIGN: &[&str] = &[
@@ -69,16 +84,20 @@ const DESIGN: &[&str] = &[
 
 #[test]
 fn design_checks_are_shared_by_all_clean_code_roles_once() {
-    for fragment in ["solid", "design-principles", "dependency-boundaries"] {
+    for fragment in [
+        "skill-sources/partials/clean-code/solid.md",
+        "skill-sources/partials/clean-code/design-principles.md",
+        "skill-sources/partials/clean-code/dependency-boundaries.md",
+    ] {
         assert_fragment_owners(fragment, DESIGN);
     }
 }
 
 const CODING_RULES: &[&str] = &[
-    "objects-and-data",
-    "error-handling",
-    "null-safety",
-    "concurrency",
+    "skill-sources/partials/clean-code/objects-and-data.md",
+    "skill-sources/partials/clean-code/error-handling.md",
+    "skill-sources/partials/clean-code/null-safety.md",
+    "skill-sources/partials/clean-code/concurrency.md",
 ];
 const CODING: &[&str] = &[
     "clean-code-coding",
@@ -100,7 +119,7 @@ fn coding_and_test_evidence_stay_in_their_own_layers() {
     for fragment in CODING_RULES {
         assert_fragment_owners(fragment, CODING);
     }
-    assert_fragment_owners("design-tests", TESTS);
+    assert_fragment_owners("skill-sources/partials/clean-code/design-tests.md", TESTS);
 }
 
 const COMBINED: &[&str] = &[
@@ -113,13 +132,28 @@ const COMBINED: &[&str] = &[
 const PRODUCTION: &str = "clean-code-production-refactoring";
 const TEST_REFACTORING: &str = "clean-code-test-refactoring";
 const REFACTOR_RULES: &[(&str, &[&str])] = &[
-    ("refactor-common", &[PRODUCTION, TEST_REFACTORING]),
-    ("refactor-checklist", &[PRODUCTION]),
-    ("code-smells", &[PRODUCTION]),
-    ("complexity", &[PRODUCTION]),
-    ("test-refactor-checklist", &[TEST_REFACTORING]),
     (
-        "first",
+        "skill-sources/partials/clean-code/refactor-common.md",
+        &[PRODUCTION, TEST_REFACTORING],
+    ),
+    (
+        "skill-sources/partials/clean-code/refactor-checklist.md",
+        &[PRODUCTION],
+    ),
+    (
+        "skill-sources/partials/clean-code/code-smells.md",
+        &[PRODUCTION],
+    ),
+    (
+        "skill-sources/partials/clean-code/complexity.md",
+        &[PRODUCTION],
+    ),
+    (
+        "skill-sources/partials/clean-code/test-refactor-checklist.md",
+        &[TEST_REFACTORING],
+    ),
+    (
+        "skill-sources/partials/clean-code/first.md",
         &[
             "clean-code-tests",
             TEST_REFACTORING,
@@ -146,18 +180,24 @@ const NOTES_REVIEW: &[&str] = &["verified-notes", "verified-notes-reviewer"];
 
 #[test]
 fn review_steps_only_reach_the_requested_markdown_workflows() {
-    assert_fragment_owners("markdown-review", MARKDOWN_REVIEW);
-    assert_fragment_owners("notes-review", NOTES_REVIEW);
+    assert_fragment_owners(
+        "skill-sources/partials/writing/markdown-review.md",
+        MARKDOWN_REVIEW,
+    );
+    assert_fragment_owners(
+        "skill-sources/partials/writing/notes-review.md",
+        NOTES_REVIEW,
+    );
 }
 
 #[test]
 fn examples_stay_in_their_language() {
     assert_fragment_owners(
-        "java-test-example",
+        "skill-sources/partials/java/java-test-example.md",
         &["java-developer-red", "java-developer"],
     );
     assert_fragment_owners(
-        "rust-test-example",
+        "skill-sources/partials/rust/rust-test-example.md",
         &["rust-developer-red", "rust-developer"],
     );
 }
@@ -172,13 +212,19 @@ fn routing_and_verification_have_independent_scopes() {
         "planner",
         "refactoring",
     ];
-    assert_role_owners("progress", &["next-step", "orchestrator"]);
-    assert_role_owners("verification", &verify);
+    assert_role_owners(
+        "skill-sources/partials/development/progress.md",
+        &["next-step", "orchestrator"],
+    );
+    assert_role_owners(
+        "skill-sources/partials/development/verification.md",
+        &verify,
+    );
 }
 
 #[test]
 fn lifecycle_risks_reach_every_clean_code_role_once() {
-    assert_fragment_owners("lifecycle", DESIGN);
+    assert_fragment_owners("skill-sources/partials/clean-code/lifecycle.md", DESIGN);
 }
 
 const DECISION_WRITERS: &[&str] = &["decision", "java-planner", "rust-planner"];
@@ -186,10 +232,16 @@ const PLANNERS: &[&str] = &["java-planner", "rust-planner"];
 
 #[test]
 fn decision_formats_and_standards_have_one_source_each() {
-    assert_fragment_owners("decision-format", DECISION_WRITERS);
+    assert_fragment_owners(
+        "skill-sources/partials/development/decision-format.md",
+        DECISION_WRITERS,
+    );
     let consumers = [DECISION_WRITERS, &["development-setup"]].concat();
-    assert_fragment_owners("development-standards", &consumers);
-    assert_fragment_owners("planner", PLANNERS);
+    assert_fragment_owners(
+        "skill-sources/partials/development/development-standards.md",
+        &consumers,
+    );
+    assert_fragment_owners("skill-sources/partials/development/planner.md", PLANNERS);
 }
 
 const COORDINATION: &[&str] = &[
@@ -201,20 +253,23 @@ const COORDINATION: &[&str] = &[
 #[test]
 fn recommendations_distinguish_sequential_agent_reuse_from_parallel_work() {
     let consumers = [DECISION_WRITERS, COORDINATION].concat();
-    assert_fragment_owners("resource-guidance", &consumers);
-    let guidance = fragment_text("resource-guidance");
+    assert_fragment_owners(
+        "skill-sources/partials/development/resource-guidance.md",
+        &consumers,
+    );
+    let guidance = fragment_text("skill-sources/partials/development/resource-guidance.md");
     assert!(guidance.contains("Ardışık Red ve Green"));
 }
 
 #[test]
 fn agents_md_standard_belongs_only_to_agents_md() {
-    assert_fragment_owners("agents-md-standard", &["agents-md"]);
+    assert_fragment_owners("agents-md/partials/agents-md-standard.md", &["agents-md"]);
 }
 
 #[test]
 fn law_of_demeter_reaches_green_sequential_refactoring_and_agents_md_only() {
     assert_fragment_owners(
-        "law-of-demeter",
+        "skill-sources/partials/clean-code/law-of-demeter.md",
         &[
             "agents-md",
             "java-developer-green",
@@ -229,5 +284,5 @@ fn law_of_demeter_reaches_green_sequential_refactoring_and_agents_md_only() {
 
 #[test]
 fn local_cli_contract_belongs_only_to_agents_md() {
-    assert_fragment_owners("local-cli-contract", &["agents-md"]);
+    assert_fragment_owners("agents-md/partials/local-cli-contract.md", &["agents-md"]);
 }

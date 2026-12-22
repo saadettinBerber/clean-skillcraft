@@ -10,7 +10,10 @@ const SIMPLE: &str = "skills/simple/SKILL.md";
 fn clean_code_principles_are_generated_before_formatting() {
     let principles = spec("skills/clean-code-principles/SKILL.md");
     let formatting = spec("skills/clean-code-formatting/SKILL.md");
-    assert_eq!(principles.core, "skills/cores/clean-code-principles.md");
+    assert_eq!(
+        principles.core,
+        "skill-sources/cores/clean-code-principles.md"
+    );
     assert_eq!(formatting.core, principles.output);
 }
 
@@ -29,7 +32,9 @@ const MACHINE_INPUTS: [&str; 5] = [
 
 #[test]
 fn repeatability_accounts_for_machine_specific_inputs() {
-    let guidance = read_text(&Path::new(REPOSITORY).join("skills/partials/first.md")).unwrap();
+    let guidance =
+        read_text(&Path::new(REPOSITORY).join("skill-sources/partials/clean-code/first.md"))
+            .unwrap();
     assert_supported_environments(&guidance);
     assert_machine_inputs(&guidance);
 }
@@ -94,9 +99,32 @@ fn public_name(header: &str) -> Option<&str> {
 }
 
 fn assert_skill_paths(skill: &SkillSpec, name: &str) {
-    let template = format!("skills/templates/{name}.template.md");
-    assert_eq!(skill.template, template);
+    let default_template = format!("skill-sources/templates/{name}.template.md");
+    let area_template = format!("{name}/templates/{name}.template.md");
+    assert!(
+        skill.template == default_template || skill.template == area_template,
+        "unexpected template path {} for {name}",
+        skill.template
+    );
     assert_eq!(skill.output, format!("skills/{name}/SKILL.md"));
+}
+
+#[test]
+fn skills_directory_contains_only_installable_skills() {
+    let entries = std::fs::read_dir(Path::new(REPOSITORY).join("skills")).unwrap();
+    for entry in entries {
+        let path = entry.unwrap().path();
+        assert!(
+            path.is_dir(),
+            "unexpected file under skills/: {}",
+            path.display()
+        );
+        assert!(
+            path.join("SKILL.md").is_file(),
+            "non-skill directory under skills/: {}",
+            path.display()
+        );
+    }
 }
 
 #[test]
@@ -164,7 +192,7 @@ fn assert_targeted_mutations(evidence: &str) {
 #[test]
 fn decision_adds_the_project_format_to_decision_management() {
     let skill = spec("skills/decision/SKILL.md");
-    assert_eq!(skill.core, "skills/cores/decision-management.md");
+    assert_eq!(skill.core, "skill-sources/cores/decision-management.md");
     let text = rules(skill.output);
     assert!(!text.contains("## Test sınırı"));
 }

@@ -8,15 +8,15 @@ Her satır iki dil için de geçerli. Örneğin `developer` satırı hem `java-d
 
 | Rol | Beklenen çıktı | Görev sınırı |
 |---|---|---|
-| [thinking-before-coding](../skills/partials/research.md) | Kanıtlar, tasarım önerisi ve açık sorular | Doğrudan çağrıldığında tasarımda durur. Planlama sırasında eldeki güncel bulguları kullanır. |
-| [planner](../skills/partials/planner.md) | Dosyada veya sohbette karar özeti, iş sırası, refactor noktaları ve görevler | Plan incelemesinden sonra onay bekler. Geliştirmeyi başlatmaz. |
-| [plan-review](../skills/cores/plan-review.md) | Plandaki konumu, dayanağı ve etkisi belli bulgular | Dosyaları değiştirmez. Kabul edilen düzeltmeleri planlayıcıya bırakır. |
-| [developer-red](../skills/partials/developer-red.md) | Yanlış çözümü ayırt eden Red testi (veya onaylı sınır testi), beklenen hata kanıtı ve test commit’i/yaması | Üretim kodunu değiştirmez. Green, refactor veya plan güncellemesi yapmadan kanıtı iletip durur. |
-| [developer-green](../skills/partials/developer-green.md) | Onaylı tasarımın en küçük uygulaması, birleşik Red+Green test ve denetim sonuçları, Green commit’i | Refactor, bağımsız okuma, kapanış veya plan güncellemesi yapmadan bekleyen refactor noktasını bildirip durur. |
-| [developer](../skills/partials/developer-sequential.md) | Sıralı Red+Green yolculuklarda testler, korunan güvence, commit’ler ve planlanan refactor çıktıları | Planla çelişen kanıtı şef ajana bildirir. Yalnızca etkilenen adımı bekletir. |
-| [refactoring](../skills/partials/refactoring.md) | Davranışı izleyerek sınadığı varsayımlar, güvenli iyileştirmeler ve açık riskler | Yalnızca izin verilen dosya veya sembolleri değiştirir. Davranış değişikliklerini ve eksik testleri ayrı bildirir. |
-| [orchestrator](../skills/cores/orchestrator.md) | Doğrulanmış birleşik değişiklik ve işlerin güncel durumu | Bulguları kanıtlarıyla değerlendirir. Yeni davranışı Red’e, mevcut davranışın eksik kanıtını sınır testine yönlendirir. |
-| [next-step](../skills/cores/next-step.md) | Mevcut kanıt ve sıradaki adım | Öneriyi sunduktan sonra durur. Ajan açmaz ve komut çalıştırarak işe başlamaz. |
+| [thinking-before-coding](../skill-sources/partials/development/research.md) | Kanıtlar, tasarım önerisi ve açık sorular | Doğrudan çağrıldığında tasarımda durur. Planlama sırasında eldeki güncel bulguları kullanır. |
+| [planner](../skill-sources/partials/development/planner.md) | Dosyada veya sohbette karar özeti, iş sırası, refactor noktaları ve görevler | Plan incelemesinden sonra onay bekler. Geliştirmeyi başlatmaz. |
+| [plan-review](../skill-sources/cores/plan-review.md) | Plandaki konumu, dayanağı ve etkisi belli bulgular | Dosyaları değiştirmez. Kabul edilen düzeltmeleri planlayıcıya bırakır. |
+| [developer-red](../skill-sources/partials/development/developer-red.md) | Yanlış çözümü ayırt eden Red testi (veya onaylı sınır testi), beklenen hata kanıtı ve test commit’i/yaması | Üretim kodunu değiştirmez. Green, refactor veya plan güncellemesi yapmadan kanıtı iletip durur. |
+| [developer-green](../skill-sources/partials/development/developer-green.md) | Onaylı tasarımın en küçük uygulaması, birleşik Red+Green test ve denetim sonuçları, Green commit’i | Refactor, bağımsız okuma, kapanış veya plan güncellemesi yapmadan bekleyen refactor noktasını bildirip durur. |
+| [developer](../skill-sources/partials/development/developer-sequential.md) | Sıralı Red+Green yolculuklarda testler, korunan güvence, commit’ler ve planlanan refactor çıktıları | Planla çelişen kanıtı şef ajana bildirir. Yalnızca etkilenen adımı bekletir. |
+| [refactoring](../skill-sources/partials/development/refactoring.md) | Davranışı izleyerek sınadığı varsayımlar, güvenli iyileştirmeler ve açık riskler | Yalnızca izin verilen dosya veya sembolleri değiştirir. Davranış değişikliklerini ve eksik testleri ayrı bildirir. |
+| [orchestrator](../skill-sources/cores/orchestrator.md) | Doğrulanmış birleşik değişiklik ve işlerin güncel durumu | Bulguları kanıtlarıyla değerlendirir. Yeni davranışı Red’e, mevcut davranışın eksik kanıtını sınır testine yönlendirir. |
+| [next-step](../skill-sources/cores/next-step.md) | Mevcut kanıt ve sıradaki adım | Öneriyi sunduktan sonra durur. Ajan açmaz ve komut çalıştırarak işe başlamaz. |
 
 ## Markdown ve yazım
 
@@ -50,9 +50,9 @@ Bu on skill standart Markdown kullanır. Belgeyi doğrudan `.md` olarak okuyabil
 | [clean-code-principles](../skills/clean-code-principles/SKILL.md) | [SOLID, tasarım sadeliği ve bağımlılık sınırlarını](skill-decorator.md#tasarım-kararları-ve-doğrulama) somut bir değişiklik üzerinden değerlendirir. İnceleme sırasında kodu değiştirmez. |
 | [clean-code-formatting](../skills/clean-code-formatting/SKILL.md) | Dosyayı okuma sırasına göre düzenler. Davranışı, sözleşmeleri ve gerekli API belgelerini korur. |
 | [clean-code-coding](../skills/clean-code-coding/SKILL.md) | Onaylanan davranışı uygular. Veri ile davranışı ayırır, eksik değerleri, hataları ve eşzamanlı erişimi yönetir. |
-| [clean-code-tests](../skills/clean-code-tests/SKILL.md) | Tasarımın riskine göre sözleşme, mimari veya davranış testini seçer. [FIRST ilkelerine](../skills/partials/first.md) göre test yazar ve doğrular. |
+| [clean-code-tests](../skills/clean-code-tests/SKILL.md) | Tasarımın riskine göre sözleşme, mimari veya davranış testini seçer. [FIRST ilkelerine](../skill-sources/partials/clean-code/first.md) göre test yazar ve doğrular. |
 | [clean-code-test-readability](../skills/clean-code-test-readability/SKILL.md) | Testlerden anlaşılan davranışı ve belirsiz noktaları bildirir. Geliştiricinin kendi doğrulamasından bağımsız çalışır. |
-| [clean-code-production-refactoring](../skills/clean-code-production-refactoring/SKILL.md) | Testleri sabit tutar. 43 ölçütü uygular. [12 kod kokusunu](../skills/partials/code-smells.md) ve [karmaşıklığı](../skills/partials/complexity.md) somut etkileriyle değerlendirir. |
+| [clean-code-production-refactoring](../skills/clean-code-production-refactoring/SKILL.md) | Testleri sabit tutar. 43 ölçütü uygular. [12 kod kokusunu](../skill-sources/partials/clean-code/code-smells.md) ve [karmaşıklığı](../skill-sources/partials/clean-code/complexity.md) somut etkileriyle değerlendirir. |
 | [clean-code-test-refactoring](../skills/clean-code-test-refactoring/SKILL.md) | Üretim kodunu sabit tutar. FIRST’e göre test verilerini, kurulumu ve doğrulamaları düzenler. Önceden yakalanan hataların hâlâ yakalanabildiğini kontrol eder. |
 | [clean-code-refactoring](../skills/clean-code-refactoring/SKILL.md) | İki incelemeyi aynı noktada yürütür. Üretim kodunu ve testleri ayrı ayrı değiştirir. Her değişikliği doğrular ve sonuçları birlikte bildirir. |
 
@@ -71,17 +71,17 @@ Kalıcı kural ve gerekçesi yazılım kaygıları bilgi bankasında tutulur. `d
 
 ## Refactor ajanına giden bağlam
 
-Java ve Rust planlayıcıları ile şef ajanları [aynı görev şablonunu](../skills/partials/agent-prompts.md#refactor-brief) kullanır. Şablon kısa ve önyargısızdır: değişikliğin domain amacını, `base..tip` aralığını, varsa değişmez kabul kısıtlarını, seçili salt okunur kaynakları (ör. kodlama ilkeleri veya yazılım kaygıları `kb` bankalarını), okuma/yazma kapsamını ve doğrulama komutlarını verir; kod akışını veya tasarım varsayımlarını önden dikte etmez.
+Java ve Rust planlayıcıları ile şef ajanları [aynı görev şablonunu](../sub-agent-templates/partials/agent-prompts.md#refactor-brief) kullanır. Şablon kısa ve önyargısızdır: değişikliğin domain amacını, `base..tip` aralığını, varsa değişmez kabul kısıtlarını, seçili salt okunur kaynakları (ör. kodlama ilkeleri veya yazılım kaygıları `kb` bankalarını), okuma/yazma kapsamını ve doğrulama komutlarını verir; kod akışını veya tasarım varsayımlarını önden dikte etmez.
 
 Ajan, plan ve karar dosyalarını açmadan kodu ve `diff`’i ilk elden inceler. Yazma yetkisi atanmış dosya veya sembollerle sınırlı olsa bile izin verilen okuma kapsamında ilgili çağıranları, bağımlılıkları, testleri ve brief’te belirtilen salt okunur kaynakları inceleyebilir. Kapsam dışı bir sözleşme değişikliği gerekirse bulguyu kanıtıyla şef ajana iletir.
 
-[Belgesiz okuma](../skills/partials/plan-free-reading.md) ayrı yürür. Okuyucuya refactor görevinin amacı, kısıtları, kaynakları veya kabul koşulları verilmez; yalnızca testler ve ulaştıkları kod verilir.
+[Belgesiz okuma](../skill-sources/partials/development/plan-free-reading.md) ayrı yürür. Okuyucuya refactor görevinin amacı, kısıtları, kaynakları veya kabul koşulları verilmez; yalnızca testler ve ulaştıkları kod verilir.
 
 ## Dört yolculuk ve tek refactor
 
 1. Planlayıcı `D1-ayse` işindeki `Y1–Y4` yolculuklarını `R1` noktasına bağlar. İş sırasına `R1` için `Y4` sonrasını yazar.
 2. Geliştirici her Red adımında beklenen hatayı gösterir. Green içinde etkilenen testleri ve projenin değişiklik denetimini birlikte geçirir. Ajan seçimi ve bağlam sınırı izin verdiği sürece aynı ajan devam eder.
-3. `Y4` bitince sorumlu kişi dört yolculuğun tamamına [üretim kodu](../skills/partials/refactor-checklist.md) ve [test](../skills/partials/test-refactor-checklist.md) kontrollerini uygular. İki kontrol de aynı `R1` adımındadır. Birden fazla dal varsa önce ortak tabandan gelen değişiklikler birleştirilir.
-4. Sorumlu kişi planlanan bağımsız okumayı ve kapanış kontrollerini izler. [Doğrulama kurallarına](../skills/partials/verification.md) göre aynı kod, kapsam ve ayarlar için geçerli bir sonuç yeniden kullanılabilir.
+3. `Y4` bitince sorumlu kişi dört yolculuğun tamamına [üretim kodu](../skill-sources/partials/clean-code/refactor-checklist.md) ve [test](../skill-sources/partials/clean-code/test-refactor-checklist.md) kontrollerini uygular. İki kontrol de aynı `R1` adımındadır. Birden fazla dal varsa önce ortak tabandan gelen değişiklikler birleştirilir.
+4. Sorumlu kişi planlanan bağımsız okumayı ve kapanış kontrollerini izler. [Doğrulama kurallarına](../skill-sources/partials/development/verification.md) göre aynı kod, kapsam ve ayarlar için geçerli bir sonuç yeniden kullanılabilir.
 
 [Örnek karar dosyasında](decision-example.md) seçilen denetim komutları o projeye aittir. Başka bir proje araçlarını sohbette, `AGENTS.md` içinde veya kendi `decision.md` dosyasında belirtebilir. Final ve mutasyon testleri için açık bir takvim kararı yoksa mevcut proje yükümlülükleri korunur.

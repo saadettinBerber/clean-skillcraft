@@ -2,14 +2,20 @@
 use super::SkillSpec;
 
 macro_rules! catalog {
-    ($($id:ident: $name:literal, $core:expr, $layers:expr;)+) => {
+    ($($id:ident: $name:literal, $core:expr, $layers:expr $(, $template:expr)?;)+) => {
         $(pub(super) const $id: &SkillSpec = &SkillSpec {
             core: $core,
             layers: $layers,
-            template: concat!("skills/templates/", $name, ".template.md"),
+            template: catalog!(@template $name $(, $template)?),
             output: concat!("skills/", $name, "/SKILL.md"),
         };)+
         pub(super) const SKILLS: [&SkillSpec; [$($id),+].len()] = [$($id),+];
+    };
+    (@template $name:literal) => {
+        concat!("skill-sources/templates/", $name, ".template.md")
+    };
+    (@template $name:literal, $template:expr) => {
+        $template
     };
 }
 
@@ -27,10 +33,10 @@ catalog! {
     RESEARCH: "thinking-before-coding", "skills/codebase-research/SKILL.md", &[];
 
     DEVELOPMENT_SETUP: "development-setup", RESEARCH.core, &[];
-    AGENTS_MD: "agents-md", RESEARCH.core, &[];
-    DECISION: "decision", "skills/cores/decision-management.md", &[];
+    AGENTS_MD: "agents-md", RESEARCH.core, &[], "agents-md/templates/agents-md.template.md";
+    DECISION: "decision", "skill-sources/cores/decision-management.md", &[];
 
-    PRINCIPLES: "clean-code-principles", "skills/cores/clean-code-principles.md", &[];
+    PRINCIPLES: "clean-code-principles", "skill-sources/cores/clean-code-principles.md", &[];
     FORMATTING: "clean-code-formatting", PRINCIPLES.output, &[];
     READABILITY: "clean-code-test-readability", FORMATTING.output, &[];
     TESTS: "clean-code-tests", FORMATTING.output, &[];
@@ -45,9 +51,9 @@ catalog! {
     JAVA_DEVELOPER_RED: "java-developer-red", TESTS.output, &[];
     JAVA_DEVELOPER_GREEN: "java-developer-green", CODING.output, &[];
     JAVA_DEVELOPER: "java-developer", FORMATTING.output, DEVELOPMENT_LAYERS;
-    JAVA_PLAN_REVIEW: "java-plan-review", "skills/cores/plan-review.md", &[];
-    JAVA_ORCHESTRATOR: "java-orchestrator", "skills/cores/orchestrator.md", &[];
-    JAVA_NEXT_STEP: "java-next-step", "skills/cores/next-step.md", &[];
+    JAVA_PLAN_REVIEW: "java-plan-review", "skill-sources/cores/plan-review.md", &[];
+    JAVA_ORCHESTRATOR: "java-orchestrator", "skill-sources/cores/orchestrator.md", &[];
+    JAVA_NEXT_STEP: "java-next-step", "skill-sources/cores/next-step.md", &[];
 
     RUST_THINKING: "rust-thinking-before-coding", RESEARCH.output, &[];
     RUST_PLANNER: "rust-planner", RUST_THINKING.output, &[];
@@ -55,11 +61,11 @@ catalog! {
     RUST_DEVELOPER_RED: "rust-developer-red", TESTS.output, &[];
     RUST_DEVELOPER_GREEN: "rust-developer-green", CODING.output, &[];
     RUST_DEVELOPER: "rust-developer", FORMATTING.output, DEVELOPMENT_LAYERS;
-    RUST_PLAN_REVIEW: "rust-plan-review", "skills/cores/plan-review.md", &[];
-    RUST_ORCHESTRATOR: "rust-orchestrator", "skills/cores/orchestrator.md", &[];
-    RUST_NEXT_STEP: "rust-next-step", "skills/cores/next-step.md", &[];
+    RUST_PLAN_REVIEW: "rust-plan-review", "skill-sources/cores/plan-review.md", &[];
+    RUST_ORCHESTRATOR: "rust-orchestrator", "skill-sources/cores/orchestrator.md", &[];
+    RUST_NEXT_STEP: "rust-next-step", "skill-sources/cores/next-step.md", &[];
 
-    CRAFTING: "skill-crafting", "skills/cores/skill-design.md", &[];
+    CRAFTING: "skill-crafting", "skill-sources/cores/skill-design.md", &[];
 
     READABLE: "readable", SIMPLE, &[];
     BASIC_MAKE_NOTES: "basic-make-notes", READABLE.output, &[];

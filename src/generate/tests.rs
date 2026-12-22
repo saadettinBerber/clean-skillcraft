@@ -381,7 +381,10 @@ fn skill_design_changes_only_affect_the_authoring_decorator() {
     let directory = generated_fixture();
     assert_skill_design_change(directory.path());
     assert_current(directory.path(), &SKILLS);
-    scope::assert_fragment_owners("skill-verification", &["skill-crafting"]);
+    scope::assert_fragment_owners(
+        "skill-sources/partials/crafting/skill-verification.md",
+        &["skill-crafting"],
+    );
 }
 
 fn assert_skill_design_change(root: &Path) {

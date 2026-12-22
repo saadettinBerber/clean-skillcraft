@@ -8,7 +8,7 @@ use super::{
 };
 use std::path::Path;
 
-const SHARED: &str = "skills/partials/shared.md";
+const SHARED: &str = "skill-sources/partials/shared.md";
 const SHARED_RULE: &str = "## Shared\n\nOne text for every language.";
 const OWNERS: &[&SkillSpec] = &[
     TESTS,
@@ -80,10 +80,10 @@ fn inline_markers() -> String {
 }
 
 const INVALID_INCLUDES: &[&str] = &[
-    "{{include:skills/partials/missing.md}}",
-    "{{include:skills/partials/nested.md}}",
-    "{{include:skills/partials/marker.md}}",
-    "{{include:skills/partials/unclosed.md",
+    "{{include:skill-sources/partials/missing.md}}",
+    "{{include:skill-sources/partials/nested.md}}",
+    "{{include:skill-sources/partials/marker.md}}",
+    "{{include:skill-sources/partials/unclosed.md",
 ];
 
 #[test]
@@ -101,9 +101,9 @@ fn assert_invalid_includes(root: &Path) {
 }
 
 fn invalid_fragments(root: &Path) {
-    let nested = "{{include:skills/partials/other.md}}\n";
-    write(root, "skills/partials/nested.md", nested);
-    write(root, "skills/partials/marker.md", "{{core}}\n");
+    let nested = "{{include:skill-sources/partials/other.md}}\n";
+    write(root, "skill-sources/partials/nested.md", nested);
+    write(root, "skill-sources/partials/marker.md", "{{core}}\n");
 }
 
 fn assert_rejected(root: &Path, include: &str) {
@@ -112,7 +112,7 @@ fn assert_rejected(root: &Path, include: &str) {
     assert_invalid_update(root, RESEARCH);
 }
 
-const CHECKLIST: &str = "skills/partials/refactoring.md";
+const CHECKLIST: &str = "skill-sources/partials/refactoring.md";
 const FAMILIES: &[&SkillSpec] = &[JAVA_REFACTORING, RUST_REFACTORING];
 
 #[test]

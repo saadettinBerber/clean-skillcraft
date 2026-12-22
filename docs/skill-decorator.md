@@ -11,29 +11,29 @@ Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleşt
 **Araştırma, geliştirme ve birleştirme aynı proje kararlarını kullanır.** `thinking-before-coding`, kod tabanını inceler ve bir tasarım önerisi sunar. Java ve Rust planlayıcıları kararları projenin karar dosyasında (varsayılan `docs/decision.md`) veya sohbette özetler.
 
 - **Kaynakları** kullanıcı sohbette, `AGENTS.md` içinde veya varsa projenin karar dosyasında (varsayılan `docs/decision.md`) belirtir. Ajan, seçilen Markdown belgesine, bağlantıya veya `kb` bankasına başvurur. Ek kaynak yoksa Clean Code ilkelerini, proje kodunu ve testleri esas alır.
-- **Belge düzenini** [ortak yazım kuralları](../skills/partials/document-style.md) belirler. Karar, araştırma ve iş planı dosyaları Markdown başlığıyla, ajan talimatları ilgili skill komutuyla başlar. Karar özeti kaynakları, standartları, işleri ve çalışma sırasını dar tablolarda gösterir. Birleştirme kuralları kısa maddelerle yazılır. Refactor adımları çalışma sırasında yer alır.
-- **Çalışma düzenini** `skills/partials/workflow.md` tanımlar. Ajan, Green içinde testleri ve değişiklik denetimini hatalar giderilene kadar tekrarlar. Plan her yolculuğu zorunlu bir refactor noktasına bağlar.
+- **Belge düzenini** [ortak yazım kuralları](../skill-sources/partials/development/document-style.md) belirler. Karar, araştırma ve iş planı dosyaları Markdown başlığıyla, ajan talimatları ilgili skill komutuyla başlar. Karar özeti kaynakları, standartları, işleri ve çalışma sırasını dar tablolarda gösterir. Birleştirme kuralları kısa maddelerle yazılır. Refactor adımları çalışma sırasında yer alır.
+- **Çalışma düzenini** `skill-sources/partials/development/workflow.md` tanımlar. Ajan, Green içinde testleri ve değişiklik denetimini hatalar giderilene kadar tekrarlar. Plan her yolculuğu zorunlu bir refactor noktasına bağlar.
 - **Orkestratör** işlerin bağımlılıklarını, worktree’lerini ve birleştirme sırasını izler. Seçilen standart izin verdiğinde çatışmaları iki işin kabul koşulları ve yazılım kaygılarına göre çözer. Birleşik sonucu test eder.
-- **Aile tablosu** rollerin dildeki karşılıklarını verir. Proje, denetim komutlarını ve kapsamlarını sohbette, `AGENTS.md` veya karar dosyasında (varsayılan `docs/decision.md`) belirler. [Doğrulama kuralları](../skills/partials/verification.md) her kontrolün hangi değişiklikleri kapsadığını ve hangi sonuçların kullanılabileceğini açıklar.
+- **Aile tablosu** rollerin dildeki karşılıklarını verir. Proje, denetim komutlarını ve kapsamlarını sohbette, `AGENTS.md` veya karar dosyasında (varsayılan `docs/decision.md`) belirler. [Doğrulama kuralları](../skill-sources/partials/development/verification.md) her kontrolün hangi değişiklikleri kapsadığını ve hangi sonuçların kullanılabileceğini açıklar.
 
 [Örnek karar dosyasında](decision-example.md) iki kullanıcı da ilk işine 1 numarasını verir. Git kullanıcı adı işleri ayırır. Örneğin `D1-saadettinBerber` ve `D1-ayse` ayrı plan dosyaları kullanır. İki dal aynı kayıt tablosuna farklı sıralama seçenekleri ekler. Orkestratör seçenekleri birleştirir ve iki dalı kapsayan refactor noktasını doğrular.
 
 ## Tasarım kararları ve doğrulama
 
-`clean-code-principles` bütün Clean Code görevlerinde geçerli ilkeleri taşır. [Çekirdek](../skills/cores/clean-code-principles.md) kodun niyetini görünür kılmayı ve kısıtları yazılımla korumayı ister. [Şablon](../skills/templates/clean-code-principles.template.md) üç ayrı denetim ekler.
+`clean-code-principles` bütün Clean Code görevlerinde geçerli ilkeleri taşır. [Çekirdek](../skill-sources/cores/clean-code-principles.md) kodun niyetini görünür kılmayı ve kısıtları yazılımla korumayı ister. [Şablon](../skill-sources/templates/clean-code-principles.template.md) üç ayrı denetim ekler.
 
-- [SOLID](../skills/partials/solid.md) her ilke için bir karar sorusu verir. Örneğin bir depolama bileşeninin yerine başka biri geçtiğinde çağıran aynı hata sözleşmesine güvenebilir mi?
-- [Tasarım ilkeleri](../skills/partials/design-principles.md) tekrarlanan kararları, gereksiz soyutlamaları ve birbiriyle ilişkili sorumlulukları değerlendirmeye yardımcı olur.
-- [Bağımlılık sınırları](../skills/partials/dependency-boundaries.md) modüllerin birbirine hangi yönde bağlandığını ve dış kütüphanenin ayrıntılarının nerede kaldığını sorgular.
+- [SOLID](../skill-sources/partials/clean-code/solid.md) her ilke için bir karar sorusu verir. Örneğin bir depolama bileşeninin yerine başka biri geçtiğinde çağıran aynı hata sözleşmesine güvenebilir mi?
+- [Tasarım ilkeleri](../skill-sources/partials/clean-code/design-principles.md) tekrarlanan kararları, gereksiz soyutlamaları ve birbiriyle ilişkili sorumlulukları değerlendirmeye yardımcı olur.
+- [Bağımlılık sınırları](../skill-sources/partials/clean-code/dependency-boundaries.md) modüllerin birbirine hangi yönde bağlandığını ve dış kütüphanenin ayrıntılarının nerede kaldığını sorgular.
 
 Örneğin bir kaydın bulunamaması ile depolama hizmetinin yanıt vermemesi farklı sonuçlar gerektiriyorsa her katman ayrı bir karar verir.
 
 | Aşama | Karar veya kanıt |
 |---|---|
 | Tasarım | `thinking-before-coding` iki sonucun hangi sınırda ayrılacağını ve çağıranın ne göreceğini belirler. |
-| Kodlama | `clean-code-coding` [veri sınırını](../skills/partials/objects-and-data.md) belirler, [geçerli yokluğu](../skills/partials/null-safety.md) ve [hataları](../skills/partials/error-handling.md) ayrı ifade eder. Paylaşılan durumda [eşzamanlı erişimi](../skills/partials/concurrency.md) ele alır. |
-| Test | [Tasarımın doğrulanması](../skills/partials/design-tests.md) aynı senaryoları gerçek bileşenle ve onun yerine kullanılan test bileşeniyle sınar. |
-| Refactor | [Kod kokuları](../skills/partials/code-smells.md) olası sorunları ve etkilerini gösterir. [Karmaşıklık incelemesi](../skills/partials/complexity.md) bağımsız akış yollarını ve kodu izlemenin güçlüğünü ayrı değerlendirir. İki sonucun ayrımı korunur. |
+| Kodlama | `clean-code-coding` [veri sınırını](../skill-sources/partials/clean-code/objects-and-data.md) belirler, [geçerli yokluğu](../skill-sources/partials/clean-code/null-safety.md) ve [hataları](../skill-sources/partials/clean-code/error-handling.md) ayrı ifade eder. Paylaşılan durumda [eşzamanlı erişimi](../skill-sources/partials/clean-code/concurrency.md) ele alır. |
+| Test | [Tasarımın doğrulanması](../skill-sources/partials/clean-code/design-tests.md) aynı senaryoları gerçek bileşenle ve onun yerine kullanılan test bileşeniyle sınar. |
+| Refactor | [Kod kokuları](../skill-sources/partials/clean-code/code-smells.md) olası sorunları ve etkilerini gösterir. [Karmaşıklık incelemesi](../skill-sources/partials/clean-code/complexity.md) bağımsız akış yollarını ve kodu izlemenin güçlüğünü ayrı değerlendirir. İki sonucun ayrımı korunur. |
 
 ## Test yazımı ve refactor
 
@@ -60,9 +60,9 @@ clean-code-principles
 | `clean-code-test-refactoring` | Üretim kodu sabitken testleri sadeleştirme ve aynı hataları yakalamaya devam ettiklerini doğrulama. |
 | `clean-code-refactoring` | İki kapsamı aynı planlı noktada ele alma, değişiklikleri ayrı ayrı doğrulama ve birlikte raporlama. |
 
-**FIRST tek kaynaktan gelir.** Test yazımı ve test refactor şablonları [aynı bölümü](../skills/partials/first.md) kullanır. Örneğin otomatik kayıt sınırı 2.000 ms ise test yazarken hem 1.999 ms’de kayıt yapılmadığını hem de 2.000 ms’de kayıt yapıldığını doğrularız. Testi sadeleştirirken bu iki beklentiyi de koruruz. Yalnızca kaydın sonunda gerçekleştiğini sınayan bir test erken kayıt hatasını kaçırır.
+**FIRST tek kaynaktan gelir.** Test yazımı ve test refactor şablonları [aynı bölümü](../skill-sources/partials/clean-code/first.md) kullanır. Örneğin otomatik kayıt sınırı 2.000 ms ise test yazarken hem 1.999 ms’de kayıt yapılmadığını hem de 2.000 ms’de kayıt yapıldığını doğrularız. Testi sadeleştirirken bu iki beklentiyi de koruruz. Yalnızca kaydın sonunda gerçekleştiğini sınayan bir test erken kayıt hatasını kaçırır.
 
-**Ortak refactor akışını** [refactor-common.md](../skills/partials/refactor-common.md) tanımlar. İki şablon, bu akışa kendi kontrol listesini ekler. `clean-code-refactoring` bunları birleştirir. Java ve Rust ailelerinde geliştirici ve refactor skill’leri iki listeyi de içerir. Aynı noktada iki listeyi değerlendirmek için yeni bir ajan gerekmez. [law-of-demeter.md](../skills/partials/law-of-demeter.md) ise `agents-md`, Green geliştiricileri, sıralı geliştiriciler ve refactor skill’lerinde ortaktır; yalnızca Red yazan skill’lerde yer almaz.
+**Ortak refactor akışını** [refactor-common.md](../skill-sources/partials/clean-code/refactor-common.md) tanımlar. İki şablon, bu akışa kendi kontrol listesini ekler. `clean-code-refactoring` bunları birleştirir. Java ve Rust ailelerinde geliştirici ve refactor skill’leri iki listeyi de içerir. Aynı noktada iki listeyi değerlendirmek için yeni bir ajan gerekmez. [law-of-demeter.md](../skill-sources/partials/clean-code/law-of-demeter.md) ise `agents-md`, Green geliştiricileri, sıralı geliştiriciler ve refactor skill’lerinde ortaktır; yalnızca Red yazan skill’lerde yer almaz.
 
 **Bağımsız okuma** ayrı kalır. `clean-code-test-readability` dosyaları değiştirmeden, testlerden anlaşılabilen davranışı ve belirsiz noktaları bildirir. Planlı işlerde bağımsız okuma, seçilen zamanda ve kapsamı karşılayan refactor sonrasında yapılır.
 
@@ -113,13 +113,13 @@ Bu gösterim, katmanların birbirini nasıl kapsadığını anlatır. Ayrıntıl
 | `generate-notion-styles` | `generate-markdown` | Yeni bir Markdown belgesi yazar. |
 | `generate-notion-styles-with-verificate` | `generate-markdown-with-review` | Yeni belgeyi yazar ve düzenini doğrular. |
 
-Diğer altı skill adını korur. [Düzen denetimi](../skills/partials/markdown-review.md) dosyayı doğrudan inceler. Önizleme varsa dar ekranı, açık ve koyu temaları da kontrol eder. [Kaynak incelemesi](../skills/partials/notes-review.md) ayrı bir sorumluluktur. `verified-notes-reviewer` bulgularını iletince durur. `verified-notes` bulguları doğrular ve metni düzeltir.
+Diğer altı skill adını korur. [Düzen denetimi](../skill-sources/partials/writing/markdown-review.md) dosyayı doğrudan inceler. Önizleme varsa dar ekranı, açık ve koyu temaları da kontrol eder. [Kaynak incelemesi](../skill-sources/partials/writing/notes-review.md) ayrı bir sorumluluktur. `verified-notes-reviewer` bulgularını iletince durur. `verified-notes` bulguları doğrular ve metni düzeltir.
 
 ## clean-skillcraft’ta üretim ve bakım
 
 [`skill-crafting`](../skills/skill-crafting/SKILL.md) bu depoda skill yazma, düzenleme ve inceleme işini üstlenir. Adı bu görevi anlatır. Yeni bir skill tasarlarken önce kullanıcının hangi istekle onu seçeceğini ve görevin nerede biteceğini belirler. Örneğin `clean-code-test-readability` testlerin okunabilirliğini değerlendirir. `clean-code-test-refactoring` testleri düzenleyebilir. İsim ve açıklama, kullanıcıya bu farkı göstermelidir.
 
-**`skill-crafting` de bir Decorator’dır.** [Tasarım çekirdeği](../skills/cores/skill-design.md) isimlendirmeyi, SOLID ilkelerini ve kural sahipliğini tanımlar. [Şablon](../skills/templates/skill-crafting.template.md) depodaki kaynakları seçme ve birleştirme adımlarını ekler. [Doğrulama adımları](../skills/partials/skill-verification.md) ayrı tutulur. Böylece bir komut değiştiğinde tasarım ilkelerini düzenlemek gerekmez.
+**`skill-crafting` de bir Decorator’dır.** [Tasarım çekirdeği](../skill-sources/cores/skill-design.md) isimlendirmeyi, SOLID ilkelerini ve kural sahipliğini tanımlar. [Şablon](../skill-sources/templates/skill-crafting.template.md) depodaki kaynakları seçme ve birleştirme adımlarını ekler. [Doğrulama adımları](../skill-sources/partials/crafting/skill-verification.md) ayrı tutulur. Böylece bir komut değiştiğinde tasarım ilkelerini düzenlemek gerekmez.
 
 [Mimari testleri](../src/generate/architecture.rs) üretilen skill adının şablon ve dizinle eşleşmesini, her çıktının tek sahibi olmasını, kaynak sırasını ve katman tekrarlarını denetler. Adın görevi ne kadar iyi anlattığını değerlendirirken biri bu skill’e, diğeri komşu bir skill’e uygun iki örnek istek kullan.
 
@@ -146,29 +146,29 @@ Depodaki 42 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `simple` + `markdown-review.md` | `visual-verification.template.md` | `visual-verification` |
 | `generate-markdown-with-review` + `notes-review.md` | `verified-notes.template.md` | `verified-notes` |
 | `simple` + `notes-review.md` | `verified-notes-reviewer.template.md` | `verified-notes-reviewer` |
-| `skills/cores/skill-design.md` + `skills/partials/skill-verification.md` | `skills/templates/skill-crafting.template.md` | `skill-crafting` |
-| `skills/codebase-research/SKILL.md` | `skills/templates/thinking-before-coding.template.md` | `thinking-before-coding` |
-| `skills/codebase-research/SKILL.md` + `agents-md-standard.md`, `local-cli-contract.md`, `law-of-demeter.md`, `document-style.md`, `sources.md` | `skills/templates/agents-md.template.md` | `agents-md` |
-| `skills/cores/clean-code-principles.md` + `solid`, `design-principles`, `dependency-boundaries` | `skills/templates/clean-code-principles.template.md` | `clean-code-principles` |
-| `skills/clean-code-principles/SKILL.md` | `skills/templates/clean-code-formatting.template.md` | `clean-code-formatting` |
-| `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-test-readability.template.md` | `clean-code-test-readability` |
-| `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-tests.template.md` | `clean-code-tests` |
-| `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-coding.template.md` | `clean-code-coding` |
-| `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-production-refactoring.template.md` | `clean-code-production-refactoring` |
-| `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-test-refactoring.template.md` | `clean-code-test-refactoring` |
-| `skills/clean-code-formatting/SKILL.md` + üretim kodu ve test refactor ekleri | `skills/templates/clean-code-refactoring.template.md` | `clean-code-refactoring` |
-| `skills/thinking-before-coding/SKILL.md` | `skills/templates/java-thinking-before-coding.template.md` | `java-thinking-before-coding` |
-| `skills/java-thinking-before-coding/SKILL.md` | `skills/templates/java-planner.template.md` | `java-planner` |
-| `skills/clean-code-refactoring/SKILL.md` | `skills/templates/java-refactoring.template.md` | `java-refactoring` |
-| `skills/clean-code-formatting/SKILL.md` + test, kodlama ve refactor ekleri | `skills/templates/java-developer.template.md` | `java-developer` |
-| `skills/clean-code-tests/SKILL.md` | `skills/templates/java-developer-red.template.md` | `java-developer-red` |
-| `skills/clean-code-coding/SKILL.md` | `skills/templates/java-developer-green.template.md` | `java-developer-green` |
-| `skills/cores/plan-review.md` | `skills/templates/java-plan-review.template.md` | `java-plan-review` |
-| `skills/cores/orchestrator.md` | `skills/templates/java-orchestrator.template.md` | `java-orchestrator` |
-| `skills/cores/next-step.md` | `skills/templates/java-next-step.template.md` | `java-next-step` |
-| Java satırlarıyla aynı kaynaklar | `skills/templates/rust-<ad>.template.md` | `rust-thinking-before-coding`, `rust-planner`, `rust-refactoring`, `rust-developer`, `rust-developer-red`, `rust-developer-green`, `rust-plan-review`, `rust-orchestrator`, `rust-next-step` |
+| `skill-sources/cores/skill-design.md` + `skill-sources/partials/crafting/skill-verification.md` | `skill-sources/templates/skill-crafting.template.md` | `skill-crafting` |
+| `skills/codebase-research/SKILL.md` | `skill-sources/templates/thinking-before-coding.template.md` | `thinking-before-coding` |
+| `skills/codebase-research/SKILL.md` + `agents-md-standard.md`, `local-cli-contract.md`, `law-of-demeter.md`, `document-style.md`, `sources.md` | `agents-md/templates/agents-md.template.md` | `agents-md` |
+| `skill-sources/cores/clean-code-principles.md` + `solid`, `design-principles`, `dependency-boundaries` | `skill-sources/templates/clean-code-principles.template.md` | `clean-code-principles` |
+| `skills/clean-code-principles/SKILL.md` | `skill-sources/templates/clean-code-formatting.template.md` | `clean-code-formatting` |
+| `skills/clean-code-formatting/SKILL.md` | `skill-sources/templates/clean-code-test-readability.template.md` | `clean-code-test-readability` |
+| `skills/clean-code-formatting/SKILL.md` | `skill-sources/templates/clean-code-tests.template.md` | `clean-code-tests` |
+| `skills/clean-code-formatting/SKILL.md` | `skill-sources/templates/clean-code-coding.template.md` | `clean-code-coding` |
+| `skills/clean-code-formatting/SKILL.md` | `skill-sources/templates/clean-code-production-refactoring.template.md` | `clean-code-production-refactoring` |
+| `skills/clean-code-formatting/SKILL.md` | `skill-sources/templates/clean-code-test-refactoring.template.md` | `clean-code-test-refactoring` |
+| `skills/clean-code-formatting/SKILL.md` + üretim kodu ve test refactor ekleri | `skill-sources/templates/clean-code-refactoring.template.md` | `clean-code-refactoring` |
+| `skills/thinking-before-coding/SKILL.md` | `skill-sources/templates/java-thinking-before-coding.template.md` | `java-thinking-before-coding` |
+| `skills/java-thinking-before-coding/SKILL.md` | `skill-sources/templates/java-planner.template.md` | `java-planner` |
+| `skills/clean-code-refactoring/SKILL.md` | `skill-sources/templates/java-refactoring.template.md` | `java-refactoring` |
+| `skills/clean-code-formatting/SKILL.md` + test, kodlama ve refactor ekleri | `skill-sources/templates/java-developer.template.md` | `java-developer` |
+| `skills/clean-code-tests/SKILL.md` | `skill-sources/templates/java-developer-red.template.md` | `java-developer-red` |
+| `skills/clean-code-coding/SKILL.md` | `skill-sources/templates/java-developer-green.template.md` | `java-developer-green` |
+| `skill-sources/cores/plan-review.md` | `skill-sources/templates/java-plan-review.template.md` | `java-plan-review` |
+| `skill-sources/cores/orchestrator.md` | `skill-sources/templates/java-orchestrator.template.md` | `java-orchestrator` |
+| `skill-sources/cores/next-step.md` | `skill-sources/templates/java-next-step.template.md` | `java-next-step` |
+| Java satırlarıyla aynı kaynaklar | `skill-sources/templates/rust-<ad>.template.md` | `rust-thinking-before-coding`, `rust-planner`, `rust-refactoring`, `rust-developer`, `rust-developer-red`, `rust-developer-green`, `rust-plan-review`, `rust-orchestrator`, `rust-next-step` |
 
-Şablon ve katman gövdeleri `{{include:skills/partials/<ad>.md}}` ile ortak parçayı yerinde açar. Her ortak kural bloğunu ayrı bir paragrafta kullan. Üretici aynı dosyaya işaret eden blokları çıktı başına bir kez ekler. Satır içi kullanımları korur. Parçalar başka bir `include` veya `{{core}}` içeremez.
+Şablon ve katman gövdeleri `{{include:skill-sources/partials/<alan>/<ad>.md}}` ile ortak parçayı yerinde açar. Her ortak kural bloğunu ayrı bir paragrafta kullan. Üretici aynı dosyaya işaret eden blokları çıktı başına bir kez ekler. Satır içi kullanımları korur. Parçalar başka bir `include` veya `{{core}}` içeremez.
 
 ```sh
 cargo run --locked -- generate

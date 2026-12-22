@@ -119,7 +119,7 @@ fn template_for_name(root: &Path, name: &str) -> String {
 }
 
 fn rust_template(root: &Path, role: &str) -> String {
-    let path = format!("skills/templates/java-{role}.template.md");
+    let path = format!("skill-sources/templates/java-{role}.template.md");
     let java = fs::read_to_string(root.join(path)).unwrap();
     java.replace("Java", "Rust").replace("java-", "rust-")
 }

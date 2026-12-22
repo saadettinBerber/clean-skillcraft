@@ -33,14 +33,14 @@ Read the repository instructions and trace the nearest skills through `SkillSpec
 
 | Source | What belongs there |
 |---|---|
-| Source skill or `skills/cores/` | A coherent base contract. Reuse a public skill when its whole body applies. |
-| `skills/partials/` | One focused rule or procedure. Keep fragments free of nested includes and core markers. |
-| `skills/templates/<name>.template.md` | The public name and description, one core marker, selected fragments and the behavior specific to this role. |
-| `src/generate.rs` | The core, ordered template layers, final template and output path. Register generated bases before their consumers. |
+| Source skill or `skill-sources/cores/` | A coherent base contract. Reuse a public skill when its whole body applies. |
+| `skill-sources/partials/<area>/`, `sub-agent-templates/partials/`, `agents-md/partials/` | One focused rule or procedure in its owning area. Keep fragments free of nested includes and core markers. |
+| `skill-sources/templates/<name>.template.md` (or `<area>/templates/<name>.template.md`) | The public name and description, one core marker, selected fragments and the behavior specific to this role. |
+| `src/generate/catalog.rs` (`src/generate.rs`) | The core, ordered template layers, final template and output path. Register generated bases before their consumers. |
 
 Use the same name in the template filename, frontmatter and `skills/<name>/SKILL.md` directory. Put each shared block include in its own paragraph. Use neutral roles for shared language workflows. Keep language details in their family additions.
 
-For example, a change to FIRST belongs in `skills/partials/first.md`. A repair for a test smell belongs in the test refactoring checklist. The first change reaches test writing and test refactoring. The second leaves test writing untouched.
+For example, a change to FIRST belongs in `skill-sources/partials/clean-code/first.md`. A repair for a test smell belongs in the test refactoring checklist. The first change reaches test writing and test refactoring. The second leaves test writing untouched.
 
 ## Verify the composition
 

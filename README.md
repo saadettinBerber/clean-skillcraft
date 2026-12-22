@@ -29,55 +29,55 @@ The [ten writing skills](docs/skill-review.md#markdown-ve-yazım) adapt the [Not
 
 Use `skill-crafting` to create, revise or review a skill. Explain why its name matches the task, what it inherits and what the Decorator adds. For example, a request to review a test should make clear whether the agent may edit it.
 
-The [skill design core](skills/cores/skill-design.md) defines naming and responsibility boundaries. The [Decorator template](skills/templates/skill-crafting.template.md) adds this repository’s workflow and includes the [verification steps](skills/partials/skill-verification.md). The [architecture tests](src/generate/architecture.rs) check generated names and paths, ordering, ownership and composition.
+The [skill design core](skill-sources/cores/skill-design.md) defines naming and responsibility boundaries. The [Decorator template](skill-sources/templates/skill-crafting.template.md) adds this repository’s workflow and includes the [verification steps](skill-sources/partials/crafting/skill-verification.md). The [architecture tests](src/generate/architecture.rs) check generated names and paths, ordering, ownership and composition.
 
 ## Design and implementation
 
-[Clean Code principles](skills/clean-code-principles/SKILL.md) combine the [core](skills/cores/clean-code-principles.md) with [SOLID](skills/partials/solid.md), [design simplicity](skills/partials/design-principles.md), [dependency boundaries](skills/partials/dependency-boundaries.md) and [lifecycle risks](skills/partials/lifecycle.md). Generate this skill before formatting and its descendants.
+[Clean Code principles](skills/clean-code-principles/SKILL.md) combine the [core](skill-sources/cores/clean-code-principles.md) with [SOLID](skill-sources/partials/clean-code/solid.md), [design simplicity](skill-sources/partials/clean-code/design-principles.md), [dependency boundaries](skill-sources/partials/clean-code/dependency-boundaries.md) and [lifecycle risks](skill-sources/partials/clean-code/lifecycle.md). Generate this skill before formatting and its descendants.
 
 For example, consider two customers trying to book the last seat.
 
 - [Design](skills/thinking-before-coding/SKILL.md) identifies which operation must be atomic and who owns the seat count.
 - [Implementation](skills/clean-code-coding/SKILL.md) makes the outcome explicit and protects the update against competing writers.
-- [Test selection](skills/partials/design-tests.md) checks both responses and the final number of bookings.
-- [Production refactoring](skills/clean-code-production-refactoring/SKILL.md) preserves that guarantee. Use [code smells](skills/partials/code-smells.md) and [complexity](skills/partials/complexity.md) to investigate concrete risks. Apply the project's own thresholds when available.
+- [Test selection](skill-sources/partials/clean-code/design-tests.md) checks both responses and the final number of bookings.
+- [Production refactoring](skills/clean-code-production-refactoring/SKILL.md) preserves that guarantee. Use [code smells](skill-sources/partials/clean-code/code-smells.md) and [complexity](skill-sources/partials/clean-code/complexity.md) to investigate concrete risks. Apply the project's own thresholds when available.
 
 ## Test writing and refactoring
 
-[Writing behavior tests](skills/clean-code-tests/SKILL.md) and [refactoring tests](skills/clean-code-test-refactoring/SKILL.md) share [FIRST](skills/partials/first.md). The [independent readability review](skills/clean-code-test-readability/SKILL.md) stays separate.
+[Writing behavior tests](skills/clean-code-tests/SKILL.md) and [refactoring tests](skills/clean-code-test-refactoring/SKILL.md) share [FIRST](skill-sources/partials/clean-code/first.md). The [independent readability review](skills/clean-code-test-readability/SKILL.md) stays separate.
 
 Test the same behavior across supported environments. Control machine-specific inputs such as home directories and time zones. Where the contract varies by platform, state the expected difference and report which cases actually ran.
 
 Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) to simplify code with the tests fixed. Use [test refactoring](skills/clean-code-test-refactoring/SKILL.md) to improve existing tests with production code fixed. [Combined refactoring](skills/clean-code-refactoring/SKILL.md) covers both at one planned point with one baseline and one report.
 
-For example, a local file named `HTTP 429.pdf` can fail to open. In [Red](skills/partials/developer-red.md#red), contrast this failure with an actual rate limit. In [Green](skills/partials/developer-green.md#green), preserve the error kind through the event that the UI receives. During [refactoring](skills/partials/refactor-common.md), trace both paths and check whether the UI can still distinguish them when the wording changes.
+For example, a local file named `HTTP 429.pdf` can fail to open. In [Red](skill-sources/partials/development/developer-red.md#red), contrast this failure with an actual rate limit. In [Green](skill-sources/partials/development/developer-green.md#green), preserve the error kind through the event that the UI receives. During [refactoring](skill-sources/partials/clean-code/refactor-common.md), trace both paths and check whether the UI can still distinguish them when the wording changes.
 
-The [development brief](skills/partials/planner.md#prepare-an-assigned-brief) covers a journey, a slice or the assigned Red or Green step. Planners and orchestrators share a [refactor brief](skills/partials/agent-prompts.md#refactor-brief) for Java and Rust. It stays concise and unbiased, giving the domain intent, change range, optional constraints and read-only project sources (such as `kb` banks) rather than preconceived traces or assumptions. A reviewer can follow a dependency beyond the files assigned for editing, subject to the stated read limits. [Independent reading](skills/partials/plan-free-reading.md) stays blind to the plan.
+The [development brief](skill-sources/partials/development/planner.md#prepare-an-assigned-brief) covers a journey, a slice or the assigned Red or Green step. Planners and orchestrators share a [refactor brief](sub-agent-templates/partials/agent-prompts.md#refactor-brief) for Java and Rust. It stays concise and unbiased, giving the domain intent, change range, optional constraints and read-only project sources (such as `kb` banks) rather than preconceived traces or assumptions. A reviewer can follow a dependency beyond the files assigned for editing, subject to the stated read limits. [Independent reading](skill-sources/partials/development/plan-free-reading.md) stays blind to the plan.
 
 ## Source Structure
 
-- `skills/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
-- `skills/partials/` — shared fragments (`research`, `planner`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `agent-prompts`, `plan-free-reading`, `agents-md-standard`, `local-cli-contract`, `law-of-demeter`) and language family tables/additions (`java-*`, `rust-*`)
-- `skills/templates/` — decorator templates combining cores and partials
+- `skill-sources/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
+- `skill-sources/partials/`, `sub-agent-templates/partials/`, `agents-md/partials/` — shared fragments (`research`, `planner`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `agent-prompts`, `plan-free-reading`, `agents-md-standard`, `local-cli-contract`, `law-of-demeter`) and language family tables/additions (`java-*`, `rust-*`)
+- `skill-sources/templates/` — decorator templates combining cores and partials
 - `docs/skill-decorator.md` — decorator layering guide
 
 ## Planning a change
 
-Use [`development-setup`](skills/development-setup/SKILL.md) to choose a workflow for a project. It extends [codebase research](skills/codebase-research/SKILL.md) with a read-only assessment of project checks, [development standards](skills/partials/development-standards.md) and [resource limits](skills/partials/resource-guidance.md). On explicit request it also configures supported project settings and verifies which agents load them.
+Use [`development-setup`](skills/development-setup/SKILL.md) to choose a workflow for a project. It extends [codebase research](skills/codebase-research/SKILL.md) with a read-only assessment of project checks, [development standards](skill-sources/partials/development/development-standards.md) and [resource limits](skill-sources/partials/development/resource-guidance.md). On explicit request it also configures supported project settings and verifies which agents load them.
 
-Use [`agents-md`](skills/agents-md/SKILL.md) to create, update or audit root and nested `AGENTS.md` guides grounded in verified repository evidence, including local tools (such as a project's `dev-launcher`), skill workflows, Git discipline and verification exit codes. See the [example `AGENTS.md` template](docs/agents-md-example.md).
+Use [`agents-md`](skills/agents-md/SKILL.md) to create, update or audit root and nested `AGENTS.md` guides grounded in verified repository evidence, including local tools (such as a project's `dev-launcher`), skill workflows, Git discipline and verification exit codes. See the [example `AGENTS.md` template](agents-md/examples/agents-md-example.md).
 
-Use [`decision`](skills/decision/SKILL.md) to create, update or validate the project’s choices. It extends the [decision management core](skills/cores/decision-management.md) with the project summary, ID rules and development standards. Validation is read-only.
+Use [`decision`](skills/decision/SKILL.md) to create, update or validate the project’s choices. It extends the [decision management core](skill-sources/cores/decision-management.md) with the project summary, ID rules and development standards. Validation is read-only.
 
 The [example decision file](docs/decision-example.md) shows the target, selected sources, development standards, open work, execution order and merge rules. The usernames, bank names and context limit are examples. New work uses `D<number>-<git-username>`. Each contributor numbers their own items. For example, `D1-ayse` and `D1-mert` have separate plans and briefs. Refactors appear alongside the work they cover.
 
-The planner can use a project decision file or an approved inline plan. The [decision template](skills/partials/decision-format.md#decision-summary), research notes and item plans start with a Markdown heading. Agent briefs start with the skill command. [Read and review the Markdown directly](skills/partials/document-style.md), without a separate HTML conversion step.
+The planner can use a project decision file or an approved inline plan. The [decision template](skill-sources/partials/development/decision-format.md#decision-summary), research notes and item plans start with a Markdown heading. Agent briefs start with the skill command. [Read and review the Markdown directly](skill-sources/partials/development/document-style.md), without a separate HTML conversion step.
 
-- [Project sources](skills/partials/sources.md) — take guidance from the conversation, applicable `AGENTS.md` and the project's decision file (default `docs/decision.md`). Clean Code principles apply even without an external source or `kb`.
+- [Project sources](skill-sources/partials/development/sources.md) — take guidance from the conversation, applicable `AGENTS.md` and the project's decision file (default `docs/decision.md`). Clean Code principles apply even without an external source or `kb`.
 - [Constraint enforcement](docs/skill-review.md#kısıtlar-ve-korunma-yöntemleri) — keep the rule and its rationale in the designated concerns bank. The item plan or slice brief identifies the enforcement point and how to verify it. The decision summary can point to the bank.
-- [Execution standards](skills/partials/workflow.md) — choose worktree order and agent assignment separately. Planners and orchestrators use the same resource limits to schedule staggered starts or overlap independent work. Green includes the test and change-check loop. Every journey belongs to a planned refactor.
-- [Project verification](skills/partials/verification.md) — resolve commands and their scope from the project. The commands in the example apply to that project only. An undecided Final or mutation schedule preserves existing requirements without adding new runs.
-- [Integration](skills/cores/orchestrator.md#merge) — choose whether conflicts pause the merge or the orchestrator reconciles them using the plan and project concerns.
+- [Execution standards](skill-sources/partials/development/workflow.md) — choose worktree order and agent assignment separately. Planners and orchestrators use the same resource limits to schedule staggered starts or overlap independent work. Green includes the test and change-check loop. Every journey belongs to a planned refactor.
+- [Project verification](skill-sources/partials/development/verification.md) — resolve commands and their scope from the project. The commands in the example apply to that project only. An undecided Final or mutation schedule preserves existing requirements without adding new runs.
+- [Integration](skill-sources/cores/orchestrator.md#merge) — choose whether conflicts pause the merge or the orchestrator reconciles them using the plan and project concerns.
 
 ## CLI Commands
 

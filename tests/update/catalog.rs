@@ -36,10 +36,11 @@ fn a_source_edit_during_build_aborts_before_installation() {
 
 impl Fixture {
     fn retire_generated_leaf(&self) {
-        let source = self.source().join("skills");
-        let template = format!("templates/{RETIRED_LEAF}.template.md");
-        fs::remove_file(source.join(template)).unwrap();
-        fs::remove_dir_all(source.join(RETIRED_LEAF)).unwrap();
+        let template = self.source().join(format!(
+            "skill-sources/templates/{RETIRED_LEAF}.template.md"
+        ));
+        fs::remove_file(template).unwrap();
+        fs::remove_dir_all(self.source().join("skills").join(RETIRED_LEAF)).unwrap();
     }
 
     fn assert_retired_leaf(&self) {
@@ -56,9 +57,10 @@ impl Fixture {
     }
 
     fn add_stale_leaf(&self) {
-        let source = self.source().join("skills");
-        add_skill(&source, "new-review");
-        let template = source.join("templates/new-review.template.md");
+        add_skill(&self.source().join("skills"), "new-review");
+        let template = self
+            .source()
+            .join("skill-sources/templates/new-review.template.md");
         write(template, "Updated template");
     }
 

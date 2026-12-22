@@ -37,15 +37,14 @@ fn assert_package_error(error: String) {
 
 fn without_reviewer() -> TempDir {
     let checkout = source_checkout();
-    let skills = checkout.path().join("skills");
-    remove_reviewer(&skills);
+    remove_reviewer(checkout.path());
     checkout
 }
 
-fn remove_reviewer(skills: &std::path::Path) {
-    let template = skills.join("templates/verified-notes-reviewer.template.md");
+fn remove_reviewer(root: &std::path::Path) {
+    let template = root.join("skill-sources/templates/verified-notes-reviewer.template.md");
     fs::remove_file(template).unwrap();
-    fs::remove_dir_all(skills.join("verified-notes-reviewer")).unwrap();
+    fs::remove_dir_all(root.join("skills/verified-notes-reviewer")).unwrap();
 }
 
 fn another_package() -> TempDir {

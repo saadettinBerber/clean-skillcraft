@@ -2,7 +2,14 @@ use std::{fs, path::Path};
 
 pub fn copy_checkout(destination: &Path) {
     let source = Path::new(env!("CARGO_MANIFEST_DIR"));
-    copy_tree(&source.join("skills"), &destination.join("skills"));
+    for directory in [
+        "skills",
+        "skill-sources",
+        "sub-agent-templates",
+        "agents-md",
+    ] {
+        copy_tree(&source.join(directory), &destination.join(directory));
+    }
     let manifest = destination.join("Cargo.toml");
     fs::copy(source.join("Cargo.toml"), manifest).unwrap();
 }

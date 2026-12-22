@@ -295,7 +295,7 @@ fn refactor_passes_share_one_investigation_before_any_edits() {
 
 fn check_investigation(name: &str) {
     let skill = standalone(name);
-    let method = include_str!("../skills/partials/refactor-common.md").trim();
+    let method = include_str!("../skill-sources/partials/clean-code/refactor-common.md").trim();
     assert_eq!(skill.matches(method).count(), 1, "{name}");
 
     let mut remaining = method;
@@ -428,7 +428,7 @@ fn agents_md_covers_root_nested_tools_and_read_only_audit() {
     let setup = standalone("development-setup");
     assert!(setup.contains("/agents-md"));
 
-    let example = include_str!("../docs/agents-md-example.md");
+    let example = include_str!("../agents-md/examples/agents-md-example.md");
     for section in [
         "Belgeler ve kararlar",
         "Mimari, dil ve modül sınırları",
@@ -450,16 +450,16 @@ fn agents_md_covers_root_nested_tools_and_read_only_audit() {
 fn project_specific_names_do_not_leak_into_skills_or_example() {
     let root = env!("CARGO_MANIFEST_DIR");
     let files = [
-        "skills/partials/sources.md",
-        "skills/partials/law-of-demeter.md",
-        "skills/partials/local-cli-contract.md",
-        "skills/partials/agents-md-standard.md",
+        "skill-sources/partials/development/sources.md",
+        "skill-sources/partials/clean-code/law-of-demeter.md",
+        "agents-md/partials/local-cli-contract.md",
+        "agents-md/partials/agents-md-standard.md",
         "skills/agents-md/SKILL.md",
         "skills/java-developer-green/SKILL.md",
         "skills/rust-developer-green/SKILL.md",
         "skills/java-refactoring/SKILL.md",
         "skills/rust-refactoring/SKILL.md",
-        "docs/agents-md-example.md",
+        "agents-md/examples/agents-md-example.md",
     ];
     let forbidden = ["rpb-data", "atctrsim", "dshctl", "check-it"];
 
