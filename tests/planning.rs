@@ -440,9 +440,62 @@ fn agents_md_covers_root_nested_tools_and_read_only_audit() {
         "show <id> --full --json",
         "Tell, Don't Ask",
         "--dry-run",
-        "dev-launcher",
+        "<proje-cli>",
     ] {
         assert!(example.contains(section), "{section}");
+    }
+    assert!(
+        !skill.contains("dev-launcher"),
+        "unexpected dev-launcher in agents-md"
+    );
+    assert!(
+        !example.contains("dev-launcher"),
+        "unexpected dev-launcher in agents-md-example"
+    );
+}
+
+#[test]
+fn agents_md_dev_launcher_extends_agents_md_with_verified_toolchain() {
+    let skill = standalone("agents-md-dev-launcher");
+    for required in [
+        "dev-launcher-cli",
+        "list --json",
+        "status --json",
+        "doctor --json",
+        "kb",
+        "coding-principles",
+        "clean-software-concerns",
+        "clean-skillcraft",
+        "law-of-demeter",
+        "check-it",
+        "dsh-bridge",
+        "notion-page",
+        "Never auto-install or auto-update tools",
+        "Root `AGENTS.md` sections",
+        "stop without editing files",
+    ] {
+        assert!(skill.contains(required), "{required}");
+    }
+
+    let root = env!("CARGO_MANIFEST_DIR");
+    for rel_path in [
+        "dev-launcher/partials/dev-launcher-tools.md",
+        "dev-launcher/examples/agents-md-dev-launcher-example.md",
+        "skills/agents-md-dev-launcher/SKILL.md",
+    ] {
+        let content = std::fs::read_to_string(format!("{root}/{rel_path}"))
+            .unwrap_or_else(|error| panic!("cannot read {rel_path}: {error}"));
+        let lower = content.to_ascii_lowercase();
+        for forbidden in ["rpb-data", "atctrsim"] {
+            assert!(
+                !lower.contains(forbidden),
+                "found {forbidden:?} in {rel_path}"
+            );
+        }
+        let has_rpb_word = content
+            .split(|ch: char| !ch.is_alphanumeric())
+            .any(|word| word.eq_ignore_ascii_case("rpb"));
+        assert!(!has_rpb_word, "found word \"rpb\" in {rel_path}");
     }
 }
 

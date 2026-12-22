@@ -1,6 +1,6 @@
 # Örnek `AGENTS.md` şablonu
 
-Bu belge, yeni veya çok modüllü bir repoda `AGENTS.md` (ve alt modül `AGENTS.md`) oluştururken uyarlanabilecek örnek şablondur. Proje adları, dosya yolları, banka takma adları, `dev-launcher` komutları ve denetim araçları yer tutucudur; hedef repoda doğrulamadan kullanma.
+Bu belge, yeni veya çok modüllü bir repoda `AGENTS.md` (ve alt modül `AGENTS.md`) oluştururken uyarlanabilecek örnek şablondur. Proje adları, dosya yolları, banka takma adları, `<proje-cli>` komutları ve denetim araçları yer tutucudur; hedef repoda doğrulamadan kullanma.
 
 ## Kök `AGENTS.md` örneği
 
@@ -38,7 +38,7 @@ Bu dosya, depo içindeki kalıcı mühendislik yaklaşımını, yerel araçları
 |---|---|---|
 | `<ilke-bankası>` *(ör. doğrulanmış `coding-principles` / `principles`)* | `kb <ilke-bankası> search "<konu>" --json` · `show <id> --full --json` | Mimari, adlandırma, SOLID, Demeter Yasası, test ve refactoring kararlarını gerekçelendirirken |
 | `<proje>-concerns` ([docs/software-concerns/index.md](docs/software-concerns/index.md)) | `kb <proje>-concerns stale --json` *(önce)* · `show <id> --full --json` · `dependents <id> --json` | Proje iş kuralları, modüller arası sözleşmeler ve eşzamanlılık sınırlarında |
-| `dev-launcher` *(yerel örnek yer tutucu)* | `dev-launcher <alt-komut> [uygulama]` *(yerel ortamda doğrulayıp doldur)* | Yerel uygulamaları manuel `java -jar` / `docker` yerine kontrollü başlatmak, durumunu görmek veya log okumak için |
+| `<proje-cli>` *(yerel örnek yer tutucu)* | `<proje-cli> <alt-komut> [uygulama]` *(yerel ortamda doğrulayıp doldur)* | Yerel uygulama ve servisleri manuel `java -jar` / `docker` yerine kontrollü başlatmak, durumunu görmek veya log okumak için |
 | Kitap / standart kataloğu *(opsiyonel)* | `kb <katalog-bankası> search "<konu>" --json` *(ortamda kayıtlıysa)* | İlkeler ve kaygılar bankası dışında kalan derin standart veya kitap aramalarında |
 | Derleme ve ortam rehberi | [docs/build.md](docs/build.md) | Çevrimdışı derleme, önbellek veya yerel araç kurulumu sorunlarında |
 | Teknoloji yığını | [docs/tech-stack.md](docs/tech-stack.md) | Sürüm, bağımlılık ve test aracı envanterini doğrularken |
@@ -57,7 +57,7 @@ Bu dosya, depo içindeki kalıcı mühendislik yaklaşımını, yerel araçları
 - **JSON ve bayrak konumu:** Yapılandırılmış çıktıda `--json` kullan; global bayrakları aracın istediği konuma yerleştir.
 - **Etkileşimsiz çalıştırma:** İnsan gerektiren TUI, pager veya etkileşimli istem çalıştırma (`--no-pager` veya eşdeğeri kullan).
 - **Güvenlik modları:** Hedefi yerel geliştirme, salt okunur uzak veya yazma yetkili uzak olarak ayır. Durum değiştiren uzak işlemlerde `--dry-run` → kullanıcı onayı → açık onay bayrağı sırasını uygula.
-- **Çıkış kodları:** `0` başarılı · `1` işlem/kural hatası · `2` kullanım/parametre/ortam hatası · `3` eksik analiz veya kısmi sonuç *(hedef araçtan doğrula)*.
+- **Çıkış kodları:** `0` başarılı · `1` işlem/kural hatası · `2` kullanım/parametre/ortam hatası · `3` politika/onay reddi veya eksik analiz *(hedef araçtan doğrula)*.
 - **Eksik araç yedek planı:** Araç kurulu değilse çıktı veya durum uydurma; kendi kendine güncelleme çalıştırmadan önce kullanıcıya sor.
 
 | Belirti / Kod | Çözüm |
@@ -137,7 +137,7 @@ For shared language, encoding, Git, local CLI and verification rules, follow the
 ## Build, Test, and Run
 - `<test cmd>` — runs module unit tests.
 - `<build cmd>` — produces the module artifact.
-- `<run cmd or dev-launcher subcommand>` — runs the module locally.
+- `<run cmd or <proje-cli> subcommand>` — runs the module locally.
 
 ## Coding Style & Naming Conventions
 - Indentation, brace style, package/file naming and logger convention.

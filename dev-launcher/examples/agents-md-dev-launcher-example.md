@@ -1,0 +1,50 @@
+# `dev-launcher` Kullanan Projeler İçin Örnek `AGENTS.md` Bölümü
+
+Bu örnek, `dev-launcher` araç ekosistemiyle çalışan bir projede kök `AGENTS.md` içindeki **Geliştirme kaynakları ve yerel araçlar** bölümünü uyarlamak için hazırlanmıştır. Tüm araçları kopyalamak yerine yalnızca hedef depoda gerçekten kullanılan alt kümeyi seçin ve ayrıntılı bayrak listelerini her aracın kendi skill'ine veya `--help` çıktısına bağlayın.
+
+## Salt okunur keşif (yazma ve güncelleme öncesi)
+
+Ajanlar masaüstü uygulaması olan `launcher-app` arayüzünü kullanmaz; yalnızca başsız (headless) `dev-launcher-cli` komutlarını `--json` ile çalıştırır:
+
+```sh
+dev-launcher-cli list --json
+dev-launcher-cli status --json
+dev-launcher-cli show <id> --json
+dev-launcher-cli doctor --json
+dev-launcher-cli config get --json
+```
+
+> **Kural:** `install`, `update`, `uninstall`, `tool add|edit|reset|remove` ve `config set` gibi durum değiştiren komutlar açık kullanıcı onayı gerektirir. Eksik veya eski sürüm araçları otomatik kurma/güncelleme; yalnızca boşluk olarak raporla ve `dev-launcher` üzerinden kurulum/güncelleme öner.
+
+`dev-launcher-cli` ortamda kurulu değilse `PATH` ve `~/.local/share/knowledge-bank` yollarını kontrol ederek yerel olarak doğrulayabildiğin araçları raporla; doğrulanamayan araç veya banka takma adı uydurma.
+
+## Kök `AGENTS.md` içine uyarlanacak bölüm örneği
+
+Aşağıdaki tablo, 8 araçlık katalogdan yalnızca ilgili örnek projede (ör. `.check-it` kapısı ve `kb` bankası kullanan bir Java/Rust deposu) gerekli olan alt kümenin nasıl seçileceğini gösterir:
+
+````markdown
+## Geliştirme kaynakları ve yerel araçlar
+
+**Araçların kurulum durumunu `dev-launcher-cli list --json` ve `status --json` ile doğrula. Masaüstü `launcher-app` arayüzünü açma; eksik araçları otomatik kurma veya güncelleme, kullanıcıya eksiklik olarak raporla.**
+
+| Kaynak veya araç | Erişim / komut | Ne zaman kullanılır? | Ayrıntılı sözleşme |
+|---|---|---|---|
+| `kb` (`knowledge-bank`) | `KB_NO_UPDATE_CHECK=1 kb <banka> search "<konu>" --json` · `show <id> --full --json` | Tasarım, inceleme ve refactor sırasında ilke ve kaygı sorgularında | `kb` skill / `kb --help` |
+| `coding-principles` *(doğrulanmış banka adı: ör. `principles`)* | `KB_NO_UPDATE_CHECK=1 kb <banka> top --json` | Kademe 1 Clean Code, SOLID, adlandırma, LoD, test ve refactoring gerekçelerinde | `kb` skill |
+| `law-of-demeter` | `law-of-demeter --help` *(Java'da derlenmiş sınıf/classpath ile)* | Green ve refactoring adımlarında Demeter Yasası ve hibrit sınıf denetiminde (`0` temiz, `1` ihlal, `2` hata, `3` eksik Rust analizi) | `law-of-demeter` skill / `--help` |
+| `check-it` | `.check-it` yapılandırması ile `--since` · `--class` · `--strict` | Commit/PR öncesi değişim odaklı çoklu araç doğrulama kapısında (`0` temiz, `1` zorunlu ihlal, `2`/atlanan araç hatası) | Repo yapılandırması + `check-it --help` |
+
+*Opsiyonel ekosistem araçları (yalnızca depoda aktif olarak kullanılıyorsa tabloya ekle):*
+
+- `clean-software-concerns` — proje kaygılarını ortak `catalog` taksonomisi ve `rules.md` ile denetlerken (`kb` + `rules.md`).
+- `clean-skillcraft` — Java/Rust veya yazım skill iş akışı yönetiliyorsa (`clean-skillcraft` CLI & kurulu `SKILL.md` dosyaları).
+- `dsh-bridge` (`dshctl`) — yalnızca DSH üzerinden orkestre edilen alt-ajan oturumları çalıştırılıyorsa (bağlı devir rehberi / `dshctl --help`).
+- `notion-page` — `kb <banka> render` veya çevrimdışı Notion benzeri HTML dokümantasyon üretiliyorsa (`notion-page` skill / `notion-page --help`).
+````
+
+## Eksik araç raporlama örneği
+
+```markdown
+- **Doğrulanamayan / eksik araç:** `check-it` ortamda kurulu değil (`dev-launcher-cli status --json`).
+- **Öneri:** Otomatik kurulum yapılmadı; `.check-it` doğrulama kapısını çalıştırmadan önce kullanıcı onayıyla `dev-launcher` üzerinden kurulabilir.
+```

@@ -5,7 +5,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 ## Skill Families
 
 - **Skill authoring** — [`skill-crafting`](skills/skill-crafting/SKILL.md)
-- **Project setup and decisions** — [`development-setup`](skills/development-setup/SKILL.md), [`agents-md`](skills/agents-md/SKILL.md), [`decision`](skills/decision/SKILL.md)
+- **Project setup and decisions** — [`development-setup`](skills/development-setup/SKILL.md), [`agents-md`](skills/agents-md/SKILL.md), [`agents-md-dev-launcher`](skills/agents-md-dev-launcher/SKILL.md), [`decision`](skills/decision/SKILL.md)
 - **Research & design:** `codebase-research`, `thinking-before-coding`
 - **Clean Code foundations:** `clean-code-principles`, `clean-code-formatting`, `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`
 - **Refactoring** — `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring`
@@ -15,7 +15,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 - **Markdown documents** — `markdown-page`, `generate-markdown`, `generate-markdown-with-review`, `visual-verification`
 - **Source verification** — `verified-notes`, `verified-notes-reviewer`
 
-The [skill review](docs/skill-review.md) maps all 42 skills to their responsibilities and handoffs.
+The [skill review](docs/skill-review.md) maps all 43 skills to their responsibilities and handoffs.
 
 ## Writing in plain Markdown
 
@@ -57,15 +57,15 @@ The [development brief](skill-sources/partials/development/planner.md#prepare-an
 ## Source Structure
 
 - `skill-sources/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
-- `skill-sources/partials/`, `sub-agent-templates/partials/`, `agents-md/partials/` — shared fragments (`research`, `planner`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `agent-prompts`, `plan-free-reading`, `agents-md-standard`, `local-cli-contract`, `law-of-demeter`) and language family tables/additions (`java-*`, `rust-*`)
-- `skill-sources/templates/` — decorator templates combining cores and partials
+- `skill-sources/partials/`, `sub-agent-templates/partials/`, `agents-md/partials/`, `dev-launcher/partials/` — shared fragments (`research`, `planner`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `agent-prompts`, `plan-free-reading`, `agents-md-standard`, `local-cli-contract`, `dev-launcher-tools`, `law-of-demeter`) and language family tables/additions (`java-*`, `rust-*`)
+- `skill-sources/templates/`, `agents-md/templates/`, `dev-launcher/templates/` — decorator templates combining cores and partials
 - `docs/skill-decorator.md` — decorator layering guide
 
 ## Planning a change
 
 Use [`development-setup`](skills/development-setup/SKILL.md) to choose a workflow for a project. It extends [codebase research](skills/codebase-research/SKILL.md) with a read-only assessment of project checks, [development standards](skill-sources/partials/development/development-standards.md) and [resource limits](skill-sources/partials/development/resource-guidance.md). On explicit request it also configures supported project settings and verifies which agents load them.
 
-Use [`agents-md`](skills/agents-md/SKILL.md) to create, update or audit root and nested `AGENTS.md` guides grounded in verified repository evidence, including local tools (such as a project's `dev-launcher`), skill workflows, Git discipline and verification exit codes. See the [example `AGENTS.md` template](agents-md/examples/agents-md-example.md).
+Use [`agents-md`](skills/agents-md/SKILL.md) to create, update or audit root and nested `AGENTS.md` guides grounded in verified repository evidence, including local tools (such as a project-local CLI runner), skill workflows, Git discipline and verification exit codes. See the [example `AGENTS.md` template](agents-md/examples/agents-md-example.md). Use [`agents-md-dev-launcher`](skills/agents-md-dev-launcher/SKILL.md) when the repository uses the `dev-launcher` tool ecosystem; see the [example `dev-launcher` `AGENTS.md`](dev-launcher/examples/agents-md-dev-launcher-example.md).
 
 Use [`decision`](skills/decision/SKILL.md) to create, update or validate the project’s choices. It extends the [decision management core](skill-sources/cores/decision-management.md) with the project summary, ID rules and development standards. Validation is read-only.
 

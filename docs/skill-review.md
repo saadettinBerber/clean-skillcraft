@@ -1,6 +1,6 @@
 # Skill incelemesi ve görev sınırları
 
-[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 42 skill’in çıktısını ve nerede duracağını gösteriyor.
+[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 43 skill’in çıktısını ve nerede duracağını gösteriyor.
 
 ## Java ve Rust
 
@@ -43,6 +43,7 @@ Bu on skill standart Markdown kullanır. Belgeyi doğrudan `.md` olarak okuyabil
 |---|---|
 | [development-setup](../skills/development-setup/SKILL.md) | Projeyi ve kaynak sınırlarını inceler. Uygulanabilir bir çalışma düzeni önerir. Açıkça istenirse desteklenen proje ayarlarını yapılandırır. |
 | [agents-md](../skills/agents-md/SKILL.md) | Doğrulanmış depo kanıtlarıyla kök ve alt modül `AGENTS.md` rehberlerini oluşturur, günceller veya salt okunur denetler. İncelemede bulguları bildirip dosyaları değiştirmez. |
+| [agents-md-dev-launcher](../skills/agents-md-dev-launcher/SKILL.md) | `agents-md` kurallarını `dev-launcher` araç ekosistemi rehberiyle genişleterek kök ve alt modül `AGENTS.md` dosyalarını oluşturur, günceller veya salt okunur denetler. İncelemede bulguları bildirip dosyaları değiştirmez. |
 | [decision](../skills/decision/SKILL.md) | Onaylanmış kararları kaydeder veya günceller. Doğrulama istendiğinde dosyayı değiştirmeden eksikleri bildirir. |
 | [skill-crafting](../skills/skill-crafting/SKILL.md) | Skill oluşturur, günceller veya inceler. Adın görevle neden uyuştuğunu ve Decorator katmanının çekirdeğe ne eklediğini açıklar. İncelemede bulguları bildirir ve dosyaları değiştirmez. |
 | [codebase-research](../skills/codebase-research/SKILL.md) | Çalışan kod yolunu, bağımlılıkları ve belirsizliği gösterir. Doğrudan soruda bulguyla yetinir. |

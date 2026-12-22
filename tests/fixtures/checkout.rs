@@ -7,6 +7,7 @@ pub fn copy_checkout(destination: &Path) {
         "skill-sources",
         "sub-agent-templates",
         "agents-md",
+        "dev-launcher",
     ] {
         copy_tree(&source.join(directory), &destination.join(directory));
     }

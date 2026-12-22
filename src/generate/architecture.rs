@@ -99,10 +99,11 @@ fn public_name(header: &str) -> Option<&str> {
 }
 
 fn assert_skill_paths(skill: &SkillSpec, name: &str) {
-    let default_template = format!("skill-sources/templates/{name}.template.md");
-    let area_template = format!("{name}/templates/{name}.template.md");
+    let valid_template = ["skill-sources", "agents-md", "dev-launcher"]
+        .iter()
+        .any(|area| skill.template == format!("{area}/templates/{name}.template.md"));
     assert!(
-        skill.template == default_template || skill.template == area_template,
+        valid_template,
         "unexpected template path {} for {name}",
         skill.template
     );
@@ -209,6 +210,15 @@ fn development_setup_builds_on_research_without_writing_a_plan() {
 fn agents_md_builds_on_research_without_decision_or_plan_templates() {
     let skill = spec("skills/agents-md/SKILL.md");
     assert_eq!(skill.core, "skills/codebase-research/SKILL.md");
+    let text = rules(skill.output);
+    assert!(!text.contains("## Decision summary"));
+    assert!(!text.contains("## Test sınırı"));
+}
+
+#[test]
+fn agents_md_dev_launcher_extends_agents_md_without_decision_or_plan_templates() {
+    let skill = spec("skills/agents-md-dev-launcher/SKILL.md");
+    assert_eq!(skill.core, "skills/agents-md/SKILL.md");
     let text = rules(skill.output);
     assert!(!text.contains("## Decision summary"));
     assert!(!text.contains("## Test sınırı"));

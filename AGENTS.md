@@ -15,10 +15,11 @@ Bu dosya, `clean-skillcraft` deposunun modüler monorepo sınırlarını, yerel 
 
 - **Dil ve araç:** Rust edition `2024`, `rust-version = "1.88"` ([Cargo.toml](Cargo.toml)). Formatlama [rustfmt.toml](rustfmt.toml) ile uyumlu tutulur.
 - **Modüler monorepo ayrımı:**
-  - `skills/` — **yalnızca** 42 kurulabilir standalone skill (`skills/<ad>/SKILL.md`). Buraya `cores/`, `partials/` veya `templates/` koyma. `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md` dışındaki 40 skill üretilir; elle düzenleme.
+  - `skills/` — **yalnızca** 43 kurulabilir standalone skill (`skills/<ad>/SKILL.md`). Buraya `cores/`, `partials/` veya `templates/` koyma. `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md` dışındaki 41 skill üretilir; elle düzenleme.
   - `skill-sources/` — skill üretim çekirdekleri (`cores/`), alanlarına ayrılmış parçalar (`partials/{clean-code,development,java,rust,writing,crafting}/`) ve şablonlar (`templates/`).
   - `sub-agent-templates/` — bağımsız alt-ajan görev şablonları (`partials/agent-prompts.md`).
   - `agents-md/` — bağımsız `AGENTS.md` standardı (`partials/agents-md-standard.md`, `partials/local-cli-contract.md`, `templates/agents-md.template.md`, `examples/agents-md-example.md`).
+  - `dev-launcher/` — bağımsız `dev-launcher` araç ekosistemi alanı (`partials/dev-launcher-tools.md`, `templates/agents-md-dev-launcher.template.md`, `examples/agents-md-dev-launcher-example.md`).
   - `src/` — Rust CLI (`generate`, `install`, `update`, `ownership`, `locking`).
   - `tests/` — entegrasyon ve kontrat testleri (`cli.rs`, `planning.rs`, `update.rs`).
 - **Üretim kuralları:** Her blok `{{include:...}}` kendi paragrafında durur; üretici aynı blok include'ı çıktı başına bir kez ekler, satır içi include'ları korur. Parçalar başka `{{include:...}}` veya `{{core}}` içeremez.
@@ -42,6 +43,7 @@ Bu dosya, `clean-skillcraft` deposunun modüler monorepo sınırlarını, yerel 
 |---|---|---|
 | Skill ekleme, revizyon, inceleme | `skill-crafting` | İsim, sorumluluk sınırı, Decorator katmanı ve üretici doğrulaması |
 | `AGENTS.md` düzenleme / denetim | `agents-md` | Kök ve alt modül `AGENTS.md` rehberlerini kanıta dayalı oluşturur, günceller veya salt okunur denetler |
+| `dev-launcher` tabanlı `AGENTS.md` düzenleme / denetim | `agents-md-dev-launcher` | `agents-md` kurallarını `dev-launcher` araç ekosistemi rehberiyle genişleterek kök ve alt modül `AGENTS.md` dosyalarını oluşturur, günceller veya salt okunur denetler |
 | Karar dosyası | `decision` | `docs/decision.md` oluşturur, günceller veya doğrular |
 | CLI değişikliği (`src/`) | `rust-*` ailesi | `rust-planner`, `rust-developer-red`, `rust-developer-green`, `rust-developer`, `rust-refactoring` |
 
@@ -67,7 +69,7 @@ cargo test --locked --bin clean-skillcraft
 
 ## Üretilen skill haritası
 
-Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattığını ve Decorator katmanının çekirdeğe ne eklediğini açıkla. Doğrudan kaynak skill'ler `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md`'dir; kalan 40 skill aşağıdan üretilir (`java-*` ve simetrik `rust-*` ikizleri `<lang>` olarak gösterilir).
+Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattığını ve Decorator katmanının çekirdeğe ne eklediğini açıkla. Doğrudan kaynak skill'ler `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md`'dir; kalan 41 skill aşağıdan üretilir (`java-*` ve simetrik `rust-*` ikizleri `<lang>` olarak gösterilir).
 
 | Çekirdek / Taban | Şablon / Ek katmanlar | Üretilen skill(ler) |
 |---|---|---|
@@ -80,6 +82,7 @@ Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattı
 | `skill-sources/cores/decision-management.md` | `decision.template.md` | `decision` |
 | `codebase-research` | `development-setup.template.md` / `thinking-before-coding.template.md` | `development-setup`, `thinking-before-coding` |
 | `codebase-research` | `agents-md/templates/agents-md.template.md` + `agents-md/partials/*`, `law-of-demeter`, `document-style`, `sources` | `agents-md` |
+| `agents-md` | `dev-launcher/templates/agents-md-dev-launcher.template.md` + `dev-launcher/partials/dev-launcher-tools.md` | `agents-md-dev-launcher` |
 | `skill-sources/cores/clean-code-principles.md` | `clean-code-principles.template.md` + `solid`, `design-principles`, `dependency-boundaries`, `lifecycle` → `clean-code-formatting.template.md` | `clean-code-principles` → `clean-code-formatting` |
 | `clean-code-formatting` | İlgili tekil şablonlar (`test-readability`, `tests`, `coding`, `production-refactoring`, `test-refactoring`, `refactoring`) | `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`, `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring` |
 | `thinking-before-coding` | `<lang>-thinking-before-coding.template.md` → `<lang>-planner.template.md` | `<lang>-thinking-before-coding`, `<lang>-planner` |
@@ -94,6 +97,7 @@ Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattı
 |---|---|
 | `sub-agent-templates/partials/agent-prompts.md` | Planlayıcılar ve orkestratörler (`<lang>-planner`, `<lang>-orchestrator`) |
 | `agents-md/partials/` | `agents-md-standard.md`, `local-cli-contract.md` (`agents-md`) |
+| `dev-launcher/partials/` | `dev-launcher-tools.md` (`agents-md-dev-launcher`) |
 | `skill-sources/partials/development/` | `decision-format`, `development-standards`, `planner`, `resource-guidance`, `workflow`, `sources`, `verification`, `developer-{scope,red,green,sequential}`, `closure`, `progress`, `plan-free-reading`, `research`, `refactoring`, `document-style` |
-| `skill-sources/partials/clean-code/` | `objects-and-data`, `null-safety`, `error-handling`, `concurrency` (kodlama); `design-tests` (test yazma); `code-smells`, `complexity` (üretim refactor); `first` (test yazma & test refactor); `refactor-common`, `refactor-checklist`, `test-refactor-checklist` (refactor); `law-of-demeter` (`agents-md`, Green geliştiricileri, sıralı geliştiriciler, `<lang>-refactoring`; Red-only hariç) |
+| `skill-sources/partials/clean-code/` | `objects-and-data`, `null-safety`, `error-handling`, `concurrency` (kodlama); `design-tests` (test yazma); `code-smells`, `complexity` (üretim refactor); `first` (test yazma & test refactor); `refactor-common`, `refactor-checklist`, `test-refactor-checklist` (refactor); `law-of-demeter` (`agents-md` ve ondan türeyen `agents-md-dev-launcher`, Green geliştiricileri, sıralı geliştiriciler, `<lang>-refactoring`; Red-only hariç) |
 | Karar dosyası kuralı | Skill'ler projenin karar dosyasını rolüyle anar; yalnızca belirtilmeyen yeni dosyalar için `docs/decision.md` varsayılır |

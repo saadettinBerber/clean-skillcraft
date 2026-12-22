@@ -16,8 +16,8 @@ Read the repository instructions and trace the nearest skills through `SkillSpec
 | Source | What belongs there |
 |---|---|
 | Source skill or `skill-sources/cores/` | A coherent base contract. Reuse a public skill when its whole body applies. |
-| `skill-sources/partials/<area>/`, `sub-agent-templates/partials/`, `agents-md/partials/` | One focused rule or procedure in its owning area. Keep fragments free of nested includes and core markers. |
-| `skill-sources/templates/<name>.template.md` (or `<area>/templates/<name>.template.md`) | The public name and description, one core marker, selected fragments and the behavior specific to this role. |
+| `skill-sources/partials/<area>/`, `sub-agent-templates/partials/`, `agents-md/partials/`, `dev-launcher/partials/` | One focused rule or procedure in its owning area. Keep fragments free of nested includes and core markers. |
+| `skill-sources/templates/`, `agents-md/templates/`, `dev-launcher/templates/` (`<name>.template.md`) | The public name and description, one core marker, selected fragments and the behavior specific to this role. |
 | `src/generate/catalog.rs` (`src/generate.rs`) | The core, ordered template layers, final template and output path. Register generated bases before their consumers. |
 
 Use the same name in the template filename, frontmatter and `skills/<name>/SKILL.md` directory. Put each shared block include in its own paragraph. Use neutral roles for shared language workflows. Keep language details in their family additions.

@@ -263,7 +263,10 @@ fn recommendations_distinguish_sequential_agent_reuse_from_parallel_work() {
 
 #[test]
 fn agents_md_standard_belongs_only_to_agents_md() {
-    assert_fragment_owners("agents-md/partials/agents-md-standard.md", &["agents-md"]);
+    assert_fragment_owners(
+        "agents-md/partials/agents-md-standard.md",
+        &["agents-md", "agents-md-dev-launcher"],
+    );
 }
 
 #[test]
@@ -272,6 +275,7 @@ fn law_of_demeter_reaches_green_sequential_refactoring_and_agents_md_only() {
         "skill-sources/partials/clean-code/law-of-demeter.md",
         &[
             "agents-md",
+            "agents-md-dev-launcher",
             "java-developer-green",
             "rust-developer-green",
             "java-developer",
@@ -284,5 +288,16 @@ fn law_of_demeter_reaches_green_sequential_refactoring_and_agents_md_only() {
 
 #[test]
 fn local_cli_contract_belongs_only_to_agents_md() {
-    assert_fragment_owners("agents-md/partials/local-cli-contract.md", &["agents-md"]);
+    assert_fragment_owners(
+        "agents-md/partials/local-cli-contract.md",
+        &["agents-md", "agents-md-dev-launcher"],
+    );
+}
+
+#[test]
+fn dev_launcher_tools_belong_only_to_agents_md_dev_launcher() {
+    assert_fragment_owners(
+        "dev-launcher/partials/dev-launcher-tools.md",
+        &["agents-md-dev-launcher"],
+    );
 }

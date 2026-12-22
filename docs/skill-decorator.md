@@ -62,7 +62,7 @@ clean-code-principles
 
 **FIRST tek kaynaktan gelir.** Test yazımı ve test refactor şablonları [aynı bölümü](../skill-sources/partials/clean-code/first.md) kullanır. Örneğin otomatik kayıt sınırı 2.000 ms ise test yazarken hem 1.999 ms’de kayıt yapılmadığını hem de 2.000 ms’de kayıt yapıldığını doğrularız. Testi sadeleştirirken bu iki beklentiyi de koruruz. Yalnızca kaydın sonunda gerçekleştiğini sınayan bir test erken kayıt hatasını kaçırır.
 
-**Ortak refactor akışını** [refactor-common.md](../skill-sources/partials/clean-code/refactor-common.md) tanımlar. İki şablon, bu akışa kendi kontrol listesini ekler. `clean-code-refactoring` bunları birleştirir. Java ve Rust ailelerinde geliştirici ve refactor skill’leri iki listeyi de içerir. Aynı noktada iki listeyi değerlendirmek için yeni bir ajan gerekmez. [law-of-demeter.md](../skill-sources/partials/clean-code/law-of-demeter.md) ise `agents-md`, Green geliştiricileri, sıralı geliştiriciler ve refactor skill’lerinde ortaktır; yalnızca Red yazan skill’lerde yer almaz.
+**Ortak refactor akışını** [refactor-common.md](../skill-sources/partials/clean-code/refactor-common.md) tanımlar. İki şablon, bu akışa kendi kontrol listesini ekler. `clean-code-refactoring` bunları birleştirir. Java ve Rust ailelerinde geliştirici ve refactor skill’leri iki listeyi de içerir. Aynı noktada iki listeyi değerlendirmek için yeni bir ajan gerekmez. [law-of-demeter.md](../skill-sources/partials/clean-code/law-of-demeter.md) ise `agents-md` (ve ondan türeyen `agents-md-dev-launcher`), Green geliştiricileri, sıralı geliştiriciler ve refactor skill’lerinde ortaktır; yalnızca Red yazan skill’lerde yer almaz.
 
 **Bağımsız okuma** ayrı kalır. `clean-code-test-readability` dosyaları değiştirmeden, testlerden anlaşılabilen davranışı ve belirsiz noktaları bildirir. Planlı işlerde bağımsız okuma, seçilen zamanda ve kapsamı karşılayan refactor sonrasında yapılır.
 
@@ -133,7 +133,7 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 42 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 40 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 43 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 41 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
@@ -147,9 +147,12 @@ Depodaki 42 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `generate-markdown-with-review` + `notes-review.md` | `verified-notes.template.md` | `verified-notes` |
 | `simple` + `notes-review.md` | `verified-notes-reviewer.template.md` | `verified-notes-reviewer` |
 | `skill-sources/cores/skill-design.md` + `skill-sources/partials/crafting/skill-verification.md` | `skill-sources/templates/skill-crafting.template.md` | `skill-crafting` |
+| `skill-sources/cores/decision-management.md` | `skill-sources/templates/decision.template.md` | `decision` |
+| `skills/codebase-research/SKILL.md` | `skill-sources/templates/development-setup.template.md` | `development-setup` |
 | `skills/codebase-research/SKILL.md` | `skill-sources/templates/thinking-before-coding.template.md` | `thinking-before-coding` |
 | `skills/codebase-research/SKILL.md` + `agents-md-standard.md`, `local-cli-contract.md`, `law-of-demeter.md`, `document-style.md`, `sources.md` | `agents-md/templates/agents-md.template.md` | `agents-md` |
-| `skill-sources/cores/clean-code-principles.md` + `solid`, `design-principles`, `dependency-boundaries` | `skill-sources/templates/clean-code-principles.template.md` | `clean-code-principles` |
+| `skills/agents-md/SKILL.md` + `dev-launcher/partials/dev-launcher-tools.md` | `dev-launcher/templates/agents-md-dev-launcher.template.md` | `agents-md-dev-launcher` |
+| `skill-sources/cores/clean-code-principles.md` + `solid`, `design-principles`, `dependency-boundaries`, `lifecycle` | `skill-sources/templates/clean-code-principles.template.md` | `clean-code-principles` |
 | `skills/clean-code-principles/SKILL.md` | `skill-sources/templates/clean-code-formatting.template.md` | `clean-code-formatting` |
 | `skills/clean-code-formatting/SKILL.md` | `skill-sources/templates/clean-code-test-readability.template.md` | `clean-code-test-readability` |
 | `skills/clean-code-formatting/SKILL.md` | `skill-sources/templates/clean-code-tests.template.md` | `clean-code-tests` |
@@ -168,14 +171,14 @@ Depodaki 42 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `skill-sources/cores/next-step.md` | `skill-sources/templates/java-next-step.template.md` | `java-next-step` |
 | Java satırlarıyla aynı kaynaklar | `skill-sources/templates/rust-<ad>.template.md` | `rust-thinking-before-coding`, `rust-planner`, `rust-refactoring`, `rust-developer`, `rust-developer-red`, `rust-developer-green`, `rust-plan-review`, `rust-orchestrator`, `rust-next-step` |
 
-Şablon ve katman gövdeleri `{{include:skill-sources/partials/<alan>/<ad>.md}}` ile ortak parçayı yerinde açar. Her ortak kural bloğunu ayrı bir paragrafta kullan. Üretici aynı dosyaya işaret eden blokları çıktı başına bir kez ekler. Satır içi kullanımları korur. Parçalar başka bir `include` veya `{{core}}` içeremez.
+Şablon ve katman gövdeleri `{{include:<yol>}}` ile `skill-sources/partials/<alan>/`, `sub-agent-templates/partials/`, `agents-md/partials/` veya `dev-launcher/partials/` altındaki ortak parçayı yerinde açar. Her ortak kural bloğunu ayrı bir paragrafta kullan. Üretici aynı dosyaya işaret eden blokları çıktı başına bir kez ekler. Satır içi kullanımları korur. Parçalar başka bir `include` veya `{{core}}` içeremez.
 
 ```sh
 cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 40 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 41 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 
