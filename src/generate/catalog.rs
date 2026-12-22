@@ -41,6 +41,8 @@ catalog! {
     JAVA_THINKING: "java-thinking-before-coding", RESEARCH.output, &[];
     JAVA_PLANNER: "java-planner", JAVA_THINKING.output, &[];
     JAVA_REFACTORING: "java-refactoring", REFACTORING.output, &[];
+    JAVA_DEVELOPER_RED: "java-developer-red", TESTS.output, &[];
+    JAVA_DEVELOPER_GREEN: "java-developer-green", CODING.output, &[];
     JAVA_DEVELOPER: "java-developer", FORMATTING.output, DEVELOPMENT_LAYERS;
     JAVA_PLAN_REVIEW: "java-plan-review", "skills/cores/plan-review.md", &[];
     JAVA_ORCHESTRATOR: "java-orchestrator", "skills/cores/orchestrator.md", &[];
@@ -49,6 +51,8 @@ catalog! {
     RUST_THINKING: "rust-thinking-before-coding", RESEARCH.output, &[];
     RUST_PLANNER: "rust-planner", RUST_THINKING.output, &[];
     RUST_REFACTORING: "rust-refactoring", REFACTORING.output, &[];
+    RUST_DEVELOPER_RED: "rust-developer-red", TESTS.output, &[];
+    RUST_DEVELOPER_GREEN: "rust-developer-green", CODING.output, &[];
     RUST_DEVELOPER: "rust-developer", FORMATTING.output, DEVELOPMENT_LAYERS;
     RUST_PLAN_REVIEW: "rust-plan-review", "skills/cores/plan-review.md", &[];
     RUST_ORCHESTRATOR: "rust-orchestrator", "skills/cores/orchestrator.md", &[];

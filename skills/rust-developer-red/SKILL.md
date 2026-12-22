@@ -1,0 +1,251 @@
+---
+name: rust-developer-red
+description: Write and verify a failing Rust Red test (or approved boundary test) on the pre-change base, hand off failure evidence and stop without editing production code.
+---
+
+# Write a Rust Red test
+
+Prove the expected failure on the unchanged base, hand off the test commit (or verified patch) and failure evidence, then stop. Do not edit production code, implement Green, run refactors or update shared plans.
+
+## Identify your assignment
+
+Use the complete work ID, including the Git username, for example `D1-ayse`. Stay in the assigned branch or worktree and respect file ownership.
+
+- A scoped brief is self-contained. Use the supplied rules and checks. **Read scope** — within the permitted read scope, follow the behavior through project code, tests, callers and dependencies. **Write scope** — honor explicit limits and edit only assigned files or symbols. Do not open unlisted plans, decision files or external sources.
+- When inputs are missing or evidence contradicts the plan or brief, report the conflict to the lead. Explain the impact, pause only the affected path and obtain approval before changing scope.
+- Push only when authorized. Record the full ID, tested range, commands, results, warnings, commits and pending work.
+
+## Red
+
+Trace the behavior from the caller. Check the planned example against the contract and existing code. Identify what the caller should observe and which invariants must hold even on failure.
+
+**Counterexample** — What plausible wrong implementation could pass the planned test? If you find a gap, choose the smallest reachable example that exposes it and assert the distinguishing outcome.
+
+Use FIRST and run the test on the recorded pre-change base. For a new constraint, demonstrate the path that currently permits the prohibited action. A negative compilation test should fail while the prohibited use still compiles. Confirm the planned failure, and report or correct unrelated failures within your write scope before committing or handing off Red.
+
+Where a type already excludes the invalid case, use the existing evidence and target any remaining reachable behavior. An immediate pass is valid only for a planned boundary test. In that case verify the tests and change check before the test-only commit, skip implementation and retain refactor coverage. For any other unexpected pass, investigate the result and revisit the plan before Green.
+
+Commit Red (or a planned test-only boundary test) as `test(<scope>): <behavior>`. Follow the project's commit conventions. If a hook rejects a failing Red commit, retain the base, test patch and failure output for handoff or a combined commit with Green.
+
+## Rust family
+
+---
+
+| Role | Rust |
+|---|---|
+| Research skill | `rust-thinking-before-coding` |
+| Planner | `rust-planner` |
+| Plan review | `rust-plan-review` |
+| Refactoring skill | `rust-refactoring` |
+| Developer | `rust-developer` |
+| Red developer | `rust-developer-red` |
+| Green developer | `rust-developer-green` |
+| Orchestrator | `rust-orchestrator` |
+| Next-step skill | `rust-next-step` |
+| Types | Structs, enums and traits, with their `impl` blocks |
+| Test | A `#[test]` function whose snake_case English name states the behavior; unit tests sit in the module's `#[cfg(test)] mod tests`, tests through the public API under `tests/` |
+| Source reference | `src/file.rs:42` |
+
+## Project sources
+
+---
+
+**Apply Clean Code principles in every project. Let the user and the project identify the sources.**
+
+- Use names that reveal intent, focused responsibilities and explicit boundaries. Keep related behavior together, dependencies visible and tests readable.
+- When a scoped development or refactor brief limits access, use only its supplied rules, evidence and any read-only sources it explicitly lists. Otherwise resolve each topic independently from the current conversation, applicable `AGENTS.md` and any existing `decision.md` (including `docs/decision.md`). Respect explicit task choices and the scope of project rules. Ask about an unresolved conflict only if it affects the decision.
+- A decision file, external reference and knowledge bank are all optional. Never create a file just to discover sources. With no specified source, use the code, tests and these principles. Distinguish observations from inferences and state any consequential gaps.
+- If a selected source is unavailable, report the gap. Continue independent work without inventing a replacement, citation or bank alias.
+
+**Verify only the selected references.**
+
+- **Markdown or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
+- **Knowledge bank** — For a selected `kb` source, use its documented search and read operations. Verify the actual rule and cite the bank and node ID.
+  - When a project provides tiered references, start with concise principle banks for day-to-day coding and review rules, consult the software concerns bank and project concerns document for enduring boundaries, and open full books or specifications only when deeper rationale is needed.
+  - Use the designated software concerns bank as the source of enduring constraints and their rationale. Check dependents and freshness where supported, and verify the rule against current code and tests. For these concerns, `decision.md` may point to the bank under `Kaynaklar`. Keep rule text, enforcement choices and evidence out of the decision summary.
+
+## Project verification
+
+Use the approved checks from the conversation, applicable `AGENTS.md` or an existing decision file. Confirm their invocation, coverage and success criteria against the project's scripts, CI or tool documentation. A scoped agent uses only the verified instructions in its brief.
+
+- **Change check** — Identify the project's way to check the affected code. Include committed and uncommitted work since the relevant base. If the tool cannot select that range, use a verified broader check or report the coverage gap. On structural move/rename branches (`git mv`), whole-file or `--no-renames` diff checks treat moved legacy code as newly written; verify changed lines and newly authored files on the move branch, and anchor whole-file refactors or mutation audits on a post-move base or the newly changed logic.
+- **Final and mutation testing** — Respect existing requirements and the selected owner, trigger and scope for each. `Karar verilmedi` adds no schedule and cancels no requirement. If a combined command includes mutation testing, account for it before scheduling either. Clarify incompatible schedules before running it.
+- **Evidence** — Record the check, base, tested tree, configuration, actual scope, result and warnings. Reuse results only for identical inputs and proven coverage. A suite already covered by a combined check needs no second run. A changed tree needs fresh evidence.
+- **Gaps** — An empty comparison, missing tool, skipped check or failed invocation cannot establish success. Use an approved equivalent when available. Otherwise report the missing coverage and ask for the necessary choice before declaring a required check complete.
+
+## Rust behavior test example
+
+For a cart with two products, verify which item remains. Use the project's actual API and test conventions.
+
+```rust
+#[test]
+fn removing_notebook_leaves_only_pen() {
+    let mut cart = Cart::from(["notebook", "pen"]);
+
+    cart.remove("notebook");
+
+    assert_eq!(cart.items(), &["pen"]);
+}
+```
+
+## Write for the next reader
+
+Make the code’s purpose, behavior and boundaries understandable from its structure. Apply these principles within the requested role. A review reports evidence and recommendations without changing files.
+
+- Use names that reveal intent and domain meaning.
+- Give each part a clear responsibility.
+- Make data flow, dependencies and side effects easy to follow.
+- Keep interfaces focused and contracts consistent. Separate business rules from infrastructure.
+- Add structure only when it clarifies a real need.
+
+## Enforce constraints through software
+
+For each important constraint, ask what prevents a caller who has never read the rule from breaking it, or what reliably exposes the violation. A comment, convention or written instruction alone cannot enforce a rule.
+
+- Prefer a design that makes invalid states, calls or dependencies impossible through module boundaries, types or restricted construction.
+- When validity depends on runtime data or shared state, enforce it at the boundary that owns the decision. Use an atomic operation or a storage constraint when concurrent writers can bypass a local check.
+- Choose evidence that exercises the risk, such as a compiler diagnostic, an architecture check or a test of rejected input. Reuse effective guarantees. Add a new type or check only to close an identified gap.
+
+## Apply SOLID to a concrete change
+
+Use the relevant questions within the assigned scope. Tie a finding to a caller, a broken promise or a change that would affect unrelated code.
+
+| Principle | What to check |
+|---|---|
+| Single responsibility (SRP) | Which decisions cause this component to change? Separate concerns that evolve independently, such as pricing and invoice layout. |
+| Open/closed (OCP) | For a known variation, can a new case be added without repeatedly editing stable rules across callers? Localize the variation where it occurs. |
+| Liskov substitution (LSP) | Can every implementation accept the contract’s valid inputs and preserve its promised results, failure behavior and side effects? Check any caller forced to special-case a substitute. |
+| Interface segregation (ISP) | Which operations does each caller use? Narrow the contract when callers depend on unused operations or implementers must supply meaningless methods. |
+| Dependency inversion (DIP) | Does business policy depend on a specific tool? Express what the policy needs in its own terms and let infrastructure supply it. |
+
+## Keep the design simple
+
+- **Avoid duplicated knowledge (DRY)** — Give each decision one owner. Share logic when the same rule must change everywhere. Similar code for independent rules can evolve separately.
+- **Keep it simple (KISS)** — Choose the simplest design that preserves the required behavior. Check whether removing a layer makes the path easier to follow without weakening a guarantee.
+- **Build for current needs (YAGNI)** — Identify the current requirement for each option, abstraction or extension point. Defer those justified only by imagined future use.
+- **Separation of concerns and cohesion** — Keep operations that protect the same rule together. Isolate work that changes for a different reason.
+- **Encapsulation and information hiding** — Protect state through the operations that own it. Check whether changing a private representation would force callers to change.
+- **Law of Demeter** — Ask a direct collaborator for the decision it owns. Watch for callers that navigate its internal object graph to reconstruct that decision.
+
+## Check dependency boundaries
+
+- **Module direction** — Trace imports and public signatures against the intended dependency direction. Look for cycles, access to internals and unnecessary coupling that spreads a local change across modules.
+- **Third-party dependencies** — Identify the vendor types, defaults and errors that callers rely on. Translate them at the integration boundary when they would leak into business rules. Add an adapter only for a concrete need.
+
+For example, if a storage library changes its missing-key error, the storage integration should absorb that change. Callers should still distinguish a missing record from an unavailable store.
+
+## Trace the risks of a change
+
+Within the assigned role, follow the affected operation from acquisition through its last visible effect. Select only credible risks. For each, identify what must stay true, who protects it and what evidence would reveal a regression.
+
+| Risk | Question |
+|---|---|
+| Partial failure | If step two fails after step one commits, which effects remain? What makes rollback, compensation or a retry safe, even if recovery itself fails? |
+| Concurrent access | Can two callers pass the same check, lose an update or observe incomplete state? Where does the operation become atomic? |
+| Data integrity | Do imports, updates and recovery preserve the same relationships and values? What prevents a partial write from replacing valid data? |
+| Resource growth | What grows with input size, elapsed time or repeated work? What bounds the queue, retained memory, open handles or disk usage under load? |
+| Ownership and disposal | Who owns each acquired resource, when does ownership transfer and who releases it exactly once on success, failure or cancellation? Can another caller still be using it? |
+
+## Make code read like an article
+
+---
+
+Start with the main behavior and unfold the details below. For a formatting-only request, preserve interfaces, behavior and test expectations.
+
+- Give the file a name that works like a headline. The reader should recognize the subject before opening the file.
+
+- Let the opening code explain the main behavior without requiring the reader to study implementation details first.
+
+- Place supporting functions near and preferably below their callers, moving from the main idea to finer details.
+
+- Preserve behavior and respect the language's definition and initialization order when arranging code.
+
+- Use names and structure to explain the implementation. Do not add explanatory implementation comments. Preserve required public API documentation, legal notices and tool directives.
+
+For example, put the invoice summary operation first. Keep the item-counting and display helpers nearby in the order the reader encounters them.
+
+## FIRST for behavior tests
+
+| Principle | How to apply it |
+|---|---|
+| Fast | Use the fastest boundary that can expose the defect. Keep slower integration suites independently runnable. Keep real wiring where it is the behavior under test. |
+| Independent | Give each test its own mutable state and resources. Clean up even on failure. Check that it works alone and alongside other tests in any order. |
+| Repeatable | The same inputs must give the same result across supported environments unless the contract specifies a difference. Control time, randomness and external data. Synchronize on observable events. Investigate intermittent failures even when a retry passes. |
+| Self-Validating | Assert the observable result against an independently derived expectation. A failure should identify the scenario, relevant input, expected value and actual outcome without manual inspection of logs. |
+| Timely | For new behavior or a fix, prove the intended failure on the unchanged base before combining the implementation. For existing passing tests, identify the behavior they protect and preserve that evidence through refactoring. |
+
+### Check environment assumptions
+
+---
+
+**Identify what could change the result on another machine.**
+
+- **Control incidental inputs**
+
+  - When a test needs files, give it a temporary directory. Build paths with the platform's path API. Check for assumptions about the working directory, file system case sensitivity, directory order and line endings.
+
+  - Supply the home directory, environment variables, locale, time zone and encoding the scenario needs. Isolate changes from parallel tests. Never depend on a developer's personal settings, credentials or undeclared tools.
+
+  - Declare required tools and services for integration tests. Keep these suites independently runnable with isolated resources.
+
+- **Test intentional differences**
+
+  - Keep shared behavior covered on every supported operating system. Isolate platform-specific cases and give each an explicit expected result. Never change the expectation to match the host's observed output.
+
+  - For example, test home discovery in a child process with a temporary home. Set the variable the platform contract specifies. Check the resulting path against the temporary directory.
+
+  - Vary a relevant setting or run the affected platform case where available. Report what ran, what was skipped and why. A local pass establishes only the conditions exercised.
+
+## Test a behavior
+
+For test-only requests, report needed production changes without making them. In a review, inspect evidence and report gaps without editing. Select the test types relevant to this behavior. Use the project's test conventions.
+
+1. Exercise the interface intended for callers. Name the behavior and expected outcome so a failing report identifies the scenario.
+2. Keep each test focused on one behavior. Separate setup, action and assertions with clear names and blank lines. Multiple assertions can describe one result.
+3. Keep decisive inputs, units and expected values visible. Hide incidental setup in helpers.
+4. Verify the affected modules and report actual outcomes, exclusions and gaps. Follow the assigned step's test scope and timing when working within a plan.
+
+When checking a collection, assert the expected contents. A count alone cannot show which item was removed.
+
+### Choose the boundary
+
+| Test | When to use it | Evidence |
+|---|---|---|
+| Unit | A coherent rule or component can run in isolation | Use direct inputs and deterministic real dependencies where practical. Use a focused stub or faithful fake when control matters. Verify calls or order only when part of the contract. |
+| Integration | Wiring, storage, conversion or configuration matters | Exercise the production path with the real dependency and isolated resources. Check success and meaningful failure, such as saving and reloading a document through its adapter. Report unavailable prerequisites. |
+| Learning | A library assumption is uncertain or an upgrade changes behavior | Ask one concrete question against the resolved version with a distinguishing input. Keep the assertion discoverable, repeat it on upgrades and investigate changed expectations. |
+| Contract | Callers must be able to substitute one implementation for another | Run the same valid inputs, success, absence and failure cases against each implementation. Compare promised results and side effects. Recheck when either changes. A fake alone cannot establish compatibility. |
+
+### Choose evidence for a design risk
+
+**Start with a defect a caller could observe or a dependency the architecture forbids.** Select the checks that expose that risk. Reuse existing guarantees.
+
+Keep fixtures faithful to the production path. If the real store can leave a partial write, a fake that always rolls it back hides missing recovery in the caller.
+
+- **Substitution (LSP)** — For example, if every store promises that a missing key returns absence, run that case against the real adapter and its fake. An implementation that throws for the same valid key breaks the contract.
+
+- **Dependency direction (DIP)** — Use the project's module or architecture checks to verify that business policy can depend on its contract and that a direct dependency on a forbidden adapter fails for the intended reason. Include public signatures when a vendor type could cross the boundary.
+
+- **Third-party behavior** — Isolate an uncertain library default in a learning test. Then exercise the adapter against the real dependency to verify the result promised to callers, including how it translates a failure.
+
+- **Missing data and failures** — Distinguish omitted fields, explicit `null`, empty values and valid input when the contract treats them differently. Trigger a domain rejection and an infrastructure failure separately. Check the error visible to the caller, cleanup and any state that must remain unchanged.
+
+- **Concurrency** — Coordinate competing operations at the shared boundary with a barrier or observable event. Bound the wait and check each outcome and the final state. For a single remaining seat, verify one reservation succeeds, the other is refused and only one booking exists, regardless of which caller wins.
+
+- **Partial failure and integrity** — Inject failure after a real effect. Check the saved state after rollback or compensation and retry where supported. For a failed file replacement, reopen the file and compare its contents with the original nonempty data. Checking only that the file exists would miss truncation. Check that recovery leaves no abandoned temporary file.
+
+- **Resource lifetime** — Repeat the operation with a controlled limit. Observe peak use and what remains after completion, cancellation and failure. For a borrowed stream, verify the caller can still use it. For an owned stream, verify disposal exactly once.
+
+### Boundaries and reliability
+
+- Before choosing a fixture, identify which environment inputs belong to the contract. For example, run a date export under two different host time zones. If the format promises UTC, assert the same exact UTC value in both runs.
+- Verify a reachable violation at the enforcing boundary. Check the rejection and any state or side effects that must remain unchanged. Include an allowed case so a blanket rejection cannot pass.
+- For a compiler, module or static guarantee, exercise the prohibited use with the project's existing checks when needed. Verify the intended diagnostic and a valid use. A broken import proves nothing about the constraint. Test raw input at conversion rather than constructing an impossible value.
+- Cover typical inputs, relevant empty or invalid cases and failures. For a defect, reproduce it and inspect adjacent cases. Trace each new entry point, fallback or retry to the rules it can bypass. Add a regression case where existing tests would miss a violation. Group regressions with the behavior they protect.
+- Test below, at and above each meaningful threshold. For autosave at 2,000 ms, check 1,999, 2,000 and 2,001 ms. The exact threshold distinguishes `>=` from `>`.
+
+### Test effectiveness
+
+Use coverage to locate gaps. Check whether assertions detect realistic incorrect behavior. Keep explicit boundary cases even with high coverage.
+
+Run mutation testing only when requested or due under the project policy. Establish a passing baseline and isolate the mutations. Within the required scope, target a credible defect in changed behavior, such as skipping rollback or changing an inclusive boundary. Record the change, the test expected to catch it and whether the mutant was killed, survived or went untested. Explain equivalent behavior with evidence. For a real gap, propose or add a distinguishing test within scope and verify it against the mutant and original. Report timeouts and tool errors separately.

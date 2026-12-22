@@ -133,7 +133,7 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 37 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 35 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 41 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 39 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
@@ -160,10 +160,12 @@ Depodaki 37 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `skills/java-thinking-before-coding/SKILL.md` | `skills/templates/java-planner.template.md` | `java-planner` |
 | `skills/clean-code-refactoring/SKILL.md` | `skills/templates/java-refactoring.template.md` | `java-refactoring` |
 | `skills/clean-code-formatting/SKILL.md` + test, kodlama ve refactor ekleri | `skills/templates/java-developer.template.md` | `java-developer` |
+| `skills/clean-code-tests/SKILL.md` | `skills/templates/java-developer-red.template.md` | `java-developer-red` |
+| `skills/clean-code-coding/SKILL.md` | `skills/templates/java-developer-green.template.md` | `java-developer-green` |
 | `skills/cores/plan-review.md` | `skills/templates/java-plan-review.template.md` | `java-plan-review` |
 | `skills/cores/orchestrator.md` | `skills/templates/java-orchestrator.template.md` | `java-orchestrator` |
 | `skills/cores/next-step.md` | `skills/templates/java-next-step.template.md` | `java-next-step` |
-| Java satırlarıyla aynı kaynaklar | `skills/templates/rust-<ad>.template.md` | `rust-thinking-before-coding`, `rust-planner`, `rust-refactoring`, `rust-developer`, `rust-plan-review`, `rust-orchestrator`, `rust-next-step` |
+| Java satırlarıyla aynı kaynaklar | `skills/templates/rust-<ad>.template.md` | `rust-thinking-before-coding`, `rust-planner`, `rust-refactoring`, `rust-developer`, `rust-developer-red`, `rust-developer-green`, `rust-plan-review`, `rust-orchestrator`, `rust-next-step` |
 
 Şablon ve katman gövdeleri `{{include:skills/partials/<ad>.md}}` ile ortak parçayı yerinde açar. Her ortak kural bloğunu ayrı bir paragrafta kullan. Üretici aynı dosyaya işaret eden blokları çıktı başına bir kez ekler. Satır içi kullanımları korur. Parçalar başka bir `include` veya `{{core}}` içeremez.
 
@@ -172,7 +174,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 35 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 39 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 

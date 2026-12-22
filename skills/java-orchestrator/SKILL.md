@@ -18,6 +18,8 @@ Delegate feature development. Own integration and edit code only to reconcile me
 | Plan review | `java-plan-review` |
 | Refactoring skill | `java-refactoring` |
 | Developer | `java-developer` |
+| Red developer | `java-developer-red` |
+| Green developer | `java-developer-green` |
 | Orchestrator | `java-orchestrator` |
 | Next-step skill | `java-next-step` |
 | Types | Classes, records, enums and interfaces |
@@ -216,8 +218,8 @@ Only the independent item owner or the orchestrator updates shared records. Keep
 | Ajan | İstem ne taşır | Ajan neyi okur | Rapor |
 |---|---|---|---|
 | Geliştirici | Yolculuğun tamamı, test sınırı, dokunulan türler, ek kurallar; plansız işte dilimin kabul cümlesi, bilinenler, kapsam dışı | İzin verilen kapsamda davranışın geçtiği kod ve testler | Her ölçüt satırı ya da kabul kanıtıyla, commit'ler, kalanlar |
-| Paralel Red | Test sınırı, ortak taban, kabul koşulu | Ayrı worktree’de testler ve başlangıç kodu | Beklenen kırılma, taban ve test commit’i veya doğrulanmış yama |
-| Paralel Green | Tasarım, yazılacak kod, Red devri ve denetim döngüsü | Ayrı worktree’de üretim kodu, devirde doğrulanan testler | Birleşik test ve denetim kanıtı, Green commit’i |
+| Paralel Red | `/<red-developer>`; test sınırı, ortak taban, kabul koşulu | Ayrı worktree’de testler ve başlangıç kodu | Beklenen kırılma, taban ve test commit’i veya doğrulanmış yama |
+| Paralel Green | `/<green-developer>`; tasarım, yazılacak kod, Red devri ve denetim döngüsü | Ayrı worktree’de üretim kodu, devirde doğrulanan testler | Birleşik test ve denetim kanıtı, Green commit’i |
 | Refactor | Domain amacı, değişiklik aralığı, varsa kabul kısıtları ve salt okunur kaynaklar, doğrulama | Davranışla ilgili proje kodu, testler ve brief’teki salt okunur kaynaklar | Her ölçütün kanıtı, yapılan değişiklikler, ayrı ele alınacak bulgular ve kalan riskler |
 | Belgesiz okuma | Görev ve test okunurluğu kontrol listesi | Testler ve ulaştıkları kod; `docs/decision.md` ve `docs/plans/` yok | Okuduğu davranış |
 

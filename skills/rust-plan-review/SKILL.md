@@ -18,6 +18,8 @@ Review the supplied plan without editing files. Return findings to `rust-planner
 | Plan review | `rust-plan-review` |
 | Refactoring skill | `rust-refactoring` |
 | Developer | `rust-developer` |
+| Red developer | `rust-developer-red` |
+| Green developer | `rust-developer-green` |
 | Orchestrator | `rust-orchestrator` |
 | Next-step skill | `rust-next-step` |
 | Types | Structs, enums and traits, with their `impl` blocks |

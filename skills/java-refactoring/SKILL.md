@@ -285,6 +285,8 @@ Keep the two kinds of edits separate. Verify the first pass before starting the 
 | Plan review | `java-plan-review` |
 | Refactoring skill | `java-refactoring` |
 | Developer | `java-developer` |
+| Red developer | `java-developer-red` |
+| Green developer | `java-developer-green` |
 | Orchestrator | `java-orchestrator` |
 | Next-step skill | `java-next-step` |
 | Types | Classes, records, enums and interfaces |

@@ -1,6 +1,6 @@
 # Skill incelemesi ve görev sınırları
 
-[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 37 skill’in çıktısını ve nerede duracağını gösteriyor.
+[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 41 skill’in çıktısını ve nerede duracağını gösteriyor.
 
 ## Java ve Rust
 
@@ -11,7 +11,9 @@ Her satır iki dil için de geçerli. Örneğin `developer` satırı hem `java-d
 | [thinking-before-coding](../skills/partials/research.md) | Kanıtlar, tasarım önerisi ve açık sorular | Doğrudan çağrıldığında tasarımda durur. Planlama sırasında eldeki güncel bulguları kullanır. |
 | [planner](../skills/partials/planner.md) | Dosyada veya sohbette karar özeti, iş sırası, refactor noktaları ve görevler | Plan incelemesinden sonra onay bekler. Geliştirmeyi başlatmaz. |
 | [plan-review](../skills/cores/plan-review.md) | Plandaki konumu, dayanağı ve etkisi belli bulgular | Dosyaları değiştirmez. Kabul edilen düzeltmeleri planlayıcıya bırakır. |
-| [developer](../skills/partials/developer.md) | Red’de yanlış çözümü ayırt eden örnek, Green’de korunan güvence, test sonuçları ve commit | Planla çelişen kanıtı şef ajana bildirir. Yalnızca etkilenen adımı bekletir. |
+| [developer-red](../skills/partials/developer-red.md) | Yanlış çözümü ayırt eden Red testi (veya onaylı sınır testi), beklenen hata kanıtı ve test commit’i/yaması | Üretim kodunu değiştirmez. Green, refactor veya plan güncellemesi yapmadan kanıtı iletip durur. |
+| [developer-green](../skills/partials/developer-green.md) | Onaylı tasarımın en küçük uygulaması, birleşik Red+Green test ve denetim sonuçları, Green commit’i | Refactor, bağımsız okuma, kapanış veya plan güncellemesi yapmadan bekleyen refactor noktasını bildirip durur. |
+| [developer](../skills/partials/developer-sequential.md) | Sıralı Red+Green yolculuklarda testler, korunan güvence, commit’ler ve planlanan refactor çıktıları | Planla çelişen kanıtı şef ajana bildirir. Yalnızca etkilenen adımı bekletir. |
 | [refactoring](../skills/partials/refactoring.md) | Davranışı izleyerek sınadığı varsayımlar, güvenli iyileştirmeler ve açık riskler | Yalnızca izin verilen dosya veya sembolleri değiştirir. Davranış değişikliklerini ve eksik testleri ayrı bildirir. |
 | [orchestrator](../skills/cores/orchestrator.md) | Doğrulanmış birleşik değişiklik ve işlerin güncel durumu | Bulguları kanıtlarıyla değerlendirir. Yeni davranışı Red’e, mevcut davranışın eksik kanıtını sınır testine yönlendirir. |
 | [next-step](../skills/cores/next-step.md) | Mevcut kanıt ve sıradaki adım | Öneriyi sunduktan sonra durur. Ajan açmaz ve komut çalıştırarak işe başlamaz. |

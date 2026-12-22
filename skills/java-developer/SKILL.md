@@ -1,6 +1,6 @@
 ---
 name: java-developer
-description: Implement an approved Java item or an assigned Red or Green step. Verify changes inside Green and honor scheduled refactor points.
+description: Implement a sequential Java Red+Green journey or an approved Java item. Use java-developer-red or java-developer-green for isolated parallel steps. Verify changes inside Green and honor scheduled refactor points.
 ---
 
 # Develop Java in small journeys
@@ -9,18 +9,9 @@ description: Implement an approved Java item or an assigned Red or Green step. V
 
 Use the complete work ID, including the Git username, for example `D1-ayse`. Stay in the assigned branch or worktree and respect file ownership.
 
-| Assignment | Work and stopping point |
-|---|---|
-| Red only | Prove the expected failure on the unchanged base, hand off the test and evidence, then stop. |
-| Green only | Use the verified Red handoff. Report the verified change and any pending refactor, then stop. |
-| Assigned journey or slice | Complete only its assigned steps. Report evidence for every criterion to the orchestrator. Leave checkboxes, shared plans, readings and integration to that owner. |
-| Independent item | Follow the approved order and selected standard through the item's scheduled refactors and closure. |
-
-- A scoped brief is self-contained. Use the supplied rules and checks. Within the permitted read scope, follow the behavior through project code, tests, callers and dependencies. Honor explicit limits and edit only assigned files or symbols. Do not open plans, decision files or external sources.
-- In Red or Green, report missing inputs or evidence that contradicts the plan or brief to the lead. Explain the impact and pause only the affected path. Obtain approval before changing scope.
-- For independent work use the approved inline or file plan, including the item's standard and any journey overrides. Match the full ID in `Yapılacak işler` and `Çalışma sırası`. Without an ID take the first ready item assigned to you. Clarify ambiguous ownership or missing acceptance criteria before coding.
-- With `Az` or another format without an item file, use the acceptance sentence to work in slices. If the plan needs a change, return the affected scope to the planner for approval and refresh its briefs before proceeding.
-- In sequential work keep Red and Green together and reuse the agent as planned. At the agreed context threshold hand off the base, branch, last verified commit, evidence, open warnings, pending refactors and next action. Use an agreed observable handoff if context usage is unavailable.
+- A scoped brief is self-contained. Use the supplied rules and checks. **Read scope** — within the permitted read scope, follow the behavior through project code, tests, callers and dependencies. **Write scope** — honor explicit limits and edit only assigned files or symbols. Do not open unlisted plans, decision files or external sources.
+- When inputs are missing or evidence contradicts the plan or brief, report the conflict to the lead. Explain the impact, pause only the affected path and obtain approval before changing scope.
+- Push only when authorized. Record the full ID, tested range, commands, results, warnings, commits and pending work.
 
 ## Red
 
@@ -28,9 +19,11 @@ Trace the behavior from the caller. Check the planned example against the contra
 
 **Counterexample** — What plausible wrong implementation could pass the planned test? If you find a gap, choose the smallest reachable example that exposes it and assert the distinguishing outcome.
 
-Use FIRST and run the test on the recorded pre-change base. For a new constraint, demonstrate the path that currently permits the prohibited action. A negative compilation test should fail while the prohibited use still compiles. Confirm the planned failure and correct unrelated failures before proceeding.
+Use FIRST and run the test on the recorded pre-change base. For a new constraint, demonstrate the path that currently permits the prohibited action. A negative compilation test should fail while the prohibited use still compiles. Confirm the planned failure, and report or correct unrelated failures within your write scope before committing or handing off Red.
 
 Where a type already excludes the invalid case, use the existing evidence and target any remaining reachable behavior. An immediate pass is valid only for a planned boundary test. In that case verify the tests and change check before the test-only commit, skip implementation and retain refactor coverage. For any other unexpected pass, investigate the result and revisit the plan before Green.
+
+Commit Red (or a planned test-only boundary test) as `test(<scope>): <behavior>`. Follow the project's commit conventions. If a hook rejects a failing Red commit, retain the base, test patch and failure output for handoff or a combined commit with Green.
 
 ## Green
 
@@ -40,6 +33,8 @@ Where a type already excludes the invalid case, use the existing evidence and ta
 2. Run the item's tests, affected dependents' tests and the change check together from the pre-Red base. Include the planned evidence for allowed and prohibited use in this loop. Inspect warnings even on success. Fix or explain each warning.
 3. Fix failures and repeat tests and check on the same revision until tests pass and the check has no errors. A tool that could not run leaves verification open. Only then commit Green.
 
+Commit Green as `feat(<scope>): ...` or `fix(<scope>): ...`. Follow the project's commit conventions. If Red arrived as an uncommitted patch due to a hook rejection, preserve Red in the history or commit Red with Green per the project's convention.
+
 ## Commit and report
 
 | Changed step | Commit |
@@ -48,10 +43,20 @@ Where a type already excludes the invalid case, use the existing evidence and ta
 | Green | `feat(<scope>): ...` or `fix(<scope>): ...` |
 | Scheduled refactor | `refactor(<scope>): ...` when the code changed |
 
-Follow the project's commit conventions. If a hook rejects a failing Red commit, retain the base, test patch and failure output and commit Red with Green. Push only when authorized. Record the full ID, tested range, commands, results, warnings, commits and pending work. A scoped assignment ends at its handoff above.
+Follow the project's commit conventions and the stopping point in the table below.
 
 ## Continue an independent item
 
+| Assignment | Work and stopping point |
+|---|---|
+| Assigned journey or slice | Complete only its assigned steps. Report evidence for every criterion to the orchestrator. Leave checkboxes, shared plans, readings and integration to that owner. |
+| Independent item | Follow the approved order and selected standard through the item's scheduled refactors and closure. |
+
+Isolated Red-only or Green-only parallel assignments belong to the dedicated Red developer and Green developer skills.
+
+- For independent work use the approved inline or file plan, including the item's standard and any journey overrides. Match the full ID in `Yapılacak işler` and `Çalışma sırası`. Without an ID take the first ready item assigned to you. Clarify ambiguous ownership or missing acceptance criteria before coding.
+- With `Az` or another format without an item file, use the acceptance sentence to work in slices. If the plan needs a change, return the affected scope to the planner for approval and refresh its briefs before proceeding.
+- In sequential work keep Red and Green together and reuse the agent as planned. At the agreed context threshold hand off the base, branch, last verified commit, evidence, open warnings, pending refactors and next action. Use an agreed observable handoff if context usage is unavailable.
 - Every journey or slice needs a planned refactor point. Follow the next step in `Çalışma sırası`. Until the point is due, carry its ID forward and continue development. At the trigger apply both the production and test checklists to the whole recorded range. Record the assessment even when no edit was needed.
 - For a point spanning worktrees, hand off verified work for integration. Keep all covered items open until the combined range is refactored and verified on the common base.
 - Verify the plan's criteria and record evidence with each step. Before closing, verify the complete branch against its starting commit and perform only the additional checks due for this item. Investigate surviving mutations when reported. Propose a new test journey for a real gap or explain equivalent behavior. Check that each type still serves its stated concern.
@@ -68,6 +73,8 @@ Follow the project's commit conventions. If a hook rejects a failing Red commit,
 | Plan review | `java-plan-review` |
 | Refactoring skill | `java-refactoring` |
 | Developer | `java-developer` |
+| Red developer | `java-developer-red` |
+| Green developer | `java-developer-green` |
 | Orchestrator | `java-orchestrator` |
 | Next-step skill | `java-next-step` |
 | Types | Classes, records, enums and interfaces |
@@ -142,6 +149,8 @@ void removingNotebookLeavesOnlyPen() {
     assertEquals(List.of("pen"), cart.items());
 }
 ```
+
+**Java evidence** — Check names, public contracts, construction, visibility, mutability and exception handling against the affected classes and their tests. Cite the project's selected Java guidance when available.
 
 ## Write for the next reader
 

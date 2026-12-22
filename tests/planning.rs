@@ -240,6 +240,30 @@ fn developers_question_the_test_in_red_and_the_design_in_green() {
 
         assert_eq!(red.matches("**Counterexample**").count(), 1, "{language}");
         assert_eq!(green.matches("**Design check**").count(), 1, "{language}");
+
+        let red_skill = standalone(&format!("{language}-developer-red"));
+        assert_eq!(
+            red_skill.matches("**Counterexample**").count(),
+            1,
+            "{language}-red"
+        );
+        assert!(!red_skill.contains("## Green\n"), "{language}-red");
+        assert!(
+            !red_skill.contains("## Refactor on green"),
+            "{language}-red"
+        );
+
+        let green_skill = standalone(&format!("{language}-developer-green"));
+        assert_eq!(
+            green_skill.matches("**Design check**").count(),
+            1,
+            "{language}-green"
+        );
+        assert!(!green_skill.contains("## Red\n"), "{language}-green");
+        assert!(
+            !green_skill.contains("## Refactor on green"),
+            "{language}-green"
+        );
     }
 }
 
@@ -260,6 +284,10 @@ fn refactor_passes_share_one_investigation_before_any_edits() {
         "clean-code-tests",
         "clean-code-test-readability",
         "clean-code-coding",
+        "java-developer-red",
+        "rust-developer-red",
+        "java-developer-green",
+        "rust-developer-green",
     ] {
         assert!(!standalone(name).contains("## Refactor on green"), "{name}");
     }
@@ -285,7 +313,13 @@ fn scoped_briefs_distinguish_read_access_from_edit_ownership() {
         assert!(brief.contains("**Yazma kapsamı**"));
     }
     for language in ["java", "rust"] {
-        for role in ["developer", "refactoring", "orchestrator"] {
+        for role in [
+            "developer-red",
+            "developer-green",
+            "developer",
+            "refactoring",
+            "orchestrator",
+        ] {
             let name = format!("{language}-{role}");
             let skill = standalone(&name);
             assert!(skill.contains("**Read scope**"), "{name}");
@@ -354,9 +388,16 @@ fn check_refactor_context(brief: &str) {
 
 #[test]
 fn scoped_developers_can_trace_a_dependency_before_the_refactor_step() {
-    for role in ["java-developer", "rust-developer"] {
+    for (role, marker) in [
+        ("java-developer", "## Red\n"),
+        ("rust-developer", "## Red\n"),
+        ("java-developer-red", "## Red\n"),
+        ("rust-developer-red", "## Red\n"),
+        ("java-developer-green", "## Green\n"),
+        ("rust-developer-green", "## Green\n"),
+    ] {
         let skill = standalone(role);
-        let (assignment, _) = split_at_marker(&skill, "## Red\n");
+        let (assignment, _) = split_at_marker(&skill, marker);
 
         assert!(assignment.contains("callers and dependencies"), "{role}");
         assert!(assignment.contains("assigned files or symbols"), "{role}");

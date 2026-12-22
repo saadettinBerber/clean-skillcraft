@@ -38,8 +38,14 @@ fn assert_role_owners(fragment: &str, roles: &[&str]) {
 #[test]
 fn dispatch_and_closure_are_limited_to_their_owners() {
     assert_role_owners("agent-prompts", &["orchestrator", "planner"]);
+    assert_role_owners(
+        "developer-scope",
+        &["developer-red", "developer-green", "developer"],
+    );
+    assert_role_owners("developer-red", &["developer-red", "developer"]);
+    assert_role_owners("developer-green", &["developer-green", "developer"]);
+    assert_role_owners("developer-sequential", &["developer"]);
     assert_role_owners("closure", &["developer", "orchestrator"]);
-    assert_role_owners("developer", &["developer"]);
 }
 
 const DESIGN: &[&str] = &[
@@ -51,7 +57,11 @@ const DESIGN: &[&str] = &[
     "clean-code-production-refactoring",
     "clean-code-test-refactoring",
     "clean-code-refactoring",
+    "java-developer-red",
+    "java-developer-green",
     "java-developer",
+    "rust-developer-red",
+    "rust-developer-green",
     "rust-developer",
     "java-refactoring",
     "rust-refactoring",
@@ -70,8 +80,20 @@ const CODING_RULES: &[&str] = &[
     "null-safety",
     "concurrency",
 ];
-const CODING: &[&str] = &["clean-code-coding", "java-developer", "rust-developer"];
-const TESTS: &[&str] = &["clean-code-tests", "java-developer", "rust-developer"];
+const CODING: &[&str] = &[
+    "clean-code-coding",
+    "java-developer-green",
+    "java-developer",
+    "rust-developer-green",
+    "rust-developer",
+];
+const TESTS: &[&str] = &[
+    "clean-code-tests",
+    "java-developer-red",
+    "java-developer",
+    "rust-developer-red",
+    "rust-developer",
+];
 
 #[test]
 fn coding_and_test_evidence_stay_in_their_own_layers() {
@@ -96,7 +118,15 @@ const REFACTOR_RULES: &[(&str, &[&str])] = &[
     ("code-smells", &[PRODUCTION]),
     ("complexity", &[PRODUCTION]),
     ("test-refactor-checklist", &[TEST_REFACTORING]),
-    ("first", &["clean-code-tests", TEST_REFACTORING]),
+    (
+        "first",
+        &[
+            "clean-code-tests",
+            TEST_REFACTORING,
+            "java-developer-red",
+            "rust-developer-red",
+        ],
+    ),
 ];
 
 #[test]
@@ -122,13 +152,26 @@ fn review_steps_only_reach_the_requested_markdown_workflows() {
 
 #[test]
 fn examples_stay_in_their_language() {
-    assert_fragment_owners("java-test-example", &["java-developer"]);
-    assert_fragment_owners("rust-test-example", &["rust-developer"]);
+    assert_fragment_owners(
+        "java-test-example",
+        &["java-developer-red", "java-developer"],
+    );
+    assert_fragment_owners(
+        "rust-test-example",
+        &["rust-developer-red", "rust-developer"],
+    );
 }
 
 #[test]
 fn routing_and_verification_have_independent_scopes() {
-    let verify = ["developer", "orchestrator", "planner", "refactoring"];
+    let verify = [
+        "developer-red",
+        "developer-green",
+        "developer",
+        "orchestrator",
+        "planner",
+        "refactoring",
+    ];
     assert_role_owners("progress", &["next-step", "orchestrator"]);
     assert_role_owners("verification", &verify);
 }

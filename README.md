@@ -9,13 +9,13 @@ Composable Clean Code, language-family development and Markdown writing skills w
 - **Research & design:** `codebase-research`, `thinking-before-coding`
 - **Clean Code foundations:** `clean-code-principles`, `clean-code-formatting`, `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`
 - **Refactoring** — `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring`
-- **Java family:** `java-thinking-before-coding`, `java-planner`, `java-plan-review`, `java-developer`, `java-refactoring`, `java-orchestrator`, `java-next-step`
-- **Rust family:** `rust-thinking-before-coding`, `rust-planner`, `rust-plan-review`, `rust-developer`, `rust-refactoring`, `rust-orchestrator`, `rust-next-step`
+- **Java family:** `java-thinking-before-coding`, `java-planner`, `java-plan-review`, `java-developer`, `java-developer-red`, `java-developer-green`, `java-refactoring`, `java-orchestrator`, `java-next-step`
+- **Rust family:** `rust-thinking-before-coding`, `rust-planner`, `rust-plan-review`, `rust-developer`, `rust-developer-red`, `rust-developer-green`, `rust-refactoring`, `rust-orchestrator`, `rust-next-step`
 - **Writing** — `simple`, `readable`, `basic-make-notes`, `turkish-writing`
 - **Markdown documents** — `markdown-page`, `generate-markdown`, `generate-markdown-with-review`, `visual-verification`
 - **Source verification** — `verified-notes`, `verified-notes-reviewer`
 
-The [skill review](docs/skill-review.md) maps all 37 skills to their responsibilities and handoffs.
+The [skill review](docs/skill-review.md) maps all 41 skills to their responsibilities and handoffs.
 
 ## Writing in plain Markdown
 
@@ -50,14 +50,14 @@ Test the same behavior across supported environments. Control machine-specific i
 
 Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) to simplify code with the tests fixed. Use [test refactoring](skills/clean-code-test-refactoring/SKILL.md) to improve existing tests with production code fixed. [Combined refactoring](skills/clean-code-refactoring/SKILL.md) covers both at one planned point with one baseline and one report.
 
-For example, a local file named `HTTP 429.pdf` can fail to open. In [Red](skills/partials/developer.md#red), contrast this failure with an actual rate limit. In [Green](skills/partials/developer.md#green), preserve the error kind through the event that the UI receives. During [refactoring](skills/partials/refactor-common.md), trace both paths and check whether the UI can still distinguish them when the wording changes.
+For example, a local file named `HTTP 429.pdf` can fail to open. In [Red](skills/partials/developer-red.md#red), contrast this failure with an actual rate limit. In [Green](skills/partials/developer-green.md#green), preserve the error kind through the event that the UI receives. During [refactoring](skills/partials/refactor-common.md), trace both paths and check whether the UI can still distinguish them when the wording changes.
 
 The [development brief](skills/partials/planner.md#prepare-an-assigned-brief) covers a journey, a slice or the assigned Red or Green step. Planners and orchestrators share a [refactor brief](skills/partials/agent-prompts.md#refactor-brief) for Java and Rust. It stays concise and unbiased, giving the domain intent, change range, optional constraints and read-only project sources (such as `kb` banks) rather than preconceived traces or assumptions. A reviewer can follow a dependency beyond the files assigned for editing, subject to the stated read limits. [Independent reading](skills/partials/plan-free-reading.md) stays blind to the plan.
 
 ## Source Structure
 
 - `skills/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
-- `skills/partials/` — shared fragments (`research`, `planner`, `developer`, `refactoring`, `agent-prompts`, `plan-free-reading`) and language family tables/additions (`java-*`, `rust-*`)
+- `skills/partials/` — shared fragments (`research`, `planner`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `agent-prompts`, `plan-free-reading`) and language family tables/additions (`java-*`, `rust-*`)
 - `skills/templates/` — decorator templates combining cores and partials
 - `docs/skill-decorator.md` — decorator layering guide
 

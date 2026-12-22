@@ -1,7 +1,8 @@
 use super::super::catalog::{
-    CODING, CRAFTING, FORMATTING, JAVA_DEVELOPER, JAVA_NEXT_STEP, JAVA_ORCHESTRATOR,
-    JAVA_PLAN_REVIEW, JAVA_PLANNER, JAVA_REFACTORING, JAVA_THINKING, PRINCIPLES,
-    PRODUCTION_REFACTORING, READABILITY, REFACTORING, RESEARCH, TEST_REFACTORING, TESTS,
+    CODING, CRAFTING, FORMATTING, JAVA_DEVELOPER, JAVA_DEVELOPER_GREEN, JAVA_DEVELOPER_RED,
+    JAVA_NEXT_STEP, JAVA_ORCHESTRATOR, JAVA_PLAN_REVIEW, JAVA_PLANNER, JAVA_REFACTORING,
+    JAVA_THINKING, PRINCIPLES, PRODUCTION_REFACTORING, READABILITY, REFACTORING, RESEARCH,
+    TEST_REFACTORING, TESTS,
 };
 use super::super::{
     Mode::{Check, Write},
@@ -29,6 +30,8 @@ const REFACTORING_TEMPLATE_TEXT: &str = "---\nname: clean-code-refactoring\ndesc
 const JAVA_THINKING_TEMPLATE_TEXT: &str = "---\nname: java-thinking-before-coding\ndescription: Research a Java change.\n---\n\n{{core}}\n\n## Java research\n\nRead the concerns bank.\n";
 const JAVA_PLANNER_TEMPLATE_TEXT: &str = "---\nname: java-planner\ndescription: Plan a Java change.\n---\n\n{{core}}\n\n## Java plan\n\nWrite decision.md.\n";
 const JAVA_REFACTORING_TEMPLATE_TEXT: &str = "---\nname: java-refactoring\ndescription: Refactor Java code.\n---\n\n{{core}}\n\n## Java checklist\n\nCheck variables, functions, classes and logic.\n";
+const JAVA_DEVELOPER_RED_TEMPLATE_TEXT: &str = "---\nname: java-developer-red\ndescription: Write a failing Java Red test.\n---\n\n## Red\n\nHand off failure evidence.\n\n{{core}}\n";
+const JAVA_DEVELOPER_GREEN_TEMPLATE_TEXT: &str = "---\nname: java-developer-green\ndescription: Implement a Java Green change.\n---\n\n## Green\n\nPass tests on the same revision.\n\n{{core}}\n";
 const JAVA_DEVELOPER_TEMPLATE_TEXT: &str = "---\nname: java-developer\ndescription: Develop Java in small journeys.\n---\n\n## Workflow\n\nTest, code, refactor, verify.\n\n{{core}}\n";
 const PLAN_REVIEW_CORE_TEXT: &str = "---\nname: plan-review-core\ndescription: Review a plan.\n---\n\n## Review\n\nUse one lens per agent.\n";
 const JAVA_PLAN_REVIEW_TEMPLATE_TEXT: &str = "---\nname: java-plan-review\ndescription: Review a Java plan.\n---\n\n# Review a Java plan\n\n{{core}}\n";
@@ -60,6 +63,14 @@ const FIXTURE_SOURCES: &[(&str, &str)] = &[
     (JAVA_THINKING.template, JAVA_THINKING_TEMPLATE_TEXT),
     (JAVA_PLANNER.template, JAVA_PLANNER_TEMPLATE_TEXT),
     (JAVA_REFACTORING.template, JAVA_REFACTORING_TEMPLATE_TEXT),
+    (
+        JAVA_DEVELOPER_RED.template,
+        JAVA_DEVELOPER_RED_TEMPLATE_TEXT,
+    ),
+    (
+        JAVA_DEVELOPER_GREEN.template,
+        JAVA_DEVELOPER_GREEN_TEMPLATE_TEXT,
+    ),
     (JAVA_DEVELOPER.template, JAVA_DEVELOPER_TEMPLATE_TEXT),
     (JAVA_PLAN_REVIEW.core, PLAN_REVIEW_CORE_TEXT),
     (JAVA_PLAN_REVIEW.template, JAVA_PLAN_REVIEW_TEMPLATE_TEXT),

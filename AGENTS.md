@@ -48,6 +48,10 @@ Maintain shared rules and added behavior in these sources:
   → `skills/java-refactoring/SKILL.md`.
 - `skills/clean-code-formatting/SKILL.md` + the tests, coding, production refactoring, test refactoring and combined refactoring templates
   + `skills/templates/java-developer.template.md` → `skills/java-developer/SKILL.md`.
+- `skills/clean-code-tests/SKILL.md` + `skills/templates/java-developer-red.template.md`
+  → `skills/java-developer-red/SKILL.md`.
+- `skills/clean-code-coding/SKILL.md` + `skills/templates/java-developer-green.template.md`
+  → `skills/java-developer-green/SKILL.md`.
 - `skills/cores/<plan-review|orchestrator|next-step>.md` + `skills/templates/java-<name>.template.md`
   → `skills/java-<name>/SKILL.md`.
 - Each `rust-<name>` skill has the same sources as its `java-<name>` twin, with `skills/templates/rust-<name>.template.md`.
@@ -72,6 +76,9 @@ partials in the production refactoring template.
 Maintain FIRST only in `skills/partials/first.md` for both test writing and test refactoring.
 Keep the common process in `skills/partials/refactor-common.md` and the two checklists in
 `skills/partials/refactor-checklist.md` (production) and `skills/partials/test-refactor-checklist.md` (tests).
+Keep developer rules split across `skills/partials/developer-scope.md` (shared assignment rules),
+`skills/partials/developer-red.md` (Red), `skills/partials/developer-green.md` (Green) and
+`skills/partials/developer-sequential.md` (sequential Red+Green commit, continuation and closure).
 Use a separate Markdown paragraph for each shared include. The generator emits repeated block includes
 once per output across its layers and template. Inline includes retain each occurrence.
 Regenerate all complete skills with `cargo run --locked -- generate`.

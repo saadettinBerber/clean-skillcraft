@@ -3,14 +3,21 @@ use super::fixtures::{
     generated_fixture, output, refresh_stale, replace, write,
 };
 use super::{
-    CODING, JAVA_DEVELOPER, JAVA_REFACTORING, MARKER, REFACTORING, RESEARCH, RUST_DEVELOPER,
-    RUST_REFACTORING, SkillSpec, TEMPLATE, TESTS, generate,
+    CODING, JAVA_DEVELOPER, JAVA_DEVELOPER_RED, JAVA_REFACTORING, MARKER, REFACTORING, RESEARCH,
+    RUST_DEVELOPER, RUST_DEVELOPER_RED, RUST_REFACTORING, SkillSpec, TEMPLATE, TESTS, generate,
 };
 use std::path::Path;
 
 const SHARED: &str = "skills/partials/shared.md";
 const SHARED_RULE: &str = "## Shared\n\nOne text for every language.";
-const OWNERS: &[&SkillSpec] = &[TESTS, REFACTORING, JAVA_DEVELOPER, RUST_DEVELOPER];
+const OWNERS: &[&SkillSpec] = &[
+    TESTS,
+    REFACTORING,
+    JAVA_DEVELOPER,
+    JAVA_DEVELOPER_RED,
+    RUST_DEVELOPER,
+    RUST_DEVELOPER_RED,
+];
 
 #[test]
 fn includes_shared_fragments_and_tracks_their_changes() {

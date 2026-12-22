@@ -1,11 +1,17 @@
 ---
 name: rust-developer
-description: Implement an approved Rust item or an assigned Red or Green step. Verify changes inside Green and honor scheduled refactor points.
+description: Implement a sequential Rust Red+Green journey or an approved Rust item. Use rust-developer-red or rust-developer-green for isolated parallel steps. Verify changes inside Green and honor scheduled refactor points.
 ---
 
 # Develop Rust in small journeys
 
-{{include:skills/partials/developer.md}}
+{{include:skills/partials/developer-scope.md}}
+
+{{include:skills/partials/developer-red.md}}
+
+{{include:skills/partials/developer-green.md}}
+
+{{include:skills/partials/developer-sequential.md}}
 
 {{include:skills/partials/rust-family.md}}
 
@@ -18,6 +24,8 @@ description: Implement an approved Rust item or an assigned Red or Green step. V
 {{include:skills/partials/closure.md}}
 
 {{include:skills/partials/rust-test-example.md}}
+
+{{include:skills/partials/rust-references.md}}
 
 {{core}}
 
