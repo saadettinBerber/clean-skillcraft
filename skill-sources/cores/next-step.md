@@ -5,7 +5,7 @@ description: Recommend the next skill from available project evidence without ex
 
 ## Recommend a single next action
 
-Use the family table for actual skill names. For an approved item, recommend the developer for direct work and the orchestrator for delegated work or integration. Keep the selected agent reuse policy. If a required decision is pending, name that decision instead of starting another review.
+Use the family table for actual skill names. For an approved free-form plan awaiting repository templates, recommend the **Plan formatter** (`plan-formatter`) before execution or delegation. For an approved item, recommend the sequential developer for direct work, the **Red developer** or **Green developer** (`*-developer-red` / `*-developer-green`) for isolated parallel Red or Green steps, and the **Orchestrator** for delegated work or integration. Keep the selected agent reuse policy. If a required decision is pending, name that decision instead of starting another review.
 
 For a standalone request, match the user's purpose first.
 
@@ -14,6 +14,10 @@ For a standalone request, match the user's purpose first.
 | Explain existing code | `codebase-research` |
 | Evaluate a design | Research skill |
 | Prepare a plan or review an existing plan | Planner or plan review, respectively |
+| Format an approved plan into repository decision, plan and brief templates | `plan-formatter` |
+| Write or audit a root or nested `AGENTS.md` guide | `agents-md` (or `agents-md-dev-launcher` for `dev-launcher` projects) |
+| Draft, update or audit a standalone sub-agent brief | `sub-agent-brief` (general tasks) or `sub-agent-brief-development` (TDD/Refactor/Blind-read briefs) |
+| Write only a failing Red test or only a Green implementation for an isolated parallel step | Red developer or Green developer, respectively |
 | Refactor only production code with behavior and tests fixed | `clean-code-production-refactoring` |
 | Refactor existing tests, fixtures or assertions with production code fixed | `clean-code-test-refactoring` |
 | Refactor both production code and tests | Refactoring skill for this family, otherwise `clean-code-refactoring` |

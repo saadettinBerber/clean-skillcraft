@@ -801,3 +801,37 @@ fn law_of_demeter_reaches_production_writers_and_refactorers_only() {
         }
     }
 }
+
+#[test]
+fn next_step_routes_new_workflow_skills() {
+    for (name, red, green) in [
+        (
+            "java-next-step",
+            "java-developer-red",
+            "java-developer-green",
+        ),
+        (
+            "rust-next-step",
+            "rust-developer-red",
+            "rust-developer-green",
+        ),
+    ] {
+        let skill = standalone(name);
+        for required in [
+            "Format an approved plan into repository decision, plan and brief templates",
+            "`plan-formatter`",
+            "Write or audit a root or nested `AGENTS.md` guide",
+            "`agents-md`",
+            "`agents-md-dev-launcher`",
+            "Draft, update or audit a standalone sub-agent brief",
+            "`sub-agent-brief`",
+            "`sub-agent-brief-development`",
+            "Red developer or Green developer",
+            "Approved free-form plan needs repository decision, item plan or brief files",
+            red,
+            green,
+        ] {
+            assert!(skill.contains(required), "missing {required:?} in {name}");
+        }
+    }
+}
