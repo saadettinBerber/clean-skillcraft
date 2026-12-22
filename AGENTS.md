@@ -20,7 +20,7 @@ Bu dosya, `clean-skillcraft` deposunun modüler monorepo sınırlarını, yerel 
   - `skills/` — **yalnızca** 46 kurulabilir standalone skill (`skills/<ad>/SKILL.md`). Buraya `cores/`, `partials/` veya `templates/` koyma. `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md` dışındaki 44 skill üretilir; elle düzenleme.
   - `skill-sources/` — skill üretim çekirdekleri (`cores/`), alanlarına ayrılmış parçalar (`partials/{clean-code,development,java,rust,writing,crafting}/`) ve şablonlar (`templates/`).
   - `sub-agent-templates/` — bağımsız alt-ajan görev şablonları (`partials/{brief-contract,development-brief,agent-prompts}.md`, `templates/{sub-agent-brief,sub-agent-brief-development}.template.md`, `examples/`).
-  - `agents-md/` — bağımsız `AGENTS.md` standardı (`partials/agents-md-standard.md`, `partials/local-cli-contract.md`, `templates/agents-md.template.md`, `examples/agents-md-example.md`).
+  - `agents-md/` — bağımsız `AGENTS.md` standardı (`partials/agents-md-standard.md`, `partials/agents-md-interview.md`, `partials/local-cli-contract.md`, `templates/agents-md.template.md`, `examples/agents-md-example.md`).
   - `dev-launcher/` — bağımsız `dev-launcher` araç ekosistemi alanı (`partials/dev-launcher-tools.md`, `templates/agents-md-dev-launcher.template.md`, `examples/agents-md-dev-launcher-example.md`).
   - `src/` — Rust CLI (`generate`, `check-brief`, `install`, `update`, `ownership`, `locking`).
   - `tests/` — entegrasyon ve kontrat testleri (`cli.rs`, `check_brief.rs`, `planning.rs`, `update.rs`).
@@ -44,8 +44,8 @@ Bu dosya, `clean-skillcraft` deposunun modüler monorepo sınırlarını, yerel 
 | Aşama | Skill | Ne yapar? |
 |---|---|---|
 | Skill ekleme, revizyon, inceleme | `skill-crafting` | İsim, sorumluluk sınırı, Decorator katmanı ve üretici doğrulaması |
-| `AGENTS.md` düzenleme / denetim | `agents-md` | Kök ve alt modül `AGENTS.md` rehberlerini kanıta dayalı oluşturur, günceller veya salt okunur denetler |
-| `dev-launcher` tabanlı `AGENTS.md` düzenleme / denetim | `agents-md-dev-launcher` | `agents-md` kurallarını `dev-launcher` araç ekosistemi rehberiyle genişleterek kök ve alt modül `AGENTS.md` dosyalarını oluşturur, günceller veya salt okunur denetler |
+| `AGENTS.md` düzenleme / denetim | `agents-md` | Kök ve alt modül `AGENTS.md` rehberlerini kanıta dayalı oluşturur/günceller (3 gruplu görüşme ve çalıştırılabilir mimari kısıtlarla) veya salt okunur denetler |
+| `dev-launcher` tabanlı `AGENTS.md` düzenleme / denetim | `agents-md-dev-launcher` | `agents-md` kurallarını `dev-launcher` araç ekosistemi, `PATH`/`kb` doğrulaması ve Grup 2 profiliyle genişleterek kök ve alt modül `AGENTS.md` dosyalarını oluşturur, günceller veya salt okunur denetler |
 | Karar dosyası | `decision` | `docs/decision.md` oluşturur, günceller veya doğrular |
 | Plan ve brief biçimlendirme | `plan-formatter` | Onaylanmış serbest biçimli planı ve geliştirici/refactor brief’lerini şablonlara dönüştürür |
 | Alt-ajan brief yazımı | `sub-agent-brief` / `sub-agent-brief-development` | Genel amaçlı veya geliştirme/refactor odaklı alt-ajan görev metnini ortak brief sözleşmesiyle hazırlar |
@@ -88,9 +88,9 @@ Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattı
 | `skill-sources/cores/sub-agent-brief.md` | `sub-agent-templates/templates/sub-agent-brief.template.md` + `sub-agent-templates/partials/brief-contract` | `sub-agent-brief` |
 | `skill-sources/cores/sub-agent-brief.md` | `sub-agent-templates/templates/sub-agent-brief-development.template.md` + `sub-agent-templates/partials/{brief-contract,development-brief,agent-prompts}` | `sub-agent-brief-development` |
 | `codebase-research` | `development-setup.template.md` / `thinking-before-coding.template.md` | `development-setup`, `thinking-before-coding` |
-| `codebase-research` | `agents-md/templates/agents-md.template.md` + `agents-md/partials/*`, `law-of-demeter`, `document-style`, `sources` | `agents-md` |
+| `codebase-research` | `agents-md/templates/agents-md.template.md` + `agents-md/partials/*`, `law-of-demeter`, `architectural-constraints`, `document-style`, `sources` | `agents-md` |
 | `agents-md` | `dev-launcher/templates/agents-md-dev-launcher.template.md` + `dev-launcher/partials/dev-launcher-tools.md` | `agents-md-dev-launcher` |
-| `skill-sources/cores/clean-code-principles.md` | `clean-code-principles.template.md` + `solid`, `design-principles`, `dependency-boundaries`, `lifecycle` → `clean-code-formatting.template.md` | `clean-code-principles` → `clean-code-formatting` |
+| `skill-sources/cores/clean-code-principles.md` | `clean-code-principles.template.md` + `solid`, `design-principles`, `dependency-boundaries`, `architectural-constraints`, `lifecycle` → `clean-code-formatting.template.md` | `clean-code-principles` → `clean-code-formatting` |
 | `clean-code-formatting` | İlgili tekil şablonlar (`test-readability`, `tests`, `coding`, `production-refactoring`, `test-refactoring`, `refactoring`) | `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`, `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring` |
 | `thinking-before-coding` | `<lang>-thinking-before-coding.template.md` → `<lang>-planner.template.md` | `<lang>-thinking-before-coding`, `<lang>-planner` |
 | `clean-code-refactoring` | `<lang>-refactoring.template.md` | `<lang>-refactoring` |
@@ -103,8 +103,8 @@ Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattı
 | Alan / Konum | Sorumluluk ve tüketiciler |
 |---|---|
 | `sub-agent-templates/partials/` | `brief-contract.md` (`sub-agent-brief`, `sub-agent-brief-development`, `plan-formatter`, `<lang>-orchestrator`); `development-brief.md`, `agent-prompts.md` (`sub-agent-brief-development`, `plan-formatter`, `<lang>-orchestrator`) |
-| `agents-md/partials/` | `agents-md-standard.md`, `local-cli-contract.md` (`agents-md`) |
+| `agents-md/partials/` | `agents-md-standard.md`, `agents-md-interview.md`, `local-cli-contract.md` (`agents-md`, `agents-md-dev-launcher` tarafından miras alınır) |
 | `dev-launcher/partials/` | `dev-launcher-tools.md` (`agents-md-dev-launcher`) |
 | `skill-sources/partials/development/` | `decision-format`, `development-standards`, `planner`, `plan-templates`, `resource-guidance`, `workflow`, `sources`, `verification`, `developer-{scope,red,green,sequential}`, `closure`, `progress`, `plan-free-reading`, `research`, `refactoring`, `document-style` |
-| `skill-sources/partials/clean-code/` | `objects-and-data`, `null-safety`, `error-handling`, `concurrency` (kodlama); `design-tests` (test yazma); `code-smells`, `complexity` (üretim refactor); `first` (test yazma & test refactor); `refactor-common`, `refactor-checklist`, `test-refactor-checklist` (refactor); `law-of-demeter` (`agents-md` ve ondan türeyen `agents-md-dev-launcher`, Green geliştiricileri, sıralı geliştiriciler, `<lang>-refactoring`; Red-only hariç) |
+| `skill-sources/partials/clean-code/` | `objects-and-data`, `null-safety`, `error-handling`, `concurrency` (kodlama); `design-tests` (test yazma); `code-smells`, `complexity` (üretim refactor); `first` (test yazma & test refactor); `refactor-common`, `refactor-checklist`, `test-refactor-checklist` (refactor); `law-of-demeter` (`agents-md` ve ondan türeyen `agents-md-dev-launcher`, Green geliştiricileri, sıralı geliştiriciler, `<lang>-refactoring`; Red-only hariç); `architectural-constraints` (`clean-code-principles` ve türevleri, `agents-md` ve ondan türeyen `agents-md-dev-launcher`) |
 | Karar dosyası kuralı | Skill'ler projenin karar dosyasını rolüyle anar; yalnızca belirtilmeyen yeni dosyalar için `docs/decision.md` varsayılır |

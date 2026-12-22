@@ -564,6 +564,21 @@ fn agents_md_covers_root_nested_tools_and_read_only_audit() {
         "`1`",
         "`2`",
         "`3`",
+        "Interactive setup interview (create or update)",
+        "Skip it completely in read-only review or audit mode.",
+        "Silent evidence scan first",
+        "3 short grouped Q&A rounds with recommended defaults",
+        "Group 1 — Scope, `docs/` layout & language",
+        "Group 2 — Knowledge sources, deterministic tools & architectural constraints",
+        "Group 3 — Parallel workflow, Git discipline & decision boundaries",
+        "Structure over convention (Clean Code, Ch. 17, G27, p. 301)",
+        "Guard the boundary with a test (Clean Code, Ch. 8, p. 120)",
+        "Add constraints early",
+        "Explicit gaps over silent prose",
+        "ArchUnit",
+        "cargo tree -p <core-crate> --edges normal",
+        "import-linter",
+        "no-restricted-imports",
     ] {
         assert!(skill.contains(required), "{required}");
     }
@@ -588,6 +603,10 @@ fn agents_md_covers_root_nested_tools_and_read_only_audit() {
         "Bağlantı, bağımlılık ve dizin bütünlüğü",
         "Çelişki ve tekrar denetimi",
         "Doğrulayıcı / yeniden üretim adımı",
+        "Çalıştırılabilir mimari kısıt örnekleri (few-shot)",
+        "ArchUnit paket / SDK sınırı",
+        "Modül bağımlılık sınırı",
+        "Gap: henüz otomatik enforcer kapısı yok",
     ] {
         assert!(example.contains(section), "{section}");
     }
@@ -600,11 +619,16 @@ fn agents_md_covers_root_nested_tools_and_read_only_audit() {
         "conflict and duplication check",
         "configured validator/rebuild step",
         "never hand-edit generated outputs",
+        "executable architectural constraints",
+        "few-shot workspace examples",
+        "prose-only architectural or dependency rules that lack an automated structural/test gate",
     ] {
         assert!(standard.contains(required), "{required} in standard");
     }
+    let interview = include_str!("../agents-md/partials/agents-md-interview.md");
     for (rel_path, content) in [
         ("agents-md/partials/agents-md-standard.md", standard),
+        ("agents-md/partials/agents-md-interview.md", interview),
         ("agents-md/examples/agents-md-example.md", example),
     ] {
         let lower = content.to_ascii_lowercase();
@@ -620,6 +644,10 @@ fn agents_md_covers_root_nested_tools_and_read_only_audit() {
     assert!(
         !skill.contains("dev-launcher"),
         "unexpected dev-launcher in agents-md"
+    );
+    assert!(
+        !interview.contains("dev-launcher"),
+        "unexpected dev-launcher in agents-md-interview"
     );
     assert!(
         !example.contains("dev-launcher"),
@@ -642,8 +670,19 @@ fn agents_md_dev_launcher_extends_agents_md_with_verified_toolchain() {
         "law-of-demeter",
         "check-it",
         "dsh-bridge",
+        "dshctl",
         "notion-page",
         "Never auto-install or auto-update tools",
+        "command -v <binary>",
+        "Pair `dev-launcher-cli list --json` and `dev-launcher-cli status --json` with actual `PATH` verification",
+        "`dsh-bridge` → `dshctl`",
+        "${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank",
+        "Group 2 (knowledge sources, deterministic tools & architectural constraints)",
+        "default profile",
+        "**mandatory**",
+        "**optional**",
+        "**recorded as a gap**",
+        "**excluded**",
         "Root `AGENTS.md` sections",
         "stop without editing files",
         "missing",
@@ -668,6 +707,20 @@ fn agents_md_dev_launcher_extends_agents_md_with_verified_toolchain() {
         "kb <bank> render",
         "KB_NO_UPDATE_CHECK=1",
         "html/",
+        "command -v kb law-of-demeter check-it dshctl notion-page clean-skillcraft",
+        "${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank",
+        "`dsh-bridge` → `dshctl`",
+        "Group 2",
+        "**zorunlu**",
+        "**opsiyonel**",
+        "**boşluk olarak kayıtlı**",
+        "**hariç**",
+        "Mimari ve kalite kısıt kapıları (ör. Rust workspace)",
+        "cargo tree -p <domain-crate> -e normal --prefix none",
+        "cargo test --locked --test architecture_boundaries",
+        "check-it --since <taban> --strict",
+        "law-of-demeter --rust Cargo.toml --package <domain-crate>",
+        "Eksik araç raporlama örneği",
     ] {
         assert!(
             dev_example.contains(required),

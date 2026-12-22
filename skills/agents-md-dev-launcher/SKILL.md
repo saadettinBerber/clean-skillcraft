@@ -12,7 +12,7 @@ This skill extends `agents-md` with verified `dev-launcher` ecosystem discovery 
 Use this skill to create, update or audit a repository's root and nested `AGENTS.md` guides. Workflow selection and harness configuration belong to `development-setup`. Active work items, execution order and merge standards belong to `decision`.
 
 - For a **review or audit**, stay read-only: report findings with locations and proposed fixes, then stop without editing files.
-- For **create or update**, research the repository first, edit only the requested `AGENTS.md` file(s) and leave production code, tests, plans and the project's decision file untouched.
+- For **create or update**, research the repository first, clarify unverified policies and defaults in short grouped questions, then edit only the requested `AGENTS.md` file(s) and leave production code, tests, plans and the project's decision file untouched.
 
 ## Research the codebase
 
@@ -103,6 +103,64 @@ Preserve the existing language and layout when updating a record unless the user
   - Escalate fixes that require an external contract, threshold or business-rule change to the product owner; pause only the affected step and continue independent ready work.
 - **Forbidden workarounds** — Never split chains into temporary, local or loop variables or helpers to hide origin; never add blind forwarding getters; never weaken tests; and never add unapproved or undocumented suppressions.
 
+## Enforce architectural constraints automatically
+
+Turn durable architectural and design rules into enforced constraints instead of relying on memory. Prefer compile-time structure first, automated boundary tests or static checks second, and record any remaining manual rule as an explicit enforcement gap.
+
+- **Structure over convention (Clean Code, Ch. 17, G27, p. 301)** — Prefer compile-time structures that force compliance over naming or prose conventions that rely on discipline. Enforce boundaries with types, module or crate visibility (for example package-private, `pub(crate)` or internal modules) and narrow abstract contracts rather than comments or style reminders.
+- **Guard the boundary with a test (Clean Code, Ch. 8, p. 120)** — A boundary rule that lives only in documentation erodes over time. Express durable dependency and layering rules as automated architecture tests or static checks so the test suite protects the boundary on every run, not memory.
+- **Add constraints early** — Introduce the architecture test or boundary gate when the dependency or module boundary is first created, while the reference count is still one. Adding enforcement retroactively after callers scatter costs far more and invites carve-outs.
+- **Explicit gaps over silent prose** — When a durable architectural rule has no automated check yet (missing tool, legacy debt or an unverified edge), record it explicitly as a known enforcement gap with its reason and follow-up instead of treating prose alone as sufficient protection.
+
+### Ecosystem examples
+
+Adapt the pattern to the target workspace's build and test runner so violations fail automatically:
+
+- **Java** — Use ArchUnit (`@AnalyzeClasses` / `@ArchTest`) to confine a third-party SDK to its adapter package, and pair it with `law-of-demeter`, Checkstyle (for example `ImportControl` or `IllegalImport`) or Error Prone to catch call-chain leaks, forbidden imports and bug patterns:
+
+  ```java
+  @AnalyzeClasses(packages = "com.example.app")
+  class ArchitectureBoundaryTest {
+      @ArchTest
+      static final ArchRule vendor_sdk_stays_in_adapter = noClasses()
+          .that().resideOutsideOfPackage("..adapter.vendor..")
+          .should().dependOnClassesThat().resideInAPackage("com.vendor.sdk..");
+  }
+  ```
+
+- **Rust** — Verify workspace crate dependency direction with `cargo tree -p <core-crate> --edges normal` (excluding dev-dependencies from production direction checks) and lock rules down with integration boundary tests such as `tests/architecture_boundaries.rs` (crate/module direction and forbidden imports) and `tests/domain_language.rs` (keeping infrastructure or vendor terms out of domain APIs). Pair them with `law-of-demeter` and the repository's verification runner during verification.
+
+- **Python / JS-TS** — Confine external libraries and UI/IO layers with `import-linter` contracts in Python or ESLint `no-restricted-imports` rules in JS/TS:
+
+  ```toml
+  [tool.importlinter]
+  root_package = "app"
+
+  [[tool.importlinter.contracts]]
+  name = "Vendor SDK stays in adapters"
+  type = "forbidden"
+  source_modules = ["app.domain", "app.use_cases"]
+  forbidden_modules = ["vendor_sdk"]
+  ```
+
+  ```json
+  {
+    "rules": {
+      "no-restricted-imports": [
+        "error",
+        {
+          "patterns": [
+            {
+              "group": ["vendor-sdk", "vendor-sdk/*", "../ui/*", "../io/*"],
+              "message": "Keep external SDKs and UI/IO layers outside domain modules."
+            }
+          ]
+        }
+      ]
+    }
+  }
+  ```
+
 ## Structure root and nested `AGENTS.md`
 
 ---
@@ -116,7 +174,7 @@ Include only sections backed by the project. Keep deep procedures in linked guid
 1. **Documents and decisions** — Link the project's decision file (verified path, defaulting to `docs/decision.md` only when new), active plans, the domain glossary/dictionary and enduring software concerns or living engineering records regardless of store (plain Markdown, ADRs, wiki, knowledge bank or custom store, paired with an entry-point/index when present). Use approved glossary terms consistently; never edit the glossary silently, and propose a one-line definition at task end for missing terms. Distinguish autonomous behavior-preserving technical choices within scope from changes requiring product-owner confirmation (business rules, thresholds, defaults, permissions or error behavior). Link each nested module `AGENTS.md`.
    - **Concerns authority and location** — Declare the canonical store/path, keep it read-only by default during normal work (report staleness or code contradictions without mutating), and state who/when may mutate it.
    - **Four-point add/update/remove consistency & freshness gate** — Require every authorized add, update or remove to verify: (1) code and test alignment (every cited file, symbol, config or behavior matches current code/tests; remove or update orphaned references on delete/rename), (2) link, dependency and index integrity (no broken links, missing nodes or dangling incoming/outgoing references; index/taxonomy kept in sync), (3) conflict and duplication check (no silent contradiction or duplicate rule with existing concerns), and (4) configured validator/rebuild step (run any configured validator or derived-view generator and verify clean output; never hand-edit generated outputs).
-2. **Architecture, language and module boundaries** — Name the language version, encoding and build guide. State who owns business rules versus UI, transport or I/O adapters. Mirror production packages in tests and forbid tests or ad-hoc `main()` files in production source trees. Record FIRST expectations, the fake/lambda-before-mock hierarchy and failure handling (investigate root cause first; pause only affected work and continue independent ready work).
+2. **Architecture, language and module boundaries** — Name the language version, encoding and build guide. State who owns business rules versus UI, transport or I/O adapters. For durable boundary and dependency rules, document **executable architectural constraints** (prefer structure and automated architecture tests or static gates over prose-only conventions; add or update the gate when a boundary is introduced), include 1–2 concise **few-shot workspace examples** tailored to the repository's actual stack and modules, and record an explicit gap whenever a rule has no automated check yet. Mirror production packages in tests and forbid tests or ad-hoc `main()` files in production source trees. Record FIRST expectations, the fake/lambda-before-mock hierarchy and failure handling (investigate root cause first; pause only affected work and continue independent ready work).
 3. **Development sources and local tools** — Point to the **Project sources** contract and the **Local CLI and launcher contract** rather than duplicating them. Record verified source locations, commands and tool/bank aliases (verified in the environment when used) in a narrow table (`Source or tool | Access / command | When to use`) covering project concerns/principle stores, local launchers/CLI runners and troubleshooting or tech-stack guides. State what each included tool serves and at which stage it is used, and link detailed flags to the tool's own skill or guide instead of duplicating them. Never auto-install or auto-update missing tools; record them as gaps and suggest installation to the user without inventing rules or fake results.
 4. **Skill workflow** — Use a narrow table (`Stage | Skill | What it does`) covering the active stages: research, planning, plan review, plan formatting (`plan-formatter`), standalone sub-agent brief drafting (`sub-agent-brief` / `sub-agent-brief-development`, alongside `plan-formatter` when used), orchestration, isolated Red (`*-developer-red`), isolated Green (`*-developer-green`), sequential Red+Green (`*-developer`), refactoring (`*-refactoring`) and blind reading (`clean-code-test-readability`). Note session-start skill selection and language separation (for example English sub-agent prompts versus the project's user/document language).
 5. **Sub-agent brief rules** *(optional when sub-agents are used)* — State the `/` first-character rule (`/<skill> <id> — <English title>`), self-contained briefs with inline rationale drawn from all applicable selected sources, a placeholder-free dispatch gate, explicit `local` vs `push` delivery boundaries, isolation from plans and the project's decision file, read vs write scope separation, concise unbiased Refactor briefs (`Intent`, `Changes`, optional `Constraints`, optional read-only `Sources`, `Scope`, `Verification`), and blind reading using tests and code only (no plans, decision files or hidden rationales). Name the prompt composer or validator command if the repository uses one.
@@ -138,7 +196,50 @@ For multi-module repositories, keep module guides short and link back to the roo
 - **Verify before writing:** Confirm every file path, script, command, flag and local tool against the repository. Mark unverified or unavailable tools explicitly.
 - **Preserve what works:** When updating an existing `AGENTS.md`, keep valid local rules, language and layout. Flag contradictions with code, build manifests or CI before changing policy.
 - **Keep scope tight:** Edit only the requested `AGENTS.md` file(s). Leave production code, tests, plans and the project's decision file untouched.
-- **Read-only audit:** When asked to review or audit `AGENTS.md`, report concrete findings with exact locations, impact and proposed fixes, then stop without editing files. Check for: missing sections, stale commands or paths, duplicated root rules in nested modules, contradictions with code, unverified or guessed source paths or tool aliases, missing concerns authority rule (read-only default vs authorized mutation), missing 4-point add/update/remove consistency and freshness gate, missing contradiction-reporting rule, missing CLI non-interactive/safety-mode/exit-code guardrails, and missing LoD or incomplete-analysis rules.
+- **Read-only audit:** When asked to review or audit `AGENTS.md`, report concrete findings with exact locations, impact and proposed fixes, then stop without editing files. Check for: missing sections, stale commands or paths, duplicated root rules in nested modules, contradictions with code, unverified or guessed source paths or tool aliases, prose-only architectural or dependency rules that lack an automated structural/test gate (and lack an explicit gap note), missing concerns authority rule (read-only default vs authorized mutation), missing 4-point add/update/remove consistency and freshness gate, missing contradiction-reporting rule, missing CLI non-interactive/safety-mode/exit-code guardrails, and missing LoD or incomplete-analysis rules.
+
+## Interactive setup interview (create or update)
+
+---
+
+**Run this workflow only when creating or updating `AGENTS.md`. Skip it completely in read-only review or audit mode.**
+
+### Step 1 — Silent evidence scan first
+
+Inspect the repository before asking the user anything:
+
+- Read build manifests, module layout, scripts, CI workflows, existing `AGENTS.md` files, `docs/` entries and representative tests.
+- Never ask for facts already verified in the repository (such as language version, existing module names, scripts or tool configs).
+- During an update, list verified contradictions, stale rules or gaps before asking which policy to keep or change.
+
+### Step 2 — 3 short grouped Q&A rounds with recommended defaults
+
+Ask concise grouped questions with a recommended default for each item so the user can accept or override quickly. Skip any group already settled by the request or verified repository evidence.
+
+#### Group 1 — Scope, `docs/` layout & language
+
+- **Mode and preservation:** Create new guide(s) or update existing one(s); during an update, state which existing rules are preserved versus fixed *(default: preserve valid local rules, fix only verified stale or contradictory items)*.
+- **File scope:** Single root `AGENTS.md` or root plus nested module `AGENTS.md` files *(default: match verified single-module vs multi-module layout; link back to root from nested files)*.
+- **`docs/` artifacts and authority:** Confirm verified paths (or opt-out) for the project decision file *(default when new: `docs/decision.md`)*, active plans (`docs/plans/`, temporary vs kept), enduring software concerns store and mutation authority *(default: read-only during normal work; authorized edits only in approved maintenance/closure steps)*, domain glossary *(default when new: `docs/DICTIONARY.md`)*, and build, architecture or tech-stack guides.
+- **Language split:** Confirm prose language for user replies and project docs versus code, branch names and sub-agent prompts *(default: match existing repo language; if mixed, keep project docs/user replies in the project's human language and code, branch names and sub-agent prompts in English)*.
+
+#### Group 2 — Knowledge sources, deterministic tools & architectural constraints
+
+- **Active knowledge tiers:** Confirm which sources are active and verified (principle bank, software-concerns catalog/store, primary books, language or UI guides) *(default: include only verified sources; mark unavailable ones as gaps)*.
+- **Deterministic coding and verification tools:** Confirm each relevant tool's status as mandatory, optional or recorded gap — change-focused multi-tool runner, Law of Demeter analyzer, brief validator, project-local CLIs, and coverage or mutation gates *(default: keep verified local checks mandatory where already wired, optional otherwise, and never auto-install missing tools)*.
+- **Architectural constraints:** Confirm which durable architectural and dependency rules are already enforced mechanically (architecture tests, crate/module boundary checks, static linters) versus currently prose-only *(default: cite verified automated gates; record every prose-only durable rule as an explicit gap rather than presenting it as enforced)*.
+
+#### Group 3 — Parallel workflow, Git discipline & decision boundaries
+
+- **Execution and parallelism:** Solo/sequential work versus parallel worktrees with sub-agent orchestration, isolated Red/Green versus sequential developer roles, conflict policy *(default: stop-and-report on conflicts)*, and concurrency or delivery boundaries (`local` vs `push`).
+- **Git and push policy:** Direct push to target branch versus feature branches and pull requests, branch naming convention, active hooks, and private-repo or log-redaction rules *(default: match verified repo protection and hook setup; no force-push, no tool-name branch prefixes, verify author/committer identity)*.
+- **Decision boundaries:** Confirm autonomous behavior-preserving technical choices versus changes requiring product-owner approval *(default: autonomous within scope for behavior-preserving engineering choices; ask for business rules, thresholds, defaults, permissions, error behavior or doc-code contradictions)*.
+
+### Step 3 — Brief confirmation & scoped write
+
+- Summarize the selected sections, defaults and recorded gaps concisely for quick confirmation when any policy choice was uncertain or changed.
+- Edit only the requested `AGENTS.md` file(s); leave production code, tests, plans and the project's decision file untouched.
+- Route active work items, execution order and merge standards to `decision`, and workflow selection or harness configuration to `development-setup`.
 
 ## dev-launcher toolchain ecosystem
 
@@ -150,6 +251,8 @@ For multi-module repositories, keep module guides short and link back to the roo
 
 - `dev-launcher` is a cross-platform developer toolchain manager. The desktop app (`launcher-app`) is human-only; agents use headless `dev-launcher-cli` with `--json`.
 - Read-only discovery commands: `dev-launcher-cli list --json`, `dev-launcher-cli show <id> --json`, `dev-launcher-cli status --json`, `dev-launcher-cli doctor --json`, and `dev-launcher-cli config get --json`.
+- Never rely solely on `dev-launcher-cli` status flags. Pair `dev-launcher-cli list --json` and `dev-launcher-cli status --json` with actual `PATH` verification (`command -v <binary>`), because `external` entries may report as installed without a runnable binary on `PATH` (for example, a local checkout of `check-it` not yet on `PATH`), and some tool IDs differ from executable names (for example, `dsh-bridge` → `dshctl`).
+- Verify registered `kb` bank aliases directly from `${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank` (`kb` has no list-banks subcommand); never guess bank aliases.
 - Mutating commands (`install`, `update`, `uninstall`, `tool add|edit|reset|remove`, `config set`) require explicit user approval. Never auto-install or auto-update tools during `AGENTS.md` authoring or auditing; report missing or outdated tools instead.
 
 ### Ecosystem tools
@@ -170,9 +273,15 @@ For multi-module repositories, keep module guides short and link back to the roo
 - When a project tracks enduring software concerns with `clean-software-concerns` (`rules.md`), `kb` and `notion-page`, bind the 4 generic add/update/remove consistency and freshness checks to the optional `Knowledge bank` adapter in **Project sources** (do not duplicate its full `kb` flag reference here).
 - Keep `kb` banks read-only during normal tasks; run authorized rebuilds via `kb <bank> render` (backed by `notion-page` when configured) and never hand-edit generated `html/`.
 
+### Interview profile (Group 2 — knowledge sources, deterministic tools & architectural constraints)
+
+- In create or update mode (skip in read-only review or audit mode), during the inherited interview's **Group 2 (knowledge sources, deterministic tools & architectural constraints)**, present the verified ecosystem tools (`kb`, `coding-principles`, `clean-software-concerns`, `clean-skillcraft`, `law-of-demeter`, `check-it`, `dsh-bridge`/`dshctl`, `notion-page`) together with their `dev-launcher-cli`, `command -v <binary>` and `${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank` verification state as a concise default profile.
+- Have the user confirm which subset is **mandatory**, **optional**, **recorded as a gap** (for example, expected by the repository but missing from `PATH`), or **excluded** for this repository before writing `AGENTS.md`.
+- Document `check-it` and `law-of-demeter` as deterministic architectural and quality constraint gates alongside mechanically enforced workspace boundary tests (for example, crate/module dependency checks or architecture boundary tests), keeping prose-only rules marked as gaps and keeping exit codes and incomplete-analysis rules distinct rather than treating skipped or partial runs as passes.
+
 ### Authoring and audit rules for `dev-launcher` projects
 
-- Run `dev-launcher-cli list --json` and `dev-launcher-cli status --json` (or fall back to `PATH` and `~/.local/share/knowledge-bank` if `dev-launcher-cli` is unavailable) to verify which tools are actually installed; include **only** the subset relevant to the target repository.
-- When `kb` is used, verify registered `<bank>` aliases (never guessed), ensure `KB_NO_UPDATE_CHECK=1` is noted for agent calls, enforce the read-only default versus authorized `kb <bank> render` and never-hand-edit-`html/` rules, and confirm `AGENTS.md` maps the 4 generic concerns checks to the `Knowledge bank` adapter.
+- Pair `dev-launcher-cli list --json` and `dev-launcher-cli status --json` with `command -v <binary>` (accounting for `external` entries such as a local checkout of `check-it` and differing executable names such as `dsh-bridge` → `dshctl`) and inspect `${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank` for registered `kb` bank aliases (also as the fallback when `dev-launcher-cli` is unavailable); include **only** the subset confirmed for the target repository.
+- When `kb` is used, verify registered `<bank>` aliases from `${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank` (never guessed; `kb` has no list-banks subcommand), ensure `KB_NO_UPDATE_CHECK=1` is noted for agent calls, enforce the read-only default versus authorized `kb <bank> render` and never-hand-edit-`html/` rules, and confirm `AGENTS.md` maps the 4 generic concerns checks to the `Knowledge bank` adapter.
 - State each included tool's purpose, when to use it, and link to its own skill or CLI contract instead of pasting its full flag reference into `AGENTS.md`.
-- For any required tool that is not installed or is outdated, record the gap and suggest installing or updating it via `dev-launcher` without running mutating commands automatically.
+- For any required tool that is not installed, missing from `PATH`, or outdated, record the gap and suggest installing or updating it via `dev-launcher` without running mutating commands automatically. During a read-only audit, report status-vs-`PATH` mismatches, guessed `kb` aliases, missing status classifications, and missing constraint gates, then stop without editing files.

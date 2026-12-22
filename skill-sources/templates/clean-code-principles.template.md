@@ -11,4 +11,6 @@ description: Apply clean code principles when writing or reviewing code so anoth
 
 {{include:skill-sources/partials/clean-code/dependency-boundaries.md}}
 
+{{include:skill-sources/partials/clean-code/architectural-constraints.md}}
+
 {{include:skill-sources/partials/clean-code/lifecycle.md}}

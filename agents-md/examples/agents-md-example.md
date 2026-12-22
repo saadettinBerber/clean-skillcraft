@@ -26,9 +26,27 @@ Bu dosya, depo içindeki kalıcı mühendislik yaklaşımını, yerel araçları
 
 - Uygulama kodunda `<dil ve sürüm>` ve `UTF-8` kodlama kullan; derleme profili ve ortam ayarlarını [derleme rehberinde](docs/build.md) doğrula.
 - İş kuralları tek sahibi olan alan modellerinde yaşar; UI, ağ, veritabanı ve dosya bağdaştırıcıları iş kuralı taşımaz.
+- Kalıcı sınır ve bağımlılık kurallarını yalnızca düz metin olarak bırakma; yapı ve çalıştırılabilir mimari kısıtlarla (mimari test veya statik denetim kapısı) zorla. Henüz otomatik kapısı olmayan bir kuralı açık bir **boşluk (gap)** olarak kaydet.
 - Üretim kaynak ağaçlarına test kodu veya geçici `main()` dosyaları koyma.
 - Birim testlerini üretim paketini aynalayacak dizine koy; FIRST ilkelerini uygula. Test çiftlerinde sırayla bellek-içi `fake` veya lambda tercih et; `mock` son çare olsun.
 - Hata çıktığında önce kök nedenini araştır; engel sürerse yalnızca etkilenen işi bekletip bağımsız hazır işe devam et.
+
+### Çalıştırılabilir mimari kısıt örnekleri (few-shot)
+
+*Aşağıdaki Java/çok-modüllü örnekler yer tutucudur; hedef depoda gerçek paket, modül ve doğrulama komutlarıyla değiştir veya otomatik kapı yoksa boşluk olarak kaydet.*
+
+- **ArchUnit paket / SDK sınırı (`modules/core` → dış bağdaştırıcı yasağı):**
+  - *Kural:* `<paket-kökü>.core..` paketleri `<paket-kökü>.api..`, UI, HTTP/SDK veya veritabanı bağdaştırıcı paketlerine bağımlı olamaz.
+  - *Otomatik kapı:* `mvn -pl modules/core -Dtest=ArchitectureBoundaryTest test` *(örnek; gerçek test sınıfı ve komutunu doğrula)*.
+  - *Örnek kontrol:*
+    ```java
+    noClasses().that().resideInAPackage("<paket-kökü>.core..")
+        .should().dependOnClassesThat()
+        .resideInAnyPackage("<paket-kökü>.api..", "java.net.http..", "jakarta.persistence..");
+    ```
+- **Modül bağımlılık sınırı (`core` modülü `api` modülünü veya web çerçevesini içeri alamaz):**
+  - *Kural:* `modules/core/pom.xml` dosyası `api` modülüne veya taşıma/web çerçevesine bağımlılık tanımlayamaz; bağımlılık yönü yalnızca `api` → `core` şeklindedir.
+  - *Otomatik kapı:* `mvn dependency:tree -pl modules/core` veya derleme içi yasaklı bağımlılık kuralı (`maven-enforcer-plugin` `bannedDependencies`) *(henüz yapılandırılmadıysa: `Gap: henüz otomatik enforcer kapısı yok — yalnızca elle inceleniyor` şeklinde işaretle)*.
 
 ## Geliştirme kaynakları ve yerel araçlar
 

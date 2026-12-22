@@ -329,3 +329,20 @@ fn dev_launcher_tools_belong_only_to_agents_md_dev_launcher() {
         &["agents-md-dev-launcher"],
     );
 }
+
+#[test]
+fn agents_md_interview_belongs_only_to_agents_md() {
+    assert_fragment_owners(
+        "agents-md/partials/agents-md-interview.md",
+        &["agents-md", "agents-md-dev-launcher"],
+    );
+}
+
+#[test]
+fn architectural_constraints_reach_clean_code_roles_and_agents_md_only() {
+    let owners = [DESIGN, &["agents-md", "agents-md-dev-launcher"]].concat();
+    assert_fragment_owners(
+        "skill-sources/partials/clean-code/architectural-constraints.md",
+        &owners,
+    );
+}

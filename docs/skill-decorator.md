@@ -20,11 +20,13 @@ Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleşt
 
 ## Tasarım kararları ve doğrulama
 
-`clean-code-principles` bütün Clean Code görevlerinde geçerli ilkeleri taşır. [Çekirdek](../skill-sources/cores/clean-code-principles.md) kodun niyetini görünür kılmayı ve kısıtları yazılımla korumayı ister. [Şablon](../skill-sources/templates/clean-code-principles.template.md) üç ayrı denetim ekler.
+`clean-code-principles` bütün Clean Code görevlerinde geçerli ilkeleri taşır. [Çekirdek](../skill-sources/cores/clean-code-principles.md) kodun niyetini görünür kılmayı ve kısıtları yazılımla korumayı ister. [Şablon](../skill-sources/templates/clean-code-principles.template.md) beş ayrı katman ekler.
 
 - [SOLID](../skill-sources/partials/clean-code/solid.md) her ilke için bir karar sorusu verir. Örneğin bir depolama bileşeninin yerine başka biri geçtiğinde çağıran aynı hata sözleşmesine güvenebilir mi?
 - [Tasarım ilkeleri](../skill-sources/partials/clean-code/design-principles.md) tekrarlanan kararları, gereksiz soyutlamaları ve birbiriyle ilişkili sorumlulukları değerlendirmeye yardımcı olur.
 - [Bağımlılık sınırları](../skill-sources/partials/clean-code/dependency-boundaries.md) modüllerin birbirine hangi yönde bağlandığını ve dış kütüphanenin ayrıntılarının nerede kaldığını sorgular.
+- [Mimari kısıtlar](../skill-sources/partials/clean-code/architectural-constraints.md) kalıcı sınır ve bağımlılık kurallarını derleme zamanı yapısı, otomatik mimari testler ve statik kapılarla zorlar; henüz otomatik kapısı olmayan kuralları açık bir boşluk (gap) olarak kaydeder.
+- [Yaşam döngüsü riskleri](../skill-sources/partials/clean-code/lifecycle.md) kısmi hata, eşzamanlı erişim, veri bütünlüğü, kaynak büyümesi ve sahiplik/bırakma risklerini izler.
 
 Örneğin bir kaydın bulunamaması ile depolama hizmetinin yanıt vermemesi farklı sonuçlar gerektiriyorsa her katman ayrı bir karar verir.
 
@@ -62,7 +64,7 @@ clean-code-principles
 
 **FIRST tek kaynaktan gelir.** Test yazımı ve test refactor şablonları [aynı bölümü](../skill-sources/partials/clean-code/first.md) kullanır. Örneğin otomatik kayıt sınırı 2.000 ms ise test yazarken hem 1.999 ms’de kayıt yapılmadığını hem de 2.000 ms’de kayıt yapıldığını doğrularız. Testi sadeleştirirken bu iki beklentiyi de koruruz. Yalnızca kaydın sonunda gerçekleştiğini sınayan bir test erken kayıt hatasını kaçırır.
 
-**Ortak refactor akışını** [refactor-common.md](../skill-sources/partials/clean-code/refactor-common.md) tanımlar. İki şablon, bu akışa kendi kontrol listesini ekler. `clean-code-refactoring` bunları birleştirir. Java ve Rust ailelerinde geliştirici ve refactor skill’leri iki listeyi de içerir. Aynı noktada iki listeyi değerlendirmek için yeni bir ajan gerekmez. [law-of-demeter.md](../skill-sources/partials/clean-code/law-of-demeter.md) ise `agents-md` (ve ondan türeyen `agents-md-dev-launcher`), Green geliştiricileri, sıralı geliştiriciler ve refactor skill’lerinde ortaktır; yalnızca Red yazan skill’lerde yer almaz.
+**Ortak refactor akışını** [refactor-common.md](../skill-sources/partials/clean-code/refactor-common.md) tanımlar. İki şablon, bu akışa kendi kontrol listesini ekler. `clean-code-refactoring` bunları birleştirir. Java ve Rust ailelerinde geliştirici ve refactor skill’leri iki listeyi de içerir. Aynı noktada iki listeyi değerlendirmek için yeni bir ajan gerekmez. [law-of-demeter.md](../skill-sources/partials/clean-code/law-of-demeter.md) ise `agents-md` (ve ondan türeyen `agents-md-dev-launcher`), Green geliştiricileri, sıralı geliştiriciler ve refactor skill’lerinde ortaktır; yalnızca Red yazan skill’lerde yer almaz. [architectural-constraints.md](../skill-sources/partials/clean-code/architectural-constraints.md) `clean-code-principles` (ve tüm türevleri) ile `agents-md` (ve ondan türeyen `agents-md-dev-launcher`) tarafından paylaşılır. [agents-md-interview.md](../agents-md/partials/agents-md-interview.md) ise yalnızca `agents-md` ve ondan türeyen `agents-md-dev-launcher` içinde yer alır.
 
 **Bağımsız okuma** ayrı kalır. `clean-code-test-readability` dosyaları değiştirmeden, testlerden anlaşılabilen davranışı ve belirsiz noktaları bildirir. Planlı işlerde bağımsız okuma, seçilen zamanda ve kapsamı karşılayan refactor sonrasında yapılır.
 
@@ -153,9 +155,9 @@ Depodaki 46 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `skill-sources/cores/sub-agent-brief.md` + `sub-agent-templates/partials/brief-contract.md`, `sub-agent-templates/partials/development-brief.md`, `sub-agent-templates/partials/agent-prompts.md` | `sub-agent-templates/templates/sub-agent-brief-development.template.md` | `sub-agent-brief-development` |
 | `skills/codebase-research/SKILL.md` | `skill-sources/templates/development-setup.template.md` | `development-setup` |
 | `skills/codebase-research/SKILL.md` | `skill-sources/templates/thinking-before-coding.template.md` | `thinking-before-coding` |
-| `skills/codebase-research/SKILL.md` + `agents-md-standard.md`, `local-cli-contract.md`, `law-of-demeter.md`, `document-style.md`, `sources.md` | `agents-md/templates/agents-md.template.md` | `agents-md` |
+| `skills/codebase-research/SKILL.md` + `agents-md-standard.md`, `agents-md-interview.md`, `local-cli-contract.md`, `law-of-demeter.md`, `architectural-constraints.md`, `document-style.md`, `sources.md` | `agents-md/templates/agents-md.template.md` | `agents-md` |
 | `skills/agents-md/SKILL.md` + `dev-launcher/partials/dev-launcher-tools.md` | `dev-launcher/templates/agents-md-dev-launcher.template.md` | `agents-md-dev-launcher` |
-| `skill-sources/cores/clean-code-principles.md` + `solid`, `design-principles`, `dependency-boundaries`, `lifecycle` | `skill-sources/templates/clean-code-principles.template.md` | `clean-code-principles` |
+| `skill-sources/cores/clean-code-principles.md` + `solid`, `design-principles`, `dependency-boundaries`, `architectural-constraints`, `lifecycle` | `skill-sources/templates/clean-code-principles.template.md` | `clean-code-principles` |
 | `skills/clean-code-principles/SKILL.md` | `skill-sources/templates/clean-code-formatting.template.md` | `clean-code-formatting` |
 | `skills/clean-code-formatting/SKILL.md` | `skill-sources/templates/clean-code-test-readability.template.md` | `clean-code-test-readability` |
 | `skills/clean-code-formatting/SKILL.md` | `skill-sources/templates/clean-code-tests.template.md` | `clean-code-tests` |

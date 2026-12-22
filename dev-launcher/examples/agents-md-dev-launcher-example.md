@@ -14,13 +14,20 @@ dev-launcher-cli doctor --json
 dev-launcher-cli config get --json
 ```
 
+`dev-launcher-cli` durum bayraklarına tek başına güvenme: `external` kayıtlar `PATH` üzerinde çalıştırılabilir bir ikili olmadan kurulu görünebilir (ör. henüz `PATH`'e eklenmemiş yerel bir `check-it` klonu) ve bazı araç kimlikleri çalıştırılabilir dosya adından farklı olabilir (ör. `dsh-bridge` → `dshctl`). Bu nedenle `list --json` ve `status --json` çıktılarını `PATH` doğrulaması ve `kb` banka dizini kontrolüyle eşleştir (`kb` aracının banka listeleme alt komutu yoktur):
+
+```sh
+command -v kb law-of-demeter check-it dshctl notion-page clean-skillcraft
+ls -1 "${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank"
+```
+
 > **Kural:** `install`, `update`, `uninstall`, `tool add|edit|reset|remove` ve `config set` gibi durum değiştiren komutlar açık kullanıcı onayı gerektirir. Eksik veya eski sürüm araçları otomatik kurma/güncelleme; yalnızca boşluk olarak raporla ve `dev-launcher` üzerinden kurulum/güncelleme öner.
 
-`dev-launcher-cli` ortamda kurulu değilse `PATH` ve `~/.local/share/knowledge-bank` yollarını kontrol ederek yerel olarak doğrulayabildiğin araçları raporla; doğrulanamayan araç veya banka takma adı uydurma.
+`dev-launcher-cli` ortamda kurulu değilse `command -v <ikili>` ile `PATH` ve `${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank` yollarını kontrol ederek yerel olarak doğrulayabildiğin araçları raporla; doğrulanamayan araç veya banka takma adı uydurma.
 
 ## Kök `AGENTS.md` içine uyarlanacak bölüm örneği
 
-Aşağıdaki tablo, 8 araçlık katalogdan yalnızca ilgili örnek projede (ör. `.check-it` kapısı ve `kb` bankası kullanan bir Java/Rust deposu) gerekli olan alt kümenin nasıl seçileceğini gösterir:
+Aşağıdaki kesit, Group 2 (bilgi kaynakları, deterministik araçlar ve mimari kısıtlar) görüşmesinde kullanıcı tarafından doğrulanan varsayılan profilden seçilen araçları (**zorunlu**, **opsiyonel**, **boşluk olarak kayıtlı** veya **hariç**) ve çalıştırılabilir mimari kısıt kapılarını örnekler (ör. `.check-it` kapısı, `kb` bankası ve Rust workspace kullanan bir depo):
 
 ````markdown
 ## Geliştirme kaynakları ve yerel araçlar
@@ -50,11 +57,30 @@ Normal görevlerde `<proje>-concerns` bankası **salt okunurdur**; `stale` veya 
 2. **Bağlantı, bağımlılık ve dizin bütünlüğü:** `kb <bank> missing --json`, `depends-on` ve `dependents` ile geçişli etkiyi ve kırık bağlantıları kontrol et; `index.md` kaydını senkron tut.
 3. **Çelişki ve tekrar denetimi:** `kb <bank> search` ile mevcut kaygılarda kopya veya sessiz çelişki olmadığını doğrula.
 4. **Yeniden üretim adımı:** Değişiklik sonrası `kb <bank> render` çalıştır ve temiz çıktı doğrula; üretilmiş `html/` dosyalarını asla elle düzenleme.
+
+### Mimari ve kalite kısıt kapıları (ör. Rust workspace)
+
+Ekosistem araçlarını depo içi çalıştırılabilir mimari kısıtlarla birlikte listele *(her satır Group 2'de **zorunlu**, **opsiyonel** veya **boşluk olarak kayıtlı** olarak onaylanır)*:
+
+```sh
+# 1) Crate bağımlılık sınırı — alan crate'i UI, taşıma veya I/O adapter'ına bağımlı olamaz
+cargo tree -p <domain-crate> -e normal --prefix none
+
+# 2) Otomatik mimari sınır testi (ör. tests/architecture_boundaries.rs)
+cargo test --locked --test architecture_boundaries
+
+# 3) Deterministik ekosistem kapıları
+check-it --since <taban> --strict
+law-of-demeter --rust Cargo.toml --package <domain-crate>
+```
+
+- `check-it` (`0` temiz, `1` zorunlu ihlal, `2`/atlanan araç hatası) ve `law-of-demeter` (`0` temiz, `1` ihlal, `2` araç hatası, `3` eksik Rust analizi) çıktılarında atlanmış veya eksik analizi geçiş sayma.
+- Mimari sınır ihlali görüldüğünde adapter bağımlılığını alan crate'ine taşıma veya testi zayıflatma; kök nedeni düzeltip tüm kapıları yeniden çalıştır.
 ````
 
 ## Eksik araç raporlama örneği
 
 ```markdown
-- **Doğrulanamayan / eksik araç:** `check-it` ortamda kurulu değil (`dev-launcher-cli status --json`).
-- **Öneri:** Otomatik kurulum yapılmadı; `.check-it` doğrulama kapısını çalıştırmadan önce kullanıcı onayıyla `dev-launcher` üzerinden kurulabilir.
+- **Doğrulanamayan / eksik araç:** `check-it` — `dev-launcher-cli status --json` çıktısında `external` olarak kurulu görünüyor ancak `command -v check-it` `PATH` üzerinde çalıştırılabilir ikili bulamıyor (yerel klon henüz `PATH`'e eklenmemiş).
+- **Durum ve öneri:** Group 2 kapsamında **boşluk olarak kayıtlı**; otomatik kurulum veya `PATH` değişikliği yapılmadı. `.check-it` doğrulama kapısını çalıştırmadan önce kullanıcı onayıyla `dev-launcher` üzerinden kurulabilir veya çalıştırılabilir yolu `PATH`'e eklenebilir.
 ```
