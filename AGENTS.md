@@ -1,6 +1,26 @@
 # clean-skillcraft
 
-Bu dosya, `clean-skillcraft` deposunun modüler monorepo sınırlarını, yerel araçlarını, skill üretim kurallarını, Git disiplinini ve doğrulama kapılarını tanımlar.
+Bu dosya, **Decorator tabanlı ve SOLID ilkeleriyle tasarlanan** `clean-skillcraft` skill deposunun mimari gerekçelerini, modüler monorepo sınırlarını, yerel araçlarını, skill üretim kurallarını, Git disiplinini ve doğrulama kapılarını tanımlar.
+
+## Skill tasarım mimarisi (Decorator ve SOLID)
+
+### Neden Decorator yapısı?
+
+- **Tek kaynak, katmanlı uzmanlaşma:** Ortak kurallar tek bir çekirdek veya parçada tutulur; her yeni rol mevcut temeli kopyalamadan üzerine yalnızca kendi davranışını ekler (ör. `codebase-research` → `agents-md` → `agents-md-dev-launcher` veya `clean-code-principles` → `clean-code-formatting` → `clean-code-coding` → `<lang>-developer-green`).
+- **Tek başına çalışabilir çıktılar, tek noktadan bakım:** Üretici (`cargo run --locked -- generate`) her katmanı sırayla birleştirip blok include'ları çıktı başına bir kez gömerek kendi kendine yeten `SKILL.md` dosyaları üretir; kural değiştiğinde yalnızca sahip kaynak düzenlenir ve ilgisiz skill'ler etkilenmez.
+- **Kapsam izolasyonu:** Yeni bir dil (Java/Rust) veya araç ekosistemi (`dev-launcher`) eklendiğinde ortak çekirdek şişmez; uzmanlaşma kenar Decorator katmanında kalır.
+
+### Neden SOLID ilkeleri?
+
+Skill metinleri de yazılım bileşenleri gibi büyüdükçe tekrar, sorumluluk karmaşası ve yanlış sızıntı riski taşır. SOLID, her çekirdek, parça ve şablonun sınırını korumak için doğrudan tasarım kapısı olarak uygulanır (ayrıntılar: [skills/skill-crafting/SKILL.md](skills/skill-crafting/SKILL.md) ve [docs/skill-decorator.md](docs/skill-decorator.md)):
+
+| İlke | `clean-skillcraft` içindeki karşılığı |
+|---|---|
+| **SRP** *(Tek sorumluluk)* | Her çekirdek, parça ve şablonun tek bir işi ve tek bir değişim nedeni vardır; bağımsız değişen kurallar ayrılır. |
+| **OCP** *(Açık/kapalı)* | Yeni uzmanlaşma mevcut çekirdeği bozmadan Decorator katmanıyla eklenir; çekirdek yalnızca tüm tüketicileri ilgilendiren kuralda değişir. |
+| **LSP** *(Yerine geçebilirlik)* | Türetilen skill, miras aldığı kapsamı, güvenlik sınırlarını ve salt okunur denetim davranışını bozmadan korur; çelişiyorsa ayrı kardeş skill olur. |
+| **ISP** *(Arayüz ayrımı)* | Her rol yalnızca kendi görevine gereken kuralları alır; salt okunur inceleme/okunabilirlik rolleri uygulama/yazma rollerinden ayrı tutulur. |
+| **DIP** *(Bağımlılık tersine çevirme)* | Ortak çekirdek ve parçalar dilden/ekosistemden bağımsız kalır; dil (Java, Rust) ve araç ekosistemi (`dev-launcher`) örnekleri ve bağlamaları yalnızca uç Decorator katmanlarında çözülür. |
 
 ## Belgeler ve kararlar
 
