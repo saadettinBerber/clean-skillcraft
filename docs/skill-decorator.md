@@ -8,13 +8,13 @@ Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleşt
 
 `development-setup`, işe başlamadan önce projenin nasıl geliştirileceğini belirlemeye yardım eder. `codebase-research` çekirdeğine araçları doğrulama, kaynakları değerlendirme ve uygulanabilir bir çalışma düzeni önerme adımlarını ekler. `decision` ise onaylanan seçimleri kaydeder. `decision-management` çekirdeğindeki oluşturma, güncelleme ve doğrulama işlemlerine projenin karar biçimini ekler. Java ve Rust planlayıcıları aynı biçimi ve geliştirme standartlarını kullanır.
 
-**Araştırma, geliştirme ve birleştirme aynı proje kararlarını kullanır.** `thinking-before-coding`, kod tabanını inceler ve bir tasarım önerisi sunar. Java ve Rust planlayıcıları kararları projenin `decision.md` dosyasında veya sohbette özetler.
+**Araştırma, geliştirme ve birleştirme aynı proje kararlarını kullanır.** `thinking-before-coding`, kod tabanını inceler ve bir tasarım önerisi sunar. Java ve Rust planlayıcıları kararları projenin karar dosyasında (varsayılan `docs/decision.md`) veya sohbette özetler.
 
-- **Kaynakları** kullanıcı sohbette, `AGENTS.md` içinde veya varsa `decision.md` dosyasında belirtir. Ajan, seçilen Markdown belgesine, bağlantıya veya `kb` bankasına başvurur. Ek kaynak yoksa Clean Code ilkelerini, proje kodunu ve testleri esas alır.
+- **Kaynakları** kullanıcı sohbette, `AGENTS.md` içinde veya varsa projenin karar dosyasında (varsayılan `docs/decision.md`) belirtir. Ajan, seçilen Markdown belgesine, bağlantıya veya `kb` bankasına başvurur. Ek kaynak yoksa Clean Code ilkelerini, proje kodunu ve testleri esas alır.
 - **Belge düzenini** [ortak yazım kuralları](../skills/partials/document-style.md) belirler. Karar, araştırma ve iş planı dosyaları Markdown başlığıyla, ajan talimatları ilgili skill komutuyla başlar. Karar özeti kaynakları, standartları, işleri ve çalışma sırasını dar tablolarda gösterir. Birleştirme kuralları kısa maddelerle yazılır. Refactor adımları çalışma sırasında yer alır.
 - **Çalışma düzenini** `skills/partials/workflow.md` tanımlar. Ajan, Green içinde testleri ve değişiklik denetimini hatalar giderilene kadar tekrarlar. Plan her yolculuğu zorunlu bir refactor noktasına bağlar.
 - **Orkestratör** işlerin bağımlılıklarını, worktree’lerini ve birleştirme sırasını izler. Seçilen standart izin verdiğinde çatışmaları iki işin kabul koşulları ve yazılım kaygılarına göre çözer. Birleşik sonucu test eder.
-- **Aile tablosu** rollerin dildeki karşılıklarını verir. Proje, denetim komutlarını ve kapsamlarını sohbette, `AGENTS.md` veya `decision.md` içinde belirler. [Doğrulama kuralları](../skills/partials/verification.md) her kontrolün hangi değişiklikleri kapsadığını ve hangi sonuçların kullanılabileceğini açıklar.
+- **Aile tablosu** rollerin dildeki karşılıklarını verir. Proje, denetim komutlarını ve kapsamlarını sohbette, `AGENTS.md` veya karar dosyasında (varsayılan `docs/decision.md`) belirler. [Doğrulama kuralları](../skills/partials/verification.md) her kontrolün hangi değişiklikleri kapsadığını ve hangi sonuçların kullanılabileceğini açıklar.
 
 [Örnek karar dosyasında](decision-example.md) iki kullanıcı da ilk işine 1 numarasını verir. Git kullanıcı adı işleri ayırır. Örneğin `D1-saadettinBerber` ve `D1-ayse` ayrı plan dosyaları kullanır. İki dal aynı kayıt tablosuna farklı sıralama seçenekleri ekler. Orkestratör seçenekleri birleştirir ve iki dalı kapsayan refactor noktasını doğrular.
 
@@ -62,7 +62,7 @@ clean-code-principles
 
 **FIRST tek kaynaktan gelir.** Test yazımı ve test refactor şablonları [aynı bölümü](../skills/partials/first.md) kullanır. Örneğin otomatik kayıt sınırı 2.000 ms ise test yazarken hem 1.999 ms’de kayıt yapılmadığını hem de 2.000 ms’de kayıt yapıldığını doğrularız. Testi sadeleştirirken bu iki beklentiyi de koruruz. Yalnızca kaydın sonunda gerçekleştiğini sınayan bir test erken kayıt hatasını kaçırır.
 
-**Ortak refactor akışını** [refactor-common.md](../skills/partials/refactor-common.md) tanımlar. İki şablon, bu akışa kendi kontrol listesini ekler. `clean-code-refactoring` bunları birleştirir. Java ve Rust ailelerinde geliştirici ve refactor skill’leri iki listeyi de içerir. Aynı noktada iki listeyi değerlendirmek için yeni bir ajan gerekmez.
+**Ortak refactor akışını** [refactor-common.md](../skills/partials/refactor-common.md) tanımlar. İki şablon, bu akışa kendi kontrol listesini ekler. `clean-code-refactoring` bunları birleştirir. Java ve Rust ailelerinde geliştirici ve refactor skill’leri iki listeyi de içerir. Aynı noktada iki listeyi değerlendirmek için yeni bir ajan gerekmez. [law-of-demeter.md](../skills/partials/law-of-demeter.md) ise `agents-md`, Green geliştiricileri, sıralı geliştiriciler ve refactor skill’lerinde ortaktır; yalnızca Red yazan skill’lerde yer almaz.
 
 **Bağımsız okuma** ayrı kalır. `clean-code-test-readability` dosyaları değiştirmeden, testlerden anlaşılabilen davranışı ve belirsiz noktaları bildirir. Planlı işlerde bağımsız okuma, seçilen zamanda ve kapsamı karşılayan refactor sonrasında yapılır.
 
@@ -133,7 +133,7 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 41 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 39 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 42 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 40 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
@@ -148,6 +148,7 @@ Depodaki 41 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `simple` + `notes-review.md` | `verified-notes-reviewer.template.md` | `verified-notes-reviewer` |
 | `skills/cores/skill-design.md` + `skills/partials/skill-verification.md` | `skills/templates/skill-crafting.template.md` | `skill-crafting` |
 | `skills/codebase-research/SKILL.md` | `skills/templates/thinking-before-coding.template.md` | `thinking-before-coding` |
+| `skills/codebase-research/SKILL.md` + `agents-md-standard.md`, `local-cli-contract.md`, `law-of-demeter.md`, `document-style.md`, `sources.md` | `skills/templates/agents-md.template.md` | `agents-md` |
 | `skills/cores/clean-code-principles.md` + `solid`, `design-principles`, `dependency-boundaries` | `skills/templates/clean-code-principles.template.md` | `clean-code-principles` |
 | `skills/clean-code-principles/SKILL.md` | `skills/templates/clean-code-formatting.template.md` | `clean-code-formatting` |
 | `skills/clean-code-formatting/SKILL.md` | `skills/templates/clean-code-test-readability.template.md` | `clean-code-test-readability` |
@@ -174,7 +175,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 39 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 40 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 

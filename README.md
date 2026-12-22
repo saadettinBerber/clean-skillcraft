@@ -5,7 +5,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 ## Skill Families
 
 - **Skill authoring** — [`skill-crafting`](skills/skill-crafting/SKILL.md)
-- **Project setup and decisions** — [`development-setup`](skills/development-setup/SKILL.md), [`decision`](skills/decision/SKILL.md)
+- **Project setup and decisions** — [`development-setup`](skills/development-setup/SKILL.md), [`agents-md`](skills/agents-md/SKILL.md), [`decision`](skills/decision/SKILL.md)
 - **Research & design:** `codebase-research`, `thinking-before-coding`
 - **Clean Code foundations:** `clean-code-principles`, `clean-code-formatting`, `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`
 - **Refactoring** — `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring`
@@ -15,7 +15,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 - **Markdown documents** — `markdown-page`, `generate-markdown`, `generate-markdown-with-review`, `visual-verification`
 - **Source verification** — `verified-notes`, `verified-notes-reviewer`
 
-The [skill review](docs/skill-review.md) maps all 41 skills to their responsibilities and handoffs.
+The [skill review](docs/skill-review.md) maps all 42 skills to their responsibilities and handoffs.
 
 ## Writing in plain Markdown
 
@@ -57,7 +57,7 @@ The [development brief](skills/partials/planner.md#prepare-an-assigned-brief) co
 ## Source Structure
 
 - `skills/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
-- `skills/partials/` — shared fragments (`research`, `planner`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `agent-prompts`, `plan-free-reading`) and language family tables/additions (`java-*`, `rust-*`)
+- `skills/partials/` — shared fragments (`research`, `planner`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `agent-prompts`, `plan-free-reading`, `agents-md-standard`, `local-cli-contract`, `law-of-demeter`) and language family tables/additions (`java-*`, `rust-*`)
 - `skills/templates/` — decorator templates combining cores and partials
 - `docs/skill-decorator.md` — decorator layering guide
 
@@ -65,13 +65,15 @@ The [development brief](skills/partials/planner.md#prepare-an-assigned-brief) co
 
 Use [`development-setup`](skills/development-setup/SKILL.md) to choose a workflow for a project. It extends [codebase research](skills/codebase-research/SKILL.md) with a read-only assessment of project checks, [development standards](skills/partials/development-standards.md) and [resource limits](skills/partials/resource-guidance.md). On explicit request it also configures supported project settings and verifies which agents load them.
 
+Use [`agents-md`](skills/agents-md/SKILL.md) to create, update or audit root and nested `AGENTS.md` guides grounded in verified repository evidence, including local tools (such as a project's `dev-launcher`), skill workflows, Git discipline and verification exit codes. See the [example `AGENTS.md` template](docs/agents-md-example.md).
+
 Use [`decision`](skills/decision/SKILL.md) to create, update or validate the project’s choices. It extends the [decision management core](skills/cores/decision-management.md) with the project summary, ID rules and development standards. Validation is read-only.
 
 The [example decision file](docs/decision-example.md) shows the target, selected sources, development standards, open work, execution order and merge rules. The usernames, bank names and context limit are examples. New work uses `D<number>-<git-username>`. Each contributor numbers their own items. For example, `D1-ayse` and `D1-mert` have separate plans and briefs. Refactors appear alongside the work they cover.
 
 The planner can use a project decision file or an approved inline plan. The [decision template](skills/partials/decision-format.md#decision-summary), research notes and item plans start with a Markdown heading. Agent briefs start with the skill command. [Read and review the Markdown directly](skills/partials/document-style.md), without a separate HTML conversion step.
 
-- [Project sources](skills/partials/sources.md) — take guidance from the conversation, applicable `AGENTS.md` and any `decision.md`. Clean Code principles apply even without an external source or `kb`.
+- [Project sources](skills/partials/sources.md) — take guidance from the conversation, applicable `AGENTS.md` and the project's decision file (default `docs/decision.md`). Clean Code principles apply even without an external source or `kb`.
 - [Constraint enforcement](docs/skill-review.md#kısıtlar-ve-korunma-yöntemleri) — keep the rule and its rationale in the designated concerns bank. The item plan or slice brief identifies the enforcement point and how to verify it. The decision summary can point to the bank.
 - [Execution standards](skills/partials/workflow.md) — choose worktree order and agent assignment separately. Planners and orchestrators use the same resource limits to schedule staggered starts or overlap independent work. Green includes the test and change-check loop. Every journey belongs to a planned refactor.
 - [Project verification](skills/partials/verification.md) — resolve commands and their scope from the project. The commands in the example apply to that project only. An undecided Final or mutation schedule preserves existing requirements without adding new runs.

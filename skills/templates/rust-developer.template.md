@@ -27,6 +27,8 @@ description: Implement a sequential Rust Red+Green journey or an approved Rust i
 
 {{include:skills/partials/rust-references.md}}
 
+{{include:skills/partials/law-of-demeter.md}}
+
 {{core}}
 
 {{include:skills/partials/refactoring.md}}

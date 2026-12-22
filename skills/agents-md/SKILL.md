@@ -1,0 +1,134 @@
+---
+name: agents-md
+description: Create, update or audit root and nested AGENTS.md project guides from verified repository evidence, including local tools, skill workflows, Git discipline and verification gates. Report findings without editing during a review.
+---
+
+# Author or audit AGENTS.md
+
+Use this skill to create, update or audit a repository's root and nested `AGENTS.md` guides. Workflow selection and harness configuration belong to `development-setup`. Active work items, execution order and merge standards belong to `decision`.
+
+- For a **review or audit**, stay read-only: report findings with locations and proposed fixes, then stop without editing files.
+- For **create or update**, research the repository first, edit only the requested `AGENTS.md` file(s) and leave production code, tests, plans and the project's decision file untouched.
+
+## Research the codebase
+
+- Clarify the question, constraints, and unknowns. Read relevant project instructions.
+- Find the entry points and responsible modules. Use architecture notes to orient yourself, then verify the code.
+- Search filenames, symbols, and domain terms. Read matches in context and let findings guide the next search.
+- Trace callers, data flow, dependencies, and configuration to establish which implementation runs.
+- For a relevant constraint, follow a concrete invalid action to the code that prevents or detects it. Look for paths around that protection, including alternate callers and concurrent writes where relevant.
+- Compare implementation, tests, and documentation. Consider alternate paths and failure cases.
+- Challenge assumptions with counterevidence. Trace a concrete case and use the smallest safe check that distinguishes explanations.
+- When a search misses, reconsider terms, scope, ignored files, and dynamic references before claiming absence.
+- End the investigation when evidence answers the question. In a standalone inquiry, report the conclusion, locations, checks and uncertainty without editing files. For a design or plan, use that evidence in the requested output.
+
+## Write for the reader
+
+---
+
+**Write project documents and agent briefs in plain Markdown. Read and verify the Markdown directly, without rendering or exporting HTML.**
+
+Preserve the existing language and layout when updating a record unless the user asks for a change. For new records or missing conventions, follow the project style first and use these defaults where it leaves a choice.
+
+- Start decision summaries, research notes and item plans with a single `#` title. Put any summary in the body. Keep the required slash command first in agent briefs.
+- Omit YAML front matter, renderer-specific directives and embedded HTML. Use ordinary headings, links, lists, tables and fenced code blocks.
+- Use concise Turkish. Explain an unfamiliar identifier beside its first use. Preserve commands, conditions, exceptions, evidence and order.
+- Use a short heading for a group of related decisions. Put single facts on their own lines with bold labels. Keep all content visible without collapsible sections.
+- Use a narrow table when rows share the same fields. Use bullets for independent rules and numbers for ordered actions. Keep each condition with its action.
+- State a decision once. Link long reasoning, validation evidence and agent instructions from the relevant step. Omit unused sections and empty placeholders.
+- Check that the document still conveys every applicable requirement.
+
+## Project sources
+
+---
+
+**Apply Clean Code principles in every project. Let the user and the project identify the sources.**
+
+- Use names that reveal intent, focused responsibilities and explicit boundaries. Keep related behavior together, dependencies visible and tests readable.
+- When a scoped development or refactor brief limits access, use only its supplied rules, evidence and any read-only sources it explicitly lists. Otherwise resolve each topic independently from the current conversation, applicable `AGENTS.md` and the project's decision file (explicit path from the prompt or `AGENTS.md`, otherwise an existing decision file, defaulting to `docs/decision.md` only when creating a new file). Respect explicit task choices and the scope of project rules. Ask about an unresolved conflict only if it affects the decision.
+- A decision file, external reference and knowledge bank are all optional. Never create a file just to discover sources. With no specified source, use the code, tests and these principles. Distinguish observations from inferences and state any consequential gaps.
+- If a selected source is unavailable, report the gap. Continue independent work without inventing a replacement, citation or bank alias.
+
+**Verify only the selected references.**
+
+- **Markdown or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
+- **Knowledge bank** — For a selected `kb` source, verify the actual registered `<bank>` name in the host environment or repository; never invent or guess bank aliases.
+  - Use the exact read and impact commands: `kb <bank> top --json`, `search "<text>" --json`, `list --json`, `show <id> --full --json` (`--full` is required to read the rule text, not just metadata), `depends-on <id> --json`, `dependents <id> --json` (repeat for transitive impact), `stale --json` and `missing --json`. Parse stdout JSON, and set `KB_NO_UPDATE_CHECK=1` if stderr update notices interfere.
+  - Follow the three-tier split: (1) concise principle bank for day-to-day Clean Code, SOLID, naming, LoD, test and refactoring rules; (2) project software-concerns bank (paired with its in-repo Markdown `index.md` when present) for enduring domain rules, cross-module contracts and concurrency or lifecycle invariants — run `kb <bank> stale --json` before trusting code-citing pages, inspect `dependents <id>`, verify against current code and tests, and cite `<bank>/<id>`; (3) full books or specifications only when deeper rationale is needed.
+  - Keep normal tasks read-only: report `stale` nodes or code contradictions without editing the bank, and never edit generated `html/`. Authorized bank maintenance follows the bank's maintenance rules and regenerates with `kb <bank> render`.
+  - For enduring software concerns, the project's decision file (explicit path from the prompt or `AGENTS.md`, otherwise an existing decision file, defaulting to `docs/decision.md` only when creating a new file) may point to the bank under `Kaynaklar`. Keep rule text, enforcement choices and evidence out of the decision summary.
+
+## Local CLI and launcher contract
+
+---
+
+**Document every project-local launcher or CLI runner in `AGENTS.md` so agents invoke it safely without guessing flags or bypassing guardrails.**
+
+- **Purpose and commands by job** — State what the tool owns and why agents must prefer it over raw commands (such as manual `java -jar` or `docker`). Group concise, verified commands by job and point to `--help` or a linked reference guide for the full flag surface.
+- **Agent flags and non-interactive guardrails** — Specify machine-readable output flags (such as `--json`), global flag placement rules (before or after the subcommand), and an explicit ban on human-only interactive TUIs or pagers.
+- **Safety modes and mutation gates** — Distinguish local, read-only remote and read-write remote modes. For remote mutations, enforce the gate: preview (`--dry-run`) → user confirmation → explicit confirmation flag. List permanently blocked remote actions explicitly.
+- **Exit codes and missing-tool rule** — Record each tool's verified exit-code meanings (for example: `0` success, `1` runtime or check failure, `2` invalid input, configuration or environment; safety-gated CLIs may use `3` for policy, confirmation or safety denial, while static analyzers may use `3` for incomplete analysis). If a documented tool is missing or unavailable, report the gap; never invent rules or fake outputs, and ask before self-updating when update notices appear.
+
+| Symptom / Code | Fix |
+|---|---|
+| `<recurring non-obvious error or exit code>` | `<verified recovery step or escalation>` |
+
+## Law of Demeter and static-analysis findings
+
+---
+
+**Treat static-analysis and Law of Demeter findings as design signals to classify and resolve at the root, never as noise to route around.**
+
+- **What checkers inspect** — Law of Demeter (LoD) checks flag calls on strangers reached through chained expressions, local or loop variables, non-`private` helper methods, streams, lambdas and method references. They also flag hybrid classes: types that mix domain behavior with state-exposing getters or setters.
+- **Build and scope integrity** — Verify the required toolchain or JDK version and compile classes and dependencies before running bytecode-backed checks. Keep full source roots so cross-file type and caller resolution stays intact; narrow targets with `--only` rather than shrinking `--source`.
+- **Exit codes and incomplete analysis** — Treat non-zero exits and incomplete runs conservatively:
+  - `0` — clean result. In bytecode or Java runs, unresolved calls, source errors or type-reading errors may still exit `0`; treat analysis as incomplete until rebuilt with the full classpath and those errors disappear.
+  - `1` — mandatory violation or hybrid class; fix before advancing.
+  - `2` or skipped analysis — tool, environment or coverage error; never treat as passing.
+  - `3` (for example a partial Rust source slice) — incomplete analysis; treat as a failed check.
+- **Root-cause classification before editing** — Separate true defects from legitimate or constrained shapes before changing code:
+  - True defects: encapsulation leak or message chain, hybrid class, or feature envy.
+  - Legitimate or constrained cases: pure data structure or DTO (such as a `record`), fluent API or builder, legacy class debt or external contract constraint, and suspected false alarm (verify with `--show-allowed --only` and record line and reason).
+- **Required fixes** — Apply the smallest design fix at the owning boundary:
+  - Move behavior to the rule owner (*Tell, Don't Ask*).
+  - Simplify stream, lambda and method-reference chains so they delegate to the owner.
+  - Remove bypassing getters or setters on hybrid classes, or convert the type to a pure DTO/`record` only when it carries no domain behavior.
+  - Keep a narrow read interface only for unavoidable UI or reporting boundary reads.
+  - Query the project's principle bank (`kb <bank> search` and `show <id> --full --json`) to justify classification and design decisions; if unavailable, record the gap without inventing rules.
+  - Escalate fixes that require an external contract, threshold or business-rule change to the product owner; pause only the affected step and continue independent ready work.
+- **Forbidden workarounds** — Never split chains into temporary, local or loop variables or helpers to hide origin; never add blind forwarding getters; never weaken tests; and never add unapproved or undocumented suppressions.
+
+## Structure root and nested `AGENTS.md`
+
+---
+
+**Ground every rule, path, command and tool in verified repository evidence. Omit irrelevant sections and never invent commands or policy.**
+
+### Root `AGENTS.md` sections
+
+Include only sections backed by the project. Keep deep procedures in linked guides rather than pasting full skill bodies or long prose.
+
+1. **Documents and decisions** — Link the project's decision file (verified path, defaulting to `docs/decision.md` only when new), active plans, the domain glossary/dictionary and the software concerns bank paired with its in-repo `index.md` when present. Use approved glossary terms consistently; never edit the glossary silently, and propose a one-line definition at task end for missing terms. Distinguish autonomous behavior-preserving technical choices within scope from changes requiring product-owner confirmation (business rules, thresholds, defaults, permissions or error behavior). Link each nested module `AGENTS.md`.
+2. **Architecture, language and module boundaries** — Name the language version, encoding and build guide. State who owns business rules versus UI, transport or I/O adapters. Mirror production packages in tests and forbid tests or ad-hoc `main()` files in production source trees. Record FIRST expectations, the fake/lambda-before-mock hierarchy and failure handling (investigate root cause first; pause only affected work and continue independent ready work).
+3. **Development sources and local tools** — Point to the **Project sources** (`kb`) contract and the **Local CLI and launcher contract** rather than duplicating them. Require verified `<bank>` names paired with in-repo source paths in a narrow table (`Source or tool | Access / command | When to use`) covering `kb` banks, local launchers/CLI runners and troubleshooting or tech-stack guides. Record missing tools as gaps without inventing rules or fake results.
+4. **Skill workflow** — Use a narrow table (`Stage | Skill | What it does`) covering the active stages: research, planning, plan review, orchestration, isolated Red (`*-developer-red`), isolated Green (`*-developer-green`), sequential Red+Green (`*-developer`), refactoring (`*-refactoring`) and blind reading (`clean-code-test-readability`). Note session-start skill selection and language separation (for example English sub-agent prompts versus the project's user/document language).
+5. **Sub-agent brief rules** *(optional when sub-agents are used)* — State the `/` first-character rule (`/<skill> <id> — <English title>`), self-contained briefs, isolation from plans and the project's decision file, read vs write scope separation, concise unbiased Refactor briefs (`Intent`, `Changes`, optional `Constraints`, optional read-only `Sources`/`kb`, `Scope`, `Verification`), and blind reading using tests and code only. Name the prompt composer or validator command if the repository uses one.
+6. **Development workflow, Git discipline and verification** — Record branch naming (ban tool-name branch prefixes), staging verification (`git diff --cached`), commit hooks and limits, atomic Conventional Commits (Red `test` before Green `feat`/`fix`), author/committer checks (`git var GIT_AUTHOR_IDENT` / `git var GIT_COMMITTER_IDENT`; never rewrite to an agent identity), push verification (`git ls-remote` vs `git rev-parse HEAD`), branch protection (no force-push; protect `main` and shared branches) and worktree cleanup. Document inner-loop checks, scope flags (such as `--since`, `--class --since`, `--strict`), short offline fallback wrappers, the **Law of Demeter and static-analysis findings** rules and explicit verified-versus-unverified reporting.
+
+### Nested module `AGENTS.md`
+
+For multi-module repositories, keep module guides short and link back to the root `AGENTS.md` in the opening line instead of duplicating shared language, encoding, Git or verification rules.
+
+- **Project Structure & Module Organization** — source layout, packages, entry point and build outputs.
+- **Build, Test, and Run** — verified module-local commands and runtime arguments.
+- **Coding Style & Naming Conventions** — indentation, naming, logger convention and module boundaries.
+- **Testing Guidelines** — test directory, naming, determinism, fixtures and critical scenarios.
+- **Commit & PR Guidelines** *(only when module-specific)* — extra review, screenshot or operational notes beyond the root rules.
+- **Security & Configuration Tips** — secrets, private registry credentials, local runtime configs and log redaction.
+
+### Authoring and read-only audit
+
+- **Verify before writing:** Confirm every file path, script, command, flag and local tool against the repository. Mark unverified or unavailable tools explicitly.
+- **Preserve what works:** When updating an existing `AGENTS.md`, keep valid local rules, language and layout. Flag contradictions with code, build manifests or CI before changing policy.
+- **Keep scope tight:** Edit only the requested `AGENTS.md` file(s). Leave production code, tests, plans and the project's decision file untouched.
+- **Read-only audit:** When asked to review or audit `AGENTS.md`, report concrete findings with exact locations, impact and proposed fixes, then stop without editing files. Check for: missing sections, stale commands or paths, duplicated root rules in nested modules, contradictions with code, unverified or guessed `kb` bank aliases, missing `--full`/`stale`/`dependents` or read-only/contradiction rules, missing CLI non-interactive/safety-mode/exit-code guardrails, and missing LoD or incomplete-analysis rules.

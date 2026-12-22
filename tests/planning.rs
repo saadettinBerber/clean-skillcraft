@@ -403,3 +403,104 @@ fn scoped_developers_can_trace_a_dependency_before_the_refactor_step() {
         assert!(assignment.contains("assigned files or symbols"), "{role}");
     }
 }
+
+#[test]
+fn agents_md_covers_root_nested_tools_and_read_only_audit() {
+    let skill = standalone("agents-md");
+    for required in [
+        "Root `AGENTS.md` sections",
+        "Nested module `AGENTS.md`",
+        "--json",
+        "--dry-run",
+        "Tell, Don't Ask",
+        "show <id> --full --json",
+        "stale",
+        "dependents",
+        "stop without editing files",
+        "`0`",
+        "`1`",
+        "`2`",
+        "`3`",
+    ] {
+        assert!(skill.contains(required), "{required}");
+    }
+
+    let setup = standalone("development-setup");
+    assert!(setup.contains("/agents-md"));
+
+    let example = include_str!("../docs/agents-md-example.md");
+    for section in [
+        "Belgeler ve kararlar",
+        "Mimari, dil ve modül sınırları",
+        "Geliştirme kaynakları ve yerel araçlar",
+        "Skill akışı",
+        "Alt ajan görev kuralları",
+        "Geliştirme süreci, Git disiplini ve doğrulama",
+        "Alt modül `AGENTS.md` örneği",
+        "show <id> --full --json",
+        "Tell, Don't Ask",
+        "--dry-run",
+        "dev-launcher",
+    ] {
+        assert!(example.contains(section), "{section}");
+    }
+}
+
+#[test]
+fn project_specific_names_do_not_leak_into_skills_or_example() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let files = [
+        "skills/partials/sources.md",
+        "skills/partials/law-of-demeter.md",
+        "skills/partials/local-cli-contract.md",
+        "skills/partials/agents-md-standard.md",
+        "skills/agents-md/SKILL.md",
+        "skills/java-developer-green/SKILL.md",
+        "skills/rust-developer-green/SKILL.md",
+        "skills/java-refactoring/SKILL.md",
+        "skills/rust-refactoring/SKILL.md",
+        "docs/agents-md-example.md",
+    ];
+    let forbidden = ["rpb-data", "atctrsim", "dshctl", "check-it"];
+
+    for rel_path in files {
+        let content = std::fs::read_to_string(format!("{root}/{rel_path}"))
+            .unwrap_or_else(|error| panic!("cannot read {rel_path}: {error}"));
+        let lower = content.to_ascii_lowercase();
+        for name in forbidden {
+            assert!(!lower.contains(name), "found {name:?} in {rel_path}");
+        }
+        let has_rpb_word = content
+            .split(|ch: char| !ch.is_alphanumeric())
+            .any(|word| word.eq_ignore_ascii_case("rpb"));
+        assert!(!has_rpb_word, "found word \"rpb\" in {rel_path}");
+    }
+}
+
+#[test]
+fn law_of_demeter_reaches_production_writers_and_refactorers_only() {
+    for owner in [
+        "agents-md",
+        "java-developer-green",
+        "rust-developer-green",
+        "java-developer",
+        "rust-developer",
+        "java-refactoring",
+        "rust-refactoring",
+    ] {
+        let skill = standalone(owner);
+        for required in ["Tell, Don't Ask", "hybrid"] {
+            assert!(skill.contains(required), "missing {required:?} in {owner}");
+        }
+    }
+
+    for excluded in ["java-developer-red", "rust-developer-red"] {
+        let skill = standalone(excluded);
+        for forbidden in ["Tell, Don't Ask", "hybrid"] {
+            assert!(
+                !skill.contains(forbidden),
+                "unexpected {forbidden:?} in {excluded}"
+            );
+        }
+    }
+}

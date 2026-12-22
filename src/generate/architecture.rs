@@ -176,3 +176,12 @@ fn development_setup_builds_on_research_without_writing_a_plan() {
     let text = rules(setup.output);
     assert!(!text.contains("## Decision summary"));
 }
+
+#[test]
+fn agents_md_builds_on_research_without_decision_or_plan_templates() {
+    let skill = spec("skills/agents-md/SKILL.md");
+    assert_eq!(skill.core, "skills/codebase-research/SKILL.md");
+    let text = rules(skill.output);
+    assert!(!text.contains("## Decision summary"));
+    assert!(!text.contains("## Test sınırı"));
+}

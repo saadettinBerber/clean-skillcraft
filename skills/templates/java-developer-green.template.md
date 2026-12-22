@@ -19,4 +19,6 @@ Implement the approved design, combine with the verified Red handoff, pass tests
 
 {{include:skills/partials/java-references.md}}
 
+{{include:skills/partials/law-of-demeter.md}}
+
 {{core}}

@@ -205,3 +205,29 @@ fn recommendations_distinguish_sequential_agent_reuse_from_parallel_work() {
     let guidance = fragment_text("resource-guidance");
     assert!(guidance.contains("Ardışık Red ve Green"));
 }
+
+#[test]
+fn agents_md_standard_belongs_only_to_agents_md() {
+    assert_fragment_owners("agents-md-standard", &["agents-md"]);
+}
+
+#[test]
+fn law_of_demeter_reaches_green_sequential_refactoring_and_agents_md_only() {
+    assert_fragment_owners(
+        "law-of-demeter",
+        &[
+            "agents-md",
+            "java-developer-green",
+            "rust-developer-green",
+            "java-developer",
+            "rust-developer",
+            "java-refactoring",
+            "rust-refactoring",
+        ],
+    );
+}
+
+#[test]
+fn local_cli_contract_belongs_only_to_agents_md() {
+    assert_fragment_owners("local-cli-contract", &["agents-md"]);
+}

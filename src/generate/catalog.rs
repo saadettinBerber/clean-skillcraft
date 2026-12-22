@@ -27,6 +27,7 @@ catalog! {
     RESEARCH: "thinking-before-coding", "skills/codebase-research/SKILL.md", &[];
 
     DEVELOPMENT_SETUP: "development-setup", RESEARCH.core, &[];
+    AGENTS_MD: "agents-md", RESEARCH.core, &[];
     DECISION: "decision", "skills/cores/decision-management.md", &[];
 
     PRINCIPLES: "clean-code-principles", "skills/cores/clean-code-principles.md", &[];

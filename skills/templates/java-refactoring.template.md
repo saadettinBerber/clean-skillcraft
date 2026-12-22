@@ -14,3 +14,5 @@ description: Refactor Java production code and tests on green using the full che
 {{include:skills/partials/refactoring.md}}
 
 {{include:skills/partials/java-refactoring.md}}
+
+{{include:skills/partials/law-of-demeter.md}}

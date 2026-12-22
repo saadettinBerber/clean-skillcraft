@@ -36,4 +36,4 @@ Verify syntax and inspect the effective settings from the project directory. Con
 
 Return a compact inline proposal with the observed baseline, confirmed choices, recommended changes and reasons, fallback triggers and unanswered questions. Explain the first verification step and when to reassess. For example, when two items edit the same module, sequence them even if two worktrees fit.
 
-For a requested decision file, pass only approved choices and their sources to `/decision`. For a feature plan, pass the confirmed workflow to the appropriate planner. Stop after the proposal and any requested configuration. Leave development, worktree creation and dispatch to their owners.
+For a requested decision file, pass only approved choices and their sources to `/decision`. For a project `AGENTS.md` or nested module guides, pass observed commands, local tools and boundaries to `/agents-md`. For a feature plan, pass the confirmed workflow to the appropriate planner. Stop after the proposal and any requested configuration. Leave development, worktree creation and dispatch to their owners.

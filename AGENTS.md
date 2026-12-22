@@ -20,6 +20,9 @@ Maintain shared rules and added behavior in these sources:
   → `skills/decision/SKILL.md`. Share the decision format and development standards with the planners.
 - `skills/codebase-research/SKILL.md` + `skills/templates/development-setup.template.md`
   → `skills/development-setup/SKILL.md`. Include development standards without the decision format.
+- `skills/codebase-research/SKILL.md` + `skills/templates/agents-md.template.md`
+  + `skills/partials/agents-md-standard.md`, `local-cli-contract.md`, `law-of-demeter.md`, `document-style.md` and `sources.md`
+  → `skills/agents-md/SKILL.md`.
 - `skills/codebase-research/SKILL.md` + `skills/templates/thinking-before-coding.template.md`
   → `skills/thinking-before-coding/SKILL.md`.
 - `skills/cores/clean-code-principles.md` + `skills/templates/clean-code-principles.template.md`
@@ -79,6 +82,10 @@ Keep the common process in `skills/partials/refactor-common.md` and the two chec
 Keep developer rules split across `skills/partials/developer-scope.md` (shared assignment rules),
 `skills/partials/developer-red.md` (Red), `skills/partials/developer-green.md` (Green) and
 `skills/partials/developer-sequential.md` (sequential Red+Green commit, continuation and closure).
+Share `skills/partials/law-of-demeter.md` across `agents-md`, Green developers, sequential developers
+and language refactoring skills (`java-refactoring`, `rust-refactoring`); exclude it from Red-only skills.
+Refer to the project's decision file by role in skills, defaulting to `docs/decision.md` only for new
+files when unspecified.
 Use a separate Markdown paragraph for each shared include. The generator emits repeated block includes
 once per output across its layers and template. Inline includes retain each occurrence.
 Regenerate all complete skills with `cargo run --locked -- generate`.

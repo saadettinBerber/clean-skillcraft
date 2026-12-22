@@ -14,3 +14,5 @@ description: Refactor Rust production code and tests on green using the full che
 {{include:skills/partials/refactoring.md}}
 
 {{include:skills/partials/rust-refactoring.md}}
+
+{{include:skills/partials/law-of-demeter.md}}

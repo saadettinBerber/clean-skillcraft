@@ -1,6 +1,6 @@
 ---
 name: decision
-description: Create, update or validate a project decision summary in place or inline. Use for decision.md, development standards and work order consistency. Leave detailed planning and implementation to their owners.
+description: Create, update or validate the project's decision file (default docs/decision.md) in place or inline. Use for decision records, development standards and work order consistency. Leave detailed planning and implementation to their owners.
 ---
 
 # Maintain project decisions

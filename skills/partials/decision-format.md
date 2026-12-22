@@ -18,7 +18,7 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 
 | File when used | Contents |
 |---|---|
-| `docs/decision.md` | Target, sources, standards, work, order and merge rules |
+| `<decision-file>` (default `docs/decision.md`) | Target, sources, standards, work, order and merge rules |
 | `docs/plans/research.md` | Observations, design, source evidence and affected dependencies |
 | `docs/plans/D<n>-<git-username>.md` | Item scope, test boundary, journeys, verification and finish |
 | `docs/plans/sub-agent/D<n>-<git-username>-Y<m>.md` | One journey's self-contained brief |
@@ -26,7 +26,7 @@ Replace the placeholders with actual IDs in the summary and files. For example, 
 | `docs/plans/sub-agent/R<n>.md` | Explicit refactor point covering named journeys, slices or items |
 | `docs/plans/sub-agent/D<n>-<git-username>-<k>.md` | A slice brief for work without an item plan |
 
-- Keep an existing decision file at its current path and adapt relative links. For a new file use `docs/decision.md` unless the project specifies another path.
+- Resolve the project's decision file from the prompt or `AGENTS.md` first, keep an existing decision file at its current path and adapt relative links, and use `docs/decision.md` only for a new file when no other path is specified.
 - The planner updates plans in place. Preserve item IDs and never reuse them. Keep evidence tied to the revision it verified.
 - Check the Markdown links, work IDs and references between the summary, plans and briefs.
 
