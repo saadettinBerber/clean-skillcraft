@@ -6,6 +6,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 
 - **Skill authoring** — [`skill-crafting`](skills/skill-crafting/SKILL.md)
 - **Project setup and decisions** — [`development-setup`](skills/development-setup/SKILL.md), [`agents-md`](skills/agents-md/SKILL.md), [`agents-md-dev-launcher`](skills/agents-md-dev-launcher/SKILL.md), [`decision`](skills/decision/SKILL.md), [`plan-formatter`](skills/plan-formatter/SKILL.md)
+- **Sub-agent briefs** — [`sub-agent-brief`](skills/sub-agent-brief/SKILL.md), [`sub-agent-brief-development`](skills/sub-agent-brief-development/SKILL.md)
 - **Research & design:** `codebase-research`, `thinking-before-coding`
 - **Clean Code foundations:** `clean-code-principles`, `clean-code-formatting`, `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`
 - **Refactoring** — `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring`
@@ -15,7 +16,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 - **Markdown documents** — `markdown-page`, `generate-markdown`, `generate-markdown-with-review`, `visual-verification`
 - **Source verification** — `verified-notes`, `verified-notes-reviewer`
 
-The [skill review](docs/skill-review.md) maps all 44 skills to their responsibilities and handoffs.
+The [skill review](docs/skill-review.md) maps all 46 skills (2 direct sources and 44 generated) to their responsibilities and handoffs.
 
 ## Writing in plain Markdown
 
@@ -52,13 +53,14 @@ Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) 
 
 For example, a local file named `HTTP 429.pdf` can fail to open. In [Red](skill-sources/partials/development/developer-red.md#red), contrast this failure with an actual rate limit. In [Green](skill-sources/partials/development/developer-green.md#green), preserve the error kind through the event that the UI receives. During [refactoring](skill-sources/partials/clean-code/refactor-common.md), trace both paths and check whether the UI can still distinguish them when the wording changes.
 
-The [development brief](sub-agent-templates/partials/development-brief.md#prepare-an-assigned-brief) covers a journey, a slice or the assigned Red or Green step. [`plan-formatter`](skills/plan-formatter/SKILL.md) and orchestrators share a [refactor brief](sub-agent-templates/partials/agent-prompts.md#refactor-brief) for Java and Rust. It stays concise and unbiased, giving the domain intent, change range, optional constraints and read-only project sources (such as `kb` banks) rather than preconceived traces or assumptions. A reviewer can follow a dependency beyond the files assigned for editing, subject to the stated read limits. [Independent reading](skill-sources/partials/development/plan-free-reading.md) stays blind to the plan.
+The [development brief](sub-agent-templates/partials/development-brief.md#prepare-an-assigned-brief) covers a journey, a slice or the assigned Red or Green step. [`sub-agent-brief`](skills/sub-agent-brief/SKILL.md) prepares general-purpose sub-agent briefs under the shared [brief contract](sub-agent-templates/partials/brief-contract.md), while [`sub-agent-brief-development`](skills/sub-agent-brief-development/SKILL.md), [`plan-formatter`](skills/plan-formatter/SKILL.md) and orchestrators share the [refactor brief](sub-agent-templates/partials/agent-prompts.md#refactor-brief) for Java and Rust. It stays concise and unbiased, giving the domain intent, change range, optional constraints and opt-in read-only project sources (such as `kb` banks) rather than preconceived traces or assumptions. A reviewer can follow a dependency beyond the files assigned for editing, subject to the stated read limits. [Independent reading](skill-sources/partials/development/plan-free-reading.md) stays blind to the plan.
 
 ## Source Structure
 
-- `skill-sources/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `plan-formatting`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
-- `skill-sources/partials/`, `sub-agent-templates/partials/`, `agents-md/partials/`, `dev-launcher/partials/` — shared fragments (`research`, `planner`, `plan-templates`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `agent-prompts`, `development-brief`, `plan-free-reading`, `agents-md-standard`, `local-cli-contract`, `dev-launcher-tools`, `law-of-demeter`) and language family tables/additions (`java-*`, `rust-*`)
-- `skill-sources/templates/`, `agents-md/templates/`, `dev-launcher/templates/` — decorator templates combining cores and partials
+- `skill-sources/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `plan-formatting`, `sub-agent-brief`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
+- `skill-sources/partials/`, `sub-agent-templates/partials/`, `agents-md/partials/`, `dev-launcher/partials/` — shared fragments (`research`, `planner`, `plan-templates`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `brief-contract`, `agent-prompts`, `development-brief`, `plan-free-reading`, `agents-md-standard`, `local-cli-contract`, `dev-launcher-tools`, `law-of-demeter`, `sources`, `closure`) and language family tables/additions (`java-*`, `rust-*`)
+- `skill-sources/templates/`, `sub-agent-templates/templates/`, `agents-md/templates/`, `dev-launcher/templates/` — decorator templates combining cores and partials (`sub-agent-templates/examples/`, `agents-md/examples/`, and `dev-launcher/examples/` hold reference examples)
+- Storage-agnostic 4-point software-concerns consistency & freshness gate — shared across `agents-md/`, `sources.md`, `closure.md` and `law-of-demeter.md`, with the `kb` binding owned once in `sources.md` and referenced/demonstrated in `dev-launcher/`
 - `docs/skill-decorator.md` — decorator layering guide
 
 ## Planning a change

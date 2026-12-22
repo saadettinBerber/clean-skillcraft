@@ -7,7 +7,7 @@ description: Format an approved engineering plan into repository Markdown templa
 
 This skill is a Decorator. It extends the language-neutral plan formatting core with repository document style, decision summary format, item-plan templates and sub-agent brief contracts.
 
-- **Boundary:** Use `*-planner` to make engineering decisions and run review, `decision` to manage a standalone decision file independently of a plan, and `*-orchestrator` to commit briefs, dispatch agents and integrate merges. `plan-formatter` only renders already approved decisions into Markdown templates.
+- **Boundary:** Use `*-planner` to make engineering decisions and run review, `decision` to manage a standalone decision file independently of a plan, `sub-agent-brief` / `sub-agent-brief-development` to draft or audit standalone briefs outside full plan rendering, and `*-orchestrator` to commit briefs, dispatch agents and integrate merges. `plan-formatter` only renders already approved decisions into Markdown templates.
 
 {{core}}
 
@@ -16,6 +16,8 @@ This skill is a Decorator. It extends the language-neutral plan formatting core 
 {{include:skill-sources/partials/development/decision-format.md}}
 
 {{include:skill-sources/partials/development/plan-templates.md}}
+
+{{include:sub-agent-templates/partials/brief-contract.md}}
 
 {{include:sub-agent-templates/partials/development-brief.md}}
 

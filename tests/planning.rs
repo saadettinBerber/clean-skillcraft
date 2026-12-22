@@ -23,6 +23,11 @@ fn constraint_field(line: &str) -> bool {
     label.starts_with("Kısıt")
 }
 
+fn english_constraint_field(line: &str) -> bool {
+    let label = line.trim_start_matches(['#', '|', ' ', '-', '*']);
+    label.starts_with("Constraints")
+}
+
 fn check_decision(summary: &str) {
     assert!(summary.contains("| Yazılım kaygıları |"));
     assert!(!summary.lines().any(constraint_field), "{summary}");
@@ -44,10 +49,15 @@ fn each_item_has_one_constraint_table() {
 
 #[test]
 fn a_scoped_agent_receives_the_applicable_constraint() {
-    for name in ["plan-formatter", "java-orchestrator", "rust-orchestrator"] {
+    for name in [
+        "sub-agent-brief-development",
+        "plan-formatter",
+        "java-orchestrator",
+        "rust-orchestrator",
+    ] {
         let skill = standalone(name);
-        let brief = template(&skill, "/<atanan skill>");
-        assert!(brief.lines().any(constraint_field), "{name}");
+        let brief = template(&skill, "/<assigned-skill>");
+        assert!(brief.lines().any(english_constraint_field), "{name}");
     }
 }
 
@@ -176,6 +186,8 @@ fn planners_route_standalone_choices_to_their_owners() {
             "### Refactor brief",
             "## Prepare an assigned brief",
             "## Brief development and verification agents",
+            "## Sub-agent brief contract",
+            "### Blind-read brief",
         ] {
             assert!(!planner.contains(omitted), "unexpected {omitted:?}");
         }
@@ -234,15 +246,33 @@ fn onboarding_investigation_is_read_only() {
 
 #[test]
 fn subagent_brief_rules_require_english_and_zero_plan_references() {
+    let general_brief = standalone("sub-agent-brief");
+    let dev_brief = standalone("sub-agent-brief-development");
     let formatter = standalone("plan-formatter");
     let java_orch = standalone("java-orchestrator");
     let rust_orch = standalone("rust-orchestrator");
-    for skill in [&formatter, &java_orch, &rust_orch] {
-        assert_eq!(skill.matches("- **Language:**").count(), 1);
-        assert!(skill.contains("Write sub-agent prompts, follow-ups and handoffs in English"));
-        assert!(
-            skill.contains("Never mention or reference external plan, decision or research paths")
-        );
+    for (name, skill) in [
+        ("sub-agent-brief", &general_brief),
+        ("sub-agent-brief-development", &dev_brief),
+        ("plan-formatter", &formatter),
+        ("java-orchestrator", &java_orch),
+        ("rust-orchestrator", &rust_orch),
+    ] {
+        assert_eq!(skill.matches("- **Language:**").count(), 1, "{name}");
+        for required in [
+            "Write sub-agent prompts, follow-ups and handoffs in English",
+            "Never mention or reference external plan, decision or research paths",
+            "Inline rationale (multi-source):",
+            "domain rule | software concern | architecture/language invariant | coding principle | security/performance/concurrency constraint | project decision",
+            "First-character `/` discipline:",
+            "byte 0 of the dispatched brief must be `/`",
+            "Placeholder-free dispatch gate:",
+            "Never dispatch a brief that still contains unresolved placeholders",
+            "`local only` (default) or explicit `push authorized`",
+            "cannot grant permission to push on its own",
+        ] {
+            assert!(skill.contains(required), "missing {required:?} in {name}");
+        }
     }
     for skill in [JAVA, RUST, &java_orch, &rust_orch] {
         assert!(skill.contains("free of usernames by default"));
@@ -351,11 +381,17 @@ fn check_investigation(name: &str) {
 
 #[test]
 fn scoped_briefs_distinguish_read_access_from_edit_ownership() {
-    for name in ["plan-formatter", "java-orchestrator", "rust-orchestrator"] {
+    for name in [
+        "sub-agent-brief",
+        "sub-agent-brief-development",
+        "plan-formatter",
+        "java-orchestrator",
+        "rust-orchestrator",
+    ] {
         let skill = standalone(name);
-        let brief = template(&skill, "/<atanan skill>");
-        assert!(brief.contains("**Okuma kapsamı**"), "{name}");
-        assert!(brief.contains("**Yazma kapsamı**"), "{name}");
+        let brief = template(&skill, "/<assigned-skill>");
+        assert!(brief.contains("**Read scope**"), "{name}");
+        assert!(brief.contains("**Write scope**"), "{name}");
     }
     for language in ["java", "rust"] {
         for role in [
@@ -396,10 +432,67 @@ fn planners_and_leads_send_the_same_refactor_context_in_both_languages() {
     let brief = template(&formatter, "/<refactoring skill> <point>");
     check_refactor_context(brief);
 
-    for role in ["plan-formatter", "java-orchestrator", "rust-orchestrator"] {
+    for role in [
+        "sub-agent-brief-development",
+        "plan-formatter",
+        "java-orchestrator",
+        "rust-orchestrator",
+    ] {
         let skill = standalone(role);
         assert_eq!(skill.matches(brief).count(), 1, "{role}");
-        assert!(skill.contains("Blind readers receive only tests and the code they reach"));
+        assert!(
+            skill.contains("Blind readers receive only tests and the code they reach"),
+            "{role}"
+        );
+        assert!(
+            skill.contains("Any scoped developer or refactor agent may consult explicitly listed, verified read-only project sources or `kb` banks while keeping plans and decision files closed"),
+            "{role}"
+        );
+        let (_, blind_section) = split_at_marker(&skill, "### Blind-read brief");
+        assert!(
+            blind_section.contains("Do **not** include `Intent`, `Acceptance criteria`, `Decisions & rationale`, `Constraints`, `Sources`, commit messages, plan paths or decision-file paths"),
+            "{role}"
+        );
+        let blind_template = template(blind_section, "/clean-code-test-readability");
+        for allowed in ["**Mode**", "**Read scope**", "**Checklist**", "**Report**"] {
+            assert!(
+                blind_template.contains(allowed),
+                "missing {allowed:?} in {role}"
+            );
+        }
+        for forbidden in [
+            "**Intent**",
+            "**Acceptance criteria**",
+            "**Decisions & rationale**",
+            "**Constraints**",
+            "**Sources**",
+        ] {
+            assert!(
+                !blind_template.contains(forbidden),
+                "unexpected {forbidden:?} in {role} blind-read template"
+            );
+        }
+    }
+
+    for role in [
+        "sub-agent-brief-development",
+        "plan-formatter",
+        "java-orchestrator",
+        "rust-orchestrator",
+        "java-refactoring",
+        "rust-refactoring",
+        "java-developer",
+        "rust-developer",
+        "java-developer-red",
+        "rust-developer-red",
+        "java-developer-green",
+        "rust-developer-green",
+    ] {
+        let skill = standalone(role);
+        assert!(
+            !skill.contains("Other scoped agents need no bank access"),
+            "stale bank restriction in {role}"
+        );
     }
 
     for role in ["java-refactoring", "rust-refactoring"] {
@@ -444,7 +537,12 @@ fn scoped_developers_can_trace_a_dependency_before_the_refactor_step() {
         let skill = standalone(role);
         let (assignment, _) = split_at_marker(&skill, marker);
 
-        assert!(assignment.contains("callers and dependencies"), "{role}");
+        assert!(
+            assignment.contains(
+                "callers, dependencies and any read-only sources explicitly listed in the brief"
+            ),
+            "{role}"
+        );
         assert!(assignment.contains("assigned files or symbols"), "{role}");
     }
 }
@@ -482,12 +580,42 @@ fn agents_md_covers_root_nested_tools_and_read_only_audit() {
         "Alt ajan görev kuralları",
         "Geliştirme süreci, Git disiplini ve doğrulama",
         "Alt modül `AGENTS.md` örneği",
-        "show <id> --full --json",
         "Tell, Don't Ask",
         "--dry-run",
         "<proje-cli>",
+        "Yazılım kaygıları tutarlılık ve güncellik kuralları",
+        "Kod ve test hizası",
+        "Bağlantı, bağımlılık ve dizin bütünlüğü",
+        "Çelişki ve tekrar denetimi",
+        "Doğrulayıcı / yeniden üretim adımı",
     ] {
         assert!(example.contains(section), "{section}");
+    }
+    let standard = include_str!("../agents-md/partials/agents-md-standard.md");
+    for required in [
+        "Concerns authority and location",
+        "Four-point add/update/remove consistency & freshness gate",
+        "code and test alignment",
+        "link, dependency and index integrity",
+        "conflict and duplication check",
+        "configured validator/rebuild step",
+        "never hand-edit generated outputs",
+    ] {
+        assert!(standard.contains(required), "{required} in standard");
+    }
+    for (rel_path, content) in [
+        ("agents-md/partials/agents-md-standard.md", standard),
+        ("agents-md/examples/agents-md-example.md", example),
+    ] {
+        let lower = content.to_ascii_lowercase();
+        assert!(
+            !lower.contains("knowledge-bank") && !lower.contains("kb_no_update_check"),
+            "unexpected kb lock-in in {rel_path}"
+        );
+        let has_kb_word = content
+            .split(|ch: char| !ch.is_alphanumeric())
+            .any(|word| word.eq_ignore_ascii_case("kb"));
+        assert!(!has_kb_word, "unexpected kb word lock-in in {rel_path}");
     }
     assert!(
         !skill.contains("dev-launcher"),
@@ -518,8 +646,50 @@ fn agents_md_dev_launcher_extends_agents_md_with_verified_toolchain() {
         "Never auto-install or auto-update tools",
         "Root `AGENTS.md` sections",
         "stop without editing files",
+        "missing",
+        "stale",
+        "depends-on",
+        "dependents",
+        "show <id> --full --json",
+        "kb <bank> render",
+        "KB_NO_UPDATE_CHECK=1",
+        "html/",
     ] {
         assert!(skill.contains(required), "{required}");
+    }
+
+    let dev_example = include_str!("../dev-launcher/examples/agents-md-dev-launcher-example.md");
+    for required in [
+        "missing",
+        "stale",
+        "depends-on",
+        "dependents",
+        "show <id> --full --json",
+        "kb <bank> render",
+        "KB_NO_UPDATE_CHECK=1",
+        "html/",
+    ] {
+        assert!(
+            dev_example.contains(required),
+            "missing {required:?} in dev-launcher example"
+        );
+    }
+
+    let sources = include_str!("../skill-sources/partials/development/sources.md");
+    for required in [
+        "missing --json",
+        "stale --json",
+        "depends-on <id> --json",
+        "dependents <id> --json",
+        "show <id> --full --json",
+        "kb <bank> render",
+        "KB_NO_UPDATE_CHECK=1",
+        "without hand-editing `html/`",
+    ] {
+        assert!(
+            sources.contains(required),
+            "missing {required:?} in sources.md"
+        );
     }
 
     let root = env!("CARGO_MANIFEST_DIR");
@@ -545,6 +715,28 @@ fn agents_md_dev_launcher_extends_agents_md_with_verified_toolchain() {
 }
 
 #[test]
+fn closure_enforces_four_point_concerns_consistency_gate() {
+    for name in [
+        "java-developer",
+        "rust-developer",
+        "java-orchestrator",
+        "rust-orchestrator",
+    ] {
+        let skill = standalone(name);
+        for required in [
+            "for read-only sources report proposed changes",
+            "all four consistency and freshness checks",
+            "code and test alignment",
+            "link, dependency and index integrity",
+            "conflict and duplication check",
+            "configured validator or rebuild step without hand-editing generated views",
+        ] {
+            assert!(skill.contains(required), "missing {required:?} in {name}");
+        }
+    }
+}
+
+#[test]
 fn project_specific_names_do_not_leak_into_skills_or_example() {
     let root = env!("CARGO_MANIFEST_DIR");
     let files = [
@@ -554,7 +746,12 @@ fn project_specific_names_do_not_leak_into_skills_or_example() {
         "agents-md/partials/agents-md-standard.md",
         "skills/agents-md/SKILL.md",
         "skills/plan-formatter/SKILL.md",
+        "skills/sub-agent-brief/SKILL.md",
+        "skills/sub-agent-brief-development/SKILL.md",
+        "sub-agent-templates/partials/brief-contract.md",
         "sub-agent-templates/partials/development-brief.md",
+        "sub-agent-templates/examples/sub-agent-brief-example.md",
+        "sub-agent-templates/examples/sub-agent-brief-development-example.md",
         "skills/java-developer-green/SKILL.md",
         "skills/rust-developer-green/SKILL.md",
         "skills/java-refactoring/SKILL.md",

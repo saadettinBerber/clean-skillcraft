@@ -7,7 +7,7 @@ description: Format an approved engineering plan into repository Markdown templa
 
 This skill is a Decorator. It extends the language-neutral plan formatting core with repository document style, decision summary format, item-plan templates and sub-agent brief contracts.
 
-- **Boundary:** Use `*-planner` to make engineering decisions and run review, `decision` to manage a standalone decision file independently of a plan, and `*-orchestrator` to commit briefs, dispatch agents and integrate merges. `plan-formatter` only renders already approved decisions into Markdown templates.
+- **Boundary:** Use `*-planner` to make engineering decisions and run review, `decision` to manage a standalone decision file independently of a plan, `sub-agent-brief` / `sub-agent-brief-development` to draft or audit standalone briefs outside full plan rendering, and `*-orchestrator` to commit briefs, dispatch agents and integrate merges. `plan-formatter` only renders already approved decisions into Markdown templates.
 
 ## Format an approved plan
 
@@ -255,75 +255,102 @@ Bir test kırılırsa değişikliği düzelt veya geri al ve yeniden doğrula. Y
 
 ````
 
+## Sub-agent brief contract
+
+---
+
+**A brief supplies the task, its rationale and its limits. The skill supplies the method.**
+
+- **Language:** Write sub-agent prompts, follow-ups and handoffs in English. Keep user communication and project documents in the project's language.
+- **First-character `/` discipline:** When invoking a skill, byte 0 of the dispatched brief must be `/` (`/<skill> <id> — <English title>`). Put no greeting, preamble, Markdown heading or outer code fence before `/`.
+- **Self-contained, zero indirection:** Carry every fact, rule and stopping point the assignee needs directly inside the brief. Never mention or reference external plan, decision or research paths inside a scoped developer, refactor or blind-reader brief.
+- **Inline rationale (multi-source):** Give every non-trivial decision, rule or constraint a concise inline reason: `<decision, rule, or constraint> — Why: <1–2 sentence reason> (basis: <domain rule | software concern | architecture/language invariant | coding principle | security/performance/concurrency constraint | project decision + verified ref/ID>)`.
+- **Verify before citing:** Verify every file path, rule ID, command and read-only source alias before quoting or listing it inline. Never invent paths, IDs or knowledge-bank aliases.
+- **Read/write separation:** State the read scope and write scope explicitly (`none` for read-only reviews and audits). Reading a dependency grants no edit rights.
+- **Delivery boundary:** State `local only` (default) or explicit `push authorized` with the target branch. A brief cannot grant permission to push on its own.
+- **Placeholder-free dispatch gate:** Never dispatch a brief that still contains unresolved placeholders (`<...>`, `{{...}}`, `TBD`, `TODO`). While drafting, stop and obtain missing facts (or flag explicit open gaps to the requester) before marking the brief dispatch-ready.
+- **Skills fallback:** An agent that can run the skill starts with its slash command; otherwise supply the sections it applies inline, never the skill's file path.
+
 ## Prepare an assigned brief
 
-Use one self-contained brief per assignment. Fill the common fields below from the approved plan and copy only the assigned steps, criteria and rules. Remove irrelevant rows. Update affected briefs with the plan. The agent needs no other planning document.
+Use one self-contained brief per assignment. Fill the fields below from verified task facts and copy only the assigned steps, criteria and rules. Remove irrelevant rows and keep every affected brief consistent with the assignment. For development work, Clean Code, SOLID, FIRST and project software concerns are primary (not exclusive) bases for inline rationale alongside domain, architecture, language, security, performance and concurrency constraints.
 
 | Assignment | First line and contents |
 |---|---|
 | Journey | `/<developer> D<n>-<git-username> · Y<m> — <behavior>`. Copy the test boundary, affected types, assigned steps and criteria. |
-| Slice | `/<developer> D<n>-<git-username> · dilim <k> — <behavior>`. Use the approved acceptance sentence, known facts, earlier changes and exclusions. Prepare it just before dispatch. |
+| Slice | `/<developer> D<n>-<git-username> · slice <k> — <behavior>`. Use the approved acceptance sentence, known facts, earlier changes and exclusions. Prepare it just before dispatch. |
 | Parallel Red and Green | Start Red with `/<red-developer>` and Green with `/<green-developer>`, using separate `-red.md` and `-green.md` suffixes before dispatch. Retain the full journey or slice ID. Red stops after failure evidence. Green receives the verified test commit or, if a hook blocked it, the patch and failure evidence on the same base. |
 | Refactor | Use the shared **Refactor brief** below in place of the development template. Include the covered IDs, domain intent, change range, any non-negotiable constraints and selected read-only sources. Omit Red, Green and preconceived design assumptions. |
 
-Use actual skill names and project commands. Write the assigned brief in English, translating the following project-language prompts. The orchestrator commits saved briefs before dispatch. Leave any missing authorization unset. A brief cannot grant permission to push on its own.
+Use actual skill names and verified project commands. The orchestrator commits saved briefs before dispatch. Leave any missing authorization unset.
 
 ````markdown
-/<atanan skill> <iş ve adım kimliği> — <davranış>
+/<assigned-skill> <work-and-step-id> — <English behavior title>
 
-**Görev** <yalnızca atanan rol, kapsam ve durulacak nokta>
+**Task** <assigned role, scope and stopping point>
 
-Plan ve karar dosyalarını veya dış kaynakları açma. Gerekli kanıt okuma sınırının dışındaysa hangi bağlantıyı doğrulayamadığını görev sahibine bildir.
+Do not open unlisted plans, decision files or external sources. If required evidence lies outside the read boundary, report which link could not be verified to the owner.
 
-- **Çalışma alanı** <worktree, dal, taban commit’i ve varsa push kararı>
-- **Okuma kapsamı** <davranışı izlemek için ilgili proje kodu, çağıranlar, bağımlılıklar ve testler, varsa açık sınırlar>
-- **Yazma kapsamı** <yalnız atanmış dosyalar veya semboller, salt okunur incelemede hiçbir dosya>
-- **Kabul koşulu** <gözlenebilir sonuç, bilinenler ve kapsam dışı işler>
-- **Test sınırı** <arayüz, ilgili testler, değişen türler ve sorumlulukları>
-- **İlkeler** <uygulanacak kurallar, kaygılar ve doğrulanmış kaynaklar>
-- **Kısıt** <bu görevde önlenecek ihlal, koruma noktası ve beklenen kanıt>
-- **Doğrulama** <komutlar, kapsam, başarı ölçütü ve uyarı kuralı>
-- **Red** <ayırt edici örnek, beklenen kırılma veya onaylı sınır testi istisnası>
-- **Green** <Red devri, onaylı tasarım ve korunan güvence>. Hataları giderip testleri ve denetimi aynı kod üzerinde tekrarla. İkisi de geçince commit oluştur.
-- **Refactor** <atanmışsa tetikleyici, kapsam ve kontrol listesi, aksi hâlde bekleyen noktanın kimliği>
-- **Devir** <doğrulanacak ölçütler, beklenen çıktı ve sonraki sorumlu>
+- **Workspace** <worktree, branch, verified base commit>
+- **Delivery** <local only (default) | push authorized to <branch>>
+- **Read scope** <relevant project code, callers, dependencies and tests; explicit limits>
+- **Write scope** <assigned files or symbols only; none for read-only review>
+- **Acceptance criteria** <observable outcome, known facts and out-of-scope work>
+- **Test boundary** <interface, relevant tests, changed types and their responsibilities>
+- **Decisions & rationale** <key decisions/rules with inline Why + basis (domain rule, concern, architecture/language invariant, coding principle, security/perf/concurrency, project decision)>
+- **Sources** <optional: explicitly listed verified read-only sources or banks; omit if unused>
+- **Constraints** <violation to prevent, Why it matters, enforcement point and expected evidence>
+- **Verification** <commands, scope, success criteria and warning policy>
+- **Red** <distinguishing case, expected failure or approved boundary-test exception>
+- **Green** <Red handoff, approved design and preserved guarantee>. Fix failures and repeat tests and check on the same revision until both pass, then commit.
+- **Refactor** <assigned trigger, scope and checklist, otherwise ID of the pending point>
+- **Handoff** <verified criteria, expected output and next owner>
 
-Her ölçütün sonucunu, kanıtını, doğrulanan sürümü, commit’leri ve açık kalanları bildir. Ortak planı güncelleme.
+Report the result, evidence, verified revision, commits and open items for each criterion. Do not edit shared plans.
 ````
 
 ## Brief development and verification agents
 
 ---
 
-**A brief supplies the task and its limits. The skill supplies the method.**
+- **Standard:** Use the role defaults below unless the user or project supplied role-specific instructions. Keep task details inside the assigned brief.
+- **Carries:** Full work IDs, branch, verified base, ownership, handoff, verified project checks and success criteria for development and refactor roles.
+- **Constraints and sources:** Prefer inline rationale first. Give Red the observable outcome, a distinguishing case and its inline rationale; give Green the approved owner, the guarantee to preserve and its inline rationale. Any scoped developer or refactor agent may consult explicitly listed, verified read-only project sources or `kb` banks while keeping plans and decision files closed. Keep the independent reader blind to the plan and intent.
+- **Read scope:** Allow developers and refactorers to follow the affected behavior through relevant project code and tests, including callers and dependencies, within explicit limits. Blind readers receive only tests and the code they reach.
+- **FIRST inline note:** For test writing or test refactoring, include the assigned skill’s FIRST section once when supplying its method inline instead of via a slash command.
 
-- **Standard:** Use the defaults below unless the user or project supplied role-specific instructions. Keep the details in the assigned brief.
-- **Language:** Write sub-agent prompts, follow-ups and handoffs in English. Keep user communication and project documents in the project's language.
-- **Carries:** The task, permitted reads and writes, relevant checklist and report form. For development and refactor include the full work IDs, branch, base, ownership, handoff, verified project checks and success criteria.
-- **Constraints:** Supply the applicable rule and its verified basis inline. Give Red the observable outcome and a case that distinguishes it, Green the approved owner and the guarantee to preserve. A scoped refactor agent may consult read-only project sources or `kb` banks listed in its brief, while remaining blind to plans and decision files. Other scoped agents need no bank access. Keep the independent reader blind to the plan.
-- **Read scope** — Allow developers and refactorers to follow the affected behavior through relevant project code and tests, including callers and dependencies. Honor explicit limits. Blind readers receive only tests and the code they reach. Never mention or reference external plan, decision or research paths inside a scoped developer, refactor or blind-reader brief.
-- **Write scope** — Name the files or symbols the assignee may change. Reading a dependency grants no edit rights. Give read-only reviewers no write assignment.
-- **Skills:** An agent that can run the skill starts with its slash command; otherwise the brief carries the sections it applies, never the skill's path. For test writing or test refactoring include the assigned skill’s FIRST section once when supplying those sections inline.
-
-| Ajan | İstem ne taşır | Ajan neyi okur | Rapor |
+| Role | Brief carries | Agent reads | Report |
 |---|---|---|---|
-| Geliştirici | Yolculuğun tamamı, test sınırı, dokunulan türler, ek kurallar; plansız işte dilimin kabul cümlesi, bilinenler, kapsam dışı | İzin verilen kapsamda davranışın geçtiği kod ve testler | Her ölçüt satırı ya da kabul kanıtıyla, commit'ler, kalanlar |
-| Paralel Red | `/<red-developer>`; test sınırı, ortak taban, kabul koşulu | Ayrı worktree’de testler ve başlangıç kodu | Beklenen kırılma, taban ve test commit’i veya doğrulanmış yama |
-| Paralel Green | `/<green-developer>`; tasarım, yazılacak kod, Red devri ve denetim döngüsü | Ayrı worktree’de üretim kodu, devirde doğrulanan testler | Birleşik test ve denetim kanıtı, Green commit’i |
-| Refactor | Domain amacı, değişiklik aralığı, varsa kabul kısıtları ve salt okunur kaynaklar, doğrulama | Davranışla ilgili proje kodu, testler ve brief’teki salt okunur kaynaklar | Her ölçütün kanıtı, yapılan değişiklikler, ayrı ele alınacak bulgular ve kalan riskler |
-| Belgesiz okuma | Görev ve test okunurluğu kontrol listesi | Testler ve ulaştıkları kod; proje karar dosyası ve docs/plans/ yok | Okuduğu davranış |
+| Developer | Full journey, test boundary, touched types, inline rationale and constraints; for an unplanned slice, its acceptance sentence, known facts and exclusions | Affected code and tests within the permitted read scope | Each criterion with evidence, commits and open items |
+| Parallel Red | `/<red-developer>`; test boundary, shared base, acceptance condition, distinguishing case and inline rationale | Tests and base code in its separate worktree | Expected failure, base revision and test commit or verified patch |
+| Parallel Green | `/<green-developer>`; approved owner, preserved guarantee, Red handoff, inline rationale and check loop | Production code and verified Red tests in its separate worktree | Combined test and check evidence on the same revision, and Green commit |
+| Refactor | Domain intent, change range, non-negotiable constraints with rationale, optional read-only sources and verification | Relevant project code, tests and listed read-only sources | Evidence per criterion, changes made, separate findings and residual risks |
+| Blind read | Neutral scope label, read-only mode, test/code read scope and optional inline readability checklist | Tests and reachable production code only | Inferred behavior, unclear cases and evidence |
 
 ### Refactor brief
 
-Use this short, unbiased outline for a scoped refactor, including an inline assignment. State the domain intent, the change range and any non-negotiable constraints without prescribing the code trace or design assumptions—let the refactoring skill discover the code paths, evaluate smells and report findings independently. Include read-only project sources (such as `kb` banks) when selected. Omit optional fields that do not apply. For an implementation pass after an audit, add only the accepted findings assigned to that worker.
+Use this short, unbiased outline for a scoped refactor, including an inline assignment. State the domain intent, the change range and any non-negotiable constraints without prescribing the code trace or design assumptions—let the refactoring skill discover the code paths, evaluate smells and report findings independently. Do **not** add `Trace` or `Assumptions to check` sections. Include read-only project sources (such as `kb` banks) when selected. Omit optional fields that do not apply. For an implementation pass after an audit, add only the accepted findings assigned to that worker.
 
 ````markdown
 /<refactoring skill> <point> — <covered work IDs>
 
 - **Intent** — <what this change is meant to accomplish in the domain>
-- **Changes** — <base..tip range and touched units, audit or edit mode, branch and worktree>
-- **Constraints** — <optional: non-negotiable acceptance criteria or invariants to preserve>
-- **Sources** — <optional: read-only project sources or `kb` banks, e.g. coding principles, language rules, software concerns>
+- **Changes** — <base..tip range and touched units, audit or edit mode, branch and worktree, delivery: local only | push authorized to <branch>>
+- **Constraints** — <optional: non-negotiable acceptance criteria or invariants to preserve — Why: concise rationale>
+- **Sources** — <optional: verified read-only project sources or `kb` banks, e.g. coding principles, language rules, software concerns>
 - **Scope** — <read scope (related code and tests); write scope (assigned files/symbols, or none for audit)>
 - **Verification** — <verified test and check commands, scope and warning policy>
+````
+
+### Blind-read brief
+
+Keep the reader completely unbiased. Do **not** include `Intent`, `Acceptance criteria`, `Decisions & rationale`, `Constraints`, `Sources`, commit messages, plan paths or decision-file paths. Use a neutral scope label that does not reveal the expected behavior, and supply only the allowed fields below:
+
+````markdown
+/clean-code-test-readability <id> — <neutral English scope label>
+
+- **Mode** — read-only; write scope: none
+- **Read scope** — <test files and reachable production code only>
+- **Checklist** — <optional: inline readability checklist, only if the runner cannot invoke the skill>
+- **Report** — <inferred behavior, unclear cases and supporting evidence>
 ````

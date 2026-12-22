@@ -133,7 +133,7 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 44 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 42 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 46 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 44 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
@@ -148,7 +148,9 @@ Depodaki 44 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `simple` + `notes-review.md` | `verified-notes-reviewer.template.md` | `verified-notes-reviewer` |
 | `skill-sources/cores/skill-design.md` + `skill-sources/partials/crafting/skill-verification.md` | `skill-sources/templates/skill-crafting.template.md` | `skill-crafting` |
 | `skill-sources/cores/decision-management.md` | `skill-sources/templates/decision.template.md` | `decision` |
-| `skill-sources/cores/plan-formatting.md` + `document-style.md`, `decision-format.md`, `plan-templates.md`, `sub-agent-templates/partials/development-brief.md`, `sub-agent-templates/partials/agent-prompts.md` | `skill-sources/templates/plan-formatter.template.md` | `plan-formatter` |
+| `skill-sources/cores/plan-formatting.md` + `document-style.md`, `decision-format.md`, `plan-templates.md`, `sub-agent-templates/partials/brief-contract.md`, `sub-agent-templates/partials/development-brief.md`, `sub-agent-templates/partials/agent-prompts.md` | `skill-sources/templates/plan-formatter.template.md` | `plan-formatter` |
+| `skill-sources/cores/sub-agent-brief.md` + `sub-agent-templates/partials/brief-contract.md` | `sub-agent-templates/templates/sub-agent-brief.template.md` | `sub-agent-brief` |
+| `skill-sources/cores/sub-agent-brief.md` + `sub-agent-templates/partials/brief-contract.md`, `sub-agent-templates/partials/development-brief.md`, `sub-agent-templates/partials/agent-prompts.md` | `sub-agent-templates/templates/sub-agent-brief-development.template.md` | `sub-agent-brief-development` |
 | `skills/codebase-research/SKILL.md` | `skill-sources/templates/development-setup.template.md` | `development-setup` |
 | `skills/codebase-research/SKILL.md` | `skill-sources/templates/thinking-before-coding.template.md` | `thinking-before-coding` |
 | `skills/codebase-research/SKILL.md` + `agents-md-standard.md`, `local-cli-contract.md`, `law-of-demeter.md`, `document-style.md`, `sources.md` | `agents-md/templates/agents-md.template.md` | `agents-md` |
@@ -168,7 +170,7 @@ Depodaki 44 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `skills/clean-code-tests/SKILL.md` | `skill-sources/templates/java-developer-red.template.md` | `java-developer-red` |
 | `skills/clean-code-coding/SKILL.md` | `skill-sources/templates/java-developer-green.template.md` | `java-developer-green` |
 | `skill-sources/cores/plan-review.md` | `skill-sources/templates/java-plan-review.template.md` | `java-plan-review` |
-| `skill-sources/cores/orchestrator.md` | `skill-sources/templates/java-orchestrator.template.md` | `java-orchestrator` |
+| `skill-sources/cores/orchestrator.md` + `sub-agent-templates/partials/brief-contract.md` | `skill-sources/templates/java-orchestrator.template.md` | `java-orchestrator` |
 | `skill-sources/cores/next-step.md` | `skill-sources/templates/java-next-step.template.md` | `java-next-step` |
 | Java satırlarıyla aynı kaynaklar | `skill-sources/templates/rust-<ad>.template.md` | `rust-thinking-before-coding`, `rust-planner`, `rust-refactoring`, `rust-developer`, `rust-developer-red`, `rust-developer-green`, `rust-plan-review`, `rust-orchestrator`, `rust-next-step` |
 
@@ -179,7 +181,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 42 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 44 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 

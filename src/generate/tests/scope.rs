@@ -38,12 +38,32 @@ fn assert_role_owners(fragment: &str, roles: &[&str]) {
 #[test]
 fn dispatch_and_closure_are_limited_to_their_owners() {
     assert_fragment_owners(
+        "sub-agent-templates/partials/brief-contract.md",
+        &[
+            "sub-agent-brief",
+            "sub-agent-brief-development",
+            "plan-formatter",
+            "java-orchestrator",
+            "rust-orchestrator",
+        ],
+    );
+    assert_fragment_owners(
         "sub-agent-templates/partials/agent-prompts.md",
-        &["plan-formatter", "java-orchestrator", "rust-orchestrator"],
+        &[
+            "sub-agent-brief-development",
+            "plan-formatter",
+            "java-orchestrator",
+            "rust-orchestrator",
+        ],
     );
     assert_fragment_owners(
         "sub-agent-templates/partials/development-brief.md",
-        &["plan-formatter", "java-orchestrator", "rust-orchestrator"],
+        &[
+            "sub-agent-brief-development",
+            "plan-formatter",
+            "java-orchestrator",
+            "rust-orchestrator",
+        ],
     );
     assert_role_owners(
         "skill-sources/partials/development/developer-scope.md",

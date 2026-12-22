@@ -1,6 +1,6 @@
 # Skill incelemesi ve görev sınırları
 
-[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 44 skill’in çıktısını ve nerede duracağını gösteriyor.
+[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 46 skill’in çıktısını ve nerede duracağını gösteriyor.
 
 ## Java ve Rust
 
@@ -46,6 +46,8 @@ Bu on skill standart Markdown kullanır. Belgeyi doğrudan `.md` olarak okuyabil
 | [agents-md-dev-launcher](../skills/agents-md-dev-launcher/SKILL.md) | `agents-md` kurallarını `dev-launcher` araç ekosistemi rehberiyle genişleterek kök ve alt modül `AGENTS.md` dosyalarını oluşturur, günceller veya salt okunur denetler. İncelemede bulguları bildirip dosyaları değiştirmez. |
 | [decision](../skills/decision/SKILL.md) | Onaylanmış kararları kaydeder veya günceller. Doğrulama istendiğinde dosyayı değiştirmeden eksikleri bildirir. |
 | [plan-formatter](../skills/plan-formatter/SKILL.md) | Onaylanmış serbest biçimli mühendislik planını ve atanan geliştirici ile refactor brief’lerini şablonlara dönüştürür. Planın mühendislik kararlarını veya kapsamını yeniden açmaz; geliştirmeyi başlatmaz. |
+| [sub-agent-brief](../skills/sub-agent-brief/SKILL.md) | Genel amaçlı alt-ajan görev metnini ortak brief sözleşmesine göre hazırlar. Görevi yürütmez; kapsamı, hedefleri, sınırları ve beklenen çıktıyı netleştirip durur. |
+| [sub-agent-brief-development](../skills/sub-agent-brief-development/SKILL.md) | `sub-agent-brief` çekirdeğini geliştirme, test, inceleme ve refactor brief şablonlarıyla genişletir. Kod veya planı yeniden açmadan görev metnini, kısıtları ve isteğe bağlı salt okunur kaynak bağlamını üretir. |
 | [skill-crafting](../skills/skill-crafting/SKILL.md) | Skill oluşturur, günceller veya inceler. Adın görevle neden uyuştuğunu ve Decorator katmanının çekirdeğe ne eklediğini açıklar. İncelemede bulguları bildirir ve dosyaları değiştirmez. |
 | [codebase-research](../skills/codebase-research/SKILL.md) | Çalışan kod yolunu, bağımlılıkları ve belirsizliği gösterir. Doğrudan soruda bulguyla yetinir. |
 | [thinking-before-coding](../skills/thinking-before-coding/SKILL.md) | Kuralın sahibini, bağımlılık yönünü, atomik işlemleri, hata yollarını ve gerekli kanıtları belirler. Onaylı planı tekrar araştırmaya açmaz. |
@@ -73,7 +75,7 @@ Kalıcı kural ve gerekçesi yazılım kaygıları bilgi bankasında tutulur. `d
 
 ## Refactor ajanına giden bağlam
 
-`plan-formatter` ile Java ve Rust şef ajanları [aynı görev şablonunu](../sub-agent-templates/partials/agent-prompts.md#refactor-brief) kullanır. Şablon kısa ve önyargısızdır: değişikliğin domain amacını, `base..tip` aralığını, varsa değişmez kabul kısıtlarını, seçili salt okunur kaynakları (ör. kodlama ilkeleri veya yazılım kaygıları `kb` bankalarını), okuma/yazma kapsamını ve doğrulama komutlarını verir; kod akışını veya tasarım varsayımlarını önden dikte etmez.
+`sub-agent-brief-development`, `plan-formatter` ile Java ve Rust şef ajanları [aynı görev şablonunu](../sub-agent-templates/partials/agent-prompts.md#refactor-brief) kullanır. Şablon kısa ve önyargısızdır: değişikliğin domain amacını, `base..tip` aralığını, varsa değişmez kabul kısıtlarını, satır içi çok kaynaklı gerekçeleri, isteğe bağlı salt okunur kaynakları (ör. kodlama ilkeleri veya yazılım kaygıları `kb` bankalarını), okuma/yazma kapsamını ve doğrulama komutlarını verir; kod akışını veya tasarım varsayımlarını önden dikte etmez.
 
 Ajan, plan ve karar dosyalarını açmadan kodu ve `diff`’i ilk elden inceler. Yazma yetkisi atanmış dosya veya sembollerle sınırlı olsa bile izin verilen okuma kapsamında ilgili çağıranları, bağımlılıkları, testleri ve brief’te belirtilen salt okunur kaynakları inceleyebilir. Kapsam dışı bir sözleşme değişikliği gerekirse bulguyu kanıtıyla şef ajana iletir.
 

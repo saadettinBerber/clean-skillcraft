@@ -99,9 +99,14 @@ fn public_name(header: &str) -> Option<&str> {
 }
 
 fn assert_skill_paths(skill: &SkillSpec, name: &str) {
-    let valid_template = ["skill-sources", "agents-md", "dev-launcher"]
-        .iter()
-        .any(|area| skill.template == format!("{area}/templates/{name}.template.md"));
+    let valid_template = [
+        "skill-sources",
+        "agents-md",
+        "dev-launcher",
+        "sub-agent-templates",
+    ]
+    .iter()
+    .any(|area| skill.template == format!("{area}/templates/{name}.template.md"));
     assert!(
         valid_template,
         "unexpected template path {} for {name}",
@@ -240,5 +245,35 @@ fn plan_formatter_uses_its_own_core_and_planners_omit_template_fences() {
         ] {
             assert!(!text.contains(omitted), "{omitted} in {planner}");
         }
+    }
+}
+
+#[test]
+fn sub_agent_brief_siblings_share_core_and_keep_distinct_templates() {
+    let general = spec("skills/sub-agent-brief/SKILL.md");
+    let development = spec("skills/sub-agent-brief-development/SKILL.md");
+    assert_eq!(general.core, "skill-sources/cores/sub-agent-brief.md");
+    assert_eq!(development.core, "skill-sources/cores/sub-agent-brief.md");
+
+    let general_text = rules(general.output);
+    for excluded in [
+        "## Prepare an assigned brief",
+        "### Refactor brief",
+        "### Blind-read brief",
+        "## Decision summary",
+    ] {
+        assert!(!general_text.contains(excluded), "{excluded} in general");
+    }
+
+    let development_text = rules(development.output);
+    for excluded in [
+        "## General task brief template",
+        "## Decision summary",
+        "## Test sınırı",
+    ] {
+        assert!(
+            !development_text.contains(excluded),
+            "{excluded} in development"
+        );
     }
 }

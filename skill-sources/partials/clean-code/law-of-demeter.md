@@ -19,6 +19,6 @@
   - Simplify stream, lambda and method-reference chains so they delegate to the owner.
   - Remove bypassing getters or setters on hybrid classes, or convert the type to a pure DTO/`record` only when it carries no domain behavior.
   - Keep a narrow read interface only for unavoidable UI or reporting boundary reads.
-  - Query the project's principle bank (`kb <bank> search` and `show <id> --full --json`) to justify classification and design decisions; if unavailable, record the gap without inventing rules.
+  - Query the project's selected coding-principles source (for example `kb <bank> search` and `show <id> --full --json` when using a knowledge bank) to justify classification and design decisions; if unavailable, record the gap without inventing rules.
   - Escalate fixes that require an external contract, threshold or business-rule change to the product owner; pause only the affected step and continue independent ready work.
 - **Forbidden workarounds** — Never split chains into temporary, local or loop variables or helpers to hide origin; never add blind forwarding getters; never weaken tests; and never add unapproved or undocumented suppressions.

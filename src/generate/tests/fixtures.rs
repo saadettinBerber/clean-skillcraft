@@ -54,6 +54,10 @@ const FIXTURE_SOURCES: &[(&str, &str)] = &[
         super::super::catalog::PLAN_FORMATTER.core,
         "---\nname: plan-formatting\n---\n\nFormat approved plans.\n",
     ),
+    (
+        super::super::catalog::SUB_AGENT_BRIEF.core,
+        "---\nname: sub-agent-brief\n---\n\nDraft or audit self-contained briefs.\n",
+    ),
     (TEMPLATE, TEMPLATE_TEXT),
     (PRINCIPLES.core, PRINCIPLES_CORE_TEXT),
     (PRINCIPLES.template, PRINCIPLES_TEMPLATE_TEXT),

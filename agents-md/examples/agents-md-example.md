@@ -1,6 +1,6 @@
 # Örnek `AGENTS.md` şablonu
 
-Bu belge, yeni veya çok modüllü bir repoda `AGENTS.md` (ve alt modül `AGENTS.md`) oluştururken uyarlanabilecek örnek şablondur. Proje adları, dosya yolları, banka takma adları, `<proje-cli>` komutları ve denetim araçları yer tutucudur; hedef repoda doğrulamadan kullanma.
+Bu belge, yeni veya çok modüllü bir repoda `AGENTS.md` (ve alt modül `AGENTS.md`) oluştururken uyarlanabilecek örnek şablondur. Proje adları, dosya yolları, araç takma adları, `<proje-cli>` komutları ve denetim araçları yer tutucudur; hedef repoda doğrulamadan kullanma.
 
 ## Kök `AGENTS.md` örneği
 
@@ -16,7 +16,7 @@ Bu dosya, depo içindeki kalıcı mühendislik yaklaşımını, yerel araçları
 - Onaylı geliştirme standartlarını, iş sırasını ve birleştirme kurallarını [<karar-dosyası>](docs/decision.md) üzerinden takip et *(varsayılan `docs/decision.md` veya projenin özel yolu)*.
 - Ön koşulları, kabul ölçütlerini ve açık işleri [görev planlarından](docs/plans) oku.
 - Alan terimleri ve kavram ayrımları için önce [sözlüğe](docs/dictionary.md) bak; onaylı terimleri tutarlı kullan, sözlüğü sessizce değiştirme. Gerçekten eksik bir terim için görev sonunda tek satırlık tanım öner.
-- Kalıcı iş kurallarını ve modüller arası sözleşmeleri [yazılım kaygıları bankasında](docs/software-concerns/index.md) doğrula.
+- Kalıcı iş kurallarını ve modüller arası sözleşmeleri [yazılım kaygıları dizininde](docs/concerns/index.md) doğrula; varsayılan erişim salt okunurdur.
 - **Karar sınırı:** Kapsam içi ve davranışı koruyan teknik tercihlerde bağımsız ilerle. Yeni iş kuralı, eşik, varsayılan değer, yetki veya hata davranışı değişikliğinde ve belge-kod çelişkisinde ürün sahibinden onay al.
 - Modüle özel derleme ve test adımları için ilgili alt `AGENTS.md` dosyasını oku: [core](modules/core/AGENTS.md) · [api](modules/api/AGENTS.md).
 
@@ -32,24 +32,26 @@ Bu dosya, depo içindeki kalıcı mühendislik yaklaşımını, yerel araçları
 
 ## Geliştirme kaynakları ve yerel araçlar
 
-**İlgili kaynağı ve yerel aracı kullanmadan önce ortamda doğrulanmış adını kontrol et; araç veya banka yoksa eksiklik olarak raporla, kural veya sonuç uydurma.**
+**İlgili kaynağı ve yerel aracı kullanmadan önce ortamda doğrulanmış yolunu veya adını kontrol et; araç veya kaynak yoksa eksiklik olarak raporla, kural veya sonuç uydurma.**
 
 | Kaynak veya araç | Erişim / komut | Ne zaman kullanılır? |
 |---|---|---|
-| `<ilke-bankası>` *(ör. doğrulanmış `coding-principles` / `principles`)* | `kb <ilke-bankası> search "<konu>" --json` · `show <id> --full --json` | Mimari, adlandırma, SOLID, Demeter Yasası, test ve refactoring kararlarını gerekçelendirirken |
-| `<proje>-concerns` ([docs/software-concerns/index.md](docs/software-concerns/index.md)) | `kb <proje>-concerns stale --json` *(önce)* · `show <id> --full --json` · `dependents <id> --json` | Proje iş kuralları, modüller arası sözleşmeler ve eşzamanlılık sınırlarında |
+| Proje ilkeleri *(opsiyonel)* | [docs/principles.md](docs/principles.md) *(veya seçili depo içi/dışı ilke kaynağı)* | Mimari, adlandırma, SOLID, Demeter Yasası, test ve refactoring kararlarını gerekçelendirirken |
+| Yazılım kaygıları *(düz Markdown)* | [docs/concerns/index.md](docs/concerns/index.md) | Proje iş kuralları, modüller arası sözleşmeler ve eşzamanlılık sınırlarında |
 | `<proje-cli>` *(yerel örnek yer tutucu)* | `<proje-cli> <alt-komut> [uygulama]` *(yerel ortamda doğrulayıp doldur)* | Yerel uygulama ve servisleri manuel `java -jar` / `docker` yerine kontrollü başlatmak, durumunu görmek veya log okumak için |
-| Kitap / standart kataloğu *(opsiyonel)* | `kb <katalog-bankası> search "<konu>" --json` *(ortamda kayıtlıysa)* | İlkeler ve kaygılar bankası dışında kalan derin standart veya kitap aramalarında |
+| Kitap / standart referansları *(opsiyonel)* | `<standart-yolu-veya-url>` *(yalnızca seçilmişse)* | İlkeler ve kaygılar dışında kalan derin standart veya kitap doğrulamalarında |
 | Derleme ve ortam rehberi | [docs/build.md](docs/build.md) | Çevrimdışı derleme, önbellek veya yerel araç kurulumu sorunlarında |
 | Teknoloji yığını | [docs/tech-stack.md](docs/tech-stack.md) | Sürüm, bağımlılık ve test aracı envanterini doğrularken |
 
-### Bilgi bankası (`kb`) kuralları
+### Yazılım kaygıları tutarlılık ve güncellik kuralları
 
-- **Üç katmanlı arama sırası:** Önce `<ilke-bankası>`, sonra `<proje>-concerns`, en son gerekirse kayıtlı `<katalog-bankası>` ile kitaplar/standartlar.
-- **Takma ad doğrulama:** Kayıtlı banka takma adlarını ortamda doğrula; banka veya kimlik tahmin etme.
-- **Atıf biçimi:** Alıntılanan her kuralı `<bank>/<id>` biçiminde göster.
-- **Salt okunur varsayılan:** `stale` veya kodla çelişen kayıtları raporla; `html/` çıktılarını ve banka dosyalarını açık onay olmadan düzenleme.
-- **Güncelleme kontrolü:** Betik ve ajan çağrılarında `KB_NO_UPDATE_CHECK=1` kullan.
+- **Depo konumu ve yetki:** Kanonik kaynak [docs/concerns/index.md](docs/concerns/index.md) altındaki Markdown kayıtlarıdır *(farklı bir depo/ADR/wiki kullanılıyorsa gerçek yolunu yaz)*. Normal görevlerde varsayılan erişim **salt okunurdur**; eskimiş (`stale`) veya kodla çelişen kayıtları düzenlemeden raporla. Yazma yetkisi yalnızca kapsamı onaylanmış bakım veya kapanış adımlarındadır.
+- **Ekleme, güncelleme ve silmede 4 maddeli kapı:**
+  1. **Kod ve test hizası:** Atıf yapılan her dosya, sembol, ayar veya davranış güncel kod ve testlerle uyuşmalıdır; silme veya yeniden adlandırmada sahipsiz kalan atıfları kaldır ya da güncelle.
+  2. **Bağlantı, bağımlılık ve dizin bütünlüğü:** Kırık bağlantı, eksik kayıt veya askıda gelen/giden referans bırakma; `index.md` ve kategori listelerini senkron tut.
+  3. **Çelişki ve tekrar denetimi:** Mevcut kaygılarla sessiz çelişki veya kopya kural oluşturma; belirsiz çelişkiyi kullanıcıya bildir.
+  4. **Doğrulayıcı / yeniden üretim adımı:** Depo bir bağlantı doğrulayıcısı veya türetilmiş görünüm üreticisi kullanıyorsa çalıştırıp temiz çıktı doğrula; türetilmiş çıktıları elle düzenleme.
+- **Atıf biçimi:** Alıntılanan her kaydı gerçek dosya yolu, başlık ve (varsa) kayıt kimliğiyle göster.
 
 ### Yerel CLI / launcher sözleşmesi
 
@@ -77,6 +79,7 @@ Bu dosya, depo içindeki kalıcı mühendislik yaklaşımını, yerel araçları
 | Planlama | `<dil>-planner` | İş sırasını, Green kontrollerini ve refactor noktalarını içeren plan hazırlar |
 | Plan inceleme | `<dil>-plan-review` | Planı bağımsız inceleyicilerle salt okunur doğrular |
 | Plan formatlama | `plan-formatter` | Onaylı planı karar özeti, iş planı ve alt ajan brief şablonlarına dönüştürür |
+| Tekil alt ajan brief'i | `sub-agent-brief` / `sub-agent-brief-development` | Plan dışında tekil geliştirme veya refactor görev brief'ini kendi başına tam üretir |
 | Koordinasyon | `<dil>-orchestrator` | Onaylı planı doğrulama ve birleştirme sonuna kadar yürütür |
 | Paralel Red | `<dil>-developer-red` | Üretim koduna dokunmadan başarısız Red testini yazar ve kanıtıyla devreder |
 | Paralel Green | `<dil>-developer-green` | Doğrulanmış Red testiyle onaylı tasarımı uygular, test + denetimden geçirip devreder |
@@ -91,9 +94,9 @@ Bu dosya, depo içindeki kalıcı mühendislik yaklaşımını, yerel araçları
 ## Alt ajan görev kuralları
 
 - **İlk karakter `/` olsun:** Görev iletisi `/<skill-adı> <iş-kimliği> — <İngilizce başlık>` satırıyla başlar.
-- **Tek ve kendi başına tam brief:** Okuma kapsamı ve yazma kapsamını ayrı yaz; geliştirici ve refactor brief’lerine plan veya proje karar dosyası yolu koyma.
-- **Önyargısız refactor brief’i:** Akış veya varsayım dikte etmek yerine `Intent`, `Changes` (`base..tip`), opsiyonel `Constraints`, opsiyonel salt okunur `Sources` (`kb` bankaları), `Scope` ve `Verification` alanlarını kullan.
-- **Belgesiz okuma:** `/clean-code-test-readability` ile başlat; yalnızca testleri ve ulaştıkları kodu ver.
+- **Tek ve kendi başına tam brief:** Geçerli seçili kaynaklardan gelen gerekçeleri satır içinde özetle; okuma ve yazma kapsamını ayrı yaz; gönderim öncesi yer tutucu bırakma; teslim sınırını (`local` veya `push`) açıkça belirt; geliştirici ve refactor brief’lerine plan veya proje karar dosyası yolu koyma. `plan-formatter` yanında tekil görevlerde `sub-agent-brief` / `sub-agent-brief-development` kullan.
+- **Önyargısız refactor brief’i:** Akış veya varsayım dikte etmek yerine `Intent`, `Changes` (`base..tip`), opsiyonel `Constraints`, opsiyonel salt okunur `Sources`, `Scope` ve `Verification` alanlarını kullan.
+- **Belgesiz okuma:** `/clean-code-test-readability` ile başlat; yalnızca testleri ve ulaştıkları kodu ver (plan, karar dosyası veya gizli gerekçe verme).
 
 ## Geliştirme süreci, Git disiplini ve doğrulama
 
@@ -114,10 +117,10 @@ Bu dosya, depo içindeki kalıcı mühendislik yaklaşımını, yerel araçları
 - **Kapsam bayrakları:** `--only` değişen/hedef dosyaları filtreler; `--source` ise tüm analiz kaynağını tanımlar — `--source` kapsamını asla daraltma. Green/değişiklik denetimi için `--since <taban>`, refactor ve kapanış için `--class --since <grup-tabanı>`, uyarı kapısı için `--strict` kullan; Law of Demeter denetimini Red-only adımında değil Green ve sonrasında çalıştır.
 - **Çevrimdışı sarmalayıcı örneği:**
   ```sh
-  KB_NO_UPDATE_CHECK=1 <denetim-aracı> --source <kaynak-kökü> --only <değişen-dosya> --offline
+  <denetim-aracı> --source <kaynak-kökü> --only <değişen-dosya> --offline
   ```
 - **Kök neden sınıflandırması:** Bulguları önce sınıflandır: kapsülleme sızıntısı, hibrit sınıf veya feature envy *(düzeltilmesi gereken)* ile saf DTO/`record`, akıcı API/Builder veya belgelenmiş eski borç *(gerekçeli istisna)*.
-- **Çözüm ve gerekçe:** *Tell, Don't Ask* uygula; UI/raporlama sınırlarında dar okuma arayüzü tanımla. Kararı `kb <ilke-bankası> search` ve `show <id> --full --json` ile gerekçelendir (`kb` yoksa Clean Code ilkeleri ve proje koduyla açıkla). Kapsam veya iş kuralı değişiyorsa ürün sahibine yükselt.
+- **Çözüm ve gerekçe:** *Tell, Don't Ask* uygula; UI/raporlama sınırlarında dar okuma arayüzü tanımla. Kararı projenin seçili ilke kaynağından gerekçelendir; seçili kaynak yoksa Clean Code ilkeleri ve proje koduyla açıkla. Kapsam veya iş kuralı değişiyorsa ürün sahibine yükselt.
 - **Yasak geçici çözümler:** Ara değişkene bölme, kör yönlendirici getter ekleme, testi zayıflatma ve onaysız/belgesiz bastırma (`suppress`) yasaktır.
 - **Raporlama:** Her doğrulama sonunda neyin **doğrulandığını** ve neyin **doğrulanamadığını** açıkça ayır.
 ````
