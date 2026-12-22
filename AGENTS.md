@@ -54,7 +54,7 @@ Bu dosya, `clean-skillcraft` deposunun modüler monorepo sınırlarını, yerel 
 ## Geliştirme süreci, Git disiplini ve doğrulama
 
 - **Commit biçimi:** Atomik Conventional Commits (`type(scope): açıklama`; en çok 72 karakter, sonda nokta yok — commit hook aktif). Commit öncesi `git diff --cached` ve `git var GIT_AUTHOR_IDENT` / `GIT_COMMITTER_IDENT` değerlerini kontrol et; kimliği ajan adına çevirme.
-- **Push:** Zorla push yapma; push sonrası `git ls-remote` çıktısını `git rev-parse HEAD` ile karşılaştır.
+- **Push ve yerelde bırakmama:** Doğrulanan her değişiklikten sonra yerelde bekleyen değişiklik veya push edilmemiş commit bırakma; atomik commit oluşturup mutlaka `origin/main` dalına push et (zorla push yasak). Push sonrası `git ls-remote` çıktısını `git rev-parse HEAD` ile karşılaştır; skill değişikliğinde `cargo run --locked -- install` ile `~/.agents/skills` senkronunu yap.
 - **Doğrulama komutları:**
 
 ```bash
