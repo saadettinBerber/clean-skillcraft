@@ -2,6 +2,7 @@
 #[path = "../tests/fixtures/checkout.rs"]
 mod checkout;
 
+mod check_brief;
 mod generate;
 mod install;
 mod locking;
@@ -27,6 +28,8 @@ pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 enum Cli {
     /// Generate standalone skills with their complete source instructions.
     Generate(generate::Args),
+    /// Validate a sub-agent brief against the shared brief contract.
+    CheckBrief(check_brief::Args),
     #[command(flatten)]
     Installation(Installation),
 }
@@ -41,7 +44,7 @@ enum Installation {
 
 fn main() -> io::Result<ExitCode> {
     match Cli::parse().run() {
-        Ok(()) => Ok(ExitCode::SUCCESS),
+        Ok(code) => Ok(code),
         Err(error) => report_failure(error.as_ref()),
     }
 }
@@ -52,10 +55,11 @@ fn report_failure(error: &dyn Error) -> io::Result<ExitCode> {
 }
 
 impl Cli {
-    fn run(self) -> Result<()> {
+    fn run(self) -> Result<ExitCode> {
         match self {
-            Self::Generate(args) => generate::run(args),
-            Self::Installation(command) => command.run(),
+            Self::Generate(args) => generate::run(args).map(|()| ExitCode::SUCCESS),
+            Self::CheckBrief(args) => check_brief::run(args),
+            Self::Installation(command) => command.run().map(|()| ExitCode::SUCCESS),
         }
     }
 }
@@ -74,4 +78,14 @@ fn top_level_commands_accept_their_original_names() {
     for name in ["generate", "install", "update"] {
         Cli::try_parse_from(["clean-skillcraft", name]).unwrap();
     }
+}
+
+#[test]
+fn check_brief_command_parses_path_and_stdin() {
+    Cli::try_parse_from(["clean-skillcraft", "check-brief", "brief.md"]).unwrap();
+    Cli::try_parse_from(["clean-skillcraft", "check-brief", "--stdin", "--json"]).unwrap();
+    assert!(Cli::try_parse_from(["clean-skillcraft", "check-brief"]).is_err());
+    assert!(
+        Cli::try_parse_from(["clean-skillcraft", "check-brief", "brief.md", "--stdin"]).is_err()
+    );
 }

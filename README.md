@@ -90,6 +90,10 @@ cargo run --locked -- generate
 # Check that all generated skills are up to date without writing
 cargo run --locked -- generate --check
 
+# Validate a sub-agent brief against the shared brief contract
+cargo run --locked -- check-brief <path> [--role <auto|general|development|refactor|blind-read>] [--inline-method] [--json]
+cargo run --locked -- check-brief --stdin [--role <auto|general|development|refactor|blind-read>] [--inline-method] [--json]
+
 # Install skills into ~/.agents/skills (or custom --skills-dir targets)
 cargo run --locked -- install [--source <dir>] [--skills-dir <dir>] [--force]
 
@@ -143,5 +147,5 @@ cargo test --locked --bin clean-skillcraft --test planning
 Run the end-to-end tests last. They launch the CLI in temporary directories. Update scenarios use local stand-ins for Git, Cargo and the newly built CLI.
 
 ```bash
-cargo test --locked --test cli --test update
+cargo test --locked --test cli --test check_brief --test update
 ```

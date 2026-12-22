@@ -15,6 +15,7 @@ const RECEIPT: &str = ".clean-skillcraft-source.json";
 const INVALID: &[&[&str]] = &[
     &[],
     &["generate", "--unknown"],
+    &["check-brief", "--unknown"],
     &["install", "--unknown"],
     &["update", "--unknown"],
     &["unknown"],
@@ -38,7 +39,7 @@ fn run(directory: &Path, args: &[&str]) -> Output {
 fn help_lists_every_command_outside_repository() {
     let temp = tempdir().unwrap();
     let help = success(run(temp.path(), &["--help"]));
-    let commands = ["generate", "install", "update"];
+    let commands = ["generate", "check-brief", "install", "update"];
     assert!(commands.iter().all(|name| help.contains(name)), "{help}");
 }
 

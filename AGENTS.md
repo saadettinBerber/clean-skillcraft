@@ -20,8 +20,8 @@ Bu dosya, `clean-skillcraft` deposunun modüler monorepo sınırlarını, yerel 
   - `sub-agent-templates/` — bağımsız alt-ajan görev şablonları (`partials/{brief-contract,development-brief,agent-prompts}.md`, `templates/{sub-agent-brief,sub-agent-brief-development}.template.md`, `examples/`).
   - `agents-md/` — bağımsız `AGENTS.md` standardı (`partials/agents-md-standard.md`, `partials/local-cli-contract.md`, `templates/agents-md.template.md`, `examples/agents-md-example.md`).
   - `dev-launcher/` — bağımsız `dev-launcher` araç ekosistemi alanı (`partials/dev-launcher-tools.md`, `templates/agents-md-dev-launcher.template.md`, `examples/agents-md-dev-launcher-example.md`).
-  - `src/` — Rust CLI (`generate`, `install`, `update`, `ownership`, `locking`).
-  - `tests/` — entegrasyon ve kontrat testleri (`cli.rs`, `planning.rs`, `update.rs`).
+  - `src/` — Rust CLI (`generate`, `check-brief`, `install`, `update`, `ownership`, `locking`).
+  - `tests/` — entegrasyon ve kontrat testleri (`cli.rs`, `check_brief.rs`, `planning.rs`, `update.rs`).
 - **Üretim kuralları:** Her blok `{{include:...}}` kendi paragrafında durur; üretici aynı blok include'ı çıktı başına bir kez ekler, satır içi include'ları korur. Parçalar başka `{{include:...}}` veya `{{core}}` içeremez.
 - **Hata yaklaşımı:** Bir test veya kontrol kırıldığında önce kök nedeni incele; ilgisiz kodu ve testleri gevşetme.
 
@@ -29,7 +29,7 @@ Bu dosya, `clean-skillcraft` deposunun modüler monorepo sınırlarını, yerel 
 
 | Kaynak veya araç | Erişim / komut | Ne zaman kullanılır? |
 |---|---|---|
-| `clean-skillcraft` CLI | `cargo run --locked -- generate` · `generate --check` · `install` · `update` | Skill üretme, güncellik denetimi, yerel kurulum (`~/.agents/skills`) ve güncelleme |
+| `clean-skillcraft` CLI | `cargo run --locked -- generate` · `generate --check` · `check-brief` · `install` · `update` | Skill üretme, güncellik denetimi, alt-ajan brief doğrulama (`0` geçerli, `1` ihlal, `2` kullanım/okuma hatası), yerel kurulum (`~/.agents/skills`) ve güncelleme |
 | `coding-principles` *(Kademe 1 — ilke bankası)* | `kb principles top --json` · `search "<metin>" --json` · `show <id> --full --json` · repo: https://github.com/saadettinBerber/coding-principles | Günlük Clean Code, SOLID, adlandırma, LoD, test ve refactoring ilkelerini doğrularken ve skill kurallarını gerekçelendirirken |
 | `clean-software-concerns` *(Kademe 2 — kaygı kataloğu, opsiyonel)* | `kb catalog list --json` · `show <id> --full --json` · repo: https://github.com/saadettinBerber/clean-software-concerns | Ortak yazılım kaygıları taksonomisi ve kurallarını kontrol ederken |
 | `clean-code-tr` *(Kademe 3 — birincil kitap)* | `gh` / https://github.com/saadettinBerber/clean-code-tr *(Java dil ekleri için:* https://github.com/saadettinBerber/effective-java-tr*)* | Clean Code skill ve parça kurallarında derin gerekçe, bölüm veya sayfa doğrulaması gerektiğinde |
@@ -62,7 +62,7 @@ cargo run --locked -- generate --check
 cargo fmt --all -- --check
 cargo check --locked --all-targets
 cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked --test planning --test cli --test update
+cargo test --locked --test planning --test cli --test check_brief --test update
 cargo test --locked --bin clean-skillcraft
 ```
 
