@@ -10,6 +10,8 @@ Bu dosya, `clean-skillcraft` deposunun modüler monorepo sınırlarını, yerel 
 - Skill sorumluluk haritası: [docs/skill-review.md](docs/skill-review.md).
 - Decorator mimari rehberi: [docs/skill-decorator.md](docs/skill-decorator.md).
 - Kapsamlı olmayan yeni bir politika, CLI güvencesi veya ürün davranışı varsayma; belgeler ile kod çelişirse önce kullanıcıya bildir.
+- **Yazılım kaygıları tutarlılığı (`docs/concerns/`):** Normal görevlerde salt okunurdur (eski kayıt veya kod çelişkisi düzenlenmeden raporlanır). Yetkili ekleme, güncelleme veya çıkarma yapıldığında 4 kontrol zorunludur: (1) güncel kod/test uyumu ve silinen/değişen sembollerde yetim kayıt kalmaması, (2) bağlantı ve bağımlılık bütünlüğü, (3) mevcut kaygılarla çelişki ve tekrar kontrolü, (4) varsa yapılandırılmış doğrulama/üretim adımının temiz geçmesi.
+- **Belge ve katalog veri tutarlılığı:** Skill, parça, şablon veya CLI komutu değiştiğinde [AGENTS.md](AGENTS.md), [README.md](README.md), [docs/skill-review.md](docs/skill-review.md) ve [docs/skill-decorator.md](docs/skill-decorator.md) içindeki skill sayıları, ortak parça sahipliği ve göreli Markdown bağlantıları birlikte güncellenir ve kırık bağlantısız doğrulanır.
 
 ## Mimari, dil ve modül sınırları
 
