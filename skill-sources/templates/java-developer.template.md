@@ -29,6 +29,8 @@ description: Implement a sequential Java Red+Green journey or an approved Java i
 
 {{include:skill-sources/partials/clean-code/law-of-demeter.md}}
 
+{{include:skill-sources/partials/java/java-architectural-constraints.md}}
+
 {{core}}
 
 {{include:skill-sources/partials/development/refactoring.md}}

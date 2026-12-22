@@ -575,12 +575,50 @@ fn agents_md_covers_root_nested_tools_and_read_only_audit() {
         "Guard the boundary with a test (Clean Code, Ch. 8, p. 120)",
         "Add constraints early",
         "Explicit gaps over silent prose",
-        "ArchUnit",
-        "cargo tree -p <core-crate> --edges normal",
-        "import-linter",
-        "no-restricted-imports",
     ] {
         assert!(skill.contains(required), "{required}");
+    }
+    for forbidden in [
+        "ArchUnit",
+        "import-linter",
+        "no-restricted-imports",
+        "cargo tree",
+    ] {
+        assert!(
+            !skill.contains(forbidden),
+            "unexpected {forbidden:?} in agents-md"
+        );
+    }
+
+    for name in [
+        "java-developer-red",
+        "java-developer-green",
+        "java-developer",
+        "java-refactoring",
+    ] {
+        let java = standalone(name);
+        assert!(java.contains("ArchUnit"), "missing ArchUnit in {name}");
+        for forbidden in ["cargo tree", "import-linter", "no-restricted-imports"] {
+            assert!(
+                !java.contains(forbidden),
+                "unexpected {forbidden:?} in {name}"
+            );
+        }
+    }
+    for name in [
+        "rust-developer-red",
+        "rust-developer-green",
+        "rust-developer",
+        "rust-refactoring",
+    ] {
+        let rust = standalone(name);
+        assert!(rust.contains("cargo tree"), "missing cargo tree in {name}");
+        for forbidden in ["ArchUnit", "import-linter", "no-restricted-imports"] {
+            assert!(
+                !rust.contains(forbidden),
+                "unexpected {forbidden:?} in {name}"
+            );
+        }
     }
 
     let setup = standalone("development-setup");

@@ -21,4 +21,6 @@ Implement the approved design, combine with the verified Red handoff, pass tests
 
 {{include:skill-sources/partials/clean-code/law-of-demeter.md}}
 
+{{include:skill-sources/partials/rust/rust-architectural-constraints.md}}
+
 {{core}}

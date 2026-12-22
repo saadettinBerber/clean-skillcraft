@@ -1,0 +1,3 @@
+### Rust architectural constraints
+
+Keep module items private and prefer `pub(crate)` over `pub` so internal helpers cannot leak across crate boundaries. Verify workspace crate dependency direction with `cargo tree -p <core-crate> --edges normal` (excluding dev-dependencies from production direction checks) and lock rules down with integration boundary tests such as `tests/architecture_boundaries.rs` (crate/module direction and forbidden imports) and `tests/domain_language.rs` (keeping infrastructure or vendor terms out of domain APIs). Pair them with `law-of-demeter` and the repository's verification runner during verification.

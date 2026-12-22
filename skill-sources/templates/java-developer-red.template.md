@@ -19,4 +19,6 @@ Prove the expected failure on the unchanged base, hand off the test commit (or v
 
 {{include:skill-sources/partials/java/java-test-example.md}}
 
+{{include:skill-sources/partials/java/java-architectural-constraints.md}}
+
 {{core}}

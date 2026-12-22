@@ -224,6 +224,24 @@ fn examples_stay_in_their_language() {
         "skill-sources/partials/rust/rust-test-example.md",
         &["rust-developer-red", "rust-developer"],
     );
+    assert_fragment_owners(
+        "skill-sources/partials/java/java-architectural-constraints.md",
+        &[
+            "java-developer-red",
+            "java-developer-green",
+            "java-developer",
+            "java-refactoring",
+        ],
+    );
+    assert_fragment_owners(
+        "skill-sources/partials/rust/rust-architectural-constraints.md",
+        &[
+            "rust-developer-red",
+            "rust-developer-green",
+            "rust-developer",
+            "rust-refactoring",
+        ],
+    );
 }
 
 #[test]

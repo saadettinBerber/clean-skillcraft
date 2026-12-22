@@ -18,6 +18,8 @@ Her satır iki dil için de geçerli. Örneğin `developer` satırı hem `java-d
 | [orchestrator](../skill-sources/cores/orchestrator.md) | Doğrulanmış birleşik değişiklik ve işlerin güncel durumu | Bulguları kanıtlarıyla değerlendirir. Yeni davranışı Red’e, mevcut davranışın eksik kanıtını sınır testine yönlendirir. |
 | [next-step](../skill-sources/cores/next-step.md) | Mevcut kanıt ve sıradaki adım | Öneriyi sunduktan sonra durur. Ajan açmaz ve komut çalıştırarak işe başlamaz. |
 
+Dilden bağımsız [mimari kısıt çekirdeği](../skill-sources/partials/clean-code/architectural-constraints.md) `clean-code-principles` (ve türevleri) ile `agents-md` ailesinde yer alır. Dil aileleri kendi mimari kısıt örneklerini kenarda ekler: [java-architectural-constraints.md](../skill-sources/partials/java/java-architectural-constraints.md) (`skill-sources/partials/java/`) yalnızca `java-developer-red`, `java-developer-green`, `java-developer` ve `java-refactoring` skill’lerine; [rust-architectural-constraints.md](../skill-sources/partials/rust/rust-architectural-constraints.md) (`skill-sources/partials/rust/`) yalnızca `rust-developer-red`, `rust-developer-green`, `rust-developer` ve `rust-refactoring` skill’lerine eklenir.
+
 ## Markdown ve yazım
 
 Bu on skill standart Markdown kullanır. Belgeyi doğrudan `.md` olarak okuyabilir ve paylaşabilirsin.
@@ -42,7 +44,7 @@ Bu on skill standart Markdown kullanır. Belgeyi doğrudan `.md` olarak okuyabil
 | Skill | Gözden geçirilen sorumluluk |
 |---|---|
 | [development-setup](../skills/development-setup/SKILL.md) | Projeyi ve kaynak sınırlarını inceler. Uygulanabilir bir çalışma düzeni önerir. Açıkça istenirse desteklenen proje ayarlarını yapılandırır. |
-| [agents-md](../skills/agents-md/SKILL.md) | Doğrulanmış depo kanıtlarıyla kök ve alt modül `AGENTS.md` rehberlerini oluşturur, günceller ([3 gruplu kısa görüşme](../agents-md/partials/agents-md-interview.md) ve [çalıştırılabilir mimari kısıtlar](../skill-sources/partials/clean-code/architectural-constraints.md) ile) veya salt okunur denetler. İncelemede otomatik kapısı olmayan mimari kurallar dahil bulguları bildirip dosyaları değiştirmez. |
+| [agents-md](../skills/agents-md/SKILL.md) | Doğrulanmış depo kanıtlarıyla kök ve alt modül `AGENTS.md` rehberlerini oluşturur, günceller ([3 gruplu kısa görüşme](../agents-md/partials/agents-md-interview.md) ve [dilden bağımsız çalıştırılabilir mimari kısıtlar](../skill-sources/partials/clean-code/architectural-constraints.md) ile) veya salt okunur denetler. İncelemede otomatik kapısı olmayan mimari kurallar dahil bulguları bildirip dosyaları değiştirmez. |
 | [agents-md-dev-launcher](../skills/agents-md-dev-launcher/SKILL.md) | `agents-md` kurallarını [`dev-launcher` araç ekosistemi](../dev-launcher/partials/dev-launcher-tools.md), `PATH`/`kb` banka doğrulaması ve Grup 2 varsayılan profiliyle genişleterek kök ve alt modül `AGENTS.md` dosyalarını oluşturur, günceller veya salt okunur denetler. İncelemede durum-vs-`PATH` uyumsuzluklarını, tahminî `kb` takma adlarını ve eksik kısıt kapılarını bildirip dosyaları değiştirmez. |
 | [decision](../skills/decision/SKILL.md) | Onaylanmış kararları kaydeder veya günceller. Doğrulama istendiğinde dosyayı değiştirmeden eksikleri bildirir. |
 | [plan-formatter](../skills/plan-formatter/SKILL.md) | Onaylanmış serbest biçimli mühendislik planını ve atanan geliştirici ile refactor brief’lerini şablonlara dönüştürür. Planın mühendislik kararlarını veya kapsamını yeniden açmaz; geliştirmeyi başlatmaz. |
