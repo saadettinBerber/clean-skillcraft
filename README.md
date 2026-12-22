@@ -5,7 +5,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 ## Skill Families
 
 - **Skill authoring** — [`skill-crafting`](skills/skill-crafting/SKILL.md)
-- **Project setup and decisions** — [`development-setup`](skills/development-setup/SKILL.md), [`agents-md`](skills/agents-md/SKILL.md), [`agents-md-dev-launcher`](skills/agents-md-dev-launcher/SKILL.md), [`decision`](skills/decision/SKILL.md)
+- **Project setup and decisions** — [`development-setup`](skills/development-setup/SKILL.md), [`agents-md`](skills/agents-md/SKILL.md), [`agents-md-dev-launcher`](skills/agents-md-dev-launcher/SKILL.md), [`decision`](skills/decision/SKILL.md), [`plan-formatter`](skills/plan-formatter/SKILL.md)
 - **Research & design:** `codebase-research`, `thinking-before-coding`
 - **Clean Code foundations:** `clean-code-principles`, `clean-code-formatting`, `clean-code-test-readability`, `clean-code-tests`, `clean-code-coding`
 - **Refactoring** — `clean-code-production-refactoring`, `clean-code-test-refactoring`, `clean-code-refactoring`
@@ -15,7 +15,7 @@ Composable Clean Code, language-family development and Markdown writing skills w
 - **Markdown documents** — `markdown-page`, `generate-markdown`, `generate-markdown-with-review`, `visual-verification`
 - **Source verification** — `verified-notes`, `verified-notes-reviewer`
 
-The [skill review](docs/skill-review.md) maps all 43 skills to their responsibilities and handoffs.
+The [skill review](docs/skill-review.md) maps all 44 skills to their responsibilities and handoffs.
 
 ## Writing in plain Markdown
 
@@ -52,12 +52,12 @@ Use [production refactoring](skills/clean-code-production-refactoring/SKILL.md) 
 
 For example, a local file named `HTTP 429.pdf` can fail to open. In [Red](skill-sources/partials/development/developer-red.md#red), contrast this failure with an actual rate limit. In [Green](skill-sources/partials/development/developer-green.md#green), preserve the error kind through the event that the UI receives. During [refactoring](skill-sources/partials/clean-code/refactor-common.md), trace both paths and check whether the UI can still distinguish them when the wording changes.
 
-The [development brief](skill-sources/partials/development/planner.md#prepare-an-assigned-brief) covers a journey, a slice or the assigned Red or Green step. Planners and orchestrators share a [refactor brief](sub-agent-templates/partials/agent-prompts.md#refactor-brief) for Java and Rust. It stays concise and unbiased, giving the domain intent, change range, optional constraints and read-only project sources (such as `kb` banks) rather than preconceived traces or assumptions. A reviewer can follow a dependency beyond the files assigned for editing, subject to the stated read limits. [Independent reading](skill-sources/partials/development/plan-free-reading.md) stays blind to the plan.
+The [development brief](sub-agent-templates/partials/development-brief.md#prepare-an-assigned-brief) covers a journey, a slice or the assigned Red or Green step. [`plan-formatter`](skills/plan-formatter/SKILL.md) and orchestrators share a [refactor brief](sub-agent-templates/partials/agent-prompts.md#refactor-brief) for Java and Rust. It stays concise and unbiased, giving the domain intent, change range, optional constraints and read-only project sources (such as `kb` banks) rather than preconceived traces or assumptions. A reviewer can follow a dependency beyond the files assigned for editing, subject to the stated read limits. [Independent reading](skill-sources/partials/development/plan-free-reading.md) stays blind to the plan.
 
 ## Source Structure
 
-- `skill-sources/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
-- `skill-sources/partials/`, `sub-agent-templates/partials/`, `agents-md/partials/`, `dev-launcher/partials/` — shared fragments (`research`, `planner`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `agent-prompts`, `plan-free-reading`, `agents-md-standard`, `local-cli-contract`, `dev-launcher-tools`, `law-of-demeter`) and language family tables/additions (`java-*`, `rust-*`)
+- `skill-sources/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `plan-formatting`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
+- `skill-sources/partials/`, `sub-agent-templates/partials/`, `agents-md/partials/`, `dev-launcher/partials/` — shared fragments (`research`, `planner`, `plan-templates`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `agent-prompts`, `development-brief`, `plan-free-reading`, `agents-md-standard`, `local-cli-contract`, `dev-launcher-tools`, `law-of-demeter`) and language family tables/additions (`java-*`, `rust-*`)
 - `skill-sources/templates/`, `agents-md/templates/`, `dev-launcher/templates/` — decorator templates combining cores and partials
 - `docs/skill-decorator.md` — decorator layering guide
 
@@ -71,7 +71,7 @@ Use [`decision`](skills/decision/SKILL.md) to create, update or validate the pro
 
 The [example decision file](docs/decision-example.md) shows the target, selected sources, development standards, open work, execution order and merge rules. The usernames, bank names and context limit are examples. New work uses `D<number>-<git-username>`. Each contributor numbers their own items. For example, `D1-ayse` and `D1-mert` have separate plans and briefs. Refactors appear alongside the work they cover.
 
-The planner can use a project decision file or an approved inline plan. The [decision template](skill-sources/partials/development/decision-format.md#decision-summary), research notes and item plans start with a Markdown heading. Agent briefs start with the skill command. [Read and review the Markdown directly](skill-sources/partials/development/document-style.md), without a separate HTML conversion step.
+[`plan-formatter`](skills/plan-formatter/SKILL.md) renders approved free-form engineering plans and agent briefs using the repository’s templates. A planning run follows: free-form planner (`java-planner` / `rust-planner`) → plan review (`java-plan-review` / `rust-plan-review`) → user approval → `plan-formatter` → orchestrator (`java-orchestrator` / `rust-orchestrator`). The planner can use a project decision file or an approved inline plan. The [decision template](skill-sources/partials/development/decision-format.md#decision-summary), research notes and item plans start with a Markdown heading. Agent briefs start with the skill command. [Read and review the Markdown directly](skill-sources/partials/development/document-style.md), without a separate HTML conversion step.
 
 - [Project sources](skill-sources/partials/development/sources.md) — take guidance from the conversation, applicable `AGENTS.md` and the project's decision file (default `docs/decision.md`). Clean Code principles apply even without an external source or `kb`.
 - [Constraint enforcement](docs/skill-review.md#kısıtlar-ve-korunma-yöntemleri) — keep the rule and its rationale in the designated concerns bank. The item plan or slice brief identifies the enforcement point and how to verify it. The decision summary can point to the bank.

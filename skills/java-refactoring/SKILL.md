@@ -283,6 +283,7 @@ Keep the two kinds of edits separate. Verify the first pass before starting the 
 | Research skill | `java-thinking-before-coding` |
 | Planner | `java-planner` |
 | Plan review | `java-plan-review` |
+| Plan formatter | `plan-formatter` |
 | Refactoring skill | `java-refactoring` |
 | Developer | `java-developer` |
 | Red developer | `java-developer-red` |

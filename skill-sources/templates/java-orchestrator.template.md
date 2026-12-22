@@ -25,4 +25,6 @@ Delegate feature development. Own integration and edit code only to reconcile me
 
 {{include:skill-sources/partials/development/closure.md}}
 
+{{include:sub-agent-templates/partials/development-brief.md}}
+
 {{include:sub-agent-templates/partials/agent-prompts.md}}

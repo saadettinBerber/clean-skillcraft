@@ -50,6 +50,10 @@ const FIXTURE_SOURCES: &[(&str, &str)] = &[
         super::super::catalog::DECISION.core,
         "---\nname: decision-management\n---\n\nPreserve history.\n",
     ),
+    (
+        super::super::catalog::PLAN_FORMATTER.core,
+        "---\nname: plan-formatting\n---\n\nFormat approved plans.\n",
+    ),
     (TEMPLATE, TEMPLATE_TEXT),
     (PRINCIPLES.core, PRINCIPLES_CORE_TEXT),
     (PRINCIPLES.template, PRINCIPLES_TEMPLATE_TEXT),

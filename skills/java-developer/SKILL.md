@@ -71,6 +71,7 @@ Isolated Red-only or Green-only parallel assignments belong to the dedicated Red
 | Research skill | `java-thinking-before-coding` |
 | Planner | `java-planner` |
 | Plan review | `java-plan-review` |
+| Plan formatter | `plan-formatter` |
 | Refactoring skill | `java-refactoring` |
 | Developer | `java-developer` |
 | Red developer | `java-developer-red` |

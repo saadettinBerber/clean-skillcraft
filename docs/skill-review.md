@@ -1,6 +1,6 @@
 # Skill incelemesi ve görev sınırları
 
-[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 43 skill’in çıktısını ve nerede duracağını gösteriyor.
+[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 44 skill’in çıktısını ve nerede duracağını gösteriyor.
 
 ## Java ve Rust
 
@@ -9,7 +9,7 @@ Her satır iki dil için de geçerli. Örneğin `developer` satırı hem `java-d
 | Rol | Beklenen çıktı | Görev sınırı |
 |---|---|---|
 | [thinking-before-coding](../skill-sources/partials/development/research.md) | Kanıtlar, tasarım önerisi ve açık sorular | Doğrudan çağrıldığında tasarımda durur. Planlama sırasında eldeki güncel bulguları kullanır. |
-| [planner](../skill-sources/partials/development/planner.md) | Dosyada veya sohbette karar özeti, iş sırası, refactor noktaları ve görevler | Plan incelemesinden sonra onay bekler. Geliştirmeyi başlatmaz. |
+| [planner](../skill-sources/partials/development/planner.md) | Dosyada veya sohbette serbest biçimli mühendislik planı, iş sırası ve refactor noktaları | Plan incelemesinden sonra kullanıcı onayı bekler. Onaylanan planı şablon biçimlendirmesi için `/plan-formatter` skill’ine devreder; geliştirmeyi başlatmaz. |
 | [plan-review](../skill-sources/cores/plan-review.md) | Plandaki konumu, dayanağı ve etkisi belli bulgular | Dosyaları değiştirmez. Kabul edilen düzeltmeleri planlayıcıya bırakır. |
 | [developer-red](../skill-sources/partials/development/developer-red.md) | Yanlış çözümü ayırt eden Red testi (veya onaylı sınır testi), beklenen hata kanıtı ve test commit’i/yaması | Üretim kodunu değiştirmez. Green, refactor veya plan güncellemesi yapmadan kanıtı iletip durur. |
 | [developer-green](../skill-sources/partials/development/developer-green.md) | Onaylı tasarımın en küçük uygulaması, birleşik Red+Green test ve denetim sonuçları, Green commit’i | Refactor, bağımsız okuma, kapanış veya plan güncellemesi yapmadan bekleyen refactor noktasını bildirip durur. |
@@ -45,6 +45,7 @@ Bu on skill standart Markdown kullanır. Belgeyi doğrudan `.md` olarak okuyabil
 | [agents-md](../skills/agents-md/SKILL.md) | Doğrulanmış depo kanıtlarıyla kök ve alt modül `AGENTS.md` rehberlerini oluşturur, günceller veya salt okunur denetler. İncelemede bulguları bildirip dosyaları değiştirmez. |
 | [agents-md-dev-launcher](../skills/agents-md-dev-launcher/SKILL.md) | `agents-md` kurallarını `dev-launcher` araç ekosistemi rehberiyle genişleterek kök ve alt modül `AGENTS.md` dosyalarını oluşturur, günceller veya salt okunur denetler. İncelemede bulguları bildirip dosyaları değiştirmez. |
 | [decision](../skills/decision/SKILL.md) | Onaylanmış kararları kaydeder veya günceller. Doğrulama istendiğinde dosyayı değiştirmeden eksikleri bildirir. |
+| [plan-formatter](../skills/plan-formatter/SKILL.md) | Onaylanmış serbest biçimli mühendislik planını ve atanan geliştirici ile refactor brief’lerini şablonlara dönüştürür. Planın mühendislik kararlarını veya kapsamını yeniden açmaz; geliştirmeyi başlatmaz. |
 | [skill-crafting](../skills/skill-crafting/SKILL.md) | Skill oluşturur, günceller veya inceler. Adın görevle neden uyuştuğunu ve Decorator katmanının çekirdeğe ne eklediğini açıklar. İncelemede bulguları bildirir ve dosyaları değiştirmez. |
 | [codebase-research](../skills/codebase-research/SKILL.md) | Çalışan kod yolunu, bağımlılıkları ve belirsizliği gösterir. Doğrudan soruda bulguyla yetinir. |
 | [thinking-before-coding](../skills/thinking-before-coding/SKILL.md) | Kuralın sahibini, bağımlılık yönünü, atomik işlemleri, hata yollarını ve gerekli kanıtları belirler. Onaylı planı tekrar araştırmaya açmaz. |
@@ -68,11 +69,11 @@ Kalıcı kural ve gerekçesi yazılım kaygıları bilgi bankasında tutulur. `d
 | Pozitif başlangıç stoğu · `örnek-kaygılar/12` | İstek ve toplu aktarım aynı dönüştürücüyü kullanır. Dönüştürücü yalnızca pozitif stok miktarlarını kabul eder. | Y1 · Her iki girişte de 0 reddedilir, 1 kabul edilir. Reddedilen satır kaydedilmez. |
 | Benzersiz stok kodu · `örnek-kaygılar/17` | Veritabanı stok koduna benzersizlik kısıtı uygular. | Y2 · İki kanaldan aynı kodla eş zamanlı kayıt denendiğinde biri başarılı olur, diğeri çakışma bildirir. Tek kayıt kalır. |
 
-İki kanal ayrı worktree’lerde geliştirildiyse orkestratör birleşik sürümde bu senaryoların sonuçlarını doğrular. [Şablon testleri](../tests/planning.rs) Java ve Rust planlayıcılarında kısıt tablosunun iş planında kalmasını ve görev metninin ilgili kısıt için yer ayırmasını denetler.
+İki kanal ayrı worktree’lerde geliştirildiyse orkestratör birleşik sürümde bu senaryoların sonuçlarını doğrular. [Şablon testleri](../tests/planning.rs) `plan-formatter` şablonlarında kısıt tablosunun iş planında kalmasını ve görev metninin ilgili kısıt için yer ayırmasını denetler.
 
 ## Refactor ajanına giden bağlam
 
-Java ve Rust planlayıcıları ile şef ajanları [aynı görev şablonunu](../sub-agent-templates/partials/agent-prompts.md#refactor-brief) kullanır. Şablon kısa ve önyargısızdır: değişikliğin domain amacını, `base..tip` aralığını, varsa değişmez kabul kısıtlarını, seçili salt okunur kaynakları (ör. kodlama ilkeleri veya yazılım kaygıları `kb` bankalarını), okuma/yazma kapsamını ve doğrulama komutlarını verir; kod akışını veya tasarım varsayımlarını önden dikte etmez.
+`plan-formatter` ile Java ve Rust şef ajanları [aynı görev şablonunu](../sub-agent-templates/partials/agent-prompts.md#refactor-brief) kullanır. Şablon kısa ve önyargısızdır: değişikliğin domain amacını, `base..tip` aralığını, varsa değişmez kabul kısıtlarını, seçili salt okunur kaynakları (ör. kodlama ilkeleri veya yazılım kaygıları `kb` bankalarını), okuma/yazma kapsamını ve doğrulama komutlarını verir; kod akışını veya tasarım varsayımlarını önden dikte etmez.
 
 Ajan, plan ve karar dosyalarını açmadan kodu ve `diff`’i ilk elden inceler. Yazma yetkisi atanmış dosya veya sembollerle sınırlı olsa bile izin verilen okuma kapsamında ilgili çağıranları, bağımlılıkları, testleri ve brief’te belirtilen salt okunur kaynakları inceleyebilir. Kapsam dışı bir sözleşme değişikliği gerekirse bulguyu kanıtıyla şef ajana iletir.
 

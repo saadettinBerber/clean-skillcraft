@@ -223,3 +223,22 @@ fn agents_md_dev_launcher_extends_agents_md_without_decision_or_plan_templates()
     assert!(!text.contains("## Decision summary"));
     assert!(!text.contains("## Test sınırı"));
 }
+
+#[test]
+fn plan_formatter_uses_its_own_core_and_planners_omit_template_fences() {
+    let formatter = spec("skills/plan-formatter/SKILL.md");
+    assert_eq!(formatter.core, "skill-sources/cores/plan-formatting.md");
+    for planner in [
+        "skills/java-planner/SKILL.md",
+        "skills/rust-planner/SKILL.md",
+    ] {
+        let text = rules(planner);
+        for omitted in [
+            "## Decision summary",
+            "## Test sınırı",
+            "### Refactor brief",
+        ] {
+            assert!(!text.contains(omitted), "{omitted} in {planner}");
+        }
+    }
+}

@@ -6,9 +6,9 @@ Rust üreticisi, `codebase-research` içeriğini düşünme şablonuyla birleşt
 
 ## Güncel katman tasarımı
 
-`development-setup`, işe başlamadan önce projenin nasıl geliştirileceğini belirlemeye yardım eder. `codebase-research` çekirdeğine araçları doğrulama, kaynakları değerlendirme ve uygulanabilir bir çalışma düzeni önerme adımlarını ekler. `decision` ise onaylanan seçimleri kaydeder. `decision-management` çekirdeğindeki oluşturma, güncelleme ve doğrulama işlemlerine projenin karar biçimini ekler. Java ve Rust planlayıcıları aynı biçimi ve geliştirme standartlarını kullanır.
+`development-setup`, işe başlamadan önce projenin nasıl geliştirileceğini belirlemeye yardım eder. `codebase-research` çekirdeğine araçları doğrulama, kaynakları değerlendirme ve uygulanabilir bir çalışma düzeni önerme adımlarını ekler. `decision` ise onaylanan seçimleri kaydeder. `decision-management` çekirdeğindeki oluşturma, güncelleme ve doğrulama işlemlerine projenin karar biçimini ekler. `plan-formatter` da aynı karar biçimini kullanarak onaylanmış serbest biçimli planları ve brief’leri şablonlara döker; Java ve Rust planlayıcıları ise geliştirme standartlarına göre serbest biçimli plan üretip onay sonrasında `plan-formatter` skill’ine devreder.
 
-**Araştırma, geliştirme ve birleştirme aynı proje kararlarını kullanır.** `thinking-before-coding`, kod tabanını inceler ve bir tasarım önerisi sunar. Java ve Rust planlayıcıları kararları projenin karar dosyasında (varsayılan `docs/decision.md`) veya sohbette özetler.
+**Araştırma, geliştirme ve birleştirme aynı proje kararlarını kullanır.** `thinking-before-coding`, kod tabanını inceler ve bir tasarım önerisi sunar. Java ve Rust planlayıcıları serbest biçimli bir mühendislik planı üretir; onaylanan plan `plan-formatter` ile projenin karar dosyasında (varsayılan `docs/decision.md`) veya sohbette şablon biçimine dönüştürülür.
 
 - **Kaynakları** kullanıcı sohbette, `AGENTS.md` içinde veya varsa projenin karar dosyasında (varsayılan `docs/decision.md`) belirtir. Ajan, seçilen Markdown belgesine, bağlantıya veya `kb` bankasına başvurur. Ek kaynak yoksa Clean Code ilkelerini, proje kodunu ve testleri esas alır.
 - **Belge düzenini** [ortak yazım kuralları](../skill-sources/partials/development/document-style.md) belirler. Karar, araştırma ve iş planı dosyaları Markdown başlığıyla, ajan talimatları ilgili skill komutuyla başlar. Karar özeti kaynakları, standartları, işleri ve çalışma sırasını dar tablolarda gösterir. Birleştirme kuralları kısa maddelerle yazılır. Refactor adımları çalışma sırasında yer alır.
@@ -133,7 +133,7 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 43 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 41 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 44 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 42 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
@@ -148,6 +148,7 @@ Depodaki 43 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `simple` + `notes-review.md` | `verified-notes-reviewer.template.md` | `verified-notes-reviewer` |
 | `skill-sources/cores/skill-design.md` + `skill-sources/partials/crafting/skill-verification.md` | `skill-sources/templates/skill-crafting.template.md` | `skill-crafting` |
 | `skill-sources/cores/decision-management.md` | `skill-sources/templates/decision.template.md` | `decision` |
+| `skill-sources/cores/plan-formatting.md` + `document-style.md`, `decision-format.md`, `plan-templates.md`, `sub-agent-templates/partials/development-brief.md`, `sub-agent-templates/partials/agent-prompts.md` | `skill-sources/templates/plan-formatter.template.md` | `plan-formatter` |
 | `skills/codebase-research/SKILL.md` | `skill-sources/templates/development-setup.template.md` | `development-setup` |
 | `skills/codebase-research/SKILL.md` | `skill-sources/templates/thinking-before-coding.template.md` | `thinking-before-coding` |
 | `skills/codebase-research/SKILL.md` + `agents-md-standard.md`, `local-cli-contract.md`, `law-of-demeter.md`, `document-style.md`, `sources.md` | `agents-md/templates/agents-md.template.md` | `agents-md` |
@@ -178,7 +179,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 41 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 42 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 

@@ -36,6 +36,7 @@ catalog! {
     AGENTS_MD: "agents-md", RESEARCH.core, &[], "agents-md/templates/agents-md.template.md";
     AGENTS_MD_DEV_LAUNCHER: "agents-md-dev-launcher", AGENTS_MD.output, &[], "dev-launcher/templates/agents-md-dev-launcher.template.md";
     DECISION: "decision", "skill-sources/cores/decision-management.md", &[];
+    PLAN_FORMATTER: "plan-formatter", "skill-sources/cores/plan-formatting.md", &[];
 
     PRINCIPLES: "clean-code-principles", "skill-sources/cores/clean-code-principles.md", &[];
     FORMATTING: "clean-code-formatting", PRINCIPLES.output, &[];

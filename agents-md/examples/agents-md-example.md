@@ -76,6 +76,7 @@ Bu dosya, depo içindeki kalıcı mühendislik yaklaşımını, yerel araçları
 | Araştırma ve tasarım | `<dil>-thinking-before-coding` | Kod, test ve proje kaynaklarıyla iş mantığını araştırıp tasarım önerir |
 | Planlama | `<dil>-planner` | İş sırasını, Green kontrollerini ve refactor noktalarını içeren plan hazırlar |
 | Plan inceleme | `<dil>-plan-review` | Planı bağımsız inceleyicilerle salt okunur doğrular |
+| Plan formatlama | `plan-formatter` | Onaylı planı karar özeti, iş planı ve alt ajan brief şablonlarına dönüştürür |
 | Koordinasyon | `<dil>-orchestrator` | Onaylı planı doğrulama ve birleştirme sonuna kadar yürütür |
 | Paralel Red | `<dil>-developer-red` | Üretim koduna dokunmadan başarısız Red testini yazar ve kanıtıyla devreder |
 | Paralel Green | `<dil>-developer-green` | Doğrulanmış Red testiyle onaylı tasarımı uygular, test + denetimden geçirip devreder |

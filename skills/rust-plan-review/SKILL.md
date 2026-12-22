@@ -16,6 +16,7 @@ Review the supplied plan without editing files. Return findings to `rust-planner
 | Research skill | `rust-thinking-before-coding` |
 | Planner | `rust-planner` |
 | Plan review | `rust-plan-review` |
+| Plan formatter | `plan-formatter` |
 | Refactoring skill | `rust-refactoring` |
 | Developer | `rust-developer` |
 | Red developer | `rust-developer-red` |
@@ -59,6 +60,7 @@ Read the supplied plan, including inline decisions, available research, briefs a
 | Plan consistency | Trace acceptance, verification, dependencies and integration across items. The main reviewer reconciles all findings. |
 
 - **Sources:** Check that each claim follows from code, tests, explicit decisions or verified references. Check that each brief carries the applicable constraints. A missing optional file or bank alone is no finding.
+- **Free-form plans:** Evaluate free-form or inline plans on engineering substance. Do not flag missing Markdown template tables or ungenerated sub-agent brief files when template formatting is deferred to `plan-formatter`.
 - **Constraint enforcement:** In the existing type and logic reviews, trace each affected constraint from its source to the proposed mechanism and a check that would expose its failure. Flag reliance on memory or prose, an unprotected path, or evidence that misses the violation. Accept proven compiler guarantees without redundant runtime tests. Keep the mapping in the item or brief, outside the decision summary.
 - **Item IDs:** For new work verify the Git username suffix, unique full IDs and matching file paths. Trace references by exact ID. Equal numbers for different owners are valid. Flag duplicate full IDs, ambiguous dependencies and mismatched briefs.
 - **Journeys:** Check every acceptance condition has a test, Red has a reason, Green includes the test/check loop, and briefs match their format and role. For parallel Red/Green verify isolation, common base and Red evidence before integration. For context reuse verify the handoff rule.

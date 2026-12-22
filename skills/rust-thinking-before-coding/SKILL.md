@@ -49,6 +49,7 @@ Use the traced path to answer the questions that affect the proposal.
 | Research skill | `rust-thinking-before-coding` |
 | Planner | `rust-planner` |
 | Plan review | `rust-plan-review` |
+| Plan formatter | `plan-formatter` |
 | Refactoring skill | `rust-refactoring` |
 | Developer | `rust-developer` |
 | Red developer | `rust-developer-red` |

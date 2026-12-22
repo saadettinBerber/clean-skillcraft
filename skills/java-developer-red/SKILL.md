@@ -36,6 +36,7 @@ Commit Red (or a planned test-only boundary test) as `test(<scope>): <behavior>`
 | Research skill | `java-thinking-before-coding` |
 | Planner | `java-planner` |
 | Plan review | `java-plan-review` |
+| Plan formatter | `plan-formatter` |
 | Refactoring skill | `java-refactoring` |
 | Developer | `java-developer` |
 | Red developer | `java-developer-red` |

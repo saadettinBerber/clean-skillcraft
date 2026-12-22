@@ -37,9 +37,13 @@ fn assert_role_owners(fragment: &str, roles: &[&str]) {
 
 #[test]
 fn dispatch_and_closure_are_limited_to_their_owners() {
-    assert_role_owners(
+    assert_fragment_owners(
         "sub-agent-templates/partials/agent-prompts.md",
-        &["orchestrator", "planner"],
+        &["plan-formatter", "java-orchestrator", "rust-orchestrator"],
+    );
+    assert_fragment_owners(
+        "sub-agent-templates/partials/development-brief.md",
+        &["plan-formatter", "java-orchestrator", "rust-orchestrator"],
     );
     assert_role_owners(
         "skill-sources/partials/development/developer-scope.md",
@@ -234,7 +238,11 @@ const PLANNERS: &[&str] = &["java-planner", "rust-planner"];
 fn decision_formats_and_standards_have_one_source_each() {
     assert_fragment_owners(
         "skill-sources/partials/development/decision-format.md",
-        DECISION_WRITERS,
+        &["decision", "plan-formatter"],
+    );
+    assert_fragment_owners(
+        "skill-sources/partials/development/plan-templates.md",
+        &["plan-formatter"],
     );
     let consumers = [DECISION_WRITERS, &["development-setup"]].concat();
     assert_fragment_owners(

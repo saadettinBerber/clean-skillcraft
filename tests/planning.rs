@@ -31,24 +31,23 @@ fn check_decision(summary: &str) {
 #[test]
 fn decision_summaries_only_point_to_concern_sources() {
     check_decision(DECISION_EXAMPLE);
-    for planner in [JAVA, RUST] {
-        check_decision(template(planner, "## Geliştirme standartları"));
-    }
+    let formatter = standalone("plan-formatter");
+    check_decision(template(&formatter, "## Geliştirme standartları"));
 }
 
 #[test]
 fn each_item_has_one_constraint_table() {
-    for planner in [JAVA, RUST] {
-        let item = template(planner, "## Test sınırı");
-        assert_eq!(item.matches("| Kısıt ve kaynak |").count(), 1);
-    }
+    let formatter = standalone("plan-formatter");
+    let item = template(&formatter, "## Test sınırı");
+    assert_eq!(item.matches("| Kısıt ve kaynak |").count(), 1);
 }
 
 #[test]
 fn a_scoped_agent_receives_the_applicable_constraint() {
-    for planner in [JAVA, RUST] {
-        let brief = template(planner, "/<atanan skill>");
-        assert!(brief.lines().any(constraint_field));
+    for name in ["plan-formatter", "java-orchestrator", "rust-orchestrator"] {
+        let skill = standalone(name);
+        let brief = template(&skill, "/<atanan skill>");
+        assert!(brief.lines().any(constraint_field), "{name}");
     }
 }
 
@@ -62,10 +61,9 @@ const REFACTOR_RULES: [&str; 5] = [
 
 #[test]
 fn the_planned_refactor_covers_production_and_test_quality_together() {
-    for planner in [JAVA, RUST] {
-        let item = template(planner, "## Test sınırı");
-        assert_refactor_criteria(item);
-    }
+    let formatter = standalone("plan-formatter");
+    let item = template(&formatter, "## Test sınırı");
+    assert_refactor_criteria(item);
 }
 
 fn assert_refactor_criteria(item: &str) {
@@ -82,8 +80,10 @@ fn assert_only_in_refactor(rule: &str, journeys: &str, criteria: &str) {
 
 #[test]
 fn both_languages_use_the_same_decision_fields_and_journey_choices() {
-    let summary = |text| template(text, "## Geliştirme standartları");
-    assert_eq!(summary(JAVA), summary(RUST));
+    let decision = standalone("decision");
+    let formatter = standalone("plan-formatter");
+    let section = "## Geliştirme standartları";
+    assert_eq!(template(&decision, section), template(&formatter, section));
     [JAVA, RUST].into_iter().for_each(check_standards);
 }
 
@@ -102,8 +102,9 @@ fn standalone(name: &str) -> String {
 #[test]
 fn standalone_decisions_share_the_planner_summary_and_preserve_history() {
     let decision = standalone("decision");
+    let formatter = standalone("plan-formatter");
     let section = "## Geliştirme standartları";
-    assert_eq!(template(&decision, section), template(JAVA, section));
+    assert_eq!(template(&decision, section), template(&formatter, section));
     check_decision_operations(&decision);
 }
 
@@ -124,8 +125,8 @@ fn rule<'a>(text: &'a str, prefix: &str) -> &'a str {
 fn decision_preserves_document_conventions_and_leaves_plans_to_the_planner() {
     let decision = standalone("decision");
     assert!(decision.contains("Preserve the existing language and layout"));
-    assert!(decision.contains("The planner updates plans in place"));
-    assert!(decision.contains("The planner records the branch and worktree"));
+    assert!(decision.contains("Update plans in place (via `plan-formatter`"));
+    assert!(decision.contains("Record the branch and worktree"));
 }
 
 #[test]
@@ -155,6 +156,46 @@ fn planners_route_standalone_choices_to_their_owners() {
     for planner in [JAVA, RUST] {
         assert!(planner.contains("/development-setup"));
         assert!(planner.contains("/decision`"));
+        assert!(planner.contains("/plan-formatter"));
+        for concept in [
+            "distinguishing case",
+            "guarantee callers must still distinguish",
+            "Constraints and protection",
+            "mandatory refactor points",
+        ] {
+            assert!(planner.contains(concept), "missing {concept:?}");
+        }
+        let (_, planning_section) = split_at_marker(planner, "## Plan, then stop");
+        assert!(
+            !planning_section.contains("````markdown"),
+            "unexpected template fence in planning section"
+        );
+        for omitted in [
+            "## Decision summary",
+            "## Test sınırı",
+            "### Refactor brief",
+            "## Prepare an assigned brief",
+            "## Brief development and verification agents",
+        ] {
+            assert!(!planner.contains(omitted), "unexpected {omitted:?}");
+        }
+    }
+}
+
+#[test]
+fn plan_review_accepts_freeform_plans_without_template_findings() {
+    for name in ["java-plan-review", "rust-plan-review"] {
+        let skill = standalone(name);
+        assert!(skill.contains("Free-form plans"), "{name}");
+        assert!(
+            skill.contains("Do not flag missing Markdown template tables"),
+            "{name}"
+        );
+        assert!(
+            skill.contains("ungenerated sub-agent brief files"),
+            "{name}"
+        );
+        assert!(skill.contains("deferred to `plan-formatter`"), "{name}");
     }
 }
 
@@ -193,14 +234,17 @@ fn onboarding_investigation_is_read_only() {
 
 #[test]
 fn subagent_brief_rules_require_english_and_zero_plan_references() {
+    let formatter = standalone("plan-formatter");
     let java_orch = standalone("java-orchestrator");
     let rust_orch = standalone("rust-orchestrator");
-    for skill in [JAVA, RUST, &java_orch, &rust_orch] {
+    for skill in [&formatter, &java_orch, &rust_orch] {
         assert_eq!(skill.matches("- **Language:**").count(), 1);
         assert!(skill.contains("Write sub-agent prompts, follow-ups and handoffs in English"));
         assert!(
             skill.contains("Never mention or reference external plan, decision or research paths")
         );
+    }
+    for skill in [JAVA, RUST, &java_orch, &rust_orch] {
         assert!(skill.contains("free of usernames by default"));
         assert!(skill.contains("5+ files"));
     }
@@ -307,10 +351,11 @@ fn check_investigation(name: &str) {
 
 #[test]
 fn scoped_briefs_distinguish_read_access_from_edit_ownership() {
-    for planner in [JAVA, RUST] {
-        let brief = template(planner, "/<atanan skill>");
-        assert!(brief.contains("**Okuma kapsamı**"));
-        assert!(brief.contains("**Yazma kapsamı**"));
+    for name in ["plan-formatter", "java-orchestrator", "rust-orchestrator"] {
+        let skill = standalone(name);
+        let brief = template(&skill, "/<atanan skill>");
+        assert!(brief.contains("**Okuma kapsamı**"), "{name}");
+        assert!(brief.contains("**Yazma kapsamı**"), "{name}");
     }
     for language in ["java", "rust"] {
         for role in [
@@ -330,28 +375,28 @@ fn scoped_briefs_distinguish_read_access_from_edit_ownership() {
 
 #[test]
 fn planners_carry_the_distinguishing_case_and_guarantee_into_each_journey() {
-    for planner in [JAVA, RUST] {
-        let item = template(planner, "## Test sınırı");
-        let (_, steps) = split_at_marker(item, "**Red** `<test>`");
-        let (red, rest) = split_at_marker(steps, "**Green**");
-        let (green, _) = split_at_marker(rest, "**Refactor**");
+    let formatter = standalone("plan-formatter");
+    let item = template(&formatter, "## Test sınırı");
+    let (_, steps) = split_at_marker(item, "**Red** `<test>`");
+    let (red, rest) = split_at_marker(steps, "**Green**");
+    let (green, _) = split_at_marker(rest, "**Refactor**");
 
-        assert!(red.contains("**Ayırt edici örnek**"));
-        assert!(green.contains("**Korunacak güvence**"));
+    assert!(red.contains("**Ayırt edici örnek**"));
+    assert!(green.contains("**Korunacak güvence**"));
+
+    for planner in [JAVA, RUST] {
+        assert!(planner.contains("distinguishing case"));
+        assert!(planner.contains("guarantee callers must still distinguish"));
     }
 }
 
 #[test]
 fn planners_and_leads_send_the_same_refactor_context_in_both_languages() {
-    let brief = template(JAVA, "/<refactoring skill> <point>");
+    let formatter = standalone("plan-formatter");
+    let brief = template(&formatter, "/<refactoring skill> <point>");
     check_refactor_context(brief);
 
-    for role in [
-        "java-planner",
-        "rust-planner",
-        "java-orchestrator",
-        "rust-orchestrator",
-    ] {
+    for role in ["plan-formatter", "java-orchestrator", "rust-orchestrator"] {
         let skill = standalone(role);
         assert_eq!(skill.matches(brief).count(), 1, "{role}");
         assert!(skill.contains("Blind readers receive only tests and the code they reach"));
@@ -508,6 +553,8 @@ fn project_specific_names_do_not_leak_into_skills_or_example() {
         "agents-md/partials/local-cli-contract.md",
         "agents-md/partials/agents-md-standard.md",
         "skills/agents-md/SKILL.md",
+        "skills/plan-formatter/SKILL.md",
+        "sub-agent-templates/partials/development-brief.md",
         "skills/java-developer-green/SKILL.md",
         "skills/rust-developer-green/SKILL.md",
         "skills/java-refactoring/SKILL.md",
