@@ -2,7 +2,7 @@ use super::super::catalog::{
     CODING, CRAFTING, FORMATTING, JAVA_DEVELOPER, JAVA_DEVELOPER_GREEN, JAVA_DEVELOPER_RED,
     JAVA_NEXT_STEP, JAVA_ORCHESTRATOR, JAVA_PLAN_REVIEW, JAVA_PLANNER, JAVA_REFACTORING,
     JAVA_THINKING, PRINCIPLES, PRODUCTION_REFACTORING, READABILITY, REFACTORING, RESEARCH,
-    TEST_REFACTORING, TESTS,
+    SWARM_DISPATCH, TEST_REFACTORING, TESTS, VERIFY_AND_SHIP,
 };
 use super::super::{
     Mode::{Check, Write},
@@ -57,6 +57,14 @@ const FIXTURE_SOURCES: &[(&str, &str)] = &[
     (
         super::super::catalog::SUB_AGENT_BRIEF.core,
         "---\nname: sub-agent-brief\n---\n\nDraft or audit self-contained briefs.\n",
+    ),
+    (
+        VERIFY_AND_SHIP.core,
+        "---\nname: verify-and-ship-core\ndescription: Verify and ship.\n---\n\n## Verify and ship\n\nStop on the first failing gate.\n",
+    ),
+    (
+        SWARM_DISPATCH.core,
+        "---\nname: swarm-dispatch-core\ndescription: Delegate parallel work.\n---\n\n## Delegate\n\nAssign disjoint file ownership.\n",
     ),
     (TEMPLATE, TEMPLATE_TEXT),
     (PRINCIPLES.core, PRINCIPLES_CORE_TEXT),

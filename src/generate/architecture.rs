@@ -55,7 +55,7 @@ fn assert_supported_environments(guidance: &str) {
 #[test]
 fn writing_skills_share_plain_markdown_without_a_page_converter() {
     let family = writing_family(&rules(SIMPLE));
-    assert_eq!(family.len(), 10);
+    assert_eq!(family.len(), 11);
 }
 
 fn writing_family(core: &str) -> HashSet<&'static str> {
@@ -113,6 +113,32 @@ fn assert_skill_paths(skill: &SkillSpec, name: &str) {
         skill.template
     );
     assert_eq!(skill.output, format!("skills/{name}/SKILL.md"));
+}
+
+#[test]
+fn manual_only_skills_disable_implicit_openai_invocation() {
+    for skill in SKILLS {
+        let generated = generate(Path::new(REPOSITORY), skill).unwrap();
+        let (header, _) = split_skill(&generated, Path::new(skill.output)).unwrap();
+        if header
+            .lines()
+            .any(|line| line.trim() == "disable-model-invocation: true")
+        {
+            let sidecar = Path::new(REPOSITORY)
+                .join(skill.output)
+                .parent()
+                .unwrap()
+                .join("agents/openai.yaml");
+            let content = read_text(&sidecar)
+                .unwrap_or_else(|error| panic!("missing {}: {error}", sidecar.display()));
+            assert!(!content.trim().is_empty(), "empty {}", sidecar.display());
+            assert!(
+                content.contains("allow_implicit_invocation: false"),
+                "missing allow_implicit_invocation: false in {}",
+                sidecar.display()
+            );
+        }
+    }
 }
 
 #[test]

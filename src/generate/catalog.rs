@@ -80,4 +80,11 @@ catalog! {
     VISUAL_VERIFICATION: "visual-verification", SIMPLE, &[];
     VERIFIED_NOTES: "verified-notes", GENERATE_MARKDOWN_WITH_REVIEW.output, &[];
     VERIFIED_NOTES_REVIEWER: "verified-notes-reviewer", SIMPLE, &[];
+
+    CONFIRM_UNDERSTANDING: "confirm-understanding", SIMPLE, &[];
+    VERIFY_AND_SHIP: "verify-and-ship", "skill-sources/cores/verify-and-ship.md", &[];
+    CLEAN_CODE_CITED_REVIEW: "clean-code-cited-review", PRINCIPLES.core, &[];
+    REVIEW_RECENT_WORK: "review-recent-work", RESEARCH.core, &[];
+    SWARM_DISPATCH: "swarm-dispatch", "skill-sources/cores/swarm-dispatch.md", &[];
+    AUDIT_CONCERNS: "audit-concerns", RESEARCH.core, &[];
 }

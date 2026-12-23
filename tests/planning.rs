@@ -1068,3 +1068,145 @@ fn architectural_constraints_propagate_to_design_and_split_red_green() {
         );
     }
 }
+
+#[test]
+fn human_only_shortcut_skills_enforce_boundaries_and_stay_project_agnostic() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let shortcuts = [
+        "confirm-understanding",
+        "verify-and-ship",
+        "clean-code-cited-review",
+        "review-recent-work",
+        "swarm-dispatch",
+        "audit-concerns",
+    ];
+    let forbidden = ["rpb-data", "atctrsim", "dshctl", "check-it"];
+
+    for name in shortcuts {
+        let skill = standalone(name);
+        assert!(
+            skill.contains("\ndisable-model-invocation: true\n"),
+            "missing disable-model-invocation in {name}"
+        );
+        let sidecar = std::fs::read_to_string(format!("{root}/skills/{name}/agents/openai.yaml"))
+            .unwrap_or_else(|error| panic!("cannot read sidecar for {name}: {error}"));
+        assert!(
+            sidecar.contains("allow_implicit_invocation: false"),
+            "missing allow_implicit_invocation: false in {name}"
+        );
+
+        let lower = skill.to_ascii_lowercase();
+        for leak in forbidden {
+            assert!(!lower.contains(leak), "found {leak:?} in {name}");
+        }
+        let has_rpb_word = skill
+            .split(|ch: char| !ch.is_alphanumeric())
+            .any(|word| word.eq_ignore_ascii_case("rpb"));
+        assert!(!has_rpb_word, "found word \"rpb\" in {name}");
+    }
+
+    let confirm = standalone("confirm-understanding");
+    for required in [
+        "**Goal**",
+        "**Scope and exclusions**",
+        "**Key assumptions**",
+        "**Open questions or decisions**",
+        "**Write and stop boundaries**",
+        "Never edit files",
+        "Never run mutating commands",
+        "Never design an implementation",
+        "Never invoke other skills",
+    ] {
+        assert!(
+            confirm.contains(required),
+            "missing {required:?} in confirm-understanding"
+        );
+    }
+
+    let ship = standalone("verify-and-ship");
+    for required in [
+        "git diff --cached",
+        "GIT_AUTHOR_IDENT",
+        "GIT_COMMITTER_IDENT",
+        "72 characters",
+        "git ls-remote",
+        "git rev-parse HEAD",
+        "local only",
+        "Stop immediately on the first failing gate",
+        "force-push",
+        "all four consistency and freshness checks",
+    ] {
+        assert!(
+            ship.contains(required),
+            "missing {required:?} in verify-and-ship"
+        );
+    }
+
+    let cited = standalone("clean-code-cited-review");
+    for required in [
+        "show <id> --full --json",
+        "shorthand rule codes return zero hits",
+        "concept terms or page-number search",
+        "`unverified`",
+        "strictly read-only review",
+    ] {
+        assert!(
+            cited.contains(required),
+            "missing {required:?} in clean-code-cited-review"
+        );
+    }
+
+    let recent = standalone("review-recent-work");
+    for required in [
+        "git status",
+        "git diff",
+        "git log -n <N>",
+        "clean-code-cited-review",
+        "`ready`",
+        "`fix before ship`",
+        "`follow-up`",
+        "Never edit files or mutate Git state",
+    ] {
+        assert!(
+            recent.contains(required),
+            "missing {required:?} in review-recent-work"
+        );
+    }
+
+    let dispatch = standalone("swarm-dispatch");
+    for required in [
+        "disjoint file ownership",
+        "workspace: \"share\"",
+        "`inherit`",
+        "self-contained English briefs",
+        "independent read-only verifier",
+        "Never let two authors edit the same file",
+        "Never push remotely unless explicitly authorized",
+        "## Sub-agent brief contract",
+    ] {
+        assert!(
+            dispatch.contains(required),
+            "missing {required:?} in swarm-dispatch"
+        );
+    }
+
+    let audit = standalone("audit-concerns");
+    for required in [
+        "${XDG_DATA_HOME:-$HOME/.local/share}/knowledge-bank",
+        "stale --json",
+        "show <id> --full --json",
+        "`git_failed`",
+        "missing --json",
+        "depends-on <id> --json",
+        "dependents <id> --json",
+        "search \"<text>\" --json",
+        "html/",
+        "never run `kb <bank> render`",
+        "never hand-edit generated `html/`",
+    ] {
+        assert!(
+            audit.contains(required),
+            "missing {required:?} in audit-concerns"
+        );
+    }
+}

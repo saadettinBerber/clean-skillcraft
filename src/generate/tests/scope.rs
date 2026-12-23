@@ -45,6 +45,7 @@ fn dispatch_and_closure_are_limited_to_their_owners() {
             "plan-formatter",
             "java-orchestrator",
             "rust-orchestrator",
+            "swarm-dispatch",
         ],
     );
     assert_fragment_owners(
@@ -81,9 +82,15 @@ fn dispatch_and_closure_are_limited_to_their_owners() {
         "skill-sources/partials/development/developer-sequential.md",
         &["developer"],
     );
-    assert_role_owners(
+    assert_fragment_owners(
         "skill-sources/partials/development/closure.md",
-        &["developer", "orchestrator"],
+        &[
+            "java-developer",
+            "rust-developer",
+            "java-orchestrator",
+            "rust-orchestrator",
+            "verify-and-ship",
+        ],
     );
 }
 
@@ -245,18 +252,26 @@ fn examples_stay_in_their_language() {
 #[test]
 fn routing_and_verification_have_independent_scopes() {
     let verify = [
-        "developer-red",
-        "developer-green",
-        "developer",
-        "orchestrator",
-        "planner",
-        "refactoring",
+        "java-developer-red",
+        "rust-developer-red",
+        "java-developer-green",
+        "rust-developer-green",
+        "java-developer",
+        "rust-developer",
+        "java-orchestrator",
+        "rust-orchestrator",
+        "java-planner",
+        "rust-planner",
+        "java-refactoring",
+        "rust-refactoring",
+        "verify-and-ship",
+        "review-recent-work",
     ];
     assert_role_owners(
         "skill-sources/partials/development/progress.md",
         &["next-step", "orchestrator"],
     );
-    assert_role_owners(
+    assert_fragment_owners(
         "skill-sources/partials/development/verification.md",
         &verify,
     );
