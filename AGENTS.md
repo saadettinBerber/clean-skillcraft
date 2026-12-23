@@ -37,7 +37,7 @@ Skill metinleri de yazılım bileşenleri gibi büyüdükçe tekrar, sorumluluk 
 
 - **Dil ve araç:** Rust edition `2024`, `rust-version = "1.88"` ([Cargo.toml](Cargo.toml)). Formatlama [rustfmt.toml](rustfmt.toml) ile uyumlu tutulur.
 - **Modüler monorepo ayrımı:**
-  - `skills/` — **yalnızca** 52 kurulabilir standalone skill (`skills/<ad>/SKILL.md`). Buraya `cores/`, `partials/` veya `templates/` koyma. `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md` dışındaki 50 skill üretilir; elle düzenleme.
+  - `skills/` — **yalnızca** 60 kurulabilir standalone skill (`skills/<ad>/SKILL.md`). Buraya `cores/`, `partials/` veya `templates/` koyma. `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md` dışındaki 58 skill üretilir; elle düzenleme.
   - `skill-sources/` — skill üretim çekirdekleri (`cores/`), alanlarına ayrılmış parçalar (`partials/{clean-code,development,java,rust,writing,crafting}/`) ve şablonlar (`templates/`).
   - `sub-agent-templates/` — bağımsız alt-ajan görev şablonları (`partials/{brief-contract,development-brief,agent-prompts}.md`, `templates/{sub-agent-brief,sub-agent-brief-development}.template.md`, `examples/`).
   - `agents-md/` — bağımsız `AGENTS.md` standardı (`partials/agents-md-standard.md`, `partials/agents-md-interview.md`, `partials/local-cli-contract.md`, `templates/agents-md.template.md`, `examples/agents-md-example.md`).
@@ -71,9 +71,10 @@ Skill metinleri de yazılım bileşenleri gibi büyüdükçe tekrar, sorumluluk 
 | Alt-ajan brief yazımı | `sub-agent-brief` / `sub-agent-brief-development` | Genel amaçlı veya geliştirme/refactor odaklı alt-ajan görev metnini ortak brief sözleşmesiyle hazırlar |
 | CLI değişikliği (`src/`) | `rust-*` ailesi | `rust-planner` (serbest plan → onay → `plan-formatter`), `rust-developer-red`, `rust-developer-green`, `rust-developer`, `rust-refactoring` |
 | İnsan-tetiklemeli kısa yollar | `confirm-understanding`, `verify-and-ship`, `clean-code-cited-review`, `review-recent-work`, `swarm-dispatch`, `audit-concerns` | Yalnızca kullanıcı açıkça çağırdığında çalışır (`disable-model-invocation: true` + `agents/openai.yaml` içinde `allow_implicit_invocation: false`): hizalama onayı, doğrulayıp gönderme, kaynaklı Clean Code eleştirisi, son iş incelemesi, paralel swarm dağıtımı ve salt okunur kaygı denetimi |
+| Odaklı Clean Code denetimleri (`<konu>-clean`) | `first-clean`, `constraints-clean`, `solid-clean`, `demeter-clean`, `errors-clean`, `smells-clean`, `concurrency-clean`, `naming-clean` | Yalnızca kullanıcı açıkça çağırdığında çalışır (`disable-model-invocation: true` + `agents/openai.yaml` içinde `allow_implicit_invocation: false`): `clean-code-cited-review` tabanlı, tek konuya odaklı, doğrulanmış birincil kaynak alıntılı ve salt okunur Clean Code denetimleri |
 
 - Alt-ajan istemleri, takipler ve devir mesajları İngilizce; kullanıcı iletişimi ve proje belgeleri Türkçedir.
-- `disable-model-invocation: true` taşıyan her skill (`java-next-step`, `rust-next-step` ve 6 insan-tetiklemeli kısa yol) boş olmayan UTF-8 `skills/<ad>/agents/openai.yaml` dosyası gerektirir.
+- `disable-model-invocation: true` taşıyan her skill (toplam 16: `java-next-step`, `rust-next-step`, 6 insan-tetiklemeli kısa yol ve 8 `<konu>-clean` odaklı denetim skill'i) boş olmayan UTF-8 `skills/<ad>/agents/openai.yaml` dosyası gerektirir.
 
 ## Geliştirme süreci, Git disiplini ve doğrulama
 
@@ -95,7 +96,7 @@ cargo test --locked --bin clean-skillcraft
 
 ## Üretilen skill haritası
 
-Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattığını ve Decorator katmanının çekirdeğe ne eklediğini açıkla. Doğrudan kaynak skill'ler `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md`'dir; kalan 50 skill aşağıdan üretilir (`java-*` ve simetrik `rust-*` ikizleri `<lang>` olarak gösterilir).
+Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattığını ve Decorator katmanının çekirdeğe ne eklediğini açıkla. Doğrudan kaynak skill'ler `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md`'dir; kalan 58 skill aşağıdan üretilir (`java-*` ve simetrik `rust-*` ikizleri `<lang>` olarak gösterilir).
 
 | Çekirdek / Taban | Şablon / Ek katmanlar | Üretilen skill(ler) |
 |---|---|---|
@@ -126,6 +127,14 @@ Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattı
 | `codebase-research` | `review-recent-work.template.md` + `verification` *(insan-tetiklemeli)* | `review-recent-work` |
 | `skill-sources/cores/swarm-dispatch.md` | `swarm-dispatch.template.md` + `sub-agent-templates/partials/brief-contract` *(insan-tetiklemeli)* | `swarm-dispatch` |
 | `codebase-research` | `audit-concerns.template.md` + `sources` *(insan-tetiklemeli)* | `audit-concerns` |
+| `clean-code-cited-review` | `first-clean.template.md` + `first` *(insan-tetiklemeli)* | `first-clean` |
+| `clean-code-cited-review` | `constraints-clean.template.md` + `architectural-constraints` *(insan-tetiklemeli)* | `constraints-clean` |
+| `clean-code-cited-review` | `solid-clean.template.md` + `solid` *(insan-tetiklemeli)* | `solid-clean` |
+| `clean-code-cited-review` | `demeter-clean.template.md` + `law-of-demeter`, `objects-and-data` *(insan-tetiklemeli)* | `demeter-clean` |
+| `clean-code-cited-review` | `errors-clean.template.md` + `error-handling`, `null-safety` *(insan-tetiklemeli)* | `errors-clean` |
+| `clean-code-cited-review` | `smells-clean.template.md` + `code-smells`, `complexity` *(insan-tetiklemeli)* | `smells-clean` |
+| `clean-code-cited-review` | `concurrency-clean.template.md` + `concurrency`, `lifecycle` *(insan-tetiklemeli)* | `concurrency-clean` |
+| `clean-code-cited-review` | `naming-clean.template.md` *(ek parça yok; Ch. 2–3 odak, insan-tetiklemeli)* | `naming-clean` |
 
 ### Ortak parça sahipliği
 
@@ -134,8 +143,8 @@ Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattı
 | `sub-agent-templates/partials/` | `brief-contract.md` (`sub-agent-brief`, `sub-agent-brief-development`, `plan-formatter`, `<lang>-orchestrator`, `swarm-dispatch`); `development-brief.md`, `agent-prompts.md` (`sub-agent-brief-development`, `plan-formatter`, `<lang>-orchestrator`) |
 | `agents-md/partials/` | `agents-md-standard.md`, `agents-md-interview.md`, `local-cli-contract.md` (`agents-md`, `agents-md-dev-launcher` tarafından miras alınır) |
 | `dev-launcher/partials/` | `dev-launcher-tools.md` (`agents-md-dev-launcher`) |
-| `skill-sources/partials/development/` | `decision-format`, `development-standards`, `planner`, `plan-templates`, `resource-guidance`, `workflow`, `sources` (`clean-code-cited-review`, `audit-concerns` dahil), `verification` (`verify-and-ship`, `review-recent-work` dahil), `developer-{scope,red,green,sequential}`, `closure` (`verify-and-ship` dahil), `progress`, `plan-free-reading`, `research`, `refactoring`, `document-style` |
-| `skill-sources/partials/clean-code/` | `objects-and-data`, `null-safety`, `error-handling`, `concurrency` (kodlama); `design-tests` (test yazma); `code-smells`, `complexity` (üretim refactor); `first` (test yazma & test refactor); `refactor-common`, `refactor-checklist`, `test-refactor-checklist` (refactor); `law-of-demeter` (`agents-md` ve ondan türeyen `agents-md-dev-launcher`, Green geliştiricileri, sıralı geliştiriciler, `<lang>-refactoring`; Red-only hariç); `architectural-constraints` (dilden bağımsız çekirdek — kurallar hafızada değil kod tabanında yaşar: derleme zamanı yapı/kapsamlılık G27, otomatik mimari sınır ve birlikte değişiklik/parite testleri Ch. 8, deterministik statik kapılar, erken kısıt ekleme ve açık boşluklar; `clean-code-principles` ve türevleri, `thinking-before-coding` ve türevleri `<lang>-thinking-before-coding`, `<lang>-planner`, `agents-md` ve ondan türeyen `agents-md-dev-launcher`) |
+| `skill-sources/partials/development/` | `decision-format`, `development-standards`, `planner`, `plan-templates`, `resource-guidance`, `workflow`, `sources` (`clean-code-cited-review` ve 8 `<konu>-clean` türevi, `audit-concerns` dahil), `verification` (`verify-and-ship`, `review-recent-work` dahil), `developer-{scope,red,green,sequential}`, `closure` (`verify-and-ship` dahil), `progress`, `plan-free-reading`, `research`, `refactoring`, `document-style` |
+| `skill-sources/partials/clean-code/` | `solid` (`clean-code-principles` ve türevleri, `solid-clean`); `objects-and-data` (kodlama, `demeter-clean`); `null-safety`, `error-handling` (kodlama, `errors-clean`); `concurrency` (kodlama, `concurrency-clean`); `lifecycle` (`clean-code-principles` ve türevleri, `concurrency-clean`); `design-tests` (test yazma); `code-smells`, `complexity` (üretim refactor, `smells-clean`); `first` (test yazma, test refactor, `first-clean`); `refactor-common`, `refactor-checklist`, `test-refactor-checklist` (refactor); `law-of-demeter` (`agents-md` ve ondan türeyen `agents-md-dev-launcher`, Green geliştiricileri, sıralı geliştiriciler, `<lang>-refactoring`, `demeter-clean`; Red-only hariç); `architectural-constraints` (dilden bağımsız çekirdek — kurallar hafızada değil kod tabanında yaşar: derleme zamanı yapı/kapsamlılık G27, otomatik mimari sınır ve birlikte değişiklik/parite testleri Ch. 8, deterministik statik kapılar, erken kısıt ekleme ve açık boşluklar; `clean-code-principles` ve türevleri, `thinking-before-coding` ve türevleri `<lang>-thinking-before-coding`, `<lang>-planner`, `agents-md` ve ondan türeyen `agents-md-dev-launcher`, `constraints-clean`) |
 | `skill-sources/partials/java/` | `java-architectural-constraints.md` (derleme zamanı kapsamlılık: Java 21+ `sealed` + `default`-suz pattern-matching `switch`, Java 17–20 notu, `package-private` görünürlük ve statik kapılar: `law-of-demeter`, Checkstyle, Error Prone; `java-developer-green`, `java-developer`, `java-refactoring`; Red-only hariç); `java-boundary-tests.md` (Java 11+ / JUnit 5 ArchUnit mimari sınır testleri ve birlikte değişiklik/parite testleri; `java-developer-red`, `java-developer`, `java-refactoring`); diğer Java aile parçaları (`java-family.md`, `java-references.md`, `java-test-example.md`, `java-refactoring.md`) |
 | `skill-sources/partials/rust/` | `rust-architectural-constraints.md` (derleme zamanı kapsamlılık: `enum` + wildcard-suz `match`, private/`pub(crate)` görünürlük, `cargo tree` ve statik kapılar: `law-of-demeter`; `rust-developer-green`, `rust-developer`, `rust-refactoring`; Red-only hariç); `rust-boundary-tests.md` (`tests/architecture_boundaries.rs`, `tests/domain_language.rs` entegrasyon sınır testleri, birlikte değişiklik/parite testleri ve `cargo tree`; `rust-developer-red`, `rust-developer`, `rust-refactoring`); diğer Rust aile parçaları (`rust-family.md`, `rust-references.md`, `rust-test-example.md`, `rust-refactoring.md`) |
 | Karar dosyası kuralı | Skill'ler projenin karar dosyasını rolüyle anar; yalnızca belirtilmeyen yeni dosyalar için `docs/decision.md` varsayılır |
