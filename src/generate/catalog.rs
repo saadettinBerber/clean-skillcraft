@@ -96,4 +96,5 @@ catalog! {
     SMELLS_CLEAN: "smells-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
     CONCURRENCY_CLEAN: "concurrency-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
     NAMING_CLEAN: "naming-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
+    DECISION_CLEAN: "decision-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
 }
