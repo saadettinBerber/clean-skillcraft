@@ -303,3 +303,230 @@ fn sub_agent_brief_siblings_share_core_and_keep_distinct_templates() {
         );
     }
 }
+
+const CATALOG_DOCS: [&str; 4] = [
+    "AGENTS.md",
+    "README.md",
+    "docs/skill-decorator.md",
+    "docs/skill-review.md",
+];
+
+#[test]
+fn catalog_docs_match_skill_inventory_and_have_no_broken_links() {
+    let root = Path::new(REPOSITORY);
+    let inventory = read_skill_inventory(root);
+    let generated = SKILLS.len();
+    let total = generated + 2;
+    let human_only = inventory.iter().filter(|(_, manual)| *manual).count();
+    let mut errors = Vec::new();
+
+    for doc_path in CATALOG_DOCS {
+        let text = read_text(&root.join(doc_path)).unwrap();
+        check_doc_counts(doc_path, &text, total, generated, human_only, &mut errors);
+        check_doc_skill_names(doc_path, &text, &inventory, &mut errors);
+        check_doc_relative_links(root, doc_path, &text, &mut errors);
+    }
+
+    assert!(
+        errors.is_empty(),
+        "catalog doc parity violations:\n- {}",
+        errors.join("\n- ")
+    );
+}
+
+fn read_skill_inventory(root: &Path) -> Vec<(String, bool)> {
+    let mut inventory = Vec::new();
+    for entry in std::fs::read_dir(root.join("skills")).unwrap() {
+        let path = entry.unwrap().path();
+        if !path.is_dir() {
+            continue;
+        }
+        let name = path.file_name().unwrap().to_str().unwrap().to_owned();
+        let skill_file = path.join("SKILL.md");
+        let text = read_text(&skill_file).unwrap();
+        let (header, _) = split_skill(&text, &skill_file).unwrap();
+        let human_only = header
+            .lines()
+            .any(|line| line.trim() == "disable-model-invocation: true");
+        inventory.push((name, human_only));
+    }
+    inventory.sort();
+    inventory
+}
+
+fn check_doc_counts(
+    doc_path: &str,
+    text: &str,
+    total: usize,
+    generated: usize,
+    human_only: usize,
+    errors: &mut Vec<String>,
+) {
+    let expected: &[(&str, String)] = match doc_path {
+        "AGENTS.md" => &[
+            ("total", format!("{total} kurulabilir")),
+            ("generated", format!("{generated} skill")),
+            ("human_only", format!("toplam {human_only}:")),
+        ],
+        "README.md" => &[
+            ("total", format!("all {total} skills")),
+            ("generated", format!("{generated} generated")),
+            ("human_only", format!("({human_only} total")),
+        ],
+        "docs/skill-decorator.md" => &[
+            ("total", format!("{total} skill")),
+            ("generated", format!("{generated} skill")),
+            ("generated", format!("{generated} çıktının")),
+            ("human_only", format!("Toplam {human_only} skill")),
+        ],
+        "docs/skill-review.md" => &[
+            ("total", format!("{total} skill")),
+            ("human_only", format!("toplam {human_only} skill")),
+        ],
+        _ => panic!("unexpected catalog doc {doc_path}"),
+    };
+
+    for (kind, pattern) in expected {
+        if !text.contains(pattern.as_str()) {
+            errors.push(format!("{doc_path}: missing {kind} count `{pattern}`"));
+        }
+    }
+}
+
+fn check_doc_skill_names(
+    doc_path: &str,
+    text: &str,
+    inventory: &[(String, bool)],
+    errors: &mut Vec<String>,
+) {
+    for (name, _) in inventory {
+        if contains_name_token(text, name) {
+            continue;
+        }
+        if let Some(role) = language_role(name)
+            && doc_lists_language_role(doc_path, text, role)
+        {
+            continue;
+        }
+        errors.push(format!("{doc_path}: missing skill `{name}`"));
+    }
+}
+
+fn language_role(name: &str) -> Option<&str> {
+    name.strip_prefix("java-")
+        .or_else(|| name.strip_prefix("rust-"))
+}
+
+fn doc_lists_language_role(doc_path: &str, text: &str, role: &str) -> bool {
+    match doc_path {
+        "AGENTS.md" | "docs/skill-decorator.md" => {
+            contains_name_token(text, &format!("<lang>-{role}"))
+        }
+        "docs/skill-review.md" => text.contains(&format!("| [{role}](")),
+        _ => false,
+    }
+}
+
+fn contains_name_token(text: &str, needle: &str) -> bool {
+    let mut start = 0;
+    while let Some(offset) = text[start..].find(needle) {
+        let index = start + offset;
+        let end = index + needle.len();
+        let before_ok = text[..index].chars().next_back().is_none_or(is_boundary);
+        let after_ok = text[end..].chars().next().is_none_or(is_boundary);
+        if before_ok && after_ok {
+            return true;
+        }
+        start = index + 1;
+    }
+    false
+}
+
+fn is_boundary(ch: char) -> bool {
+    !(ch.is_ascii_alphanumeric() || ch == '-')
+}
+
+fn check_doc_relative_links(root: &Path, doc_path: &str, text: &str, errors: &mut Vec<String>) {
+    let parent = root.join(doc_path).parent().unwrap().to_owned();
+    let mut fence: Option<char> = None;
+
+    for (line_index, line) in text.lines().enumerate() {
+        let trimmed = line.trim_start();
+        if let Some(marker) = fence_marker(trimmed) {
+            match fence {
+                Some(open) if open == marker => fence = None,
+                None => fence = Some(marker),
+                _ => {}
+            }
+            continue;
+        }
+        if fence.is_some() {
+            continue;
+        }
+
+        for target in extract_markdown_links(&strip_inline_code(line)) {
+            if is_external_or_anchor(&target) {
+                continue;
+            }
+            let relative = target.split('#').next().unwrap_or_default();
+            if relative.is_empty() {
+                continue;
+            }
+            let resolved = parent.join(relative);
+            if !resolved.exists() {
+                errors.push(format!(
+                    "{doc_path}:{}: broken relative link `{target}`",
+                    line_index + 1
+                ));
+            }
+        }
+    }
+}
+
+fn fence_marker(trimmed: &str) -> Option<char> {
+    if trimmed.starts_with("```") {
+        Some('`')
+    } else if trimmed.starts_with("~~~") {
+        Some('~')
+    } else {
+        None
+    }
+}
+
+fn strip_inline_code(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut in_code = false;
+    for ch in line.chars() {
+        if ch == '`' {
+            in_code = !in_code;
+        } else if !in_code {
+            out.push(ch);
+        }
+    }
+    out
+}
+
+fn extract_markdown_links(line: &str) -> Vec<String> {
+    let mut links = Vec::new();
+    let mut rest = line;
+    while let Some(open_target) = rest.find("](") {
+        let after = &rest[open_target + 2..];
+        let Some(close) = after.find(')') else {
+            break;
+        };
+        let raw_target = after[..close].trim();
+        let destination = raw_target.split_whitespace().next().unwrap_or_default();
+        if !destination.is_empty() {
+            links.push(destination.to_owned());
+        }
+        rest = &after[close + 1..];
+    }
+    links
+}
+
+fn is_external_or_anchor(target: &str) -> bool {
+    target.starts_with("http://")
+        || target.starts_with("https://")
+        || target.starts_with("mailto:")
+        || target.starts_with('#')
+}
