@@ -256,4 +256,75 @@ fn convert_to_cr_only(path: &Path) -> Vec<u8> {
     converted.into_bytes()
 }
 
+const SAMPLE_AGENT_CONFIG: &str = "policy:\n  allow_implicit_invocation: false\n";
+const SIMPLE: &str = "simple";
+const BODY_MENTION_SKILL: &str = "body-mention-sample";
+
+#[test]
+fn human_only_skill_without_agent_config_blocks_installation() {
+    let checkout = Checkout::new();
+    checkout.mark_human_only(SIMPLE);
+
+    checkout.assert_invalid_config(SIMPLE);
+}
+
+#[test]
+fn human_only_skill_with_whitespace_agent_config_blocks_installation() {
+    let checkout = Checkout::new();
+    checkout.mark_human_only(SIMPLE);
+    checkout.write_config(SIMPLE, "  \r\n\t");
+
+    checkout.assert_invalid_config(SIMPLE);
+}
+
+#[test]
+fn human_only_skill_installs_with_its_agent_config() {
+    let checkout = Checkout::new();
+    checkout.mark_human_only(SIMPLE);
+    checkout.write_config(SIMPLE, SAMPLE_AGENT_CONFIG);
+
+    run_install(checkout.args()).unwrap();
+
+    checkout.assert_config_installed(SIMPLE);
+}
+
+#[test]
+fn body_mention_of_disable_model_invocation_does_not_require_agent_config() {
+    let checkout = Checkout::new();
+    checkout.add_body_mention_skill();
+
+    run_install(checkout.args()).unwrap();
+
+    let installed = checkout.installed().join(BODY_MENTION_SKILL);
+    assert!(installed.join("SKILL.md").is_file());
+    assert!(!installed.join(CONFIG).exists());
+}
+
+impl Checkout {
+    fn mark_human_only(&self, skill: &str) {
+        let path = self.skill(skill).join("SKILL.md");
+        let original = fs::read_to_string(&path).unwrap();
+        let needle = format!("name: {skill}\n");
+        assert!(original.contains(&needle), "missing {needle:?} in {skill}");
+        let replacement = format!("{needle}disable-model-invocation: true\n");
+        fs::write(path, original.replacen(&needle, &replacement, 1)).unwrap();
+    }
+
+    fn write_config(&self, skill: &str, contents: &str) {
+        let path = self.config(skill);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, contents).unwrap();
+    }
+
+    fn add_body_mention_skill(&self) {
+        let directory = self.skill(BODY_MENTION_SKILL);
+        fs::create_dir(&directory).unwrap();
+        let contents = format!(
+            "---\nname: {BODY_MENTION_SKILL}\ndescription: Body text mentions the flag.\n---\n\n\
+             Example frontmatter:\n\n```yaml\ndisable-model-invocation: true\n```\n"
+        );
+        fs::write(directory.join("SKILL.md"), contents).unwrap();
+    }
+}
+
 mod entries;

@@ -30,6 +30,7 @@ pub(super) struct SourceFile {
 
 const NEXT_STEP_SKILLS: [&str; 2] = ["java-next-step", "rust-next-step"];
 const AGENT_CONFIG: &str = "agents/openai.yaml";
+const DISABLE_MODEL_INVOCATION: &str = "disable-model-invocation: true";
 
 #[derive(Debug, thiserror::Error)]
 #[error("{}: gerekli ajan yapılandırması eksik veya boş", .0.display())]
@@ -77,7 +78,40 @@ fn validate_agent_configs(root: &Path, skills: &BTreeMap<SkillId, SourceSkill>) 
     for name in NEXT_STEP_SKILLS {
         require_agent_config(&root.join(name), skills.get(name))?;
     }
+    for skill in skills.values() {
+        if disables_model_invocation(skill) {
+            require_agent_config(&skill.directory, Some(skill))?;
+        }
+    }
     Ok(())
+}
+
+fn disables_model_invocation(skill: &SourceSkill) -> bool {
+    let Some(entry) = skill.files.get(Path::new(ENTRY)) else {
+        return false;
+    };
+    let Ok(text) = std::str::from_utf8(&entry.bytes) else {
+        return false;
+    };
+    let normalized = text.replace("\r\n", "\n").replace('\r', "\n");
+    frontmatter_disables_model_invocation(&normalized)
+}
+
+fn frontmatter_disables_model_invocation(text: &str) -> bool {
+    let mut lines = text.lines();
+    if lines.next().map(str::trim_end) != Some("---") {
+        return false;
+    }
+    let mut found = false;
+    for line in lines {
+        if line.trim_end() == "---" {
+            return found;
+        }
+        if line.trim() == DISABLE_MODEL_INVOCATION {
+            found = true;
+        }
+    }
+    false
 }
 
 fn require_agent_config(directory: &Path, skill: Option<&SourceSkill>) -> Result<()> {

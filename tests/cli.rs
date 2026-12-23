@@ -202,10 +202,35 @@ fn install_copies_every_package_file_with_a_matching_receipt() {
 }
 
 fn assert_agent_configs(root: &Path) {
-    for language in ["java", "rust"] {
-        let agent = format!("{language}-next-step/agents/openai.yaml");
-        assert!(root.join(agent).is_file());
+    let mut required = BTreeSet::from(["java-next-step".to_owned(), "rust-next-step".to_owned()]);
+    for name in source_skills() {
+        let entry = checkout().join("skills").join(&name).join("SKILL.md");
+        if frontmatter_disables_model_invocation(&fs::read_to_string(entry).unwrap()) {
+            required.insert(name);
+        }
     }
+    for name in required {
+        let agent = root.join(&name).join("agents/openai.yaml");
+        assert!(agent.is_file(), "missing {}", agent.display());
+    }
+}
+
+fn frontmatter_disables_model_invocation(text: &str) -> bool {
+    let normalized = text.replace("\r\n", "\n").replace('\r', "\n");
+    let mut lines = normalized.lines();
+    if lines.next().map(str::trim_end) != Some("---") {
+        return false;
+    }
+    let mut found = false;
+    for line in lines {
+        if line.trim_end() == "---" {
+            return found;
+        }
+        if line.trim() == "disable-model-invocation: true" {
+            found = true;
+        }
+    }
+    false
 }
 
 #[test]
