@@ -4,11 +4,50 @@ use same_file::Handle;
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
+    io::ErrorKind,
     path::{Path, PathBuf},
 };
 
 #[derive(Default)]
-pub(super) struct Directories(BTreeMap<PathBuf, Handle>);
+pub(super) struct Directories(BTreeMap<PathBuf, Watched>);
+
+enum Watched {
+    Identity(DirId),
+    Replaced,
+}
+
+#[derive(PartialEq, Eq)]
+struct DirId {
+    #[cfg(unix)]
+    dev: u64,
+    #[cfg(unix)]
+    ino: u64,
+    #[cfg(not(unix))]
+    handle: Handle,
+}
+
+impl DirId {
+    #[cfg(unix)]
+    fn from_path(path: &Path) -> Result<Self> {
+        use std::os::unix::fs::MetadataExt;
+        let meta = fs::metadata(path)?;
+        Ok(Self { dev: meta.dev(), ino: meta.ino() })
+    }
+
+    #[cfg(not(unix))]
+    fn from_path(path: &Path) -> Result<Self> {
+        Ok(Self { handle: Handle::from_path(path)? })
+    }
+}
+
+impl Watched {
+    fn verify(&self, path: &Path, current: &DirId) -> Result<()> {
+        match self {
+            Self::Identity(expected) if expected == current => Ok(()),
+            Self::Identity(_) | Self::Replaced => Err(Conflict::Changed(path.to_owned()).into()),
+        }
+    }
+}
 
 impl Directories {
     pub(super) fn watch(&mut self, path: &Path) -> Result<()> {
@@ -16,14 +55,15 @@ impl Directories {
     }
 
     fn remember(&mut self, destination: PathBuf, current: &Path) -> Result<()> {
-        let handle = Handle::from_path(current)?;
-        self.record(destination, handle)
+        let id = DirId::from_path(current)?;
+        self.record(destination, id)
     }
 
-    fn record(&mut self, path: PathBuf, handle: Handle) -> Result<()> {
-        let check = |id| compare(&path, id, &handle);
-        self.0.get(&path).map_or(Ok(()), check)?;
-        self.0.insert(path, handle);
+    fn record(&mut self, path: PathBuf, id: DirId) -> Result<()> {
+        if let Some(expected) = self.0.get(&path) {
+            expected.verify(&path, &id)?;
+        }
+        self.0.insert(path, Watched::Identity(id));
         Ok(())
     }
 
@@ -50,15 +90,26 @@ impl Directories {
     }
 
     fn verify_watched(&self, path: &Path) -> Result<()> {
-        let expected = self.0.get(path);
-        let check = |id| compare(path, id, &Handle::from_path(path)?);
-        expected.map_or(Ok(()), check)
+        match self.0.get(path) {
+            None => Ok(()),
+            Some(Watched::Replaced) => Err(Conflict::Changed(path.to_owned()).into()),
+            Some(expected @ Watched::Identity(_)) => {
+                expected.verify(path, &DirId::from_path(path)?)
+            }
+        }
     }
 
     pub(super) fn recreate(&mut self, path: PathBuf, permissions: fs::Permissions) -> Result<()> {
         self.verify(parent(&path)?)?;
-        fs::create_dir(&path)?;
-        self.0.insert(path.clone(), Handle::from_path(&path)?);
+        if let Err(error) = fs::create_dir(&path) {
+            if error.kind() == ErrorKind::AlreadyExists {
+                self.0.insert(path.clone(), Watched::Replaced);
+                return Err(Conflict::Changed(path).into());
+            }
+            return Err(error.into());
+        }
+        self.0
+            .insert(path.clone(), Watched::Identity(DirId::from_path(&path)?));
         Ok(fs::set_permissions(path, permissions)?)
     }
 
