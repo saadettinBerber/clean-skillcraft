@@ -115,8 +115,9 @@ const DESIGN: &[&str] = &[
 
 #[test]
 fn design_checks_are_shared_by_all_clean_code_roles_once() {
+    let solid_owners = [DESIGN, &["solid-clean"]].concat();
+    assert_fragment_owners("skill-sources/partials/clean-code/solid.md", &solid_owners);
     for fragment in [
-        "skill-sources/partials/clean-code/solid.md",
         "skill-sources/partials/clean-code/design-principles.md",
         "skill-sources/partials/clean-code/dependency-boundaries.md",
     ] {
@@ -124,11 +125,23 @@ fn design_checks_are_shared_by_all_clean_code_roles_once() {
     }
 }
 
-const CODING_RULES: &[&str] = &[
-    "skill-sources/partials/clean-code/objects-and-data.md",
-    "skill-sources/partials/clean-code/error-handling.md",
-    "skill-sources/partials/clean-code/null-safety.md",
-    "skill-sources/partials/clean-code/concurrency.md",
+const CODING_RULES: &[(&str, &str)] = &[
+    (
+        "skill-sources/partials/clean-code/objects-and-data.md",
+        "demeter-clean",
+    ),
+    (
+        "skill-sources/partials/clean-code/error-handling.md",
+        "errors-clean",
+    ),
+    (
+        "skill-sources/partials/clean-code/null-safety.md",
+        "errors-clean",
+    ),
+    (
+        "skill-sources/partials/clean-code/concurrency.md",
+        "concurrency-clean",
+    ),
 ];
 const CODING: &[&str] = &[
     "clean-code-coding",
@@ -147,8 +160,9 @@ const TESTS: &[&str] = &[
 
 #[test]
 fn coding_and_test_evidence_stay_in_their_own_layers() {
-    for fragment in CODING_RULES {
-        assert_fragment_owners(fragment, CODING);
+    for &(fragment, lens) in CODING_RULES {
+        let owners = [CODING, &[lens]].concat();
+        assert_fragment_owners(fragment, &owners);
     }
     assert_fragment_owners("skill-sources/partials/clean-code/design-tests.md", TESTS);
 }
@@ -173,11 +187,11 @@ const REFACTOR_RULES: &[(&str, &[&str])] = &[
     ),
     (
         "skill-sources/partials/clean-code/code-smells.md",
-        &[PRODUCTION],
+        &[PRODUCTION, "smells-clean"],
     ),
     (
         "skill-sources/partials/clean-code/complexity.md",
-        &[PRODUCTION],
+        &[PRODUCTION, "smells-clean"],
     ),
     (
         "skill-sources/partials/clean-code/test-refactor-checklist.md",
@@ -190,6 +204,7 @@ const REFACTOR_RULES: &[(&str, &[&str])] = &[
             TEST_REFACTORING,
             "java-developer-red",
             "rust-developer-red",
+            "first-clean",
         ],
     ),
 ];
@@ -279,7 +294,8 @@ fn routing_and_verification_have_independent_scopes() {
 
 #[test]
 fn lifecycle_risks_reach_every_clean_code_role_once() {
-    assert_fragment_owners("skill-sources/partials/clean-code/lifecycle.md", DESIGN);
+    let owners = [DESIGN, &["concurrency-clean"]].concat();
+    assert_fragment_owners("skill-sources/partials/clean-code/lifecycle.md", &owners);
 }
 
 const DECISION_WRITERS: &[&str] = &["decision", "java-planner", "rust-planner"];
@@ -341,6 +357,7 @@ fn law_of_demeter_reaches_green_sequential_refactoring_and_agents_md_only() {
             "rust-developer",
             "java-refactoring",
             "rust-refactoring",
+            "demeter-clean",
         ],
     );
 }
@@ -381,6 +398,7 @@ fn architectural_constraints_reach_clean_code_design_and_agents_md_only() {
             "rust-planner",
             "agents-md",
             "agents-md-dev-launcher",
+            "constraints-clean",
         ],
     ]
     .concat();

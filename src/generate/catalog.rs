@@ -87,4 +87,13 @@ catalog! {
     REVIEW_RECENT_WORK: "review-recent-work", RESEARCH.core, &[];
     SWARM_DISPATCH: "swarm-dispatch", "skill-sources/cores/swarm-dispatch.md", &[];
     AUDIT_CONCERNS: "audit-concerns", RESEARCH.core, &[];
+
+    FIRST_CLEAN: "first-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
+    CONSTRAINTS_CLEAN: "constraints-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
+    SOLID_CLEAN: "solid-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
+    DEMETER_CLEAN: "demeter-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
+    ERRORS_CLEAN: "errors-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
+    SMELLS_CLEAN: "smells-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
+    CONCURRENCY_CLEAN: "concurrency-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
+    NAMING_CLEAN: "naming-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
 }

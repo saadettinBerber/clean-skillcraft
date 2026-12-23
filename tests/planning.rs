@@ -1210,3 +1210,138 @@ fn human_only_shortcut_skills_enforce_boundaries_and_stay_project_agnostic() {
         );
     }
 }
+
+#[test]
+fn topic_clean_lenses_inherit_cited_review_contract_and_stay_project_agnostic() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let lenses: &[(&str, &[&str])] = &[
+        (
+            "first-clean",
+            &[
+                "FIRST for behavior tests",
+                "Fast",
+                "Independent",
+                "Repeatable",
+                "Self-Validating",
+                "Timely",
+            ],
+        ),
+        (
+            "constraints-clean",
+            &[
+                "Enforce architectural constraints automatically",
+                "Structure over convention (Clean Code, Ch. 17, G27, p. 301)",
+                "Guard the boundary with a test (Clean Code, Ch. 8, p. 120)",
+                "co-change/parity",
+            ],
+        ),
+        (
+            "solid-clean",
+            &[
+                "Apply SOLID to a concrete change",
+                "Single responsibility (SRP)",
+                "Open/closed (OCP)",
+                "Liskov substitution (LSP)",
+                "Interface segregation (ISP)",
+                "Dependency inversion (DIP)",
+            ],
+        ),
+        (
+            "demeter-clean",
+            &[
+                "Law of Demeter and static-analysis findings",
+                "Objects and data structures",
+                "Tell, Don't Ask",
+                "hybrid",
+                "law-of-demeter",
+            ],
+        ),
+        (
+            "errors-clean",
+            &[
+                "Error handling",
+                "Missing values and null safety",
+                "Domain vs infrastructure failures",
+                "omitted field from an explicit `null`",
+            ],
+        ),
+        (
+            "smells-clean",
+            &[
+                "Diagnose production code smells",
+                "Assess control flow and complexity",
+                "Cyclomatic complexity",
+                "Cognitive complexity",
+                "Long Method",
+                "Duplicated Code",
+            ],
+        ),
+        (
+            "concurrency-clean",
+            &[
+                "Concurrency and thread safety",
+                "Trace the risks of a change",
+                "Partial failure",
+                "Concurrent access",
+                "Resource growth",
+                "Ownership and disposal",
+            ],
+        ),
+        (
+            "naming-clean",
+            &[
+                "Intention-revealing names",
+                "Searchable & meaningfully distinct",
+                "Consistent team vocabulary",
+                "Single level of abstraction",
+                "Hidden side effects",
+                "command-query separation",
+                "Parameter lists",
+            ],
+        ),
+    ];
+    let forbidden = ["rpb-data", "atctrsim", "dshctl", "check-it"];
+
+    for &(name, focused_markers) in lenses {
+        let skill = standalone(name);
+        assert!(
+            skill.contains("\ndisable-model-invocation: true\n"),
+            "missing disable-model-invocation in {name}"
+        );
+        let sidecar = std::fs::read_to_string(format!("{root}/skills/{name}/agents/openai.yaml"))
+            .unwrap_or_else(|error| panic!("cannot read sidecar for {name}: {error}"));
+        assert_eq!(
+            sidecar, "policy:\n  allow_implicit_invocation: false\n",
+            "unexpected sidecar content for {name}"
+        );
+
+        for inherited in [
+            "show <id> --full --json",
+            "shorthand rule codes return zero hits",
+            "concept terms or page-number search",
+            "`unverified`",
+            "strictly read-only review",
+        ] {
+            assert!(
+                skill.contains(inherited),
+                "missing inherited rule {inherited:?} in {name}"
+            );
+        }
+
+        for marker in focused_markers {
+            assert!(
+                skill.contains(marker),
+                "missing focused lens marker {marker:?} in {name}"
+            );
+        }
+
+        let lower = skill.to_ascii_lowercase();
+        for leak in forbidden {
+            assert!(!lower.contains(leak), "found {leak:?} in {name}");
+        }
+        let has_rpb_word = skill
+            .split(|ch: char| !ch.is_alphanumeric())
+            .any(|word| word.eq_ignore_ascii_case("rpb"));
+        assert!(!has_rpb_word, "found word \"rpb\" in {name}");
+    }
+}
