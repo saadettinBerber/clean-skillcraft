@@ -37,7 +37,7 @@ Skill metinleri de yazılım bileşenleri gibi büyüdükçe tekrar, sorumluluk 
 
 - **Dil ve araç:** Rust edition `2024`, `rust-version = "1.88"` ([Cargo.toml](Cargo.toml)). Formatlama [rustfmt.toml](rustfmt.toml) ile uyumlu tutulur.
 - **Modüler monorepo ayrımı:**
-  - `skills/` — **yalnızca** 61 kurulabilir standalone skill (`skills/<ad>/SKILL.md`). Buraya `cores/`, `partials/` veya `templates/` koyma. `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md` dışındaki 59 skill üretilir; elle düzenleme.
+  - `skills/` — **yalnızca** 62 kurulabilir standalone skill (`skills/<ad>/SKILL.md`). Buraya `cores/`, `partials/` veya `templates/` koyma. `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md` dışındaki 60 skill üretilir; elle düzenleme.
   - `skill-sources/` — skill üretim çekirdekleri (`cores/`), alanlarına ayrılmış parçalar (`partials/{clean-code,development,java,rust,writing,crafting}/`) ve şablonlar (`templates/`).
   - `sub-agent-templates/` — bağımsız alt-ajan görev şablonları (`partials/{brief-contract,development-brief,agent-prompts}.md`, `templates/{sub-agent-brief,sub-agent-brief-development}.template.md`, `examples/`).
   - `agents-md/` — bağımsız `AGENTS.md` standardı (`partials/agents-md-standard.md`, `partials/agents-md-interview.md`, `partials/local-cli-contract.md`, `templates/agents-md.template.md`, `examples/agents-md-example.md`).
@@ -70,11 +70,11 @@ Skill metinleri de yazılım bileşenleri gibi büyüdükçe tekrar, sorumluluk 
 | Plan ve brief biçimlendirme | `plan-formatter` | Onaylanmış serbest biçimli planı ve geliştirici/refactor brief’lerini şablonlara dönüştürür |
 | Alt-ajan brief yazımı | `sub-agent-brief` / `sub-agent-brief-development` | Genel amaçlı veya geliştirme/refactor odaklı alt-ajan görev metnini ortak brief sözleşmesiyle hazırlar |
 | CLI değişikliği (`src/`) | `rust-*` ailesi | `rust-planner` (serbest plan → onay → `plan-formatter`), `rust-developer-red`, `rust-developer-green`, `rust-developer`, `rust-refactoring` |
-| İnsan-tetiklemeli kısa yollar | `confirm-understanding`, `verify-and-ship`, `clean-code-cited-review`, `review-recent-work`, `swarm-dispatch`, `audit-concerns` | Yalnızca kullanıcı açıkça çağırdığında çalışır (`disable-model-invocation: true` + `agents/openai.yaml` içinde `allow_implicit_invocation: false`): hizalama onayı, doğrulayıp gönderme, kaynaklı Clean Code eleştirisi, son iş incelemesi, paralel swarm dağıtımı ve salt okunur kaygı denetimi |
+| İnsan-tetiklemeli kısa yollar | `confirm-understanding`, `verify-and-ship`, `clean-code-cited-review`, `review-recent-work`, `swarm-dispatch`, `audit-concerns`, `ask-ss` | Yalnızca kullanıcı açıkça çağırdığında çalışır (`disable-model-invocation: true` + `agents/openai.yaml` içinde `allow_implicit_invocation: false`): hizalama onayı, doğrulayıp gönderme, kaynaklı Clean Code eleştirisi, son iş incelemesi, paralel swarm dağıtımı, salt okunur kaygı denetimi ve canlı `clean-skillcraft` skill seçici |
 | Odaklı Clean Code denetimleri (`<konu>-clean`) | `first-clean`, `constraints-clean`, `solid-clean`, `demeter-clean`, `errors-clean`, `smells-clean`, `concurrency-clean`, `naming-clean`, `decision-clean` | Yalnızca kullanıcı açıkça çağırdığında çalışır (`disable-model-invocation: true` + `agents/openai.yaml` içinde `allow_implicit_invocation: false`): `clean-code-cited-review` tabanlı, tek konuya odaklı, doğrulanmış birincil kaynak alıntılı ve salt okunur Clean Code denetimleri |
 
 - Alt-ajan istemleri, takipler ve devir mesajları İngilizce; kullanıcı iletişimi ve proje belgeleri Türkçedir.
-- `disable-model-invocation: true` taşıyan her skill (toplam 17: `java-next-step`, `rust-next-step`, 6 insan-tetiklemeli kısa yol ve 9 `<konu>-clean` odaklı denetim skill'i) boş olmayan UTF-8 `skills/<ad>/agents/openai.yaml` dosyası gerektirir.
+- `disable-model-invocation: true` taşıyan her skill (toplam 18: `java-next-step`, `rust-next-step`, 7 insan-tetiklemeli kısa yol ve 9 `<konu>-clean` odaklı denetim skill'i) boş olmayan UTF-8 `skills/<ad>/agents/openai.yaml` dosyası gerektirir.
 
 ## Geliştirme süreci, Git disiplini ve doğrulama
 
@@ -96,7 +96,7 @@ cargo test --locked --bin clean-skillcraft
 
 ## Üretilen skill haritası
 
-Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattığını ve Decorator katmanının çekirdeğe ne eklediğini açıkla. Doğrudan kaynak skill'ler `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md`'dir; kalan 59 skill aşağıdan üretilir (`java-*` ve simetrik `rust-*` ikizleri `<lang>` olarak gösterilir).
+Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattığını ve Decorator katmanının çekirdeğe ne eklediğini açıkla. Doğrudan kaynak skill'ler `skills/codebase-research/SKILL.md` ve `skills/simple/SKILL.md`'dir; kalan 60 skill aşağıdan üretilir (`java-*` ve simetrik `rust-*` ikizleri `<lang>` olarak gösterilir).
 
 | Çekirdek / Taban | Şablon / Ek katmanlar | Üretilen skill(ler) |
 |---|---|---|
@@ -127,6 +127,7 @@ Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattı
 | `codebase-research` | `review-recent-work.template.md` + `verification` *(insan-tetiklemeli)* | `review-recent-work` |
 | `skill-sources/cores/swarm-dispatch.md` | `swarm-dispatch.template.md` + `sub-agent-templates/partials/brief-contract` *(insan-tetiklemeli)* | `swarm-dispatch` |
 | `codebase-research` | `audit-concerns.template.md` + `sources` *(insan-tetiklemeli)* | `audit-concerns` |
+| `simple` | `ask-ss.template.md` *(insan-tetiklemeli)* | `ask-ss` |
 | `clean-code-cited-review` | `first-clean.template.md` + `first` *(insan-tetiklemeli)* | `first-clean` |
 | `clean-code-cited-review` | `constraints-clean.template.md` + `architectural-constraints` *(insan-tetiklemeli)* | `constraints-clean` |
 | `clean-code-cited-review` | `solid-clean.template.md` + `solid` *(insan-tetiklemeli)* | `solid-clean` |

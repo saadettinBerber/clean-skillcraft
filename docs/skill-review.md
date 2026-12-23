@@ -1,6 +1,6 @@
 # Skill incelemesi ve görev sınırları
 
-[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 61 skill’in çıktısını ve nerede duracağını gösteriyor.
+[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 62 skill’in çıktısını ve nerede duracağını gösteriyor.
 
 ## Java ve Rust
 
@@ -64,7 +64,7 @@ Bu on skill standart Markdown kullanır. Belgeyi doğrudan `.md` olarak okuyabil
 
 ## İnsan-tetiklemeli kısa yollar
 
-Aşağıdaki altı kısa yol ve dokuz `<konu>-clean` odaklı denetim skill’i yalnızca kullanıcı tarafından açıkça çağrılır (`disable-model-invocation: true` ve `agents/openai.yaml` içinde `allow_implicit_invocation: false`). Aynı çağrı kısıtı `java-next-step` ve `rust-next-step` için de geçerlidir (toplam 17 skill).
+Aşağıdaki yedi kısa yol ve dokuz `<konu>-clean` odaklı denetim skill’i yalnızca kullanıcı tarafından açıkça çağrılır (`disable-model-invocation: true` ve `agents/openai.yaml` içinde `allow_implicit_invocation: false`). Aynı çağrı kısıtı `java-next-step` ve `rust-next-step` için de geçerlidir (toplam 18 skill).
 
 | Skill | Beklenen çıktı | Görev sınırı |
 |---|---|---|
@@ -74,6 +74,7 @@ Aşağıdaki altı kısa yol ve dokuz `<konu>-clean` odaklı denetim skill’i y
 | [review-recent-work](../skills/review-recent-work/SKILL.md) | `git status`, `git diff` ve son commit’lerin hızlı özeti, riskler/uç durumlar, eksik testler, belge/katalog/kaygı kayması, doğrulanmamış varsayımlar ve net karar (`ready` / `fix before ship` / `follow-up`) | Salt okunurdur; ağır `--full` birincil kaynak taraması gerektirmez, dosya düzenlemez ve Git durumunu değiştirmez. |
 | [swarm-dispatch](../skills/swarm-dispatch/SKILL.md) | Çakışmayan dosya sahipliğiyle paralel görev bölümü, ortak brief sözleşmesine uyan İngilizce brief’ler, istenen veya devralınan model seçimi, salt okunur doğrulayıcı eşleştirmesi ve doğrulanmış birleştirme özeti | İki yazara aynı dosyayı vermez; kullanıcı veya depo politikası açıkça yetkilendirmedikçe uzak depoya push etmeden durur. |
 | [audit-concerns](../skills/audit-concerns/SKILL.md) | Ortamdan keşfedilen doğrulanmış kaygı/bilgi bankaları üzerinde 4 noktalı tutarlılık ve güncellik denetimi raporu (`stale`, `missing`, bağımlılıklar, çelişki/tekrar, kırık depo yolları ile tam ID/konumlar) | Kesinlikle salt okunurdur; banka takma adı tahmin etmez, kaygı dosyalarını veya üretilmiş `html/` çıktılarını düzenlemez ve `kb <banka> render` çalıştırmaz. |
+| [ask-ss](../skills/ask-ss/SKILL.md) | Depodan veya `.clean-skillcraft-source.json` makbuzlu kurulu `clean-skillcraft` skill’lerinden canlı keşfedilen kısa tablo (genel soruda simetrik `<lang>-*` satırlarıyla; görev sorusunda en uygun 1–3 skill önerisi) | Kesinlikle salt okunurdur; skill listesini gövdeye gömmez, sorulmadıkça kullanım adımı/bayrak dökmez, dosya veya Git durumu değiştirmez ve başka skill çalıştırmaz. |
 
 ### Odaklı Clean Code denetimleri (`<konu>-clean`)
 

@@ -55,7 +55,7 @@ fn assert_supported_environments(guidance: &str) {
 #[test]
 fn writing_skills_share_plain_markdown_without_a_page_converter() {
     let family = writing_family(&rules(SIMPLE));
-    assert_eq!(family.len(), 11);
+    assert_eq!(family.len(), 12);
 }
 
 fn writing_family(core: &str) -> HashSet<&'static str> {

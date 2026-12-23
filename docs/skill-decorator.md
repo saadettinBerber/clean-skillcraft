@@ -135,7 +135,7 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 61 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 59 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri; ayrıca `clean-code-cited-review` üretildikten sonra ondan türeyen dokuz `<konu>-clean` denetim skill’ini oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 62 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 60 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri; ayrıca `clean-code-cited-review` üretildikten sonra ondan türeyen dokuz `<konu>-clean` denetim skill’ini oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
@@ -181,6 +181,7 @@ Depodaki 61 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `skills/codebase-research/SKILL.md` + `verification.md` | `skill-sources/templates/review-recent-work.template.md` | `review-recent-work` |
 | `skill-sources/cores/swarm-dispatch.md` + `sub-agent-templates/partials/brief-contract.md` | `skill-sources/templates/swarm-dispatch.template.md` | `swarm-dispatch` |
 | `skills/codebase-research/SKILL.md` + `sources.md` | `skill-sources/templates/audit-concerns.template.md` | `audit-concerns` |
+| `simple` | `skill-sources/templates/ask-ss.template.md` | `ask-ss` |
 | `skills/clean-code-cited-review/SKILL.md` + `skill-sources/partials/clean-code/first.md` | `skill-sources/templates/first-clean.template.md` | `first-clean` |
 | `skills/clean-code-cited-review/SKILL.md` + `skill-sources/partials/clean-code/architectural-constraints.md` | `skill-sources/templates/constraints-clean.template.md` | `constraints-clean` |
 | `skills/clean-code-cited-review/SKILL.md` + `skill-sources/partials/clean-code/solid.md` | `skill-sources/templates/solid-clean.template.md` | `solid-clean` |
@@ -191,7 +192,7 @@ Depodaki 61 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `skills/clean-code-cited-review/SKILL.md` *(ek parça yok; Ch. 2–3 odak)* | `skill-sources/templates/naming-clean.template.md` | `naming-clean` |
 | `skills/clean-code-cited-review/SKILL.md` *(ek parça yok; iki yönlü gerekçeli karar açıklaması)* | `skill-sources/templates/decision-clean.template.md` | `decision-clean` |
 
-**İnsan-tetiklemeli çağrı (`disable-model-invocation: true`):** Toplam 17 skill (`java-next-step`, `rust-next-step`, yukarıdaki altı kısa yol ve `clean-code-cited-review` türevi dokuz `<konu>-clean` denetim skill’i) yalnızca kullanıcı tarafından açıkça çağrılır. Her biri `SKILL.md` ön bilgisinde `disable-model-invocation: true` taşır ve `skills/<skill-adı>/agents/openai.yaml` içinde `allow_implicit_invocation: false` ayarını bulundurur; kurulum CLI’ı bu yapılandırmayı tüm insan-tetiklemeli skill’lerde doğrular. `swarm-dispatch`, dağıtım öncesi duran `sub-agent-brief.md` çekirdeğinden türemek yerine LSP’yi korumak için `brief-contract.md` parçasını paylaşan ayrı bir kardeş çekirdek kullanır.
+**İnsan-tetiklemeli çağrı (`disable-model-invocation: true`):** Toplam 18 skill (`java-next-step`, `rust-next-step`, yukarıdaki yedi kısa yol ve `clean-code-cited-review` türevi dokuz `<konu>-clean` denetim skill’i) yalnızca kullanıcı tarafından açıkça çağrılır. Her biri `SKILL.md` ön bilgisinde `disable-model-invocation: true` taşır ve `skills/<skill-adı>/agents/openai.yaml` içinde `allow_implicit_invocation: false` ayarını bulundurur; kurulum CLI’ı bu yapılandırmayı tüm insan-tetiklemeli skill’lerde doğrular. `swarm-dispatch`, dağıtım öncesi duran `sub-agent-brief.md` çekirdeğinden türemek yerine LSP’yi korumak için `brief-contract.md` parçasını paylaşan ayrı bir kardeş çekirdek kullanır.
 
 **Konu-öncelikli adlandırma (`<konu>-clean` / `<topic>-clean`):** Dokuz odaklı Clean Code denetimi, önce denetlenen konuyu öne çıkarıp (`first`, `constraints`, `solid`, `demeter`, `errors`, `smells`, `concurrency`, `naming`, `decision`) sonuna ortak `-clean` ekini alır. Böylece kullanıcı doğrudan tek mercekli denetimi çağırabilir; her biri `clean-code-cited-review` tabanından salt okunur davranışı, `sources.md` okuma protokolünü ve doğrulanmış birincil kaynak alıntı zorunluluğunu tekrar etmeden miras alır.
 
@@ -202,7 +203,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 59 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor, `first-clean` ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 60 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor, `first-clean` ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 

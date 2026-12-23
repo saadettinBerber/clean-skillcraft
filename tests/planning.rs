@@ -1082,6 +1082,7 @@ fn human_only_shortcut_skills_enforce_boundaries_and_stay_project_agnostic() {
         "review-recent-work",
         "swarm-dispatch",
         "audit-concerns",
+        "ask-ss",
     ];
 
     for name in shortcuts {
@@ -1203,6 +1204,18 @@ fn human_only_shortcut_skills_enforce_boundaries_and_stay_project_agnostic() {
             audit.contains(required),
             "missing {required:?} in audit-concerns"
         );
+    }
+
+    let ask_ss = standalone("ask-ss");
+    for required in [
+        ".clean-skillcraft-source.json",
+        "Cargo.toml",
+        "<lang>-*",
+        "only if the user asks how to use",
+        "Never edit files",
+        "invoke another skill",
+    ] {
+        assert!(ask_ss.contains(required), "missing {required:?} in ask-ss");
     }
 }
 
