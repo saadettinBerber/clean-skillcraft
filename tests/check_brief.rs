@@ -311,8 +311,6 @@ fn blind_read_leak_catches_forbidden_fields_and_missing_requirements() {
         "- **Refactor** — simplify",
         "- **Expected behavior** — returns error",
         "Consult kb principles before reading",
-        "Check docs/plans/d1.md",
-        "Check decision.md",
         "Previous commit message says fixed",
     ] {
         let brief = format!(
@@ -320,6 +318,71 @@ fn blind_read_leak_catches_forbidden_fields_and_missing_requirements() {
         );
         assert_finding_code(brief.as_bytes(), &[], "blind-read", "blind-read-leak");
     }
+
+    for path in ["docs/plans/d1.md", "decision.md"] {
+        let brief = format!(
+            "/clean-code-test-readability BR-1 — neutral suite\n- **Mode** — read-only; write scope: none\n- **Read scope** — `tests/a.rs`\nCheck {path}\n- **Report** — inferred behaviors"
+        );
+        let output = run_stdin(&["check-brief", "--stdin", "--json"], brief.as_bytes());
+        assert_eq!(output.status.code(), Some(1));
+        let report = parse_json(&output);
+        assert_eq!(report["role"], "blind-read", "{report}");
+        let codes: Vec<&str> = report["findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|finding| finding["code"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            codes,
+            vec!["plan-or-decision-reference"],
+            "{path}: {report}"
+        );
+    }
+}
+
+#[test]
+fn placeholder_check_skips_fenced_blocks_and_common_html_tags() {
+    let clean = concat!(
+        "/codebase-research T1 — document examples\n",
+        "- **Read scope** — `docs/a.md` <br> <br/> <br /> <details><summary>more</summary><sup>1</sup> <kbd>Enter</kbd></details>\n",
+        "- **Write scope** — none\n",
+        "- **Delivery** — local only\n",
+        "```markdown\n",
+        "<placeholder>\n",
+        "TODO: keep example\n",
+        "{{foo}}\n",
+        "```\n",
+        "~~~\n",
+        "<other>\n",
+        "~~~\n",
+    );
+    let ok_out = run_stdin(&["check-brief", "--stdin", "--json"], clean.as_bytes());
+    assert_eq!(
+        ok_out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&ok_out.stdout)
+    );
+
+    let after_fence = concat!(
+        "/codebase-research T1 — document examples\n",
+        "- **Read scope** — `docs/a.md`\n",
+        "- **Write scope** — none\n",
+        "- **Delivery** — local only\n",
+        "```text\n",
+        "<ignored>\n",
+        "TODO\n",
+        "{{foo}}\n",
+        "```\n",
+        "<branch>\n",
+    );
+    assert_finding_code(
+        after_fence.as_bytes(),
+        &[],
+        "general",
+        "unresolved-placeholder",
+    );
 }
 
 #[test]

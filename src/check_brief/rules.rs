@@ -27,11 +27,58 @@ const BLIND_READ_FORBIDDEN_LABELS: &[&str] = &[
     "expected behavior",
 ];
 
-const BLIND_READ_FORBIDDEN_SUBSTRINGS: &[&str] = &[
-    "expected behavior",
-    "docs/plans/",
-    "decision.md",
-    "commit message",
+const BLIND_READ_FORBIDDEN_SUBSTRINGS: &[&str] = &["expected behavior", "commit message"];
+
+const HTML_TAGS: &[&str] = &[
+    "a",
+    "abbr",
+    "b",
+    "blockquote",
+    "br",
+    "cite",
+    "code",
+    "dd",
+    "del",
+    "details",
+    "div",
+    "dl",
+    "dt",
+    "em",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "hr",
+    "i",
+    "img",
+    "ins",
+    "kbd",
+    "li",
+    "mark",
+    "ol",
+    "p",
+    "pre",
+    "q",
+    "s",
+    "samp",
+    "small",
+    "span",
+    "strong",
+    "sub",
+    "summary",
+    "sup",
+    "table",
+    "tbody",
+    "td",
+    "tfoot",
+    "th",
+    "thead",
+    "tr",
+    "u",
+    "ul",
+    "var",
 ];
 
 pub(crate) fn validate(text: &str, role: Role, inline_method: bool) -> Vec<Finding> {
@@ -127,8 +174,25 @@ fn header_is_empty(rest: &str) -> bool {
         .is_empty()
 }
 
+#[derive(Clone, Copy)]
+struct CodeFence {
+    ch: char,
+    len: usize,
+}
+
 fn check_placeholders(text: &str, findings: &mut Vec<Finding>) {
+    let mut open_fence: Option<CodeFence> = None;
     for (index, line) in text.lines().enumerate() {
+        if let Some(fence) = open_fence {
+            if is_fence_close(line, fence) {
+                open_fence = None;
+            }
+            continue;
+        }
+        if let Some(fence) = parse_fence_open(line) {
+            open_fence = Some(fence);
+            continue;
+        }
         let line_no = index + 1;
         if let Some(detail) = find_placeholder(line) {
             findings.push(Finding::new(
@@ -138,6 +202,28 @@ fn check_placeholders(text: &str, findings: &mut Vec<Finding>) {
             ));
         }
     }
+}
+
+fn parse_fence_open(line: &str) -> Option<CodeFence> {
+    let trimmed = line.trim_start_matches(' ');
+    let ch = trimmed.chars().next()?;
+    if ch != '`' && ch != '~' {
+        return None;
+    }
+    let len = trimmed.bytes().take_while(|&b| b == ch as u8).count();
+    if len < 3 {
+        return None;
+    }
+    if ch == '`' && trimmed[len..].contains('`') {
+        return None;
+    }
+    Some(CodeFence { ch, len })
+}
+
+fn is_fence_close(line: &str, open: CodeFence) -> bool {
+    let trimmed = line.trim_start_matches(' ');
+    let len = trimmed.bytes().take_while(|&b| b == open.ch as u8).count();
+    len >= open.len && trimmed[len..].chars().all(char::is_whitespace)
 }
 
 fn find_placeholder(line: &str) -> Option<String> {
@@ -208,7 +294,7 @@ fn is_placeholder_inner(inner: &str) -> bool {
     if inner == "..." {
         return true;
     }
-    if !has_placeholder_bounds(inner) || is_excluded_angle_content(inner) {
+    if !has_placeholder_bounds(inner) || is_excluded_angle_content(inner) || is_html_tag(inner) {
         return false;
     }
     if !inner.chars().all(is_placeholder_char) {
@@ -218,6 +304,13 @@ fn is_placeholder_inner(inner: &str) -> bool {
         return true;
     }
     is_placeholder_word(inner)
+}
+
+fn is_html_tag(inner: &str) -> bool {
+    let tag = inner
+        .strip_suffix('/')
+        .map_or(inner, |prefix| prefix.trim_end_matches(' '));
+    HTML_TAGS.contains(&tag)
 }
 
 fn has_placeholder_bounds(inner: &str) -> bool {

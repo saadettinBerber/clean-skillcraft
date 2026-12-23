@@ -76,3 +76,87 @@ fn allows_inline_method_when_flag_is_set() {
     assert_eq!(codes(brief, RoleArg::Auto, false), vec!["first-char-slash"]);
     assert!(codes(brief, RoleArg::Auto, true).is_empty());
 }
+
+#[test]
+fn blind_read_plan_and_decision_refs_emit_single_finding() {
+    for reference in ["docs/plans/d1.md", "decision.md"] {
+        let brief = format!(
+            "/clean-code-test-readability BR-1 — neutral suite\n\
+             - **Mode** — read-only; write scope: none\n\
+             - **Read scope** — `tests/a.rs`\n\
+             Check {reference}\n\
+             - **Report** — inferred behaviors"
+        );
+        assert_eq!(
+            codes(&brief, RoleArg::Auto, false),
+            vec!["plan-or-decision-reference"],
+            "unexpected findings for {reference}"
+        );
+    }
+}
+
+#[test]
+fn skips_placeholders_inside_fenced_code_blocks_and_resumes_after_close() {
+    let clean = "\
+/codebase-research T1 — document template
+- **Read scope** — `a`
+- **Write scope** — none
+- **Delivery** — local only
+```markdown
+<placeholder>
+TODO: example
+{{foo}}
+~~~
+```
+  ~~~~text
+  <inner-placeholder>
+  ```
+  TBD
+  ~~~~";
+    assert!(codes(clean, RoleArg::Auto, false).is_empty());
+
+    let after_fence = "\
+/codebase-research T1 — document template
+- **Read scope** — `a`
+- **Write scope** — none
+- **Delivery** — local only
+```text
+<ignored>
+TODO
+```
+<base>";
+    let report = validate_brief(after_fence, "t", RoleArg::Auto, false);
+    assert_eq!(report.findings.len(), 1);
+    assert_eq!(report.findings[0].code, "unresolved-placeholder");
+    assert_eq!(report.findings[0].line, Some(9));
+
+    let inline_backticks = "\
+/codebase-research T1 — check ```<base>``` inline
+- **Read scope** — `a`
+- **Write scope** — none
+- **Delivery** — local only";
+    assert_eq!(
+        codes(inline_backticks, RoleArg::Auto, false),
+        vec!["unresolved-placeholder"]
+    );
+}
+
+#[test]
+fn ignores_common_html_tags_without_weakening_placeholder_checks() {
+    let clean = "\
+/codebase-research T1 — formatting check
+- **Read scope** — `a` <br> <br/> <br /> <details><summary>note</summary><sup>1</sup><kbd>Ctrl</kbd></details>
+- **Write scope** — none
+- **Delivery** — local only";
+    assert!(codes(clean, RoleArg::Auto, false).is_empty());
+
+    let mixed = "\
+/codebase-research T1 — formatting check
+- **Read scope** — `a` <details><summary>note</summary> for <branch></details>
+- **Write scope** — none
+- **Delivery** — local only";
+    assert_eq!(
+        codes(mixed, RoleArg::Auto, false),
+        vec!["unresolved-placeholder"]
+    );
+}
