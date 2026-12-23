@@ -1,6 +1,6 @@
 # Skill incelemesi ve görev sınırları
 
-[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 60 skill’in çıktısını ve nerede duracağını gösteriyor.
+[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 61 skill’in çıktısını ve nerede duracağını gösteriyor.
 
 ## Java ve Rust
 
@@ -64,7 +64,7 @@ Bu on skill standart Markdown kullanır. Belgeyi doğrudan `.md` olarak okuyabil
 
 ## İnsan-tetiklemeli kısa yollar
 
-Aşağıdaki altı kısa yol ve sekiz `<konu>-clean` odaklı denetim skill’i yalnızca kullanıcı tarafından açıkça çağrılır (`disable-model-invocation: true` ve `agents/openai.yaml` içinde `allow_implicit_invocation: false`). Aynı çağrı kısıtı `java-next-step` ve `rust-next-step` için de geçerlidir (toplam 16 skill).
+Aşağıdaki altı kısa yol ve dokuz `<konu>-clean` odaklı denetim skill’i yalnızca kullanıcı tarafından açıkça çağrılır (`disable-model-invocation: true` ve `agents/openai.yaml` içinde `allow_implicit_invocation: false`). Aynı çağrı kısıtı `java-next-step` ve `rust-next-step` için de geçerlidir (toplam 17 skill).
 
 | Skill | Beklenen çıktı | Görev sınırı |
 |---|---|---|
@@ -77,7 +77,7 @@ Aşağıdaki altı kısa yol ve sekiz `<konu>-clean` odaklı denetim skill’i y
 
 ### Odaklı Clean Code denetimleri (`<konu>-clean`)
 
-Sekiz skill de `clean-code-cited-review` tabanından türer; doğrulanmış birincil kaynak alıntı zorunluluğunu (`unverified` etiketiyle) ve kesin salt okunur durma sınırını miras alır.
+Dokuz skill de `clean-code-cited-review` tabanından türer; doğrulanmış birincil kaynak alıntı zorunluluğunu (`unverified` etiketiyle) ve kesin salt okunur durma sınırını miras alır.
 
 | Skill | Beklenen çıktı | Görev sınırı |
 |---|---|---|
@@ -89,6 +89,7 @@ Sekiz skill de `clean-code-cited-review` tabanından türer; doğrulanmış biri
 | [smells-clean](../skills/smells-clean/SKILL.md) | 12 somut kod kokusu ile döngüsel/bilişsel karmaşıklık risklerinin (Ch. 17) gözlemlenebilir etkileriyle sunulduğu doğrulanmış alıntılı bulgular | Salt okunurdur; `clean-code-production-refactoring` gibi refactor yapmadan raporlayıp durur. |
 | [concurrency-clean](../skills/concurrency-clean/SKILL.md) | Eşzamanlı erişim güvenliği, paylaşılan durum atomikliği ve yaşam döngüsü riskleri (Ch. 13) üzerine doğrulanmış alıntılı bulgular ve öneriler | Salt okunurdur; üretim kodunu veya senkronizasyonu değiştirmeden raporlayıp durur. |
 | [naming-clean](../skills/naming-clean/SKILL.md) | Anlamlı adlandırma ve küçük odaklı fonksiyonlar (Ch. 2–3) üzerine doğrulanmış birincil kaynak alıntılı bulgular ve öneriler | Salt okunurdur; dosya veya yeniden adlandırma değişikliği yapmadan raporlayıp durur. |
+| [decision-clean](../skills/decision-clean/SKILL.md) | Bir kararı destekleyen ve dengeleyen gerekçeleriyle (iki yönlü) ve doğrulanmış birincil kaynak alıntılarıyla açıklayan rapor | Salt okunurdur; `decision` gibi karar dosyası oluşturmaz veya güncellemez, raporlayıp durur. |
 
 ## Kısıtlar ve korunma yöntemleri
 

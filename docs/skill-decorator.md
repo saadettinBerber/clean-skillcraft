@@ -135,7 +135,7 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 60 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 58 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri; ayrıca `clean-code-cited-review` üretildikten sonra ondan türeyen sekiz `<konu>-clean` denetim skill’ini oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 61 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 59 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri; ayrıca `clean-code-cited-review` üretildikten sonra ondan türeyen dokuz `<konu>-clean` denetim skill’ini oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
@@ -189,10 +189,11 @@ Depodaki 60 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `skills/clean-code-cited-review/SKILL.md` + `code-smells.md`, `complexity.md` | `skill-sources/templates/smells-clean.template.md` | `smells-clean` |
 | `skills/clean-code-cited-review/SKILL.md` + `concurrency.md`, `lifecycle.md` | `skill-sources/templates/concurrency-clean.template.md` | `concurrency-clean` |
 | `skills/clean-code-cited-review/SKILL.md` *(ek parça yok; Ch. 2–3 odak)* | `skill-sources/templates/naming-clean.template.md` | `naming-clean` |
+| `skills/clean-code-cited-review/SKILL.md` *(ek parça yok; iki yönlü gerekçeli karar açıklaması)* | `skill-sources/templates/decision-clean.template.md` | `decision-clean` |
 
-**İnsan-tetiklemeli çağrı (`disable-model-invocation: true`):** Toplam 16 skill (`java-next-step`, `rust-next-step`, yukarıdaki altı kısa yol ve `clean-code-cited-review` türevi sekiz `<konu>-clean` denetim skill’i) yalnızca kullanıcı tarafından açıkça çağrılır. Her biri `SKILL.md` ön bilgisinde `disable-model-invocation: true` taşır ve `skills/<skill-adı>/agents/openai.yaml` içinde `allow_implicit_invocation: false` ayarını bulundurur; kurulum CLI’ı bu yapılandırmayı tüm insan-tetiklemeli skill’lerde doğrular. `swarm-dispatch`, dağıtım öncesi duran `sub-agent-brief.md` çekirdeğinden türemek yerine LSP’yi korumak için `brief-contract.md` parçasını paylaşan ayrı bir kardeş çekirdek kullanır.
+**İnsan-tetiklemeli çağrı (`disable-model-invocation: true`):** Toplam 17 skill (`java-next-step`, `rust-next-step`, yukarıdaki altı kısa yol ve `clean-code-cited-review` türevi dokuz `<konu>-clean` denetim skill’i) yalnızca kullanıcı tarafından açıkça çağrılır. Her biri `SKILL.md` ön bilgisinde `disable-model-invocation: true` taşır ve `skills/<skill-adı>/agents/openai.yaml` içinde `allow_implicit_invocation: false` ayarını bulundurur; kurulum CLI’ı bu yapılandırmayı tüm insan-tetiklemeli skill’lerde doğrular. `swarm-dispatch`, dağıtım öncesi duran `sub-agent-brief.md` çekirdeğinden türemek yerine LSP’yi korumak için `brief-contract.md` parçasını paylaşan ayrı bir kardeş çekirdek kullanır.
 
-**Konu-öncelikli adlandırma (`<konu>-clean` / `<topic>-clean`):** Sekiz odaklı Clean Code denetimi, önce denetlenen konuyu öne çıkarıp (`first`, `constraints`, `solid`, `demeter`, `errors`, `smells`, `concurrency`, `naming`) sonuna ortak `-clean` ekini alır. Böylece kullanıcı doğrudan tek mercekli denetimi çağırabilir; her biri `clean-code-cited-review` tabanından salt okunur davranışı, `sources.md` okuma protokolünü ve doğrulanmış birincil kaynak alıntı zorunluluğunu tekrar etmeden miras alır.
+**Konu-öncelikli adlandırma (`<konu>-clean` / `<topic>-clean`):** Dokuz odaklı Clean Code denetimi, önce denetlenen konuyu öne çıkarıp (`first`, `constraints`, `solid`, `demeter`, `errors`, `smells`, `concurrency`, `naming`, `decision`) sonuna ortak `-clean` ekini alır. Böylece kullanıcı doğrudan tek mercekli denetimi çağırabilir; her biri `clean-code-cited-review` tabanından salt okunur davranışı, `sources.md` okuma protokolünü ve doğrulanmış birincil kaynak alıntı zorunluluğunu tekrar etmeden miras alır.
 
 Şablon ve katman gövdeleri `{{include:<yol>}}` ile `skill-sources/partials/<alan>/`, `sub-agent-templates/partials/`, `agents-md/partials/` veya `dev-launcher/partials/` altındaki ortak parçayı yerinde açar. Her ortak kural bloğunu ayrı bir paragrafta kullan. Üretici aynı dosyaya işaret eden blokları çıktı başına bir kez ekler. Satır içi kullanımları korur. Parçalar başka bir `include` veya `{{core}}` içeremez.
 
@@ -201,7 +202,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 58 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor, `first-clean` ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 59 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor, `first-clean` ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 
