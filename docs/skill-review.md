@@ -1,6 +1,6 @@
 # Skill incelemesi ve görev sınırları
 
-[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 46 skill’in çıktısını ve nerede duracağını gösteriyor.
+[İlk incelemede](developer-skill-analysis.md) geliştiriciye verilen görev ile ortak şablonlardan gelen talimatların yer yer çakıştığını gördük. Aşağıdaki tablolar 52 skill’in çıktısını ve nerede duracağını gösteriyor.
 
 ## Java ve Rust
 
@@ -61,6 +61,19 @@ Bu on skill standart Markdown kullanır. Belgeyi doğrudan `.md` olarak okuyabil
 | [clean-code-production-refactoring](../skills/clean-code-production-refactoring/SKILL.md) | Testleri sabit tutar. 43 ölçütü uygular. [12 kod kokusunu](../skill-sources/partials/clean-code/code-smells.md) ve [karmaşıklığı](../skill-sources/partials/clean-code/complexity.md) somut etkileriyle değerlendirir. |
 | [clean-code-test-refactoring](../skills/clean-code-test-refactoring/SKILL.md) | Üretim kodunu sabit tutar. FIRST’e göre test verilerini, kurulumu ve doğrulamaları düzenler. Önceden yakalanan hataların hâlâ yakalanabildiğini kontrol eder. |
 | [clean-code-refactoring](../skills/clean-code-refactoring/SKILL.md) | İki incelemeyi aynı noktada yürütür. Üretim kodunu ve testleri ayrı ayrı değiştirir. Her değişikliği doğrular ve sonuçları birlikte bildirir. |
+
+## İnsan-tetiklemeli kısa yollar
+
+Bu altı skill yalnızca kullanıcı tarafından açıkça çağrılır (`disable-model-invocation: true` ve `agents/openai.yaml` içinde `allow_implicit_invocation: false`). Aynı çağrı kısıtı `java-next-step` ve `rust-next-step` için de geçerlidir.
+
+| Skill | Beklenen çıktı | Görev sınırı |
+|---|---|---|
+| [confirm-understanding](../skills/confirm-understanding/SKILL.md) | Hedef, kapsam ve kapsam dışı bırakılanlar, temel varsayımlar, açık sorular ve yazma/durma sınırının kullanıcının dilinde kısa özeti ile onay sorusu | Dosya düzenlemez, değiştirici komut çalıştırmaz, uygulama/mimari tasarlamaz veya başka skill çağırmaz; onay bekleyip durur. |
+| [verify-and-ship](../skills/verify-and-ship/SKILL.md) | Depo belgelerinde tanımlı doğrulama çıktıları, yerel senkron/kurulum sonucu, atomik Conventional Commit(ler), yetkiliyse force-push olmadan push ve `git ls-remote` / `HEAD` doğrulaması | İlk başarısız kapıda durur; testleri gevşetmez, zorunlu kontrolleri atlamaz, Git kimliğini değiştirmez ve zorla push yapmaz. |
+| [clean-code-cited-review](../skills/clean-code-cited-review/SKILL.md) | Birincil kaynaklarla (`kb <banka> show <id> --full --json` ve kitap bölüm/sayfa referansları) doğrulanmış, önceliklendirilmiş Clean Code bulguları ve somut öneriler; doğrulanamayan iddialar açıkça işaretlenir | Salt okunurdur; kaynak, sayfa veya alıntı uydurmaz ve dosyaları düzenlemeden durur. |
+| [review-recent-work](../skills/review-recent-work/SKILL.md) | `git status`, `git diff` ve son commit’lerin hızlı özeti, riskler/uç durumlar, eksik testler, belge/katalog/kaygı kayması, doğrulanmamış varsayımlar ve net karar (`ready` / `fix before ship` / `follow-up`) | Salt okunurdur; ağır `--full` birincil kaynak taraması gerektirmez, dosya düzenlemez ve Git durumunu değiştirmez. |
+| [swarm-dispatch](../skills/swarm-dispatch/SKILL.md) | Çakışmayan dosya sahipliğiyle paralel görev bölümü, ortak brief sözleşmesine uyan İngilizce brief’ler, istenen veya devralınan model seçimi, salt okunur doğrulayıcı eşleştirmesi ve doğrulanmış birleştirme özeti | İki yazara aynı dosyayı vermez; kullanıcı veya depo politikası açıkça yetkilendirmedikçe uzak depoya push etmeden durur. |
+| [audit-concerns](../skills/audit-concerns/SKILL.md) | Ortamdan keşfedilen doğrulanmış kaygı/bilgi bankaları üzerinde 4 noktalı tutarlılık ve güncellik denetimi raporu (`stale`, `missing`, bağımlılıklar, çelişki/tekrar, kırık depo yolları ile tam ID/konumlar) | Kesinlikle salt okunurdur; banka takma adı tahmin etmez, kaygı dosyalarını veya üretilmiş `html/` çıktılarını düzenlemez ve `kb <banka> render` çalıştırmaz. |
 
 ## Kısıtlar ve korunma yöntemleri
 

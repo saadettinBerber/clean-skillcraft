@@ -15,8 +15,9 @@ Composable Clean Code, language-family development and Markdown writing skills w
 - **Writing** — `simple`, `readable`, `basic-make-notes`, `turkish-writing`
 - **Markdown documents** — `markdown-page`, `generate-markdown`, `generate-markdown-with-review`, `visual-verification`
 - **Source verification** — `verified-notes`, `verified-notes-reviewer`
+- **Human-only shortcuts** — [`confirm-understanding`](skills/confirm-understanding/SKILL.md), [`verify-and-ship`](skills/verify-and-ship/SKILL.md), [`clean-code-cited-review`](skills/clean-code-cited-review/SKILL.md), [`review-recent-work`](skills/review-recent-work/SKILL.md), [`swarm-dispatch`](skills/swarm-dispatch/SKILL.md), [`audit-concerns`](skills/audit-concerns/SKILL.md) (explicitly invoked only; `disable-model-invocation: true`)
 
-The [skill review](docs/skill-review.md) maps all 46 skills (2 direct sources and 44 generated) to their responsibilities and handoffs.
+The [skill review](docs/skill-review.md) maps all 52 skills (2 direct sources and 50 generated) to their responsibilities and handoffs.
 
 ## Writing in plain Markdown
 
@@ -57,7 +58,7 @@ The [development brief](sub-agent-templates/partials/development-brief.md#prepar
 
 ## Source Structure
 
-- `skill-sources/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `plan-formatting`, `sub-agent-brief`, `skill-design`, `plan-review`, `orchestrator`, `next-step`)
+- `skill-sources/cores/` — language-neutral cores (`clean-code-principles`, `decision-management`, `plan-formatting`, `sub-agent-brief`, `skill-design`, `plan-review`, `orchestrator`, `next-step`, `verify-and-ship`, `swarm-dispatch`)
 - `skill-sources/partials/`, `sub-agent-templates/partials/`, `agents-md/partials/`, `dev-launcher/partials/` — shared fragments (`research`, `planner`, `plan-templates`, `developer-scope`, `developer-red`, `developer-green`, `developer-sequential`, `refactoring`, `brief-contract`, `agent-prompts`, `development-brief`, `plan-free-reading`, `agents-md-standard`, `agents-md-interview`, `local-cli-contract`, `dev-launcher-tools`, `law-of-demeter`, `architectural-constraints`, `sources`, `closure`) and language family tables/additions (`java-*`, `rust-*`)
 - `skill-sources/partials/clean-code/architectural-constraints.md` — language-neutral core embodying "team rules live in the codebase, not memory": compile-time structure and exhaustiveness (G27 — closed types + exhaustive dispatch without silent catch-all fallbacks), automated architectural boundary and co-change/parity tests (Ch. 8), deterministic static gates, adding constraints early during design/planning, and recording explicit gaps. Consumed by `clean-code-principles` (and all descendants), `thinking-before-coding` (and descendants `java-thinking-before-coding`, `java-planner`, `rust-thinking-before-coding`, `rust-planner`), and `agents-md` (and `agents-md-dev-launcher`).
 - Language-edge ISP split (production/static constraints vs test-side boundary and co-change/parity tests):
@@ -115,7 +116,7 @@ The default skill location requires an absolute home directory in `USERPROFILE` 
 
 The CLI rejects an empty `CARGO_INSTALL_ROOT` or `CARGO_HOME` when it selects that variable for the install location. You can pass relative paths with `--root` and `--skills-dir`.
 
-Both `java-next-step` and `rust-next-step` require a nonblank UTF-8 file at `agents/openai.yaml`. A missing or linked configuration stops the installation before the CLI can remove a working copy.
+Every human-only skill whose `SKILL.md` frontmatter sets `disable-model-invocation: true` (including `java-next-step`, `rust-next-step`, and the six shortcuts: `confirm-understanding`, `verify-and-ship`, `clean-code-cited-review`, `review-recent-work`, `swarm-dispatch`, and `audit-concerns`) requires a nonblank UTF-8 file at `agents/openai.yaml`. A missing or linked configuration stops the installation before the CLI can remove a working copy.
 
 Each skill has a `.clean-skillcraft-source.json` receipt with SHA-256 hashes. The CLI can migrate a matching `SKILL.md` without a receipt. It requires proof of ownership for an existing support file even when its contents match the package. Back up local work before using `install --force` to adopt untracked files or replace local edits. Unrelated notes stay in place.
 

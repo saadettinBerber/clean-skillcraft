@@ -135,7 +135,7 @@ Core + seçilen katmanlar → Rust üreticisi → SKILL.md
 2. **İlgili çıktıları yeniden üret.** Core kullanan skill’ler yeni kuralı alsın.
 3. **Güncelliği denetle.** Üretilmiş dosyaların kaynaklarla eşleştiğini kontrol et.
 
-Depodaki 46 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 44 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
+Depodaki 52 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak tutulur. Üretici kalan 50 skill’i oluşturur. Çıktılar `skills/<skill-adı>/SKILL.md` dosyalarına yazılır. Üretici önce `clean-code-principles`, sonra `clean-code-formatting` ve ondan türeyen skill’leri oluşturur. Okunabilirlik ve test geliştirme skill’leri birbirine bağımlı değildir.
 
 | Kaynak | Şablon | Türetilmiş skill |
 |---|---|---|
@@ -175,6 +175,14 @@ Depodaki 46 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `skill-sources/cores/orchestrator.md` + `sub-agent-templates/partials/brief-contract.md` | `skill-sources/templates/java-orchestrator.template.md` | `java-orchestrator` |
 | `skill-sources/cores/next-step.md` | `skill-sources/templates/java-next-step.template.md` | `java-next-step` |
 | Java satırlarıyla aynı kaynaklar (dil kenarında `skill-sources/partials/rust/rust-architectural-constraints.md` `rust-developer-green`, `rust-developer`, `rust-refactoring` rollerinde; `skill-sources/partials/rust/rust-boundary-tests.md` `rust-developer-red`, `rust-developer`, `rust-refactoring` rollerinde) | `skill-sources/templates/rust-<ad>.template.md` | `rust-thinking-before-coding`, `rust-planner`, `rust-refactoring`, `rust-developer`, `rust-developer-red`, `rust-developer-green`, `rust-plan-review`, `rust-orchestrator`, `rust-next-step` |
+| `simple` | `skill-sources/templates/confirm-understanding.template.md` | `confirm-understanding` |
+| `skill-sources/cores/verify-and-ship.md` + `verification.md`, `closure.md` | `skill-sources/templates/verify-and-ship.template.md` | `verify-and-ship` |
+| `skill-sources/cores/clean-code-principles.md` + `sources.md` | `skill-sources/templates/clean-code-cited-review.template.md` | `clean-code-cited-review` |
+| `skills/codebase-research/SKILL.md` + `verification.md` | `skill-sources/templates/review-recent-work.template.md` | `review-recent-work` |
+| `skill-sources/cores/swarm-dispatch.md` + `sub-agent-templates/partials/brief-contract.md` | `skill-sources/templates/swarm-dispatch.template.md` | `swarm-dispatch` |
+| `skills/codebase-research/SKILL.md` + `sources.md` | `skill-sources/templates/audit-concerns.template.md` | `audit-concerns` |
+
+**İnsan-tetiklemeli çağrı (`disable-model-invocation: true`):** `java-next-step`, `rust-next-step` ve yukarıdaki altı kısa yol skill’i yalnızca kullanıcı tarafından açıkça çağrılır. Her biri `SKILL.md` ön bilgisinde `disable-model-invocation: true` taşır ve `skills/<skill-adı>/agents/openai.yaml` içinde `allow_implicit_invocation: false` ayarını bulundurur; kurulum CLI’ı bu yapılandırmayı tüm insan-tetiklemeli skill’lerde doğrular. `swarm-dispatch`, dağıtım öncesi duran `sub-agent-brief.md` çekirdeğinden türemek yerine LSP’yi korumak için `brief-contract.md` parçasını paylaşan ayrı bir kardeş çekirdek kullanır.
 
 Şablon ve katman gövdeleri `{{include:<yol>}}` ile `skill-sources/partials/<alan>/`, `sub-agent-templates/partials/`, `agents-md/partials/` veya `dev-launcher/partials/` altındaki ortak parçayı yerinde açar. Her ortak kural bloğunu ayrı bir paragrafta kullan. Üretici aynı dosyaya işaret eden blokları çıktı başına bir kez ekler. Satır içi kullanımları korur. Parçalar başka bir `include` veya `{{core}}` içeremez.
 
@@ -183,7 +191,7 @@ cargo run --locked -- generate
 cargo run --locked -- generate --check
 ```
 
-İkinci komut dosya yazmadan 44 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
+İkinci komut dosya yazmadan 50 çıktının güncelliğini denetler. Formatlama değiştiğinde ona bağlı tüm skill’ler güncellenir. Bağımsız okuma kuralları yalnızca okunabilirlik skill’ini etkiler. FIRST değiştiğinde test yazımı, test refactor, birleşik refactor ve iki dilin geliştirici ve refactor skill’leri güncellenir.
 
 ## Terimler
 
