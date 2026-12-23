@@ -834,6 +834,18 @@ fn closure_enforces_four_point_concerns_consistency_gate() {
     }
 }
 
+fn assert_no_project_leaks(content: &str, label: &str) {
+    let forbidden = ["rpb-data", "atctrsim", "dshctl", "check-it"];
+    let lower = content.to_ascii_lowercase();
+    for leak in forbidden {
+        assert!(!lower.contains(leak), "found {leak:?} in {label}");
+    }
+    let has_rpb_word = content
+        .split(|ch: char| !ch.is_alphanumeric())
+        .any(|word| word.eq_ignore_ascii_case("rpb"));
+    assert!(!has_rpb_word, "found word \"rpb\" in {label}");
+}
+
 #[test]
 fn project_specific_names_do_not_leak_into_skills_or_example() {
     let root = env!("CARGO_MANIFEST_DIR");
@@ -871,19 +883,10 @@ fn project_specific_names_do_not_leak_into_skills_or_example() {
         "skills/rust-refactoring/SKILL.md",
         "agents-md/examples/agents-md-example.md",
     ];
-    let forbidden = ["rpb-data", "atctrsim", "dshctl", "check-it"];
-
     for rel_path in files {
         let content = std::fs::read_to_string(format!("{root}/{rel_path}"))
             .unwrap_or_else(|error| panic!("cannot read {rel_path}: {error}"));
-        let lower = content.to_ascii_lowercase();
-        for name in forbidden {
-            assert!(!lower.contains(name), "found {name:?} in {rel_path}");
-        }
-        let has_rpb_word = content
-            .split(|ch: char| !ch.is_alphanumeric())
-            .any(|word| word.eq_ignore_ascii_case("rpb"));
-        assert!(!has_rpb_word, "found word \"rpb\" in {rel_path}");
+        assert_no_project_leaks(&content, rel_path);
     }
 }
 
@@ -1080,7 +1083,6 @@ fn human_only_shortcut_skills_enforce_boundaries_and_stay_project_agnostic() {
         "swarm-dispatch",
         "audit-concerns",
     ];
-    let forbidden = ["rpb-data", "atctrsim", "dshctl", "check-it"];
 
     for name in shortcuts {
         let skill = standalone(name);
@@ -1095,14 +1097,7 @@ fn human_only_shortcut_skills_enforce_boundaries_and_stay_project_agnostic() {
             "missing allow_implicit_invocation: false in {name}"
         );
 
-        let lower = skill.to_ascii_lowercase();
-        for leak in forbidden {
-            assert!(!lower.contains(leak), "found {leak:?} in {name}");
-        }
-        let has_rpb_word = skill
-            .split(|ch: char| !ch.is_alphanumeric())
-            .any(|word| word.eq_ignore_ascii_case("rpb"));
-        assert!(!has_rpb_word, "found word \"rpb\" in {name}");
+        assert_no_project_leaks(&skill, name);
     }
 
     let confirm = standalone("confirm-understanding");
@@ -1299,8 +1294,16 @@ fn topic_clean_lenses_inherit_cited_review_contract_and_stay_project_agnostic() 
                 "Parameter lists",
             ],
         ),
+        (
+            "decision-clean",
+            &[
+                "Supporting principles",
+                "Counterbalancing principles",
+                "Verdict & boundaries",
+                "unverified",
+            ],
+        ),
     ];
-    let forbidden = ["rpb-data", "atctrsim", "dshctl", "check-it"];
 
     for &(name, focused_markers) in lenses {
         let skill = standalone(name);
@@ -1335,13 +1338,6 @@ fn topic_clean_lenses_inherit_cited_review_contract_and_stay_project_agnostic() 
             );
         }
 
-        let lower = skill.to_ascii_lowercase();
-        for leak in forbidden {
-            assert!(!lower.contains(leak), "found {leak:?} in {name}");
-        }
-        let has_rpb_word = skill
-            .split(|ch: char| !ch.is_alphanumeric())
-            .any(|word| word.eq_ignore_ascii_case("rpb"));
-        assert!(!has_rpb_word, "found word \"rpb\" in {name}");
+        assert_no_project_leaks(&skill, name);
     }
 }
