@@ -25,6 +25,8 @@ Use the traced path to answer the questions that affect the proposal.
 - **Failures** — Which layer can recover or translate the error? What should callers observe and what state must remain intact?
 - **Evidence** — What enforces each guarantee, which paths could bypass it and what test or static check would detect a regression?
 
+{{include:skill-sources/partials/clean-code/architectural-constraints.md}}
+
 ## Propose the change
 
 - Compare viable approaches against the same criteria. Explain the chosen change, affected components, complexity and tradeoffs.

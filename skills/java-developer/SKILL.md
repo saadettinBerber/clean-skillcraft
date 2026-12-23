@@ -181,19 +181,49 @@ void removingNotebookLeavesOnlyPen() {
   - Escalate fixes that require an external contract, threshold or business-rule change to the product owner; pause only the affected step and continue independent ready work.
 - **Forbidden workarounds** — Never split chains into temporary, local or loop variables or helpers to hide origin; never add blind forwarding getters; never weaken tests; and never add unapproved or undocumented suppressions.
 
-### Java architectural constraints
+### Java architectural and co-change tests
 
-Keep implementation types package-private by default so callers outside the package can depend only on intended contracts. Use ArchUnit (`@AnalyzeClasses` / `@ArchTest`) to confine a third-party SDK to its adapter package, and pair it with `law-of-demeter`, Checkstyle (for example `ImportControl` or `IllegalImport`) and Error Prone to catch call-chain leaks, forbidden imports and bug patterns:
+Express durable layer/port dependency direction and third-party SDK confinement as automated architecture tests, and add co-change/parity tests that fail whenever a new variant, DTO, or registry entry is added without updating its counterpart.
+
+**Java 11+ / JUnit 5 (ArchUnit)**:
 
 ```java
+// Java 11+ / JUnit 5 (ArchUnit)
 @AnalyzeClasses(packages = "com.example.app")
 class ArchitectureBoundaryTest {
     @ArchTest
     static final ArchRule vendor_sdk_stays_in_adapter = noClasses()
         .that().resideOutsideOfPackage("..adapter.vendor..")
         .should().dependOnClassesThat().resideInAPackage("com.vendor.sdk..");
+
+    @ArchTest
+    static final ArchRule domain_does_not_depend_on_adapters = noClasses()
+        .that().resideInAPackage("..domain..")
+        .should().dependOnClassesThat().resideInAPackage("..adapter..");
 }
 ```
+
+### Java compile-time and static constraints
+
+Keep implementation types `package-private` by default so callers outside the package can depend only on intended contracts. For closed event, state, or command families, replace open hierarchies and runtime `Map<Class<?>, Consumer<?>>` dispatch plus silent fallback logging with closed types and compile-time exhaustive dispatch so adding a new variant breaks compilation in every consumer without polluting domain types with adapter concerns.
+
+**Java 21+** (`sealed` types since Java 17; exhaustive pattern-matching `switch` without `default` since Java 21). On **Java 17–20**, keep `sealed` and enforce exhaustiveness with an abstract method on the sealed type or an `enum` `switch` without `default`:
+
+```java
+// Java 21+ (sealed types: Java 17+; exhaustive pattern-matching switch: Java 21+)
+public sealed interface OrderEvent permits OrderCreated, OrderCancelled {}
+public record OrderCreated(String orderId) implements OrderEvent {}
+public record OrderCancelled(String orderId) implements OrderEvent {}
+
+static String summarize(OrderEvent event) {
+    return switch (event) {
+        case OrderCreated created -> "created:" + created.orderId();
+        case OrderCancelled cancelled -> "cancelled:" + cancelled.orderId();
+    };
+}
+```
+
+Pair compile-time constraints with `law-of-demeter`, Checkstyle (for example `ImportControl` or `IllegalImport`), and Error Prone to catch call-chain leaks, forbidden imports, and bug patterns.
 
 ## Write for the next reader
 
@@ -243,13 +273,13 @@ For example, if a storage library changes its missing-key error, the storage int
 
 ## Enforce architectural constraints automatically
 
-Turn durable architectural and design rules into enforced constraints instead of relying on memory. Prefer compile-time structure first, automated boundary tests or static checks second, and record any remaining manual rule as an explicit enforcement gap.
+**Team memory is not an enforcement mechanism — durable team rules must live in the codebase.** Whenever adding a new event, variant, module, or registry entry would otherwise require teammates to remember a second place to update, encode that rule at the earliest, cheapest automated gate instead of relying on prose or discipline.
 
-- **Structure over convention (Clean Code, Ch. 17, G27, p. 301)** — Prefer compile-time structures that force compliance over naming or prose conventions that rely on discipline. Enforce boundaries with types, module visibility (such as internal or restricted-access modules) and narrow abstract contracts rather than comments or style reminders.
-- **Guard the boundary with a test (Clean Code, Ch. 8, p. 120)** — A boundary rule that lives only in documentation erodes over time. Express durable dependency and layering rules as automated architecture tests or static checks so the test suite protects the boundary on every run, not memory.
-- **Add constraints early** — Introduce the architecture test or boundary gate when the dependency or module boundary is first created, while the reference count is still one. Adding enforcement retroactively after callers scatter costs far more and invites carve-outs.
-- **Explicit gaps over silent prose** — When a durable architectural rule has no automated check yet (missing tool, legacy debt or an unverified edge), record it explicitly as a known enforcement gap with its reason and follow-up instead of treating prose alone as sufficient protection.
-- **Workspace-tailored enforcement** — Express each durable rule using the target language and build or test runner's native visibility, dependency-graph check, architecture test suite and static analysis gates. Keep concrete tool syntax and examples in language layers or project guides rather than in this language-neutral rule.
+- **Structure over convention (Clean Code, Ch. 17, G27, p. 301)** — Make forgetting a co-change or violating a boundary fail to compile. Prefer closed types with exhaustive dispatch (no silent catch-all fallback that hides missing variants), narrow module/package visibility, and narrow abstract contracts over open hierarchies, runtime class-to-handler lookup maps, or prose conventions.
+- **Guard the boundary with a test (Clean Code, Ch. 8, p. 120)** — A rule that lives only in documentation erodes over time. Express both durable module/layer dependency boundaries and co-change/parity invariants ("whenever A changes, B must stay in sync" — registries, schemas, catalogs, event mappings) as automated architecture or contract tests so every test run catches drift, paired with deterministic static gates.
+- **Add constraints early** — Decide and introduce the closed type, boundary test, or parity check during design and planning when the first event, contract, or boundary is created (while reference count is still one), before callers scatter.
+- **Explicit gaps over silent prose** — Record any durable rule without an automated gate yet as an explicit enforcement gap (reason + closing condition) instead of treating prose alone as sufficient protection.
+- **Workspace-tailored enforcement** — Keep concrete language versions, compiler constructs, and tool syntax in language layers or project guides rather than in this language-neutral rule.
 
 ## Trace the risks of a change
 

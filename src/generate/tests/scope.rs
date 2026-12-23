@@ -226,21 +226,19 @@ fn examples_stay_in_their_language() {
     );
     assert_fragment_owners(
         "skill-sources/partials/java/java-architectural-constraints.md",
-        &[
-            "java-developer-red",
-            "java-developer-green",
-            "java-developer",
-            "java-refactoring",
-        ],
+        &["java-developer-green", "java-developer", "java-refactoring"],
+    );
+    assert_fragment_owners(
+        "skill-sources/partials/java/java-boundary-tests.md",
+        &["java-developer-red", "java-developer", "java-refactoring"],
     );
     assert_fragment_owners(
         "skill-sources/partials/rust/rust-architectural-constraints.md",
-        &[
-            "rust-developer-red",
-            "rust-developer-green",
-            "rust-developer",
-            "rust-refactoring",
-        ],
+        &["rust-developer-green", "rust-developer", "rust-refactoring"],
+    );
+    assert_fragment_owners(
+        "skill-sources/partials/rust/rust-boundary-tests.md",
+        &["rust-developer-red", "rust-developer", "rust-refactoring"],
     );
 }
 
@@ -357,8 +355,20 @@ fn agents_md_interview_belongs_only_to_agents_md() {
 }
 
 #[test]
-fn architectural_constraints_reach_clean_code_roles_and_agents_md_only() {
-    let owners = [DESIGN, &["agents-md", "agents-md-dev-launcher"]].concat();
+fn architectural_constraints_reach_clean_code_design_and_agents_md_only() {
+    let owners = [
+        DESIGN,
+        &[
+            "thinking-before-coding",
+            "java-thinking-before-coding",
+            "java-planner",
+            "rust-thinking-before-coding",
+            "rust-planner",
+            "agents-md",
+            "agents-md-dev-launcher",
+        ],
+    ]
+    .concat();
     assert_fragment_owners(
         "skill-sources/partials/clean-code/architectural-constraints.md",
         &owners,

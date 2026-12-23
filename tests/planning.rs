@@ -590,12 +590,7 @@ fn agents_md_covers_root_nested_tools_and_read_only_audit() {
         );
     }
 
-    for name in [
-        "java-developer-red",
-        "java-developer-green",
-        "java-developer",
-        "java-refactoring",
-    ] {
+    for name in ["java-developer-red", "java-developer", "java-refactoring"] {
         let java = standalone(name);
         assert!(java.contains("ArchUnit"), "missing ArchUnit in {name}");
         for forbidden in ["cargo tree", "import-linter", "no-restricted-imports"] {
@@ -604,6 +599,18 @@ fn agents_md_covers_root_nested_tools_and_read_only_audit() {
                 "unexpected {forbidden:?} in {name}"
             );
         }
+    }
+    let java_green = standalone("java-developer-green");
+    for forbidden in [
+        "ArchUnit",
+        "cargo tree",
+        "import-linter",
+        "no-restricted-imports",
+    ] {
+        assert!(
+            !java_green.contains(forbidden),
+            "unexpected {forbidden:?} in java-developer-green"
+        );
     }
     for name in [
         "rust-developer-red",
@@ -832,9 +839,20 @@ fn project_specific_names_do_not_leak_into_skills_or_example() {
     let root = env!("CARGO_MANIFEST_DIR");
     let files = [
         "skill-sources/partials/development/sources.md",
+        "skill-sources/partials/development/planner.md",
+        "skill-sources/partials/clean-code/architectural-constraints.md",
         "skill-sources/partials/clean-code/law-of-demeter.md",
+        "skill-sources/partials/java/java-architectural-constraints.md",
+        "skill-sources/partials/java/java-boundary-tests.md",
+        "skill-sources/partials/rust/rust-architectural-constraints.md",
+        "skill-sources/partials/rust/rust-boundary-tests.md",
         "agents-md/partials/local-cli-contract.md",
         "agents-md/partials/agents-md-standard.md",
+        "skills/thinking-before-coding/SKILL.md",
+        "skills/java-thinking-before-coding/SKILL.md",
+        "skills/java-planner/SKILL.md",
+        "skills/rust-thinking-before-coding/SKILL.md",
+        "skills/rust-planner/SKILL.md",
         "skills/agents-md/SKILL.md",
         "skills/plan-formatter/SKILL.md",
         "skills/sub-agent-brief/SKILL.md",
@@ -843,8 +861,12 @@ fn project_specific_names_do_not_leak_into_skills_or_example() {
         "sub-agent-templates/partials/development-brief.md",
         "sub-agent-templates/examples/sub-agent-brief-example.md",
         "sub-agent-templates/examples/sub-agent-brief-development-example.md",
+        "skills/java-developer-red/SKILL.md",
         "skills/java-developer-green/SKILL.md",
+        "skills/java-developer/SKILL.md",
+        "skills/rust-developer-red/SKILL.md",
         "skills/rust-developer-green/SKILL.md",
+        "skills/rust-developer/SKILL.md",
         "skills/java-refactoring/SKILL.md",
         "skills/rust-refactoring/SKILL.md",
         "agents-md/examples/agents-md-example.md",
@@ -924,5 +946,125 @@ fn next_step_routes_new_workflow_skills() {
         ] {
             assert!(skill.contains(required), "missing {required:?} in {name}");
         }
+    }
+}
+
+#[test]
+fn architectural_constraints_propagate_to_design_and_split_red_green() {
+    let neutral = include_str!("../skill-sources/partials/clean-code/architectural-constraints.md");
+    for forbidden in [
+        "ArchUnit",
+        "cargo tree",
+        "import-linter",
+        "no-restricted-imports",
+        "rpb",
+        "check-it",
+        "dshctl",
+    ] {
+        assert!(
+            !neutral.contains(forbidden),
+            "unexpected {forbidden:?} in architectural-constraints.md"
+        );
+    }
+    let has_kb_word = neutral
+        .split(|ch: char| !ch.is_alphanumeric())
+        .any(|word| word.eq_ignore_ascii_case("kb"));
+    assert!(
+        !has_kb_word,
+        "unexpected kb word in architectural-constraints.md"
+    );
+
+    for name in [
+        "thinking-before-coding",
+        "java-thinking-before-coding",
+        "java-planner",
+        "rust-thinking-before-coding",
+        "rust-planner",
+    ] {
+        let skill = standalone(name);
+        for required in [
+            "Team memory is not an enforcement mechanism",
+            "Structure over convention (Clean Code, Ch. 17, G27, p. 301)",
+            "Guard the boundary with a test (Clean Code, Ch. 8, p. 120)",
+            "co-change",
+            "exhaustive",
+            "Add constraints early",
+            "Explicit gaps over silent prose",
+        ] {
+            assert!(skill.contains(required), "missing {required:?} in {name}");
+        }
+        for forbidden in [
+            "ArchUnit",
+            "cargo tree",
+            "import-linter",
+            "no-restricted-imports",
+        ] {
+            assert!(
+                !skill.contains(forbidden),
+                "unexpected {forbidden:?} in {name}"
+            );
+        }
+    }
+
+    for planner in [JAVA, RUST] {
+        assert!(planner.contains("compile-time exhaustiveness construct"));
+        assert!(planner.contains("automated boundary/parity test"));
+    }
+
+    for name in ["java-developer-red", "java-developer", "java-refactoring"] {
+        let skill = standalone(name);
+        for required in ["ArchUnit", "Java 11+", "co-change/parity"] {
+            assert!(skill.contains(required), "missing {required:?} in {name}");
+        }
+    }
+    for name in ["java-developer-green", "java-developer", "java-refactoring"] {
+        let skill = standalone(name);
+        for required in [
+            "Java 21+",
+            "Java 17–20",
+            "sealed",
+            "package-private",
+            "OrderEvent",
+            "law-of-demeter",
+        ] {
+            assert!(skill.contains(required), "missing {required:?} in {name}");
+        }
+    }
+    let java_red = standalone("java-developer-red");
+    for forbidden in ["package-private", "sealed", "law-of-demeter"] {
+        assert!(
+            !java_red.contains(forbidden),
+            "unexpected {forbidden:?} in java-developer-red"
+        );
+    }
+
+    for name in ["rust-developer-red", "rust-developer", "rust-refactoring"] {
+        let skill = standalone(name);
+        for required in [
+            "tests/architecture_boundaries.rs",
+            "tests/domain_language.rs",
+            "cargo tree",
+            "co-change/parity",
+        ] {
+            assert!(skill.contains(required), "missing {required:?} in {name}");
+        }
+    }
+    for name in ["rust-developer-green", "rust-developer", "rust-refactoring"] {
+        let skill = standalone(name);
+        for required in [
+            "pub(crate)",
+            "enum OrderEvent",
+            "cargo tree",
+            "law-of-demeter",
+        ] {
+            assert!(skill.contains(required), "missing {required:?} in {name}");
+        }
+    }
+    let rust_red = standalone("rust-developer-red");
+    for forbidden in ["pub(crate)", "law-of-demeter"] {
+        assert!(
+            !rust_red.contains(forbidden),
+            "unexpected {forbidden:?} in rust-developer-red"
+        );
     }
 }

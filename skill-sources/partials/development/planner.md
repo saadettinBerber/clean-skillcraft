@@ -17,7 +17,7 @@
 **Cover every engineering decision the reviewer and implementers need, regardless of formatting.**
 
 - **Item identity and scope:** Assign a unique item ID when needed (explicit or verified Git username suffix if creating repo files), observable acceptance criterion, prerequisites and explicit exclusions.
-- **Constraints and protection:** For each material software concern affected, name the verified reference (bank and node ID when available), the enforcing component, the invalid action it prevents and the check that would expose a regression. Omit when none apply.
+- **Constraints and protection:** For each material software concern affected, name the verified reference (bank and node ID when available), the enforcing component, the invalid action it prevents and the check that would expose a regression. Omit when none apply. When a durable rule or closed event/variant set would break if teammates forget a second update site, tie it to a compile-time exhaustiveness construct or an automated boundary/parity test in the journey where the boundary is created (or record an explicit enforcement gap).
 - **Risks:** Include only credible failure, concurrency, data integrity and resource risks, tied to the journey, observable outcome and verification. Note plausible defects for mutation testing when due.
 - **Test boundary:** Name the public interface tests drive, what they catch, what remains for other tests and an existing test to follow.
 - **Ordered journeys:** Sequence small journeys so each builds on the last, with explicit links to mandatory refactor points:

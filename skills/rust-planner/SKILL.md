@@ -37,6 +37,16 @@ Use the traced path to answer the questions that affect the proposal.
 - **Failures** — Which layer can recover or translate the error? What should callers observe and what state must remain intact?
 - **Evidence** — What enforces each guarantee, which paths could bypass it and what test or static check would detect a regression?
 
+## Enforce architectural constraints automatically
+
+**Team memory is not an enforcement mechanism — durable team rules must live in the codebase.** Whenever adding a new event, variant, module, or registry entry would otherwise require teammates to remember a second place to update, encode that rule at the earliest, cheapest automated gate instead of relying on prose or discipline.
+
+- **Structure over convention (Clean Code, Ch. 17, G27, p. 301)** — Make forgetting a co-change or violating a boundary fail to compile. Prefer closed types with exhaustive dispatch (no silent catch-all fallback that hides missing variants), narrow module/package visibility, and narrow abstract contracts over open hierarchies, runtime class-to-handler lookup maps, or prose conventions.
+- **Guard the boundary with a test (Clean Code, Ch. 8, p. 120)** — A rule that lives only in documentation erodes over time. Express both durable module/layer dependency boundaries and co-change/parity invariants ("whenever A changes, B must stay in sync" — registries, schemas, catalogs, event mappings) as automated architecture or contract tests so every test run catches drift, paired with deterministic static gates.
+- **Add constraints early** — Decide and introduce the closed type, boundary test, or parity check during design and planning when the first event, contract, or boundary is created (while reference count is still one), before callers scatter.
+- **Explicit gaps over silent prose** — Record any durable rule without an automated gate yet as an explicit enforcement gap (reason + closing condition) instead of treating prose alone as sufficient protection.
+- **Workspace-tailored enforcement** — Keep concrete language versions, compiler constructs, and tool syntax in language layers or project guides rather than in this language-neutral rule.
+
 ## Propose the change
 
 - Compare viable approaches against the same criteria. Explain the chosen change, affected components, complexity and tradeoffs.
@@ -299,7 +309,7 @@ Reuse the project's current choices. For each unresolved choice that affects the
 **Cover every engineering decision the reviewer and implementers need, regardless of formatting.**
 
 - **Item identity and scope:** Assign a unique item ID when needed (explicit or verified Git username suffix if creating repo files), observable acceptance criterion, prerequisites and explicit exclusions.
-- **Constraints and protection:** For each material software concern affected, name the verified reference (bank and node ID when available), the enforcing component, the invalid action it prevents and the check that would expose a regression. Omit when none apply.
+- **Constraints and protection:** For each material software concern affected, name the verified reference (bank and node ID when available), the enforcing component, the invalid action it prevents and the check that would expose a regression. Omit when none apply. When a durable rule or closed event/variant set would break if teammates forget a second update site, tie it to a compile-time exhaustiveness construct or an automated boundary/parity test in the journey where the boundary is created (or record an explicit enforcement gap).
 - **Risks:** Include only credible failure, concurrency, data integrity and resource risks, tied to the journey, observable outcome and verification. Note plausible defects for mutation testing when due.
 - **Test boundary:** Name the public interface tests drive, what they catch, what remains for other tests and an existing test to follow.
 - **Ordered journeys:** Sequence small journeys so each builds on the last, with explicit links to mandatory refactor points:
