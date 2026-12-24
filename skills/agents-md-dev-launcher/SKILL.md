@@ -92,13 +92,15 @@ Preserve the existing language and layout when updating a record unless the user
   - `2` or skipped analysis — tool, environment or coverage error; never treat as passing.
   - `3` (for example a partial Rust source slice) — incomplete analysis; treat as a failed check.
 - **Root-cause classification before editing** — Separate true defects from legitimate or constrained shapes before changing code:
-  - True defects: encapsulation leak or message chain, hybrid class, or feature envy.
+  - True defects: encapsulation leak or message chain, hybrid class, or feature envy. Repeated LoD violations, hybrid-class findings, or feature envy can expose hidden multi-responsibility types (SRP, low cohesion, or blurred object-vs-data-structure design), not just missing delegation.
   - Legitimate or constrained cases: pure data structure or DTO (such as a `record`), fluent API or builder, legacy class debt or external contract constraint, and suspected false alarm (verify with `--show-allowed --only` and record line and reason).
-- **Required fixes** — Apply the smallest design fix at the owning boundary:
-  - Move behavior to the rule owner (*Tell, Don't Ask*).
+- **Required fixes** — Apply the smallest design fix at the owning boundary using the 4-way decision rule:
+  - **Move behavior to the existing owner** (*Tell, Don't Ask*) only when it shares that owner's single reason to change, operates on its core state, and keeps its interface narrow (avoiding method explosion and God classes).
+  - **Extract a cohesive collaborator or value object** when the moved logic brings a separate reason to change, serves only a subset of fields/methods, or separates business rules from a pure DTO or Active Record.
+  - **Keep cross-concern logic outside behind a narrow read/DTO boundary** when moving it would couple the owner to unrelated concerns such as formatting, reporting, or transport, including unavoidable UI or reporting boundary reads.
+  - **Leave pure data-structure/DTO navigation untouched** and avoid speculative splits when a logically complete type is not changing.
   - Simplify stream, lambda and method-reference chains so they delegate to the owner.
   - Remove bypassing getters or setters on hybrid classes, or convert the type to a pure DTO/`record` only when it carries no domain behavior.
-  - Keep a narrow read interface only for unavoidable UI or reporting boundary reads.
   - Query the project's selected coding-principles source (for example `kb <bank> search` and `show <id> --full --json` when using a knowledge bank) to justify classification and design decisions; if unavailable, record the gap without inventing rules.
   - Escalate fixes that require an external contract, threshold or business-rule change to the product owner; pause only the affected step and continue independent ready work.
 - **Forbidden workarounds** — Never split chains into temporary, local or loop variables or helpers to hide origin; never add blind forwarding getters; never weaken tests; and never add unapproved or undocumented suppressions.

@@ -894,6 +894,8 @@ fn project_specific_names_do_not_leak_into_skills_or_example() {
 fn law_of_demeter_reaches_production_writers_and_refactorers_only() {
     for owner in [
         "agents-md",
+        "agents-md-dev-launcher",
+        "demeter-clean",
         "java-developer-green",
         "rust-developer-green",
         "java-developer",
@@ -902,18 +904,81 @@ fn law_of_demeter_reaches_production_writers_and_refactorers_only() {
         "rust-refactoring",
     ] {
         let skill = standalone(owner);
-        for required in ["Tell, Don't Ask", "hybrid"] {
+        for required in [
+            "Tell, Don't Ask",
+            "hybrid",
+            "4-way decision rule",
+            "hidden multi-responsibility types",
+            "method explosion",
+            "Extract a cohesive collaborator or value object",
+            "narrow read/DTO boundary",
+            "avoid speculative splits",
+        ] {
             assert!(skill.contains(required), "missing {required:?} in {owner}");
         }
     }
 
     for excluded in ["java-developer-red", "rust-developer-red"] {
         let skill = standalone(excluded);
-        for forbidden in ["Tell, Don't Ask", "hybrid"] {
+        for forbidden in [
+            "Tell, Don't Ask",
+            "hybrid",
+            "4-way decision rule",
+            "method explosion",
+            "narrow read/DTO boundary",
+            "avoid speculative splits",
+        ] {
             assert!(
                 !skill.contains(forbidden),
                 "unexpected {forbidden:?} in {excluded}"
             );
+        }
+    }
+}
+
+#[test]
+fn green_design_check_guards_against_dumping_unrelated_responsibilities() {
+    for name in [
+        "java-developer",
+        "rust-developer",
+        "java-developer-green",
+        "rust-developer-green",
+    ] {
+        let skill = standalone(name);
+        for required in [
+            "Choose the smallest change that satisfies the contract and preserves the architecture.",
+            "never justifies dumping unrelated responsibilities",
+            "extract a cohesive collaborator within scope",
+            "defer splitting to the scheduled refactor",
+        ] {
+            assert!(skill.contains(required), "missing {required:?} in {name}");
+        }
+    }
+    for isolated_green in ["java-developer-green", "rust-developer-green"] {
+        assert!(
+            !standalone(isolated_green).contains("## Refactor on green"),
+            "unexpected Refactor section in {isolated_green}"
+        );
+    }
+}
+
+#[test]
+fn refactor_checklist_ties_envy_and_navigation_to_cohesion() {
+    for name in [
+        "clean-code-production-refactoring",
+        "clean-code-refactoring",
+        "java-developer",
+        "java-refactoring",
+        "rust-developer",
+        "rust-refactoring",
+    ] {
+        let skill = standalone(name);
+        for required in [
+            "**Envy and navigation:**",
+            "check **Reason to change** and **Cohesion**",
+            "extract a cohesive collaborator rather than dumping unrelated concerns onto one type",
+        ] {
+            assert!(skill.contains(required), "missing {required:?} in {name}");
         }
     }
 }
@@ -1262,6 +1327,8 @@ fn topic_clean_lenses_inherit_cited_review_contract_and_stay_project_agnostic() 
                 "Tell, Don't Ask",
                 "hybrid",
                 "law-of-demeter",
+                "SRP & cohesion check:",
+                "cohesive collaborator/value object or narrow read boundary",
             ],
         ),
         (

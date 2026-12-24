@@ -13,6 +13,7 @@ Audit the requested diff, module or design strictly through the **Law of Demeter
 - **Train wrecks & hidden chains:** Where do callers reach through strangers via chained calls, temporary variables, loop variables, streams, lambdas or method references to operate on internals?
 - **Tell, Don't Ask & feature envy:** Where does a caller read multiple fields or statuses to make a decision that belongs inside the owning object or module?
 - **Hybrid classes:** Which types mix domain behavior with state-exposing getters or setters that let callers bypass invariants?
+- **SRP & cohesion check:** Would moving envied or chained behavior onto the existing owner mix unrelated responsibilities, disjoint state, or cross-concern formatting/reporting—preferring a cohesive collaborator/value object or narrow read boundary when it would?
 - **Object vs data-structure anti-symmetry:** Are DTOs/records kept as pure data across boundaries while domain objects hide representation and expose behavior?
 - **Static-checker findings (if supplied):** Are any checker exits, incomplete analyses or false-alarm candidates classified accurately without suggesting temporary-variable workarounds or blind forwarding getters?
 - **Scope focus:** Stay on encapsulation, delegation and data/behavior boundaries; note unrelated naming, test or error-handling issues only briefly as out-of-scope follow-ups.

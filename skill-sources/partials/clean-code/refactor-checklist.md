@@ -43,7 +43,7 @@
 - [ ] **State:** Construction, restoration and updates preserve valid states. Can a setter or a returned collection bypass validation? For example, can a caller add an invalid line to an order without calling its validation method? Keep data immutable unless it must change.
 - [ ] **Dependencies:** Collaborators are visible and named for the need. Introduce an abstraction where real variation requires one.
 - [ ] **Reuse:** Composition is preferred to inheritance; a base type knows nothing of its derivatives.
-- [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects.
+- [ ] **Envy and navigation:** A method uses its own type's data, not another object's; no chains through other objects. When resolving envy or chains, check **Reason to change** and **Cohesion**: keep the owner cohesive or extract a cohesive collaborator rather than dumping unrelated concerns onto one type.
 - [ ] **Interface:** Keep the public surface focused. Prefer a simple function when no polymorphism is needed.
 
 ### Logic
