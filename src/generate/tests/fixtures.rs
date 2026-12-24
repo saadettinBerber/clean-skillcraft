@@ -1,5 +1,5 @@
 use super::super::catalog::{
-    CODING, CRAFTING, FORMATTING, JAVA_DEVELOPER, JAVA_DEVELOPER_GREEN, JAVA_DEVELOPER_RED,
+    ASK_SS, CODING, CRAFTING, FORMATTING, JAVA_DEVELOPER, JAVA_DEVELOPER_GREEN, JAVA_DEVELOPER_RED,
     JAVA_NEXT_STEP, JAVA_ORCHESTRATOR, JAVA_PLAN_REVIEW, JAVA_PLANNER, JAVA_REFACTORING,
     JAVA_THINKING, PRINCIPLES, PRODUCTION_REFACTORING, READABILITY, REFACTORING, RESEARCH,
     SWARM_DISPATCH, TEST_REFACTORING, TESTS, VERIFY_AND_SHIP,
@@ -96,6 +96,10 @@ const FIXTURE_SOURCES: &[(&str, &str)] = &[
     (JAVA_NEXT_STEP.template, JAVA_NEXT_STEP_TEMPLATE_TEXT),
     (CRAFTING.core, DESIGN_CORE_TEXT),
     (CRAFTING.template, CRAFTING_TEMPLATE_TEXT),
+    (
+        ASK_SS.core,
+        "---\nname: ask-ss-core\ndescription: Discover and recommend skills.\n---\n\n## Live skill-selection contract\n\nRecommend concisely.\n",
+    ),
     (
         "skills/simple/SKILL.md",
         "---\nname: simple\n---\n\nWrite clearly.\n",

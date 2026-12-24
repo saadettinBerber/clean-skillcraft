@@ -181,7 +181,7 @@ Depodaki 62 skill’den `codebase-research` ve `simple` doğrudan kaynak olarak 
 | `skills/codebase-research/SKILL.md` + `verification.md` | `skill-sources/templates/review-recent-work.template.md` | `review-recent-work` |
 | `skill-sources/cores/swarm-dispatch.md` + `sub-agent-templates/partials/brief-contract.md` | `skill-sources/templates/swarm-dispatch.template.md` | `swarm-dispatch` |
 | `skills/codebase-research/SKILL.md` + `sources.md` | `skill-sources/templates/audit-concerns.template.md` | `audit-concerns` |
-| `simple` | `skill-sources/templates/ask-ss.template.md` | `ask-ss` |
+| `skill-sources/cores/ask-ss.md` | `skill-sources/templates/ask-ss.template.md` | `ask-ss` |
 | `skills/clean-code-cited-review/SKILL.md` + `skill-sources/partials/clean-code/first.md` | `skill-sources/templates/first-clean.template.md` | `first-clean` |
 | `skills/clean-code-cited-review/SKILL.md` + `skill-sources/partials/clean-code/architectural-constraints.md` | `skill-sources/templates/constraints-clean.template.md` | `constraints-clean` |
 | `skills/clean-code-cited-review/SKILL.md` + `skill-sources/partials/clean-code/solid.md` | `skill-sources/templates/solid-clean.template.md` | `solid-clean` |

@@ -1279,9 +1279,22 @@ fn human_only_shortcut_skills_enforce_boundaries_and_stay_project_agnostic() {
         "only if the user asks how to use",
         "Never edit files",
         "invoke another skill",
+        "java-next-step",
+        "rust-next-step",
+        "## Live skill-selection contract",
     ] {
         assert!(ask_ss.contains(required), "missing {required:?} in ask-ss");
     }
+    assert!(
+        !ask_ss.contains("notes.md"),
+        "ask-ss should not inherit simple's file-editing example"
+    );
+    let core_pos = ask_ss.find("## Live skill-selection contract").unwrap();
+    let stop_pos = ask_ss.find("## Hard stop").unwrap();
+    assert!(
+        core_pos < stop_pos,
+        "ask-ss core contract must precede ## Hard stop"
+    );
 }
 
 #[test]

@@ -87,7 +87,7 @@ catalog! {
     REVIEW_RECENT_WORK: "review-recent-work", RESEARCH.core, &[];
     SWARM_DISPATCH: "swarm-dispatch", "skill-sources/cores/swarm-dispatch.md", &[];
     AUDIT_CONCERNS: "audit-concerns", RESEARCH.core, &[];
-    ASK_SS: "ask-ss", SIMPLE, &[];
+    ASK_SS: "ask-ss", "skill-sources/cores/ask-ss.md", &[];
 
     FIRST_CLEAN: "first-clean", CLEAN_CODE_CITED_REVIEW.output, &[];
     CONSTRAINTS_CLEAN: "constraints-clean", CLEAN_CODE_CITED_REVIEW.output, &[];

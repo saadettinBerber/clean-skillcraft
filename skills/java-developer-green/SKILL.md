@@ -17,7 +17,7 @@ Use the complete work ID, including the Git username, for example `D1-ayse`. Sta
 
 ## Green
 
-**Design check** — Choose the smallest change that satisfies the contract and preserves the architecture. Trace each affected decision from its owner to the callers that rely on it. Check where types establish guarantees and whether conversions or fallbacks lose them. When resource use changes, follow ownership, limits and cleanup through every exit. "Smallest change" never justifies dumping unrelated responsibilities or bypassing getters or chains onto an existing type; when a rule belongs to a separate concern, extract a cohesive collaborator within scope or surface the boundary defect and defer splitting to the scheduled refactor rather than widening the type's surface.
+**Design check** — Choose the smallest change that satisfies the contract and preserves the architecture. Trace each affected decision from its owner to the callers that rely on it. Check where types establish guarantees and whether conversions or fallbacks lose them. When resource use changes, follow ownership, limits and cleanup through every exit. "Smallest change" never justifies dumping unrelated responsibilities onto an existing type, adding bypassing getters, or routing around chains; when a rule belongs to a separate concern, extract a cohesive collaborator within scope or surface the boundary defect and defer splitting to the scheduled refactor rather than widening the type's surface.
 
 1. Implement the approved design and enforce each affected constraint at its planned owner. Follow Clean Code, the project's language and logging rules and the test boundary. In parallel work you may draft in isolation on the common base. Combine with the verified Red test before verification, preserving Red first. Send integration conflicts to the designated owner.
 2. Run the item's tests, affected dependents' tests and the change check together from the pre-Red base. Include the planned evidence for allowed and prohibited use in this loop. Inspect warnings even on success. Fix or explain each warning.
@@ -90,14 +90,15 @@ Use the approved checks from the conversation, applicable `AGENTS.md` or an exis
   - `1` — mandatory violation or hybrid class; fix before advancing.
   - `2` or skipped analysis — tool, environment or coverage error; never treat as passing.
   - `3` (for example a partial Rust source slice) — incomplete analysis; treat as a failed check.
-- **Root-cause classification before editing** — Separate true defects from legitimate or constrained shapes before changing code:
+- **Root-cause classification** — Separate true defects from legitimate or constrained shapes before recommending or applying a change:
   - True defects: encapsulation leak or message chain, hybrid class, or feature envy. Repeated LoD violations, hybrid-class findings, or feature envy can expose hidden multi-responsibility types (SRP, low cohesion, or blurred object-vs-data-structure design), not just missing delegation.
   - Legitimate or constrained cases: pure data structure or DTO (such as a `record`), fluent API or builder, legacy class debt or external contract constraint, and suspected false alarm (verify with `--show-allowed --only` and record line and reason).
-- **Required fixes** — Apply the smallest design fix at the owning boundary using the 4-way decision rule:
+- **Design resolution (4-way decision rule)** — In write roles apply, and in read-only audits recommend, the smallest design fix at the owning boundary:
   - **Move behavior to the existing owner** (*Tell, Don't Ask*) only when it shares that owner's single reason to change, operates on its core state, and keeps its interface narrow (avoiding method explosion and God classes).
   - **Extract a cohesive collaborator or value object** when the moved logic brings a separate reason to change, serves only a subset of fields/methods, or separates business rules from a pure DTO or Active Record.
   - **Keep cross-concern logic outside behind a narrow read/DTO boundary** when moving it would couple the owner to unrelated concerns such as formatting, reporting, or transport, including unavoidable UI or reporting boundary reads.
   - **Leave pure data-structure/DTO navigation untouched** and avoid speculative splits when a logically complete type is not changing.
+- **Additional guidelines** — Apply these checks alongside the 4-way decision rule:
   - Simplify stream, lambda and method-reference chains so they delegate to the owner.
   - Remove bypassing getters or setters on hybrid classes, or convert the type to a pure DTO/`record` only when it carries no domain behavior.
   - Query the project's selected coding-principles source (for example `kb <bank> search` and `show <id> --full --json` when using a knowledge bank) to justify classification and design decisions; if unavailable, record the gap without inventing rules.

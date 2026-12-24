@@ -127,7 +127,7 @@ Skill oluştururken, revize ederken veya incelerken adın görevi neden anlattı
 | `codebase-research` | `review-recent-work.template.md` + `verification` *(insan-tetiklemeli)* | `review-recent-work` |
 | `skill-sources/cores/swarm-dispatch.md` | `swarm-dispatch.template.md` + `sub-agent-templates/partials/brief-contract` *(insan-tetiklemeli)* | `swarm-dispatch` |
 | `codebase-research` | `audit-concerns.template.md` + `sources` *(insan-tetiklemeli)* | `audit-concerns` |
-| `simple` | `ask-ss.template.md` *(insan-tetiklemeli)* | `ask-ss` |
+| `skill-sources/cores/ask-ss.md` | `ask-ss.template.md` *(insan-tetiklemeli)* | `ask-ss` |
 | `clean-code-cited-review` | `first-clean.template.md` + `first` *(insan-tetiklemeli)* | `first-clean` |
 | `clean-code-cited-review` | `constraints-clean.template.md` + `architectural-constraints` *(insan-tetiklemeli)* | `constraints-clean` |
 | `clean-code-cited-review` | `solid-clean.template.md` + `solid` *(insan-tetiklemeli)* | `solid-clean` |

@@ -1,12 +1,14 @@
 ---
 name: ask-ss
-description: Live clean-skillcraft skill selector (`ss` = skillcraft skills). Reads installed clean-skillcraft skill metadata or the repository checkout without hard-coding the catalog, summarizes or recommends matching skills in a concise table, and stops without running any skill. Use when the user invokes ask-ss.
+description: Live clean-skillcraft skill selector (`ss` = skillcraft skills). Reads installed clean-skillcraft skill metadata or the repository checkout without hard-coding the catalog, summarizes or recommends matching skills in a concise table, and stops without running any skill. Unlike `java-next-step` or `rust-next-step` (which route the next workflow step from active repository state), `ask-ss` browses and recommends across the skill catalog. Use when the user invokes ask-ss.
 disable-model-invocation: true
 ---
 
 # Select a clean-skillcraft skill
 
 `ask-ss` (`ss` = skillcraft skills) discovers available `clean-skillcraft` skills live at invocation time so recommendations stay accurate as the repository changes.
+
+{{core}}
 
 ## Discover clean-skillcraft skills live
 
@@ -23,5 +25,3 @@ disable-model-invocation: true
 ## Hard stop
 
 - Strictly read-only. Never edit files, mutate Git state, install skills or invoke another skill on the user's behalf.
-
-{{core}}
