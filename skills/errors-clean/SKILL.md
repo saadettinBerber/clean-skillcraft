@@ -1,7 +1,6 @@
 ---
 name: errors-clean
-description: Perform a read-only error handling, exception boundary and null/absence safety audit (Clean Code Ch. 7) backed by verified primary-source citations. Distinct from clean-code-coding, which implements fixes, and from clean-code-cited-review, which runs a broad critique. Use when the user invokes errors-clean.
-disable-model-invocation: true
+description: Perform a read-only error handling, exception boundary and null/absence safety audit (Clean Code Ch. 7) backed by verified primary-source citations. Distinct from clean-code-coding, which implements fixes, and from clean-code-cited-review, which runs a broad critique. Use directly or from an orchestrator or reviewer when auditing failure boundaries, extracted try/catch handling, Special Case modeling or null/absence safety.
 ---
 
 # Error handling & null safety Clean Code audit
@@ -10,24 +9,27 @@ Audit the requested diff, module or design strictly through the **error handling
 
 ## Focused audit questions
 
-- **Error boundaries & separation:** Are happy paths separated from recovery logic, and are errors handled where a meaningful decision is possible instead of swallowed or prematurely caught?
+- **Error boundaries & separation:** Are happy paths separated from recovery logic—with non-trivial `try/catch` blocks extracted into dedicated functions—and are errors handled where a meaningful decision is possible instead of swallowed or prematurely caught?
 - **Domain vs infrastructure failures:** Are domain rejections clearly distinguished from dependency/infrastructure failures via error types or stable codes rather than display-text parsing?
 - **Actionable, safe context:** Does each failure preserve its cause, failed operation and safe diagnostic context without leaking sensitive details?
 - **Partial writes & cleanup:** Are multi-step writes atomic or reconcilable, and is resource acquisition paired with scoped cleanup on every exit path (including cancellation and cleanup failures)?
-- **Null & absence semantics:** Are missing required values rejected at entry, valid absences modeled explicitly (distinguishing omitted vs explicit `null` when meaningful), and empty collections distinguishable from failed/unavailable lookups?
+- **Null & absence semantics:** Are missing required values rejected at entry, do callers avoid passing `null` across function or constructor boundaries, are valid absences modeled explicitly (including Special Case objects where callers would otherwise repeat absence checks, and distinguishing omitted vs explicit `null` when meaningful), and are empty collections distinguishable from failed/unavailable lookups?
 - **Scope focus:** Skip unrelated naming, SOLID or style findings unless they obscure failure paths or hide missing-value states.
 
 ### Error handling
 
 - Follow the project's exception or error conventions. Keep recovery separate from the successful path. Handle a failure where a meaningful response is possible. Otherwise propagate it with its cause.
+- **Extract `try/catch` blocks & error handling is one thing** (Clean Code Ch. 3, pp. 46–47; Ch. 7, pp. 104–109): error handling is one job, so a function that handles errors does nothing else. Start with `try` and end with `catch`/`finally` — no mixed setup statements before `try`, no trailing logic after `catch`/`finally`, and no mutable control-flow flags threaded across `try`/`catch`/`finally`. Extract the happy-path body (and non-trivial recovery) into named helpers.
 - Distinguish a domain rejection from an infrastructure failure. Translate dependency errors at the adapter when callers need a stable contract. Preserve the distinction with error types or stable codes that callers can use. Never classify failures by parsing display text.
 - Include the failed operation and safe context. Keep sensitive details out of public errors.
 - For a multi-step write, commit related changes together where possible. If an external effect cannot roll back, record enough to reconcile it before retrying. Keep the original failure visible if cleanup also fails.
-- Pair acquisition with scoped cleanup on every exit, including cancellation. Release only what the operation owns. For a transfer, make the point where the recipient assumes cleanup explicit. Stream large inputs or limit outstanding work when accumulation can exhaust resources.
+- For scoped resource cleanup, ownership transfer, cancellation disposal, and bounded resource growth, follow the `lifecycle` risk trace rather than maintaining a separate cleanup checklist here.
 
 ### Missing values and null safety
 
 - Decide whether each input is required or optional. Reject missing required values at entry. Represent valid absence explicitly using the language's conventions so callers can handle it once.
+- **Special Case Pattern** (Clean Code Ch. 7, pp. 109–110): when missing or exceptional state represents a valid normal flow, return or configure a Special Case object that encapsulates default behavior so callers avoid repetitive missing-value branches.
+- **Don't pass `null`** (Clean Code Ch. 7, pp. 111–112): never pass `null` as a mode selector or sentinel into internal methods. Use distinct operations, explicit optional types, or valid defaults instead.
 - Distinguish an omitted field from an explicit `null` when the contract assigns different meanings. For example, an update can leave an omitted nickname unchanged and clear it on `null`.
 - Return an empty collection for a successful search with no matches. Keep an unavailable result or a failed search distinguishable from zero matches.
 
@@ -66,7 +68,7 @@ For each important constraint, ask what prevents a caller who has never read the
 
 **Verify only the selected references.**
 
-- **Enduring software concerns (any store)** — Treat the project's software-concerns store (Markdown, ADR, wiki, knowledge bank or custom store) as read-only by default during normal tasks: report staleness or code contradictions without editing it. Only authorized maintenance updates the store, and every add, update or remove must pass four checks: (1) code and test alignment (remove or update orphaned references on delete/rename), (2) link, dependency and index integrity (no broken links, missing nodes or dangling references; index kept in sync), (3) conflict and duplication check against existing concerns, and (4) running any configured validator or rebuild step without hand-editing derived views.
+- **Enduring software concerns (any store)** — Treat the project's software-concerns store (Markdown, ADR, wiki, knowledge bank or custom store) as read-only by default during normal tasks: report staleness or code contradictions without editing it. Only authorized maintenance updates the store, and every add, update or remove must pass four checks: (1) code and test alignment (remove or update orphaned references on delete/rename), (2) link, dependency and index integrity (no broken links, missing nodes or dangling references; index kept in sync), (3) conflict and duplication check against existing concerns, and (4) any configured validator or rebuild step without hand-editing generated views.
 - **Markdown, ADR, wiki or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
 - **Knowledge bank** — For a selected `kb` source, verify the actual registered `<bank>` name in the host environment or repository; never invent or guess bank aliases.
   - Use the exact read and impact commands: `kb <bank> top --json`, `search "<text>" --json`, `list --json`, `show <id> --full --json` (`--full` is required to read the rule text, not just metadata), `depends-on <id> --json`, `dependents <id> --json` (repeat for transitive impact), `stale --json` and `missing --json`. Parse stdout JSON, and set `KB_NO_UPDATE_CHECK=1` if stderr update notices interfere.

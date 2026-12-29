@@ -1,7 +1,6 @@
 ---
 name: first-clean
-description: Perform a read-only FIRST test audit (Fast, Independent, Repeatable, Self-Validating, Timely — Clean Code Ch. 9) backed by verified primary-source citations. Distinct from clean-code-tests and clean-code-test-refactoring, which write or edit tests, and from clean-code-cited-review, which runs a broad critique. Use when the user invokes first-clean.
-disable-model-invocation: true
+description: Perform a read-only FIRST test audit (Fast, Independent, Repeatable, Self-Validating, Timely — Clean Code Ch. 9) backed by verified primary-source citations. Distinct from clean-code-tests and clean-code-test-refactoring, which write or edit tests, and from clean-code-cited-review, which runs a broad critique. Use directly or from an orchestrator or reviewer when auditing test reliability, isolation, speed, assertion clarity or timeliness.
 ---
 
 # FIRST Clean Code audit

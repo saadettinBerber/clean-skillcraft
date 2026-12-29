@@ -6,7 +6,10 @@
 
 | Level · item | Java | Principle |
 |---|---|---|
-| Variable · Values | Use an `enum` for closed choices. When a record represents a constrained value, validate it in the canonical constructor so all construction paths share the rule. | Domain values |
+| Variable · Values | Prefer an `enum` (with fields and behavior when meaningful) over magic constants or `public static final int` flags for closed choices (`J3`, Clean Code, Ch. 17, p. 308). When a record represents a constrained value, validate it in the canonical constructor so all construction paths share the rule. | Domain values |
+| File · Imports | Modern Java explicitly inverts Clean Code `J1` (Ch. 17): ban wildcard imports (`import foo.*`) and prefer explicit imports. | Clarity / tool hygiene |
+| Type · Constants | Do not inherit constants via constant interfaces (`J2`, Clean Code, Ch. 17); use `static` imports or `enum`s instead. | Encapsulation |
+| Type · Concurrency | Prefer `java.util.concurrent` collections, `Executor` services, and atomics (such as `AtomicInteger`) over hand-rolled pools or coarse locks (Clean Code, Ch. 13, pp. 182–183; Appendix A, pp. 326–329). Never share non-thread-safe JDK types such as `SimpleDateFormat` across threads. | Concurrency safety |
 | Function · Errors | Failure is an exception; the `try` body is its own method | Error handling |
 | Type · Order and access | Members are `private` unless a caller needs more | Encapsulation |
 | Type · State | Fields are `final` where possible; the object is immutable unless it must change | Immutability |

@@ -1,7 +1,6 @@
 ---
 name: clean-code-cited-review
-description: Perform a read-only Clean Code critique of a diff, file or design with every non-trivial finding backed by verified primary-source citations. Distinct from review-recent-work, which skips heavy primary-source lookups. Use when the user invokes clean-code-cited-review.
-disable-model-invocation: true
+description: Perform a read-only Clean Code critique of a diff, file or design with every non-trivial finding backed by verified primary-source citations. Distinct from review-recent-work, which skips heavy primary-source lookups. Use directly or from an orchestrator or reviewer when a broad cited Clean Code critique is needed.
 ---
 
 # Clean Code cited review

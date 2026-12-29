@@ -22,13 +22,13 @@
 - [ ] **Size:** Keep the body focused and respect the project’s size limits.
 - [ ] **One thing:** It does one thing, at one level of abstraction; callers sit above their helpers.
 - [ ] **Name:** The name says what it does, including any side effect.
-- [ ] **Arguments:** Prefer few inputs. Reconsider long signatures, flag arguments and output parameters. Preserve required contracts and group only related inputs.
-- [ ] **Command or query:** Queries and commands are distinct. Any required atomic operation makes its effects explicit.
-- [ ] **Errors:** Use the language’s failure mechanism. Preserve the cause, cleanup and caller-visible distinction between failure, absence and a valid negative answer.
-- [ ] **Conditions:** Conditions are positive, named and encapsulated; boundary arithmetic lives in one place.
+- [ ] **Arguments:** Prefer few inputs (`F1`). Ban `boolean`, `enum`, and `int` selector/flag arguments (`F3`/`G15`) except pure stored values/setters, and avoid output parameters (`F2`). Preserve required contracts and group only related inputs.
+- [ ] **Command or query:** Flag every non-`void` mutating or I/O method (CQS). Split commands from queries; narrowly justify explicit atomic CAS, queue, or race-preventing transitions.
+- [ ] **Errors:** Use the language’s failure mechanism. Start error-handling functions with `try` and end with `catch`/`finally` with no mixed setup/trailing logic or mutable `try`/`catch`/`finally` flags; extract happy-path helpers (Ch. 3, pp. 46–47). Preserve the cause, cleanup and caller-visible distinction between failure, absence and a valid negative answer.
+- [ ] **Conditions:** Conditions are positive, named and encapsulated (`G28`/`G29`). Audit every `!` condition, especially with `else` or repeated lone `if (!flag)`; keep boundary arithmetic in one place.
 - [ ] **Type switches:** Consolidate repeated decisions about the same alternatives in their natural owner.
 - [ ] **Order:** Calls that require prior steps accept evidence of those steps or reject invalid order. Can an alternate path such as a payment retry skip authorization?
-- [ ] **Dead code:** Unused functions, branches and parameters are deleted.
+- [ ] **Dead code:** Unused functions, branches, parameters (`F4`), and commented-out code (`C5`) are deleted.
 
 ### Type
 
@@ -36,7 +36,7 @@
 
 **A type has one responsibility and hides how it does it.**
 
-- [ ] **Responsibility:** For each type in scope, summarize its responsibility in about 25 words. Compare with the supplied description when available and explain any change.
+- [ ] **Responsibility:** For each type in scope, summarize its responsibility in about 25 words. Compare with the supplied description when available and explain any change. For any class near ~85–100% of a configured cap, check for boolean-flag compression or disjoint field clusters before clearing it.
 - [ ] **Reason to change:** Each changed type serves one concern; two concerns mean two reasons to change.
 - [ ] **Cohesion:** For each changed type, list which methods use which fields. Fields only a few methods use point to a type waiting to split out.
 - [ ] **Order and access:** Follow the language’s declaration rules and keep visibility narrow.
@@ -60,7 +60,7 @@
 - [ ] **Dependencies:** A module that relies on another's rule asks its owner. Check that moving code preserved dependency direction and kept vendor details behind the intended boundary.
 - [ ] **Precision:** Preserve money, time and rounding rules and the meaning of missing and null values. For concurrent paths, check that extraction preserved the atomic operation and lock order.
 - [ ] **Lifecycle** — For relevant risks, compare the old and new transaction boundaries, recovery paths, resource limits and disposal order. Check early returns and ownership transfers against the same evidence.
-- [ ] **Agreement:** Code, tests and the documented concern say the same thing; a difference is fixed in scope or reported.
+- [ ] **Agreement:** Code, tests, comments/API documentation (`C2` post-refactor accuracy), and the documented concern say the same thing; no compiler or lint safety is overridden or suppressed without justification (`G4`). A difference is fixed in scope or reported.
 
 ### Logging
 

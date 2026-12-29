@@ -1,7 +1,6 @@
 ---
 name: naming-clean
-description: Perform a read-only meaningful-names and small-focused-functions audit (Clean Code Ch. 2–3) backed by verified primary-source citations. Distinct from clean-code-formatting, which edits code layout, and from clean-code-cited-review, which runs a broad critique. Use when the user invokes naming-clean.
-disable-model-invocation: true
+description: Perform a read-only meaningful-names and small-focused-functions audit (Clean Code Ch. 2–3) backed by verified primary-source citations. Distinct from clean-code-formatting, which edits code layout, and from clean-code-cited-review, which runs a broad critique. Use directly or from an orchestrator or reviewer when auditing identifiers, function boundaries, abstraction levels, side effects or parameter design.
 ---
 
 # Naming & functions Clean Code audit
@@ -17,5 +16,7 @@ Audit the requested diff, file(s) or design strictly through the **meaningful na
 - **Hidden side effects & command-query separation:** Do function names hide state mutations, I/O or global effects, or mix returning queried state with mutating it?
 - **Parameter lists:** Are parameter lists short and clear, avoiding confusing adjacent arguments of the same type or flag arguments that split a function into two unrelated behaviors?
 - **Scope focus:** Stay on names, function boundaries, abstraction levels, side effects and parameter design; defer unrelated concurrency, error-handling or test-suite critiques unless they directly cause a naming/contract lie.
+
+{{include:skill-sources/partials/clean-code/names-and-functions.md}}
 
 {{core}}

@@ -276,7 +276,7 @@ fn subagent_brief_rules_require_english_and_zero_plan_references() {
     }
     for skill in [JAVA, RUST, &java_orch, &rust_orch] {
         assert!(skill.contains("free of usernames by default"));
-        assert!(skill.contains("5+ files"));
+        assert!(skill.contains("`4+` files"));
     }
 }
 
@@ -1143,7 +1143,6 @@ fn human_only_shortcut_skills_enforce_boundaries_and_stay_project_agnostic() {
     let shortcuts = [
         "confirm-understanding",
         "verify-and-ship",
-        "clean-code-cited-review",
         "review-recent-work",
         "swarm-dispatch",
         "audit-concerns",
@@ -1204,6 +1203,17 @@ fn human_only_shortcut_skills_enforce_boundaries_and_stay_project_agnostic() {
     }
 
     let cited = standalone("clean-code-cited-review");
+    assert!(
+        !cited.contains("disable-model-invocation:"),
+        "clean-code-cited-review should be model-invocable"
+    );
+    assert!(
+        !std::path::Path::new(&format!(
+            "{root}/skills/clean-code-cited-review/agents/openai.yaml"
+        ))
+        .exists(),
+        "clean-code-cited-review should not have agents/openai.yaml"
+    );
     for required in [
         "show <id> --full --json",
         "shorthand rule codes return zero hits",
@@ -1216,6 +1226,7 @@ fn human_only_shortcut_skills_enforce_boundaries_and_stay_project_agnostic() {
             "missing {required:?} in clean-code-cited-review"
         );
     }
+    assert_no_project_leaks(&cited, "clean-code-cited-review");
 
     let recent = standalone("review-recent-work");
     for required in [
@@ -1401,14 +1412,12 @@ fn topic_clean_lenses_inherit_cited_review_contract_and_stay_project_agnostic() 
     for &(name, focused_markers) in lenses {
         let skill = standalone(name);
         assert!(
-            skill.contains("\ndisable-model-invocation: true\n"),
-            "missing disable-model-invocation in {name}"
+            !skill.contains("disable-model-invocation:"),
+            "{name} should be model-invocable"
         );
-        let sidecar = std::fs::read_to_string(format!("{root}/skills/{name}/agents/openai.yaml"))
-            .unwrap_or_else(|error| panic!("cannot read sidecar for {name}: {error}"));
-        assert_eq!(
-            sidecar, "policy:\n  allow_implicit_invocation: false\n",
-            "unexpected sidecar content for {name}"
+        assert!(
+            !std::path::Path::new(&format!("{root}/skills/{name}/agents/openai.yaml")).exists(),
+            "{name} should not have agents/openai.yaml"
         );
 
         for inherited in [
@@ -1432,5 +1441,87 @@ fn topic_clean_lenses_inherit_cited_review_contract_and_stay_project_agnostic() 
         }
 
         assert_no_project_leaks(&skill, name);
+    }
+}
+
+#[test]
+fn new_clean_code_rules_reach_their_intended_owners() {
+    for owner in ["naming-clean", "clean-code-coding"] {
+        let skill = standalone(owner);
+        for marker in [
+            "Names and responsibilities",
+            "Inputs and effects",
+            "Ban flag and selector arguments",
+            "mutable local control-flow flags",
+            "strict Command–Query Separation",
+        ] {
+            assert!(skill.contains(marker), "missing {marker:?} in {owner}");
+        }
+    }
+
+    let errors = standalone("errors-clean");
+    for marker in [
+        "Extract `try/catch` blocks & error handling is one thing",
+        "Special Case Pattern",
+        "Don't pass `null`",
+    ] {
+        assert!(
+            errors.contains(marker),
+            "missing {marker:?} in errors-clean"
+        );
+    }
+
+    let smells = standalone("smells-clean");
+    for marker in [
+        "Anti-Goodhart & Threshold-Compression Trap",
+        "Mutable Control-Flow Flag",
+        "Hidden Temporal Coupling",
+        "Commented-Out Code",
+    ] {
+        assert!(
+            smells.contains(marker),
+            "missing {marker:?} in smells-clean"
+        );
+    }
+
+    let prod_refactor = standalone("clean-code-production-refactoring");
+    for marker in [
+        "Anti-Lift-and-Shift",
+        "Mandatory mechanical sweep",
+        "Selector / flag parameters",
+        "Near-cap classes",
+    ] {
+        assert!(
+            prod_refactor.contains(marker),
+            "missing {marker:?} in clean-code-production-refactoring"
+        );
+    }
+
+    for owner in ["clean-code-tests", "concurrency-clean"] {
+        let skill = standalone(owner);
+        for marker in [
+            "Test concurrent code thoroughly",
+            "Separate concurrency from domain logic",
+            "Design bounded shutdown early",
+        ] {
+            assert!(skill.contains(marker), "missing {marker:?} in {owner}");
+        }
+    }
+
+    for owner in ["java-orchestrator", "rust-orchestrator", "swarm-dispatch"] {
+        let skill = standalone(owner);
+        for marker in [
+            "4+` files or multi-concern reviews",
+            "naming-clean",
+            "smells-clean",
+            "errors-clean",
+            "solid-clean",
+            "demeter-clean",
+            "concurrency-clean",
+            "first-clean",
+            "constraints-clean",
+        ] {
+            assert!(skill.contains(marker), "missing {marker:?} in {owner}");
+        }
     }
 }

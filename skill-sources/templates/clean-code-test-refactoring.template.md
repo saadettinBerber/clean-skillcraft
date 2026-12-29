@@ -9,4 +9,6 @@ description: Review or refactor existing tests, fixtures, doubles and assertions
 
 {{include:skill-sources/partials/clean-code/first.md}}
 
+{{include:skill-sources/partials/clean-code/concurrency.md}}
+
 {{include:skill-sources/partials/clean-code/test-refactor-checklist.md}}

@@ -1,7 +1,6 @@
 ---
 name: constraints-clean
-description: Perform a read-only audit finding durable team and architectural rules that live only in prose or memory, recommending compile-time, boundary-test, parity-test or static-gate enforcement backed by verified primary-source citations. Distinct from agents-md and thinking-before-coding, which author guides or plans, and from clean-code-cited-review, which runs a broad critique. Use when the user invokes constraints-clean.
-disable-model-invocation: true
+description: Perform a read-only audit finding durable team and architectural rules that live only in prose or memory, recommending compile-time, boundary-test, parity-test or static-gate enforcement backed by verified primary-source citations. Distinct from agents-md and thinking-before-coding, which author guides or plans, and from clean-code-cited-review, which runs a broad critique. Use directly or from an orchestrator or reviewer when checking whether architectural or workflow invariants are enforced automatically.
 ---
 
 # Architectural constraints Clean Code audit

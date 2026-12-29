@@ -1,7 +1,6 @@
 ---
 name: concurrency-clean
-description: Perform a read-only concurrency safety, synchronization and lifecycle risk audit (Clean Code Ch. 13) backed by verified primary-source citations. Distinct from clean-code-coding, which implements fixes, and from clean-code-cited-review, which runs a broad critique. Use when the user invokes concurrency-clean.
-disable-model-invocation: true
+description: Perform a read-only concurrency safety, synchronization and lifecycle risk audit (Clean Code Ch. 13) backed by verified primary-source citations. Distinct from clean-code-coding, which implements fixes, and from clean-code-cited-review, which runs a broad critique. Use directly or from an orchestrator or reviewer when auditing shared mutable state, synchronization, atomicity, cancellation or resource lifecycles.
 ---
 
 # Concurrency & lifecycle Clean Code audit

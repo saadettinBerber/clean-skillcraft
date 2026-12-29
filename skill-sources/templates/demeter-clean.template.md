@@ -1,7 +1,6 @@
 ---
 name: demeter-clean
-description: Perform a read-only Law of Demeter, Tell Don't Ask and object-vs-data-structure audit (Clean Code Ch. 6) backed by verified primary-source citations. Distinct from running the law-of-demeter CLI static checker directly, and from clean-code-cited-review, which runs a broad critique. Use when the user invokes demeter-clean.
-disable-model-invocation: true
+description: Perform a read-only Law of Demeter, Tell Don't Ask and object-vs-data-structure audit (Clean Code Ch. 6) backed by verified primary-source citations. Distinct from running the law-of-demeter CLI static checker directly, and from clean-code-cited-review, which runs a broad critique. Use directly or from an orchestrator or reviewer when auditing encapsulation, delegation chains, hybrid classes or static-checker findings.
 ---
 
 # Law of Demeter & objects Clean Code audit

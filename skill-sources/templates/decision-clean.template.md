@@ -1,7 +1,6 @@
 ---
 name: decision-clean
-description: Analyze and explain a conversation decision or plan section from both sides using verified Clean Code primary-source citations (supporting principles, counterbalancing warnings and tradeoffs). Read-only; distinct from decision (which edits or validates decision files) and clean-code-cited-review (which critiques code or diffs for violations). Use when the user invokes decision-clean.
-disable-model-invocation: true
+description: Analyze and explain a conversation decision or plan section from both sides using verified Clean Code primary-source citations (supporting principles, counterbalancing warnings and tradeoffs). Read-only; distinct from decision (which edits or validates decision files) and clean-code-cited-review (which critiques code or diffs for violations). Use directly or from an orchestrator or reviewer when a balanced, cited assessment of a design or plan decision is needed.
 ---
 
 # Decision analysis with Clean Code sources

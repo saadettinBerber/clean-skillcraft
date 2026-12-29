@@ -139,8 +139,8 @@ const CODING_RULES: &[(&str, &str)] = &[
         "errors-clean",
     ),
     (
-        "skill-sources/partials/clean-code/concurrency.md",
-        "concurrency-clean",
+        "skill-sources/partials/clean-code/names-and-functions.md",
+        "naming-clean",
     ),
 ];
 const CODING: &[&str] = &[
@@ -164,6 +164,24 @@ fn coding_and_test_evidence_stay_in_their_own_layers() {
         let owners = [CODING, &[lens]].concat();
         assert_fragment_owners(fragment, &owners);
     }
+    let mut concurrency_owners = [
+        CODING,
+        TESTS,
+        &[
+            "clean-code-test-refactoring",
+            "clean-code-refactoring",
+            "java-refactoring",
+            "rust-refactoring",
+            "concurrency-clean",
+        ],
+    ]
+    .concat();
+    concurrency_owners.sort_unstable();
+    concurrency_owners.dedup();
+    assert_fragment_owners(
+        "skill-sources/partials/clean-code/concurrency.md",
+        &concurrency_owners,
+    );
     assert_fragment_owners("skill-sources/partials/clean-code/design-tests.md", TESTS);
 }
 

@@ -1,7 +1,6 @@
 ---
 name: demeter-clean
-description: Perform a read-only Law of Demeter, Tell Don't Ask and object-vs-data-structure audit (Clean Code Ch. 6) backed by verified primary-source citations. Distinct from running the law-of-demeter CLI static checker directly, and from clean-code-cited-review, which runs a broad critique. Use when the user invokes demeter-clean.
-disable-model-invocation: true
+description: Perform a read-only Law of Demeter, Tell Don't Ask and object-vs-data-structure audit (Clean Code Ch. 6) backed by verified primary-source citations. Distinct from running the law-of-demeter CLI static checker directly, and from clean-code-cited-review, which runs a broad critique. Use directly or from an orchestrator or reviewer when auditing encapsulation, delegation chains, hybrid classes or static-checker findings.
 ---
 
 # Law of Demeter & objects Clean Code audit
@@ -88,7 +87,7 @@ For each important constraint, ask what prevents a caller who has never read the
 
 **Verify only the selected references.**
 
-- **Enduring software concerns (any store)** — Treat the project's software-concerns store (Markdown, ADR, wiki, knowledge bank or custom store) as read-only by default during normal tasks: report staleness or code contradictions without editing it. Only authorized maintenance updates the store, and every add, update or remove must pass four checks: (1) code and test alignment (remove or update orphaned references on delete/rename), (2) link, dependency and index integrity (no broken links, missing nodes or dangling references; index kept in sync), (3) conflict and duplication check against existing concerns, and (4) running any configured validator or rebuild step without hand-editing derived views.
+- **Enduring software concerns (any store)** — Treat the project's software-concerns store (Markdown, ADR, wiki, knowledge bank or custom store) as read-only by default during normal tasks: report staleness or code contradictions without editing it. Only authorized maintenance updates the store, and every add, update or remove must pass four checks: (1) code and test alignment (remove or update orphaned references on delete/rename), (2) link, dependency and index integrity (no broken links, missing nodes or dangling references; index kept in sync), (3) conflict and duplication check against existing concerns, and (4) any configured validator or rebuild step without hand-editing generated views.
 - **Markdown, ADR, wiki or URL** — Read the relevant section and linked definitions. Cite the actual path or URL, heading and revision where relevant. Follow incoming references to assess impact.
 - **Knowledge bank** — For a selected `kb` source, verify the actual registered `<bank>` name in the host environment or repository; never invent or guess bank aliases.
   - Use the exact read and impact commands: `kb <bank> top --json`, `search "<text>" --json`, `list --json`, `show <id> --full --json` (`--full` is required to read the rule text, not just metadata), `depends-on <id> --json`, `dependents <id> --json` (repeat for transitive impact), `stale --json` and `missing --json`. Parse stdout JSON, and set `KB_NO_UPDATE_CHECK=1` if stderr update notices interfere.
